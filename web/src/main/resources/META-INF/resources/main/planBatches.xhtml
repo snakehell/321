@@ -40,469 +40,524 @@
                 <i:dataComponentWrapper id="planBatchesWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{planBatchesManager.update}"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
                                         styleClass="card">
 
                     <f:facet name="info">
-                        <div class="row info-row row-marker">
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.shippingPeriod}">
-                                <h:outputText value="#{applicationBundle['shippingInterval']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippingPeriodName}"
-                                              styleClass="value">
-                                </h:outputText>
-                            </div>
+                        <div jsf:id="subtotals">
+                            <div class="row info-row row-marker">
+                                <div jsf:id="shippingPeriodSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippingPeriodSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.shippingPeriod}">
+                                    <h:outputText value="#{applicationBundle['shippingInterval']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippingPeriodName}"
+                                                  styleClass="value">
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.market}">
-                                <h:outputText value="#{applicationBundle['market']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.market)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="marketSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('marketSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.market}">
+                                    <h:outputText value="#{applicationBundle['market']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText
+                                            value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.market)}"
+                                            styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.planBatchType}">
-                                <h:outputText value="#{applicationBundle['planBatchType']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.planBatchType)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="planBatchTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planBatchTypeSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.planBatchType}">
+                                    <h:outputText value="#{applicationBundle['planBatchType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText
+                                            value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.planBatchType)}"
+                                            styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.cargoTypes}">
-                                <h:outputText value="#{applicationBundle['cargoType']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.cargoTypes}"
-                                              styleClass="value">
-                                    <f:converter binding="#{cargoTypesConverter}"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="cargoTypesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('cargoTypesSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.cargoTypes}">
+                                    <h:outputText value="#{applicationBundle['cargoType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.cargoTypes}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{cargoTypesConverter}"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.producer.name}">
-                                <h:outputText value="#{applicationBundle['producer']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.producer.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="producerSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('producerSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.producer.name}">
+                                    <h:outputText value="#{applicationBundle['producer']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.producer.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.departurePoint.name}">
-                                <h:outputText value="#{applicationBundle['departurePoint']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.departurePoint.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="departurePointSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.departurePoint.name}">
+                                    <h:outputText value="#{applicationBundle['departurePoint']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.departurePoint.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.salesPlace.name}">
-                                <h:outputText value="#{applicationBundle['salesPlace']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.salesPlace.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="salesPlaceSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesPlaceSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.salesPlace.name}">
+                                    <h:outputText value="#{applicationBundle['salesPlace']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.salesPlace.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.enlargedDirectionNameTemplate}">
-                                <h:outputText value="#{applicationBundle['enlargedDirection']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.enlargedDirectionNameTemplate}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="enlargedDirectionSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('enlargedDirectionSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.enlargedDirectionNameTemplate}">
+                                    <h:outputText value="#{applicationBundle['enlargedDirection']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.enlargedDirectionNameTemplate}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.purchaseContract}">
-                                <h:outputText value="#{applicationBundle['purchaseContract']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.purchaseContract)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="purchaseContractSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('purchaseContractSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.purchaseContract}">
+                                    <h:outputText value="#{applicationBundle['purchaseContract']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.purchaseContract)}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.salesContract}">
-                                <h:outputText value="#{applicationBundle['salesAgencyContract']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.salesContract)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="salesContractSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesContractSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.salesContract}">
+                                    <h:outputText value="#{applicationBundle['salesAgencyContract']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.salesContract)}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.shipmentCondition}">
-                                <h:outputText value="#{applicationBundle['shipmentCondition']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.shipmentCondition.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="shipmentConditionSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shipmentConditionSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.shipmentCondition}">
+                                    <h:outputText value="#{applicationBundle['shipmentCondition']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.shipmentCondition.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.resourceOwners}">
-                                <h:outputText value="#{applicationBundle['resourceOwner']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.resourceOwners}"
-                                              styleClass="value">
-                                    <f:converter converterId="CounterpartiesConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="resourceOwnersSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('resourceOwnersSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.resourceOwners}">
+                                    <h:outputText value="#{applicationBundle['resourceOwner']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.resourceOwners}"
+                                                  styleClass="value">
+                                        <f:converter converterId="CounterpartiesConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.transferStatuses}">
-                                <h:outputText value="#{applicationBundle['planBatchTransferStatus']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.transferStatuses}"
-                                              styleClass="value">
-                                    <f:converter binding="#{transferStatusesConverter}"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="transferStatusesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('transferStatusesSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.transferStatuses}">
+                                    <h:outputText value="#{applicationBundle['planBatchTransferStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.transferStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{transferStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.mtrNode.name}">
-                                <h:outputText value="#{applicationBundle['cargo']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.mtrNode.name}"
-                                              rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="mtrNodeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('mtrNodeSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.mtrNode.name}">
+                                    <h:outputText value="#{applicationBundle['cargo']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.mtrNode.name}"
+                                                  rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.oilType.name}">
-                                <h:outputText value="#{applicationBundle['cargo']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.oilType.name}"
-                                              rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="oilTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('oilTypeSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.oilType.name}">
+                                    <h:outputText value="#{applicationBundle['cargo']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.oilType.name}"
+                                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
-                                <h:outputText value="#{applicationBundle['businessOperation']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.businessOperations}"
-                                              styleClass="value">
-                                    <f:converter converterId="BusinessOperationsConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="businessOperationsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('businessOperationsSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
+                                    <h:outputText value="#{applicationBundle['businessOperation']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.businessOperations}"
+                                                  styleClass="value">
+                                        <f:converter converterId="BusinessOperationsConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.headLossCalculated}">
-                                <h:outputText value="#{applicationBundle['lossesCalculation']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.headLossCalculated eq true
+                                <div jsf:id="headLossCalculatedSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('headLossCalculatedSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.headLossCalculated}">
+                                    <h:outputText value="#{applicationBundle['lossesCalculation']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.headLossCalculated eq true
                                                                     ? applicationBundle['onHead']
                                                                     : applicationBundle['onTail']}"
-                                              styleClass="value"/>
-                            </div>
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.subsoilTractsIncluded}">
-                                <h:outputText value="#{applicationBundle['containsSubsoilTracts']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.subsoilTractsIncluded eq true
+                                <div jsf:id="subsoilTractsIncludedSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('subsoilTractsIncludedSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.subsoilTractsIncluded}">
+                                    <h:outputText value="#{applicationBundle['containsSubsoilTracts']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.subsoilTractsIncluded eq true
                                                                     ? applicationBundle['includingSubsoilTracts']
                                                                     : applicationBundle['notIncludingSubsoilTracts']}"
-                                              styleClass="value"/>
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="subsoilTractSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('subsoilTractSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.subsoilTract}">
+                                    <h:outputText value="#{applicationBundle['licenseArea']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{subsoilTractNamingHelper.getTractName(planBatchesManager.filters.subsoilTract)}"
+                                                  styleClass="value"/>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.subsoilTract}">
-                                <h:outputText value="#{applicationBundle['licenseArea']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{subsoilTractNamingHelper.getTractName(planBatchesManager.filters.subsoilTract)}"
-                                              styleClass="value"/>
-                            </div>
-                        </div>
+                            <div class="row info-row">
+                                <div jsf:id="numberOfRecordsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
+                                    <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.items.size()}"
+                                                  styleClass="value"/>
+                                </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.items.size()}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="acceptedGrossVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedGrossVolumeSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['acceptedGross']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedGrossVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['acceptedGross']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedGrossVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="shippedGrossVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedGrossVolumeSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedGrossVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedGrossVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="acceptedNetVolumeSummaryNotOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedNetVolumeSummaryNotOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
+                                    <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
-                                <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
-                                <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
-
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.selectedItems}"
-                                              styleClass="value"/>
+                                <div jsf:id="shippedNetVolumeSummaryNotOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedNetVolumeSummaryNotOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
+                                    <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="selectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('selectedItemsSubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.selectedItems}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="acceptedNetVolumeSummaryOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedNetVolumeSummaryOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="shippedNetVolumeSummaryOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedNetVolumeSummaryOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="acceptedNetLeftVolumeSummaryNotOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedNetLeftVolumeSummaryNotOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
+                                    <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="shippedNetLeftVolumeSummaryNotOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedNetLeftVolumeSummaryNotOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
+                                    <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                            <div class="row info-row">
+                                <div jsf:id="summaryVolumeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeSubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['plan']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.summaryVolume}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
-                                <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="reconciliationActualMassSummaryOilProductSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationActualMassSummaryOilProductSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
-                                <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
-
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['plan']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.summaryVolume}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="row info-row"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <div class="col s12 m4">
+                                <div jsf:id="acceptedGostVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedGostVolumeSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedGost']}, #{applicationBundle['tonnShort']}: "
-                                                  styleClass="label"/>
+                                                  styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.acceptedGostVolumeSummary}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
                                 </div>
 
-                                <div class="col s12 m4"
+                                <div jsf:id="shippedGostVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedGostVolumeSummarySubtotalId')}"
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedGost']}, #{applicationBundle['tonnShort']}: "
-                                                  styleClass="label"/>
+                                                  styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.shippedGostVolumeSummary}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['planByChosenItems']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.summaryVolumeBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="summaryVolumeBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeBySelectedItemsSubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['planByChosenItems']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.summaryVolumeBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="reconciliationActualMassSelectedOilProductSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationActualMassSelectedOilProductSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="acceptedBarrelVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedBarrelVolumeSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.barrelConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="shippedBarrelVolumeSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedBarrelVolumeSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['shippedBarrels']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedBarrelVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.barrelConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="headMassNetSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('headMassNetSummarySubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.headMassNetSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="reconciliationRouteTelegramMassSummarySubtotalId"
+                                     class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="reconciliationActualMassSummaryOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationActualMassSummaryOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.barrelConverter"/>
-                                </h:outputText>
-                            </div>
+                            <div class="row info-row">
+                                <div jsf:id="tailMassNetSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tailMassNetSummarySubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['shippedBarrels']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedBarrelVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.barrelConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
+                                <div jsf:id="reconciliationRouteTelegramMassSelectedSubtotalId"
+                                     class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSelectedSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSelected}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.headMassNetSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="reconciliationActualMassSelectedOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationActualMassSelectedOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="soldGrossSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('soldGrossSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['soldGross']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.soldInfo.soldGross}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
+                                <div jsf:id="soldNetSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('soldNetSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['soldNet']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.soldInfo.soldNet}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="soldGostSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('soldGostSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['soldGost']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.soldInfo.soldGost}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSelected}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="acceptedNetLeftVolumeSummaryOilSubtotalId"
+                                     class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('acceptedNetLeftVolumeSummaryOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['soldGross']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.soldInfo.soldGross}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['soldNet']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.soldInfo.soldNet}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['soldGost']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.soldInfo.soldGost}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4 offset-m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                                <div jsf:id="shippedNetLeftVolumeSummaryOilSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shippedNetLeftVolumeSummaryOilSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
                         </div>
                     </f:facet>
