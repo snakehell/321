@@ -786,6 +786,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .searchBySupplyDirection(searchBySupplyDirection)
                     .startDate(planBatch.getShippingPeriod().atDay(1))
                     .endDate(planBatch.getShippingPeriod().atEndOfMonth())
+                    .preferredMtrCode(getMtrCodeForSalesContractData())
                     .build();
 
             var contracts = contractService.getContractData(searchCriteria);
@@ -2910,6 +2911,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         tankerName.getEnglishName())
                 .filter(s -> !StringUtils.isBlank(s))
                 .collect(Collectors.joining(", "));
+    }
+
+    public String getMtrCodeForSalesContractData() {
+        PlanBatchType planBatchType = planBatch.getPlanBatchType();
+
+        if (planBatchType == AGENT_OIL) {
+            return KsssCodeConstants.MaterialTechnicalResources.AGENT_FEE_OIL_TRANSPORT;
+        } else if (planBatchType == AGENT_OIL_PRODUCTS) {
+            return KsssCodeConstants.MaterialTechnicalResources.AGENT_FEE_OIL_PRODUCTS_TRANSPORT;
+        }
+
+        return null;
     }
 
     /**

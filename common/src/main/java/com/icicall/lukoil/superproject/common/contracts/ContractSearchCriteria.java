@@ -26,6 +26,12 @@ public class ContractSearchCriteria {
     LocalDate endDate;
 
     /**
+     * Фильтрация позиций контракта в соответствии с КССС-кодом услуги.
+     * Если соответствующих нет, то отображаются все позиции.
+     */
+    String preferredMtrCode;
+
+    /**
      * Признак, который игнорирует удаленные позиции контрактов.
      */
     boolean skipDeleted;
