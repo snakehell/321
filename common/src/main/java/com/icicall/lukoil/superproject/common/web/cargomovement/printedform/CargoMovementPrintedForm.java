@@ -36,4 +36,32 @@ public class CargoMovementPrintedForm {
      */
     @Builder.Default
     List<CargoMovementPrintedFormPosition> positions = new ArrayList<>();
+
+    /**
+     * Признак необходимости формирования полного отчета.
+     * @return {@code true}, если выгружаем акты приема/отгрузки, иначе {@code false}.
+     */
+    public boolean isFullVersion() {
+        return reportDataType != ReportDataType.SHIPMENT;
+    }
+
+    /**
+     * Получение количества колонок в выгружаемом отчете для формирования области печати. <br/>
+     * В случае выгрузки полного отчета (на основании актов приема/отгрузки) указываем все колонки в шаблоне,
+     * иначе указываем частичную область (на основании отгрузок с НПЗ)
+     * @return количество колонок.
+     */
+    public int getColumnsCount() {
+        return isFullVersion()
+                ? 38
+                : 14;
+    }
+
+    /**
+     * Получение количества строк в выгружаемом отчете для формирования области печати.
+     * @return количество строк.
+     */
+    public int getRowsCount() {
+        return getPositions().size();
+    }
 }

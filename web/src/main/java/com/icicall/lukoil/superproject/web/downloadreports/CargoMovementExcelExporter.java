@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
 import com.icicall.lukoil.superproject.web.utils.UomLabelNamingHelper;
@@ -37,10 +36,8 @@ import static java.util.Comparator.reverseOrder;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CargoMovementExcelExporter {
-    private static final String TRANSSHIPMENT_ACT_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/transshipmentActTemplate.xlsx";
-    private static final String SHIPMENT_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/shipmentTemplate.xlsx";
+    private static final String CARGO_MOVEMENT_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/cargoMovementTemplate.xlsx";
     private static final String FILE_NAME_BUNDLE = "cargoMovement";
     private static final DateTimeFormatter formatter = DateUtils.getDateFormatter();
 
@@ -69,9 +66,9 @@ public class CargoMovementExcelExporter {
 
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
-        ExcelProcessor excelProcessor = printedForm.getReportDataType() == ReportDataType.SHIPMENT
-                ? new ExcelProcessor(SHIPMENT_TEMPLATE_PATH)
-                : new ExcelProcessor(TRANSSHIPMENT_ACT_TEMPLATE_PATH);
+        ExcelProcessor excelProcessor = new ExcelProcessor(CARGO_MOVEMENT_TEMPLATE_PATH);
+        excelProcessor.addPrintArea(0, printedForm.getRowsCount(), printedForm.getColumnsCount());
+
         byte[] excelContent = excelProcessor.process(data);
         Faces.sendFile(excelContent, generateFileName(printedForm), true);
         // При выгрузке большого отчета куча быстро заполняется и не всегда очищается, из-за чего вся система
