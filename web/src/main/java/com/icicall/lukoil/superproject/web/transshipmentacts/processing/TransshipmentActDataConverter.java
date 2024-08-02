@@ -196,6 +196,7 @@ public class TransshipmentActDataConverter {
                 .loadingShipmentCondition(loadingShipmentCondition.orElse(null))
                 .loadingTransshipmentPoint(loadingTransshipmentPoint.orElse(null))
                 .loadingTransshipmentPointToReceipt(loadingTransshipmentPointToReceipt.orElse(null))
+                .loadingDestinationPointCode(dto.getDestinationPortCode())
                 .loadingDestinationPoint(loadingDestinationPoint.orElse(null))
                 .loadingMaterial(loadingMaterial.orElse(null))
                 .cargoManifestStampDate(cargoManifestStampDate)
