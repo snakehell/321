@@ -1715,9 +1715,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             }
         }
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == AGENT_OIL) {
-
+        if (planBatch.getCargoType() == CargoType.OIL && planBatch.getBusinessOperation().isTransportable()) {
             planBatch.setCompoundType(planBatch.getCargoFlow().getCompoundType());
         }
 
