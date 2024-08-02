@@ -100,11 +100,11 @@ public class TankerShipmentsReportManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<YearMonth> sincePeriodFilter;
-        WorkplaceFilter<YearMonth> tillPeriodFilter;
-        WorkplaceFilter<RouteNodeDto> terminalFilter;
-        WorkplaceFilter<CounterpartyDto> refineryFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<YearMonth> sincePeriodFilter;
+        final WorkplaceFilter<YearMonth> tillPeriodFilter;
+        final WorkplaceFilter<RouteNodeDto> terminalFilter;
+        final WorkplaceFilter<CounterpartyDto> refineryFilter;
 
         final String username;
         YearMonth sincePeriod;
@@ -119,16 +119,12 @@ public class TankerShipmentsReportManager {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            createFilters(routeNodeFilterConverter, counterpartyFilterConverter);
-            setFiltersValues();
-        }
-
-        private void createFilters(RouteNodeFilterConverter routeNodeFilterConverter,
-                                   CounterpartyFilterConverter counterpartyFilterConverter) {
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter =  WorkplaceFilter.ofYearMonth("tillPeriodFilter");
             terminalFilter = new WorkplaceFilter<>("terminalFilter", routeNodeFilterConverter);
             refineryFilter = new WorkplaceFilter<>("refineryFilter", counterpartyFilterConverter);
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

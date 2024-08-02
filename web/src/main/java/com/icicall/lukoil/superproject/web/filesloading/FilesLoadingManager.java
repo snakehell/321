@@ -155,16 +155,16 @@ public class FilesLoadingManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<String> templateFilter;
-        WorkplaceFilter<LocalDate> uploadFromFilter;
-        WorkplaceFilter<LocalDate> uploadToFilter;
-        WorkplaceFilter<LocalDate> processedFromFilter;
-        WorkplaceFilter<LocalDate> processedToFilter;
-        WorkplaceFilter<DataType> dataTypeFilter;
-        WorkplaceFilter<Collection<UploadDocumentEventStatus>> eventStatusesFilter;
-        WorkplaceFilter<String>  dataTemplateFilter;
+        final WorkplaceFilter<String> templateFilter;
+        final WorkplaceFilter<LocalDate> uploadFromFilter;
+        final WorkplaceFilter<LocalDate> uploadToFilter;
+        final WorkplaceFilter<LocalDate> processedFromFilter;
+        final WorkplaceFilter<LocalDate> processedToFilter;
+        final WorkplaceFilter<DataType> dataTypeFilter;
+        final WorkplaceFilter<Collection<UploadDocumentEventStatus>> eventStatusesFilter;
+        final WorkplaceFilter<String>  dataTemplateFilter;
 
 
         String template;
@@ -183,15 +183,6 @@ public class FilesLoadingManager {
 
             this.workplaceSettings = workplaceSettings;
 
-            createFilters(stringFilterConverter, dataTypeFilterConverter, eventStatusesFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(StringFilterConverter stringFilterConverter,
-                                   DataTypeFilterConverter dataTypeFilterConverter,
-                                   UploadDocumentEventStatusesFilterConverter eventStatusesFilterConverter) {
-
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             uploadFromFilter = WorkplaceFilter.ofLocalDate("uploadFromFilter");
             uploadToFilter = WorkplaceFilter.ofLocalDate("uploadToFilter");
@@ -200,6 +191,8 @@ public class FilesLoadingManager {
             dataTypeFilter = new WorkplaceFilter<>("dataTypeFilter", dataTypeFilterConverter);
             eventStatusesFilter = new WorkplaceFilter<>("eventStatusesFilter", eventStatusesFilterConverter);
             dataTemplateFilter = new WorkplaceFilter<>("dataTemplateFilter", stringFilterConverter);
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

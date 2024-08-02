@@ -87,9 +87,9 @@ public class BriefRegisterShipmentDataReportManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<YearMonth> sincePeriodFilter;
-        WorkplaceFilter<YearMonth> tillPeriodFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<YearMonth> sincePeriodFilter;
+        final WorkplaceFilter<YearMonth> tillPeriodFilter;
 
         final String username;
         YearMonth sincePeriod;
@@ -100,13 +100,10 @@ public class BriefRegisterShipmentDataReportManager {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            createFilters();
-            setFiltersValues();
-        }
-
-        private void createFilters() {
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter =  WorkplaceFilter.ofYearMonth("tillPeriodFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

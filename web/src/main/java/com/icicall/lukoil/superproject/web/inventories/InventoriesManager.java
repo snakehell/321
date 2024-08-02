@@ -122,16 +122,16 @@ public class InventoriesManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<LocalDate> sinceDateFilter;
-        WorkplaceFilter<LocalDate> tillDateFilter;
-        WorkplaceFilter<String> numberTemplateFilter;
-        WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
-        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
-        WorkplaceFilter<ContractDto> salesContractFilter;
-        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
-        WorkplaceFilter<Boolean> showDeletedFilter;
+        final WorkplaceFilter<LocalDate> sinceDateFilter;
+        final WorkplaceFilter<LocalDate> tillDateFilter;
+        final WorkplaceFilter<String> numberTemplateFilter;
+        final WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
+        final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        final WorkplaceFilter<ContractDto> salesContractFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        final WorkplaceFilter<Boolean> showDeletedFilter;
 
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -151,21 +151,6 @@ public class InventoriesManager implements Serializable {
 
             this.workplaceSettings = workplaceSettings;
 
-            createFilters(stringFilterConverter,
-                    routeNodeFilterConverter,
-                    mtrNodeFilterConverter,
-                    contractFilterConverter,
-                    transferStatusesFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(StringFilterConverter stringFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter,
-                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                                   ContractFilterConverter contractFilterConverter,
-                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
-
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             numberTemplateFilter = new WorkplaceFilter<>("numberTemplateFilter", stringFilterConverter);
@@ -174,6 +159,8 @@ public class InventoriesManager implements Serializable {
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

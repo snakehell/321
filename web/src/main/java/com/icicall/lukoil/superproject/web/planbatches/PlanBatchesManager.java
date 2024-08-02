@@ -643,35 +643,35 @@ public class PlanBatchesManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<String> templateFilter;
-        WorkplaceFilter<PlanBatchType> planBatchTypeFilter;
-        WorkplaceFilter<CargoTypeClassification> cargoTypeClassificationFilter;
-        WorkplaceFilter<Collection<CargoType>> cargoTypesFilter;
-        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
-        WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        WorkplaceFilter<CounterpartyDto> producerFilter;
-        WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
-        WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
-        WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
-        WorkplaceFilter<YearMonth> shippingPeriodFilter;
-        WorkplaceFilter<YearMonth> shippingMonthSinceFilter;
-        WorkplaceFilter<YearMonth> shippingMonthTillFilter;
-        WorkplaceFilter<ContractDto> purchaseContractFilter;
-        WorkplaceFilter<ContractDto> salesContractFilter;
-        WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
-        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
-        WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
-        WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
-        WorkplaceFilter<RouteNodeDto> departurePointFilter;
-        WorkplaceFilter<Boolean> headLossCalculatedFilter;
-        WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
-        WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
-        WorkplaceFilter<Market> marketFilter;
-        WorkplaceFilter<PaymentOrderStatus> paymentOrderStatusFilter;
-        WorkplaceFilter<Boolean> showDeletedFilter;
-        WorkplaceFilter<String> executiveFilter;
+        final WorkplaceFilter<String> templateFilter;
+        final WorkplaceFilter<PlanBatchType> planBatchTypeFilter;
+        final WorkplaceFilter<CargoTypeClassification> cargoTypeClassificationFilter;
+        final WorkplaceFilter<Collection<CargoType>> cargoTypesFilter;
+        final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        final WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        final WorkplaceFilter<CounterpartyDto> producerFilter;
+        final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
+        final WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
+        final WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
+        final WorkplaceFilter<YearMonth> shippingPeriodFilter;
+        final WorkplaceFilter<YearMonth> shippingMonthSinceFilter;
+        final WorkplaceFilter<YearMonth> shippingMonthTillFilter;
+        final WorkplaceFilter<ContractDto> purchaseContractFilter;
+        final WorkplaceFilter<ContractDto> salesContractFilter;
+        final WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        final WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
+        final WorkplaceFilter<RouteNodeDto> departurePointFilter;
+        final WorkplaceFilter<Boolean> headLossCalculatedFilter;
+        final WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
+        final WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
+        final WorkplaceFilter<Market> marketFilter;
+        final WorkplaceFilter<PaymentOrderStatus> paymentOrderStatusFilter;
+        final WorkplaceFilter<Boolean> showDeletedFilter;
+        final WorkplaceFilter<String> executiveFilter;
 
         final User currentUser;
         String template;
@@ -728,47 +728,6 @@ public class PlanBatchesManager implements Serializable {
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
 
-            createFilters(stringFilterConverter,
-                    shippingPeriodTypeFilterConverter,
-                    planBatchTypeFilterConverter,
-                    cargoTypeClassificationFilterConverter,
-                    cargoTypesFilterConverter,
-                    mtrNodeFilterConverter,
-                    oilTypeFilterConverter,
-                    counterpartyFilterConverter,
-                    salesPlaceConverter,
-                    contractFilterConverter,
-                    shipmentConditionConverter,
-                    transferStatusesFilterConverter,
-                    businessOperationsFilterConverter,
-                    counterpartiesFilterConverter,
-                    routeNodeFilterConverter,
-                    subsoilTractFilterConverter,
-                    marketFilterConverter,
-                    paymentOrderStatusFilterConverter);
-
-            setFiltersValues(availableCargoTypes);
-        }
-
-        private void createFilters(StringFilterConverter stringFilterConverter,
-                                   ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
-                                   PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
-                                   CargoTypeClassificationFilterConverter cargoTypeClassificationFilterConverter,
-                                   CargoTypesFilterConverter cargoTypesFilterConverter,
-                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                                   OilTypeFilterConverter oilTypeFilterConverter,
-                                   CounterpartyFilterConverter counterpartyFilterConverter,
-                                   SalesPlaceConverter salesPlaceConverter,
-                                   ContractFilterConverter contractFilterConverter,
-                                   ShipmentConditionConverter shipmentConditionConverter,
-                                   TransferStatusesFilterConverter transferStatusesFilterConverter,
-                                   BusinessOperationsFilterConverter businessOperationsFilterConverter,
-                                   CounterpartiesFilterConverter counterpartiesFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter,
-                                   SubsoilTractFilterConverter subsoilTractFilterConverter,
-                                   MarketFilterConverter marketFilterConverter,
-                                   PaymentOrderStatusFilterConverter paymentOrderStatusFilterConverter) {
-
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
             cargoTypeClassificationFilter
@@ -803,6 +762,8 @@ public class PlanBatchesManager implements Serializable {
                 paymentOrderStatusFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             executiveFilter = new WorkplaceFilter<>("executiveFilter", stringFilterConverter);
+
+            setFiltersValues(availableCargoTypes);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {

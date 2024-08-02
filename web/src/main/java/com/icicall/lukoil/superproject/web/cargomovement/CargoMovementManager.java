@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
@@ -464,42 +463,41 @@ public class CargoMovementManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<ReportDataType> reportDataTypeFilter;
-        WorkplaceFilter<Operation> operationFilter;
-        WorkplaceFilter<CargoType> cargoTypeFilter;
-        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
-        WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        WorkplaceFilter<CounterpartyDto> manufacturerFilter;
-        WorkplaceFilter<SalesMarket> marketFilter;
-        WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
-        WorkplaceFilter<TankerDto> tankerFilter;
-        WorkplaceFilter<String> routeTelegramFilter;
-        WorkplaceFilter<String> vehicleNumberFilter;
-        WorkplaceFilter<LocalDate> sinceDateFilter;
-        WorkplaceFilter<LocalDate> tillDateFilter;
-        WorkplaceFilter<String> documentNumberFilter;
-        WorkplaceFilter<String> contractNumberFilter;
-        WorkplaceFilter<String> customsCargoDeclarationFilter;
-        WorkplaceFilter<RouteNodeDto> operationPointFilter;
-        WorkplaceFilter<RouteNodeDto> departurePointFilter;
-        WorkplaceFilter<RouteNodeDto> destinationPointFilter;
-        WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
-        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
-        WorkplaceFilter<Collection<TransferStatus>> additionalDocumentsTransferStatusesFilter;
-        WorkplaceFilter<String> shipmentVehicleNumberFilter;
-        WorkplaceFilter<String> shipmentDocumentNumberFilter;
-        WorkplaceFilter<Boolean> showDeletedFilter;
-        WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
-        WorkplaceFilter<String> planBatchFilter;
-        WorkplaceFilter<String> idFilter;
-        WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
-        WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
-        WorkplaceFilter<Boolean> withDeviationsFilter;
-        WorkplaceFilter<String> salesOrderNumberFilter;
-        WorkplaceFilter<LocalDate> shipmentDateSinceFilter;
-        WorkplaceFilter<LocalDate> shipmentDateTillFilter;
+        final WorkplaceFilter<ReportDataType> reportDataTypeFilter;
+        final WorkplaceFilter<CargoType> cargoTypeFilter;
+        final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        final WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        final WorkplaceFilter<CounterpartyDto> manufacturerFilter;
+        final WorkplaceFilter<SalesMarket> marketFilter;
+        final WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
+        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<String> routeTelegramFilter;
+        final WorkplaceFilter<String> vehicleNumberFilter;
+        final WorkplaceFilter<LocalDate> sinceDateFilter;
+        final WorkplaceFilter<LocalDate> tillDateFilter;
+        final WorkplaceFilter<String> documentNumberFilter;
+        final WorkplaceFilter<String> contractNumberFilter;
+        final WorkplaceFilter<String> customsCargoDeclarationFilter;
+        final WorkplaceFilter<RouteNodeDto> operationPointFilter;
+        final WorkplaceFilter<RouteNodeDto> departurePointFilter;
+        final WorkplaceFilter<RouteNodeDto> destinationPointFilter;
+        final WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> additionalDocumentsTransferStatusesFilter;
+        final WorkplaceFilter<String> shipmentVehicleNumberFilter;
+        final WorkplaceFilter<String> shipmentDocumentNumberFilter;
+        final WorkplaceFilter<Boolean> showDeletedFilter;
+        final WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
+        final WorkplaceFilter<String> planBatchFilter;
+        final WorkplaceFilter<String> idFilter;
+        final WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
+        final WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
+        final WorkplaceFilter<Boolean> withDeviationsFilter;
+        final WorkplaceFilter<String> salesOrderNumberFilter;
+        final WorkplaceFilter<LocalDate> shipmentDateSinceFilter;
+        final WorkplaceFilter<LocalDate> shipmentDateTillFilter;
 
         final User currentUser;
 
@@ -559,41 +557,6 @@ public class CargoMovementManager implements Serializable {
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
 
-            createFilters(reportDataTypeFilterConverter,
-                    cargoTypeFilterConverter,
-                    mtrNodeFilterConverter,
-                    oilTypeFilterConverter,
-                    manufacturerFilterConverter,
-                    shipmentConditionFilterConverter,
-                    tankerFilterConverter,
-                    stringFilterConverter,
-                    salesMarketFilterConverter,
-                    routeNodeFilterConverter,
-                    transshipmentActTypesFilterConverter,
-                    transferStatusesFilterConverter,
-                    approvalStatusFilterConverter,
-                    shipmentStatusesFilterConverter,
-                    transshipmentStatusesFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(ReportDataTypeFilterConverter reportDataTypeFilterConverter,
-                                   CargoTypeFilterConverter cargoTypeFilterConverter,
-                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                                   OilTypeFilterConverter oilTypeFilterConverter,
-                                   CounterpartyFilterConverter manufacturerFilterConverter,
-                                   ShipmentConditionFilterConverter shipmentConditionFilterConverter,
-                                   TankerFilterConverter tankerFilterConverter,
-                                   StringFilterConverter stringFilterConverter,
-                                   SalesMarketFilterConverter salesMarketFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter,
-                                   TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
-                                   TransferStatusesFilterConverter transferStatusesFilterConverter,
-                                   ApprovalStatusFilterConverter approvalStatusFilterConverter,
-                                   ShipmentStatusesFilterConverter shipmentStatusesFilterConverter,
-                                   TransshipmentStatusesFilterConverter transshipmentStatusesFilterConverter) {
-
             reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
@@ -633,6 +596,8 @@ public class CargoMovementManager implements Serializable {
             salesOrderNumberFilter = new WorkplaceFilter<>("salesOrderNumberFilter", stringFilterConverter);
             shipmentDateSinceFilter = WorkplaceFilter.ofLocalDate("shipmentDateSinceFilter");
             shipmentDateTillFilter = WorkplaceFilter.ofLocalDate("shipmentDateTillFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

@@ -68,13 +68,13 @@ public class InspectorPermissionsManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<LocalDate> validityPeriodSinceFilter;
-        WorkplaceFilter<LocalDate> validityPeriodTillFilter;
-        WorkplaceFilter<CounterpartyDto> inspectorFilter;
-        WorkplaceFilter<CounterpartyDto> producerFilter;
-        WorkplaceFilter<RouteNodeDto> portFilter;
-        WorkplaceFilter<ContractDto> contractFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<LocalDate> validityPeriodSinceFilter;
+        final WorkplaceFilter<LocalDate> validityPeriodTillFilter;
+        final WorkplaceFilter<CounterpartyDto> inspectorFilter;
+        final WorkplaceFilter<CounterpartyDto> producerFilter;
+        final WorkplaceFilter<RouteNodeDto> portFilter;
+        final WorkplaceFilter<ContractDto> contractFilter;
 
         LocalDate validityPeriodSince;
         LocalDate validityPeriodTill;
@@ -90,21 +90,14 @@ public class InspectorPermissionsManager {
 
             this.workplaceSettings = workplaceSettings;
 
-            createFilters(counterpartyFilterConverter, routeNodeFilterConverter, contractFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(CounterpartyFilterConverter counterpartyFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter,
-                                   ContractFilterConverter contractFilterConverter) {
-
             validityPeriodSinceFilter = WorkplaceFilter.ofLocalDate("validityPeriodSinceFilter");
             validityPeriodTillFilter = WorkplaceFilter.ofLocalDate("validityPeriodTillFilter");
             inspectorFilter = new WorkplaceFilter<>("inspectorFilter", counterpartyFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
             contractFilter = new WorkplaceFilter<>("contractFilter", contractFilterConverter);
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

@@ -63,8 +63,8 @@ public class ProductMovementsReportManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<YearMonth> monthFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<YearMonth> monthFilter;
 
         final String username;
         YearMonth month;
@@ -74,12 +74,9 @@ public class ProductMovementsReportManager {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            createFilters();
-            setFiltersValues();
-        }
-
-        private void createFilters() {
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

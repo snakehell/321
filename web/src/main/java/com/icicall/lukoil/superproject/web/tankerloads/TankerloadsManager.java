@@ -242,16 +242,16 @@ public class TankerloadsManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<YearMonth> monthFilter;
-        WorkplaceFilter<CargoType> cargoTypeFilter;
-        WorkplaceFilter<RouteNodeDto> portFilter;
-        WorkplaceFilter<LoadingStatus> loadingStatusFilter;
-        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
-        WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        WorkplaceFilter<CounterpartyDto> customerFilter;
-        WorkplaceFilter<Boolean> showDeletedFilter;
+        final WorkplaceFilter<YearMonth> monthFilter;
+        final WorkplaceFilter<CargoType> cargoTypeFilter;
+        final WorkplaceFilter<RouteNodeDto> portFilter;
+        final WorkplaceFilter<LoadingStatus> loadingStatusFilter;
+        final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        final WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        final WorkplaceFilter<CounterpartyDto> customerFilter;
+        final WorkplaceFilter<Boolean> showDeletedFilter;
 
         String userName;
         YearMonth month;
@@ -275,23 +275,6 @@ public class TankerloadsManager implements Serializable {
             this.workplaceSettings = workplaceSettings;
             this.userName = currentUser.getUsername();
 
-            createFilters(cargoTypeFilterConverter,
-                    routeNodeFilterConverter,
-                    mtrNodeFilterConverter,
-                    oilTypeFilterConverter,
-                    counterpartyFilterConverter,
-                    loadingStatusFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(CargoTypeFilterConverter cargoTypeFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter,
-                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                                   OilTypeFilterConverter oilTypeFilterConverter,
-                                   CounterpartyFilterConverter counterpartyFilterConverter,
-                                   LoadingStatusFilterConverter loadingStatusFilterConverter) {
-
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
@@ -300,6 +283,8 @@ public class TankerloadsManager implements Serializable {
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             customerFilter = new WorkplaceFilter<>("customerFilter", counterpartyFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {
