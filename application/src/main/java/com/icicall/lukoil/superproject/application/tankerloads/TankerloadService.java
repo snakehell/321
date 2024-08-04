@@ -25,8 +25,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDt
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadIntegrationRequestStatus;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -232,8 +230,10 @@ public class TankerloadService {
                 .map(tankerloadPositionMapper::mapToDto);
     }
 
-    public Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct) {
-        return tankerloadPositions.findTankerloadPosition(transshipmentAct);
+    //TODO: refactor
+    public Optional<TankerloadPositionDto> findTankerloadPosition(@NonNull TransshipmentActDto transshipmentAct) {
+        return tankerloadPositions.findTankerloadPosition(transshipmentAct)
+                .map(tankerloadPositionMapper::mapToDto);
     }
 
     public List<TankerloadDto> getAvailableTankerloads(

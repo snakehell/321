@@ -33,8 +33,15 @@ public class RouteNodeService {
         return routeNodes.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
-    public Optional<RouteNode> find(@NonNull RouteNodeSearchCriteria searchCriteria) {
-        return routeNodes.find(searchCriteria);
+    //TODO: refactor
+    public Optional<RouteNodeDto> findDtoByCode(String code) {
+        return routeNodes.findByCode(code)
+                .map(mapper::mapToDto);
+    }
+
+    public Optional<RouteNodeDto> find(@NonNull RouteNodeSearchCriteria searchCriteria) {
+        return routeNodes.find(searchCriteria)
+                .map(mapper::mapToDto);
     }
 
     @Transactional

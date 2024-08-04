@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.NonNull;
 
 import java.util.List;
@@ -20,7 +20,7 @@ public interface TankerloadPositions {
     Optional<TankerloadPosition> getSuitableTankerloadPosition(
             @NonNull TankerloadPositionsSearchCriteria searchCriteria);
 
-    Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct);
+    Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentActDto transshipmentAct);
 
     Set<TankerloadPosition> getPositionsByTransshipmentAct(@NonNull UUID actId);
 }

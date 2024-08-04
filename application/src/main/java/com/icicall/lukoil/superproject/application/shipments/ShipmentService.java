@@ -41,6 +41,14 @@ public class ShipmentService {
         return shipments.find(searchCriteria);
     }
 
+    //TODO: refactor
+    public List<ShipmentDto> findDtos(@NonNull ShipmentSearchCriteria searchCriteria) {
+        return shipments.find(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
+    }
+
     public Collection<Shipment> getAllByTicketCode(String ticketCode) {
         return shipments.getAllByTicketCode(ticketCode);
     }

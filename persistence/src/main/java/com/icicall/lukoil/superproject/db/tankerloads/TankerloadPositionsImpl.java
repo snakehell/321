@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -174,7 +174,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         return condition;
     }
 
-    private Condition buildCondition(@NonNull TransshipmentAct transshipmentAct) {
+    private Condition buildCondition(@NonNull TransshipmentActDto transshipmentAct) {
         Condition condition = TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name());
 
         if (transshipmentAct.getCargoType() != null) {
@@ -213,7 +213,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
     }
 
     @Override
-    public Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct) {
+    public Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentActDto transshipmentAct) {
         val query = jooq.create()
                 .select()
                 .from(TANKERLOAD_POSITIONS)

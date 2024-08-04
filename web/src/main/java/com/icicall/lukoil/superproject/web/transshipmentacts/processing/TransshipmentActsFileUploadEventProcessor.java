@@ -5,6 +5,8 @@ import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.Mail
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -26,6 +28,7 @@ public class TransshipmentActsFileUploadEventProcessor {
 
     private final MailingNotificationProcessor defaultMailingNotificationProcessor;
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void processTransshipmentActsFileUploadEvent(TransshipmentActsFileUploadEvent event) {
         defaultMailingNotificationProcessor.process(buildMailingNotificationEvent(event));
     }

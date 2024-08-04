@@ -2,12 +2,10 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
-import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
@@ -27,7 +25,6 @@ import java.time.LocalDate;
 @Setter
 public class FifoActUploadedFilters {
     final RouteNodeService routeNodeService;
-    final RouteNodeMapper routeNodeMapper;
     final WorkplaceSettingsHolder workplaceSettings;
 
     final WorkplaceFilter<LocalDate> sinceDateFilter;
@@ -44,13 +41,11 @@ public class FifoActUploadedFilters {
 
     public FifoActUploadedFilters(WorkplaceSettingsHolder workplaceSettings,
                                   RouteNodeService routeNodeService,
-                                  RouteNodeMapper routeNodeMapper,
                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                                   RouteNodeFilterConverter routeNodeFilterConverter,
                                   CounterpartyFilterConverter producerFilterConverter) {
         this.workplaceSettings = workplaceSettings;
         this.routeNodeService = routeNodeService;
-        this.routeNodeMapper = routeNodeMapper;
 
         sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
         tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
@@ -59,7 +54,7 @@ public class FifoActUploadedFilters {
         mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
     }
 
-    public void setFiltersValues(RouteNode defaultOperationPoint) {
+    public void setFiltersValues(RouteNodeDto defaultOperationPoint) {
         sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
                 .orElse(null);
         tillDate = workplaceSettings.getFilterValue(tillDateFilter)
@@ -67,7 +62,7 @@ public class FifoActUploadedFilters {
         producer = workplaceSettings.getFilterValue(producerFilter)
                 .orElse(null);
         operationPoint = workplaceSettings.getFilterValue(operationPointFilter)
-                .orElseGet(() -> routeNodeMapper.mapToDto(defaultOperationPoint));
+                .orElse(defaultOperationPoint);
         mtr = workplaceSettings.getFilterValue(mtrNodeFilter)
                 .orElse(null);
     }

@@ -2,14 +2,14 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
-import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -47,13 +47,13 @@ public class UploadAct {
     List<TransshipmentActSaved> saved = new ArrayList<>();
     @Getter(value = AccessLevel.PACKAGE)
     @Setter(value = AccessLevel.PACKAGE)
-    Status<TransshipmentAct> importStatus;
+    Status<TransshipmentActDto> importStatus;
 
     final String vehicleNumber;
     boolean enabledFifo;
     final Map<UUID, UUID> transshipmentActDataMapping;
     //TODO: refactor
-    final Collection<TransshipmentAct> foundTransshipmentActs;
+    final Collection<TransshipmentActDto> foundTransshipmentActs;
 
     final Collection<UploadAct> previousActsData;
 
@@ -82,13 +82,11 @@ public class UploadAct {
         transshipmentActDataMapping = new HashMap<>();
     }
 
-    TransshipmentAct create() {
-        TransshipmentAct act = new TransshipmentAct();
-
-        act.setOperation(operation);
-        act.setCargoType(CargoType.OIL_PRODUCT);
-
-        return act;
+    TransshipmentActDto create() {
+        return TransshipmentActDto.builder()
+                .operation(operation)
+                .cargoType(CargoType.OIL_PRODUCT)
+                .build();
     }
 
     boolean isPreviousActsDataExists(UUID id) {
@@ -97,7 +95,7 @@ public class UploadAct {
                     .anyMatch(prev -> prev.containDto(id));
     }
 
-    Optional<TransshipmentAct> findPreviousAct(UUID id) {
+    Optional<TransshipmentActDto> findPreviousAct(UUID id) {
         if (CollectionUtils.isEmpty(previousActsData)) {
             return Optional.empty();
         }
@@ -111,12 +109,12 @@ public class UploadAct {
         transshipmentActDataMapping.put(id, null);
     }
 
-    void addUpdatedAct(UUID id, TransshipmentAct transshipmentAct) {
+    void addUpdatedAct(UUID id, TransshipmentActDto transshipmentAct) {
         transshipmentActDataMapping.put(id, transshipmentAct.getId());
         savingTransshipmentActs.addAct(transshipmentAct);
     }
 
-    void addFoundAct(UUID id, TransshipmentAct transshipmentAct) {
+    void addFoundAct(UUID id, TransshipmentActDto transshipmentAct) {
         transshipmentActDataMapping.put(id, transshipmentAct.getId());
         foundTransshipmentActs.add(transshipmentAct);
     }
@@ -144,7 +142,7 @@ public class UploadAct {
                 .orElse(null);
     }
 
-    private TransshipmentAct getTransshipmentAct(UUID id) {
+    private TransshipmentActDto getTransshipmentAct(UUID id) {
         UUID actId = transshipmentActDataMapping.get(id);
         if (actId != null) {
             return savingTransshipmentActs.findAct(actId)
@@ -163,7 +161,7 @@ public class UploadAct {
         return transshipmentActDataMapping.containsKey(id);
     }
 
-    Collection<UUID> getDtoIdsForAct(TransshipmentAct act) {
+    Collection<UUID> getDtoIdsForAct(TransshipmentActDto act) {
         return transshipmentActDataMapping.entrySet()
                 .stream()
                 .filter(e -> Objects.equals(e.getValue(), act.getId()))
@@ -176,22 +174,22 @@ public class UploadAct {
                 .forEach(e -> e.setValue(null));
     }
 
-    BigDecimal getFreeVolume(Shipment shipment) {
+    BigDecimal getFreeVolume(ShipmentDto shipment) {
         return savingTransshipmentActs.getFreeShipmentAmount(shipment, operation);
     }
 
-    void setupAvailableShipmentAmount(@NonNull Shipment shipment, BigDecimal amount) {
+    void setupAvailableShipmentAmount(@NonNull ShipmentDto shipment, BigDecimal amount) {
         savingTransshipmentActs.setupAvailableShipmentAmount(shipment, amount);
     }
 
-    void writeOffShipmentAmount(Shipment shipment,
-                                TransshipmentAct act,
-                                TransshipmentActPosition position,
+    void writeOffShipmentAmount(ShipmentDto shipment,
+                                TransshipmentActDto act,
+                                TransshipmentActPositionDto position,
                                 BigDecimal amount) {
         savingTransshipmentActs.writeOffShipmentAmount(shipment, act, position, amount);
     }
 
-    boolean isProcessedShipment(@NonNull Shipment shipment, @NonNull UUID excludeActId) {
+    boolean isProcessedShipment(@NonNull ShipmentDto shipment, @NonNull UUID excludeActId) {
         return savingTransshipmentActs.isProcessed(shipment, operation, excludeActId);
     }
 
@@ -202,17 +200,17 @@ public class UploadAct {
         Action action;
         @EqualsAndHashCode.Include
         UUID id;
-        TransshipmentAct transshipmentAct;
+        TransshipmentActDto transshipmentAct;
         List<TransshipmentActPositionSaved> positions = new ArrayList<>();
         @Setter
-        Status.Builder<TransshipmentAct> importStatusBuilder = Status.builder();
+        Status.Builder<TransshipmentActDto> importStatusBuilder = Status.builder();
 
-        TransshipmentActSaved(TransshipmentAct act) {
+        TransshipmentActSaved(TransshipmentActDto act) {
             id = act.getId();
             transshipmentAct = act;
         }
 
-        Status<TransshipmentAct> getImportStatus() {
+        Status<TransshipmentActDto> getImportStatus() {
             return importStatusBuilder.build();
         }
 
@@ -245,27 +243,27 @@ public class UploadAct {
     public static class TransshipmentActPositionSaved {
         @EqualsAndHashCode.Include
         UUID id;
-        Shipment shipment;
+        ShipmentDto shipment;
         String containerNumber;
-        PlanBatch planBatch;
-        TankerloadPosition tankerloadPosition;
-        InventoryPosition inventoryPositionSurplus;
+        PlanBatchDto planBatch;
+        TankerloadPositionDto tankerloadPosition;
+        InventoryPositionDto inventoryPositionSurplus;
         BigDecimal value;
         String customsCargoDeclaration;
         String previousActNumber;
         LocalDate previousActDate;
-        TransshipmentActPosition transshipmentActPosition;
+        TransshipmentActPositionDto transshipmentActPosition;
 
-        TransshipmentActPositionSaved(TransshipmentActPosition position,
+        TransshipmentActPositionSaved(TransshipmentActPositionDto position,
                                       String customsCargoDeclaration,
-                                      TransshipmentAct previousTransshipmentAct) {
+                                      TransshipmentActDto previousTransshipmentAct) {
             this(position, customsCargoDeclaration, null, previousTransshipmentAct, position.getAmount().getValue());
         }
 
-        TransshipmentActPositionSaved(TransshipmentActPosition position,
+        TransshipmentActPositionSaved(TransshipmentActPositionDto position,
                                       String customsCargoDeclaration,
                                       String containerNumber,
-                                      TransshipmentAct previousTransshipmentAct,
+                                      TransshipmentActDto previousTransshipmentAct,
                                       BigDecimal value) {
             id = position.getId();
             shipment = position.getShipment();

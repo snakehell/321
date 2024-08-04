@@ -5,7 +5,6 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
@@ -22,11 +21,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParseProcessor;
+import com.icicall.lukoil.superproject.web.cargomovement.TransshipmentActPositionCopyStrategy;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -82,12 +81,11 @@ public class TransshipmentActDataProcessingManager {
     final UploadDocumentEventService uploadDocumentEventService;
     final User currentUser;
     final List<UploadConfigurationDto<TransshipmentActUploadDto>> uploadConfigurations;
-    final TransshipmentActPositionMapper transshipmentActPositionMapper;
     final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
     final TransshipmentActsFileUploadEventProcessor fileUploadEventProcessor;
     final InventoryService inventoryService;
     final ResourceBundle transshipmentActsBundle;
-    final ProcessingPositionCopyStrategy processingPositionCopyStrategy;
+    final TransshipmentActPositionCopyStrategy transshipmentActPositionCopyStrategy;
 
     UploadDocumentEventDto event;
     byte[] content;
@@ -130,12 +128,12 @@ public class TransshipmentActDataProcessingManager {
                                                  InventoryService inventoryService,
                                                  User currentUser,
                                                  UserService userService,
-                                                 TransshipmentActPositionMapper transshipmentActPositionMapper,
                                                  TransshipmentActPositionSavedMapper
                                                              transshipmentActPositionSavedMapper,
                                                  TransshipmentActsFileUploadEventProcessor fileUploadEventProcessor,
                                                  ResourceBundle transshipmentActsBundle,
-                                                 ProcessingPositionCopyStrategy processingPositionCopyStrategy) {
+                                                 TransshipmentActPositionCopyStrategy
+                                                             transshipmentActPositionCopyStrategy) {
         this.parser = parser;
         this.transshipmentActDataConverter = transshipmentActDataConverter;
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
@@ -146,12 +144,11 @@ public class TransshipmentActDataProcessingManager {
         this.uploadDocumentEventService = uploadDocumentEventService;
         this.currentUser = userService.build(currentUser.getId(), true);
         this.uploadConfigurations = uploadConfigurationService.find(TRANSSHIPMENT_ACT_UPLOADS);
-        this.transshipmentActPositionMapper = transshipmentActPositionMapper;
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
         this.fileUploadEventProcessor = fileUploadEventProcessor;
         this.inventoryService = inventoryService;
         this.transshipmentActsBundle = transshipmentActsBundle;
-        this.processingPositionCopyStrategy = processingPositionCopyStrategy;
+        this.transshipmentActPositionCopyStrategy = transshipmentActPositionCopyStrategy;
     }
 
     public String getFileName() {
@@ -178,7 +175,7 @@ public class TransshipmentActDataProcessingManager {
             this.receipts = Collections.emptyList();
             this.dispatches = Collections.emptyList();
 
-            //fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent(parsingMessages));
+            fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent(parsingMessages));
             return;
         }
 
@@ -190,7 +187,7 @@ public class TransshipmentActDataProcessingManager {
                 //В случае подбора по фифо ищем узел операции для фильтра,
                 // на данный момент это узел из транспортного хаба, которому принадлежит
                 // заданный по базе данных узел операции для конфигурации по фифо
-                RouteNode defaultOperationPoint = transshipmentActData.stream()
+                RouteNodeDto defaultOperationPoint = transshipmentActData.stream()
                         .map(TransshipmentActData::getLoadingTransshipmentPointToReceipt)
                         .filter(Objects::nonNull)
                         .findFirst()
@@ -217,25 +214,17 @@ public class TransshipmentActDataProcessingManager {
     }
 
     public void save() {
-        receiptActs.getActs()
-                .forEach(a -> receiptActs.addAct(transshipmentActService.save(a)));
-
-        dispatchActs.getActs()
-                .forEach(act -> {
-                    act.getPositions()
-                            .stream()
-                            .filter(p -> p.getPreviousTransshipmentAct() != null)
-                            .forEach(p -> receiptActs.findAct(p.getPreviousTransshipmentAct().getId())
-                                    .ifPresent(p::setPreviousTransshipmentAct));
-                    dispatchActs.addAct(transshipmentActService.save(act));
-                });
+        transshipmentActService.saveActsChain(receiptActs.getActs(), dispatchActs.getActs());
 
         event.setProcessedTimestamp(LocalDateTime.now());
         addProcessingTimestamp(dtos, event.getProcessedTimestamp());
 
         uploadDocumentEventService.save(event, dtos);
         uploadDocumentEventService.saveUploadedFile(event, content);
+
         savingAvailable = false;
+        receiptActs.cleanActs();
+        dispatchActs.cleanActs();
     }
 
     public void reset() {
@@ -286,9 +275,8 @@ public class TransshipmentActDataProcessingManager {
         filters.save();
     }
 
-    private void processing(Collection<TransshipmentActData> transshipmentActsData,
-                            boolean enabledFifo) {
-        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
+    private void processing(Collection<TransshipmentActData> transshipmentActsData, boolean enabledFifo) {
+        Collection<Status<TransshipmentActDto>> statuses = new ArrayList<>();
 
         final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
 
@@ -311,9 +299,7 @@ public class TransshipmentActDataProcessingManager {
             // Копирование с проставлением нового id используется для предотвращения проблем с идентификацией сущности.
             preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
                     .stream()
-                    .map(transshipmentActPositionMapper::mapToEntity)
-                    .map(processingPositionCopyStrategy::copy)
-                    .peek(p -> p.setId(UUID.randomUUID()))
+                    .map(transshipmentActPositionCopyStrategy::copyAsNew)
                     .map(PreprocessedPositionWrapper::new)
                     .collect(toList()));
 
@@ -324,7 +310,6 @@ public class TransshipmentActDataProcessingManager {
                     .stream()
                     .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
                             transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
-                    .map(transshipmentActPositionMapper::mapToEntity)
                     .peek(p -> p.getPreviousTransshipmentAct().setId(null))
                     .map(p -> new PreprocessedPositionWrapper(p, true))
                     .collect(toList()));
@@ -385,7 +370,7 @@ public class TransshipmentActDataProcessingManager {
 
         statuses.forEach(status -> {
             UUID id = status.getResult()
-                    .map(TransshipmentAct::getId)
+                    .map(TransshipmentActDto::getId)
                     .orElse(null);
             status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
             if (status.hasErrors()) {
@@ -410,7 +395,7 @@ public class TransshipmentActDataProcessingManager {
             savingAvailable = true;
         }
 
-        //fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+        fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
     }
 
     private TransshipmentActsFileUploadEvent buildActUploadEvent() {

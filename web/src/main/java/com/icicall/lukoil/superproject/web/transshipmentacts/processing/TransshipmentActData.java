@@ -2,18 +2,19 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
-import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
-import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.Value;
+import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import org.springframework.util.StringUtils;
 
@@ -25,39 +26,40 @@ import java.util.Optional;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActData {
     @Getter
     TransshipmentActUploadDto dto;
     @Getter
     boolean enabledFifo;
     @Getter
-    Shipment shipment;
+    ShipmentDto shipment;
     @Getter
-    List<Shipment> shipments;
+    List<ShipmentDto> shipments;
     @Getter
-    ShipmentCondition shipmentCondition;
+    ShipmentConditionDto shipmentCondition;
     @Getter
-    Uom tonUom;
+    UomDto tonUom;
     @Getter
-    Uom uom;
+    UomDto uom;
     @Getter
     LocalDate drainActDate;
     String drainActNumber;
     BigDecimal drainActAmount;
     @Getter
-    ShipmentCondition drainShipmentCondition;
+    ShipmentConditionDto drainShipmentCondition;
 
     LocalDate loadingActDate;
     String loadingActNumber;
     BigDecimal loadingActAmount;
-    ShipmentCondition loadingShipmentCondition;
-    RouteNode loadingTransshipmentPoint;
+    ShipmentConditionDto loadingShipmentCondition;
+    RouteNodeDto loadingTransshipmentPoint;
     @Getter
-    RouteNode loadingTransshipmentPointToReceipt;
+    RouteNodeDto loadingTransshipmentPointToReceipt;
     @Getter
     String loadingDestinationPointCode;
-    RouteNode loadingDestinationPoint;
-    MaterialTechnicalResource loadingMaterial;
+    RouteNodeDto loadingDestinationPoint;
+    MaterialTechnicalResourceNodeDto loadingMaterial;
     @Getter
     LocalDate cargoManifestStampDate;
     @Getter
@@ -93,9 +95,9 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public EntityField<RouteNode> getActTransshipmentPoint(Operation operation) {
+    public EntityField<RouteNodeDto> getActTransshipmentPoint(Operation operation) {
         if (operation == Operation.RECEIPT) {
-            return new EntityField<>("transshipmentPoint", extractField(shipment, Shipment::getDestinationStation));
+            return new EntityField<>("transshipmentPoint", extractField(shipment, ShipmentDto::getDestinationStation));
         }
         if (operation == Operation.DISPATCH) {
             return new EntityField<>("transshipmentPoint", loadingTransshipmentPoint);
@@ -103,9 +105,9 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public RouteNode getActDestinationPoint(Operation operation) {
+    public RouteNodeDto getActDestinationPoint(Operation operation) {
         if (operation == Operation.RECEIPT) {
-            return extractField(shipment, Shipment::getDestinationStation);
+            return extractField(shipment, ShipmentDto::getDestinationStation);
         }
         if (operation == Operation.DISPATCH) {
             return loadingDestinationPoint;
@@ -113,21 +115,21 @@ public class TransshipmentActData {
         return null;
     }
 
-    public EntityField<MaterialTechnicalResource> getActMaterial(Operation operation) {
+    public EntityField<MaterialTechnicalResourceNodeDto> getActMaterial(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.materialCode,
-                    extractField(shipment, Shipment::getMaterialTechnicalResource));
+                    extractField(shipment, ShipmentDto::getMaterialTechnicalResource));
         }
         if (operation == Operation.DISPATCH) {
-            MaterialTechnicalResource material = loadingMaterial == null
-                    ? extractField(shipment, Shipment::getMaterialTechnicalResource)
+            MaterialTechnicalResourceNodeDto material = loadingMaterial == null
+                    ? extractField(shipment, ShipmentDto::getMaterialTechnicalResource)
                     : loadingMaterial;
             return new EntityField<>(Fields.materialCode, material);
         }
         return EntityField.empty();
     }
 
-    public EntityField<ShipmentCondition> getActShipmentCondition(Operation operation) {
+    public EntityField<ShipmentConditionDto> getActShipmentCondition(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.drainShipmentConditionCode, drainShipmentCondition);
         }
