@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,7 @@ import static org.springframework.util.StringUtils.getFilename;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 import static org.springframework.util.StringUtils.stripFilenameExtension;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -89,9 +91,10 @@ public class UploadDocumentParseProcessor {
                         r.setFileName(uploadDocumentEventDto.getFileName());
                         r.setUploadDocumentHeaderId(uploadDocumentEventDto.getUploadDocumentHeaderId());
                     });
+            log.info("fileFormatFound");
             return parsingResultBuilder.withObject(parsingResult.getResult()).build();
         } else {
-            return parsingResultBuilder.addError(filesImporterMessagesBundle.getString("missingFileTypeParser"))
+            return parsingResultBuilder.addError(filesImporterMessagesBundle.getString("fileFormatUnknown"))
                     .withStatus(UploadDocumentEventStatus.PARSING_ERROR)
                     .build();
         }

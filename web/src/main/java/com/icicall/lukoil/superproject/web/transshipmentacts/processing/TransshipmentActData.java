@@ -12,7 +12,9 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.Value;
+import lombok.experimental.NonFinal;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -52,6 +54,8 @@ public class TransshipmentActData {
     RouteNode loadingTransshipmentPoint;
     @Getter
     RouteNode loadingTransshipmentPointToReceipt;
+    @Getter
+    String loadingDestinationPointCode;
     RouteNode loadingDestinationPoint;
     MaterialTechnicalResource loadingMaterial;
     @Getter
@@ -64,6 +68,10 @@ public class TransshipmentActData {
     LocalDate loadingOrderDate;
     @Getter
     String loadingOrderNumber;
+    @Getter
+    @Setter
+    @NonFinal
+    boolean duplicate;
 
     public EntityField<LocalDate> getActDate(Operation operation) {
         if (operation == Operation.RECEIPT) {

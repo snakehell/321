@@ -50,6 +50,7 @@ public class TransshipmentActsFileUploadEventProcessor {
                 parameters.put("updatedReceipts", filterActs(event, RECEIPT, this::isUpdated));
                 parameters.put("errorDispatches", filterActs(event, DISPATCH, this::isError));
                 parameters.put("errorReceipts", filterActs(event, RECEIPT, this::isError));
+                parameters.put("errors", event.getErrors());
 
                 return parameters;
             }

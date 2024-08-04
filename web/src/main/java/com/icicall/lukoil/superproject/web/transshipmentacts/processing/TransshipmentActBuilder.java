@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
@@ -28,8 +29,12 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_PORT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_VEHICLE_NUMBER;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -50,6 +55,18 @@ public class TransshipmentActBuilder {
         TransshipmentAct entity = uploadAct.create();
         final TransshipmentActSaved actSaved = new TransshipmentActSaved(entity);
         Builder<TransshipmentAct> status = actSaved.getImportStatusBuilder();
+
+        if (!transshipmentActData.isEnabledFifo() && transshipmentActData.getShipments().isEmpty()) {
+            String messageDetails = String.format("№%s, %s %s от %s",
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getVehicleNumber),
+                    filesImporterMessagesBundle.getString("waybillNumber"),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getWaybillNumber),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getShipmentDate));
+
+            status.addValidationError(Fields.waybillNumber,
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_VEHICLE_NUMBER), messageDetails));
+            uploadAct.failed(transshipmentActData.getDto().getId());
+        }
 
         EntityField<String> actNumber = transshipmentActData.getActNumber(entity.getOperation());
         if (actNumber.isEmpty()) {
@@ -100,7 +117,18 @@ public class TransshipmentActBuilder {
             entity.setTransshipmentPoint(transshipmentPoint.getValue());
         }
 
-        entity.setDestinationPoint(transshipmentActData.getActDestinationPoint(entity.getOperation()));
+        RouteNode destinationPoint = transshipmentActData.getActDestinationPoint(entity.getOperation());
+        if (destinationPoint == null
+                && transshipmentActData.getLoadingDestinationPointCode() != null
+                && entity.getOperation() == Operation.DISPATCH
+                && SEA.equals(entity.getShipmentCondition().getCode())) {
+
+            status.addValidationError("destinationPoint",
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_PORT),
+                            transshipmentActData.getLoadingDestinationPointCode()));
+        }
+
+        entity.setDestinationPoint(destinationPoint);
 
         return actSaved;
     }

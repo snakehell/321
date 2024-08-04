@@ -9,6 +9,8 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
+import java.util.Objects;
+
 /**
  * Данные по миграции актов слива/погрузки из пунктов перевалки/терминалов.
  */
@@ -233,4 +235,47 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
      */
     @TemplateField(Fields.enabledFifo)
     String enabledFifo;
+
+    /**
+     * Проверяет все поля объекта, за исключением полей родителя (в т.ч. id),
+     * при необходимости сравнить по id, необходимо использовать equals.
+      */
+    public boolean isDuplicate(TransshipmentActUploadDto act) {
+        return Objects.equals(waybillNumber, act.getWaybillNumber())
+                && Objects.equals(vehicleNumber, act.getVehicleNumber())
+                && Objects.equals(shipmentAmount, act.getShipmentAmount())
+                && Objects.equals(shipmentDate, act.getShipmentDate())
+                && Objects.equals(shipmentConditionCode, act.getShipmentConditionCode())
+                && Objects.equals(drainActNumber, act.getDrainActNumber())
+                && Objects.equals(drainAmount, act.getDrainAmount())
+                && Objects.equals(drainActDate, act.getDrainActDate())
+                && Objects.equals(drainVehicleType, act.getDrainVehicleType())
+                && Objects.equals(drainShipmentConditionCode, act.getDrainShipmentConditionCode())
+                && Objects.equals(loadingVehicleNumber, act.getLoadingVehicleNumber())
+                && Objects.equals(loadingVehicleType, act.getLoadingVehicleType())
+                && Objects.equals(loadingActNumber, act.getLoadingActNumber())
+                && Objects.equals(loadingAmount, act.getLoadingAmount())
+                && Objects.equals(loadingAmountTotal, act.getLoadingAmountTotal())
+                && Objects.equals(loadingActDate, act.getLoadingActDate())
+                && Objects.equals(loadingShipmentConditionCode, act.getLoadingShipmentConditionCode())
+                && Objects.equals(loadingActNumberData, act.getLoadingActNumberData())
+                && Objects.equals(lossesExist, act.getLossesExist())
+                && Objects.equals(loadingInstruction, act.getLoadingInstruction())
+                && Objects.equals(loadingInstructionDate, act.getLoadingInstructionDate())
+                && Objects.equals(customsCargoDeclaration, act.getCustomsCargoDeclaration())
+                && Objects.equals(inspectorReport, act.getInspectorReport())
+                && Objects.equals(cargoManifestStampDate, act.getCargoManifestStampDate())
+                && Objects.equals(loadingContainerNumber, act.getLoadingContainerNumber())
+                && Objects.equals(departurePortCode, act.getDeparturePortCode())
+                && Objects.equals(destinationPortCode, act.getDestinationPortCode())
+                && Objects.equals(materialCode, act.getMaterialCode())
+                && Objects.equals(resourceOwnerCode, act.getResourceOwnerCode())
+                && Objects.equals(transportLeg, act.getTransportLeg())
+                && Objects.equals(operation, act.getOperation())
+                && Objects.equals(shipmentCode, act.getShipmentCode())
+                && Objects.equals(routeTelegram, act.getRouteTelegram())
+                && Objects.equals(transshipmentPointCode, act.getTransshipmentPointCode())
+                && Objects.equals(uomCode, act.getUomCode())
+                && Objects.equals(enabledFifo, act.getEnabledFifo());
+    }
 }

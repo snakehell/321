@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.inspectorpermissions.Inspecto
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.utils.Constants;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -60,7 +61,8 @@ import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Addi
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType.LOADING_ORDER;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_UP_TO_DATE;
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_ACT_VOLUME;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.DUPLICATES_FOUND;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_VOLUME_BY_CCD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NO_NOMINATION_FOR_CARGO_INSPECTION;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
@@ -88,6 +90,30 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         if (uploadAct.getOperation() == Operation.RECEIPT) {
             throw new UnsupportedOperationException("Receipt by FIFO is not implemented yet");
         }
+        Set<TransshipmentActData> duplicates = new HashSet<>();
+
+        for (TransshipmentActData data : uploadAct.transshipmentActData) {
+            markDuplicate(duplicates, data);
+
+            if (data.isDuplicate()) {
+                String messageDetails = String.format("%s №%s (№%s от %s, ГТД %s)",
+                        filesImporterMessagesBundle.getString("string"),
+                        extractField(data.getDto(), TransshipmentActUploadDto::getLineNumber),
+                        extractField(data.getDto(), TransshipmentActUploadDto::getLoadingActNumber),
+                        extractField(data.getDto(), TransshipmentActUploadDto::getLoadingActDate),
+                        extractField(data.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration));
+
+                TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, data);
+                saved.getImportStatusBuilder().addValidationError(Status.Message.Scope.GLOBAL,
+                        format(filesImporterMessagesBundle.getString(DUPLICATES_FOUND), messageDetails));
+                uploadAct.failed(data.getDto().getId());
+                uploadAct.addSaved(saved);
+                uploadAct.setImportStatus(saved.getImportStatus());
+                saved.addPosition(TransshipmentActPositionSaved.empty());
+                return;
+            }
+        }
+
         TransshipmentActData transshipmentActData = uploadAct.getTransshipmentActData()
                 .stream()
                 .findFirst()
@@ -121,8 +147,15 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 userCompanyId);
 
         if (remain.isContinueSelection() || !remainsFailedActs.isEmpty()) {
+            String messageDetails = String.format("%s №%s (№%s от %s, ГТД %s)",
+                    filesImporterMessagesBundle.getString("string"),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLineNumber),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLoadingActNumber),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLoadingActDate),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration));
             status.addValidationError(Fields.customsCargoDeclaration,
-                    filesImporterMessagesBundle.getString(NOT_ENOUGH_ACT_VOLUME));
+                    format(filesImporterMessagesBundle.getString(AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
+                            transshipmentActData.getDto().getVehicleNumber(), messageDetails));
             uploadAct.allFailed();
         } else {
             uploadAct.getSaved()
@@ -138,6 +171,23 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         }
 
         uploadAct.setImportStatus(status.build());
+    }
+
+    private boolean markDuplicate(Set<TransshipmentActData> duplicates,
+                                  TransshipmentActData act) {
+        val dto = act.getDto();
+
+        boolean duplicateExists = duplicates.stream()
+                .map(TransshipmentActData::getDto)
+                .anyMatch(d -> d.isDuplicate(dto));
+
+        if (duplicateExists) {
+            act.setDuplicate(true);
+            return true;
+        } else {
+            duplicates.add(act);
+            return false;
+        }
     }
 
     private void buildProcessingPositions(UploadAct uploadAct,

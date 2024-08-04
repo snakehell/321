@@ -26,6 +26,19 @@
 
 <p>Результаты загрузки:</p>
 
+<#if errors?size != 0>
+    <span>Ошибки обработки:
+        <br>
+        <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.UploadResult.Message" -->
+        <#list errors as error>
+            ${error.message}<#sep>,
+        </#list>
+        <br>
+    </span>
+    <br>
+    <br>
+</#if>
+
 <#if createdReceipts?size != 0 || createdDispatches?size != 0>
     <span style="font-weight: bold">Загружено</span>
 

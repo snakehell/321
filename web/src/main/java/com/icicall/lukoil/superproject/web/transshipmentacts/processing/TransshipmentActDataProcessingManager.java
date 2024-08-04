@@ -173,6 +173,15 @@ public class TransshipmentActDataProcessingManager {
         uploadFile();
 
         dtos = parsing();
+        if (UploadDocumentEventStatus.PARSING_ERROR.equals(event.getStatus())) {
+            fileUploaded = true;
+            this.receipts = Collections.emptyList();
+            this.dispatches = Collections.emptyList();
+
+            //fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent(parsingMessages));
+            return;
+        }
+
         Collection<TransshipmentActData> transshipmentActData = transshipmentActDataConverter.convert(dtos);
 
         if (!CollectionUtils.isEmpty(transshipmentActData)) {
@@ -405,6 +414,10 @@ public class TransshipmentActDataProcessingManager {
     }
 
     private TransshipmentActsFileUploadEvent buildActUploadEvent() {
+        return buildActUploadEvent(Collections.emptyList());
+    }
+
+    private TransshipmentActsFileUploadEvent buildActUploadEvent(List<UploadResult.Message> errors) {
         EnumMap<ActionType, List<ProcessedAct>> processedActs = new EnumMap<>(ActionType.class) {{
                 put(ActionType.RECEIPT, getProcessedActs(receipts));
                 put(ActionType.DISPATCH, getProcessedActs(dispatches));
@@ -415,6 +428,7 @@ public class TransshipmentActDataProcessingManager {
                 .fullName(currentUser.getFullName())
                 .fileName(event.getFileName())
                 .processedActs(processedActs)
+                .errors(errors)
                 .build();
     }
 
@@ -553,6 +567,11 @@ public class TransshipmentActDataProcessingManager {
             status = UploadDocumentContentDto.Status.UPLOAD_FAILED;
         } else {
             status = UploadDocumentContentDto.Status.UPLOADED;
+        }
+
+        if (uploadData == null) {
+            event.setStatus(UploadDocumentEventStatus.PARSING_ERROR);
+            return;
         }
 
         uploadData.forEach(f -> {
