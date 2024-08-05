@@ -15,6 +15,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 import static java.text.MessageFormat.format;
 
@@ -51,6 +52,10 @@ public class TransportHubEditor implements EditorController<TransportHubDto> {
     }
 
     public void createTransportHubUnit() {
-        transportHub.getUnits().add(new TransportHubUnitDto());
+        var unit = TransportHubUnitDto.builder()
+                .id(UUID.randomUUID())
+                .build();
+
+        transportHub.getUnits().add(unit);
     }
 }

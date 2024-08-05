@@ -54,7 +54,7 @@
                                 <p:commandLink styleClass="btn-flat"
                                                title="#{portalBundle['create']}"
                                                action="#{transportHubEditor.createTransportHubUnit()}"
-                                               process="@this"
+                                               process="@this transportHubUnitsTable"
                                                update="transportHubUnitsTable"
                                                rendered="#{accessLevels.canWrite()}"
                                                partialSubmit="true">
