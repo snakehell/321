@@ -74,7 +74,6 @@ public class TankerloadsManager implements Serializable {
     final UserService userService;
     final User user;
     final ResourceBundle messagesBundle;
-    final ResourceBundle enumsBundle;
     final UomService uomService;
     final DataTableContextSorter dataTableContextSorter;
     final TankerloadOrderPositionSorter orderPositionSorter;

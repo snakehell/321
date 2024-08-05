@@ -207,28 +207,21 @@
                     <i:inputText label="#{applicationBundle['loadingInstructionNumber']}"
                                  value="#{of:coalesce(loadingInstruction.number, applicationBundle['instructionNotSaved'])}"
                                  disabled="true"
-                                 styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
+                                 styleClass="col s12 m3"/>
 
                     <i:datepicker label="#{applicationBundle['loadingInstructionDate']}"
                                   value="#{loadingInstruction.creationDate}"
                                   disabled="true"
-                                  styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
+                                  styleClass="col s12 m3"/>
 
                     <i:selectOneMenu value="#{loadingInstruction.oilType}"
                                      label="#{applicationBundle['loadingInstructionProduct']}"
-                                     rendered="#{loadingInstructionEditor.oilCargoType}"
-                                     disabled="#{loadingInstructionEditor.oilTypePreFilled}"
                                      converter="#{selectItemsIdentifiableConverter}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel=""/>
                         <f:selectItems value="#{oilTypes.values}"
                                        var="oilType"
                                        itemLabel="#{oilType.englishName}"/>
-                        <p:ajax event="change"
-                                process="@this"
-                                listener="#{loadingInstructionEditor.updateAllAvailablePlanBatches()}"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
-                                partialSubmit="true"/>
                     </i:selectOneMenu>
 
                     <i:selectOneMenu id="loadingInstructionAddressee"
@@ -359,9 +352,9 @@
                                              label="#{applicationBundle['cargoAcceptance']}"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6">
-                                <f:selectItems value="#{tankerloadEditor.cargoAcceptanceTypes}"
-                                               var="cargoAcceptanceTypes"
-                                               itemLabel="#{cargoAcceptanceTypes.name}"/>
+                                <f:selectItems value="#{cargoAcceptanceTypes.values}"
+                                               var="cargoAcceptanceType"
+                                               itemLabel="#{cargoAcceptanceType.name}"/>
                             </i:selectOneMenu>
 
                             <i:inputText id="consignee"
@@ -374,9 +367,9 @@
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6">
                                 <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{tankerloadEditor.notifyParties}"
-                                               var="notifyParties"
-                                               itemLabel="#{notifyParties.name}"/>
+                                <f:selectItems value="#{notifyParties.values}"
+                                               var="notifyParty"
+                                               itemLabel="#{notifyParty.name}"/>
                             </i:selectOneMenu>
 
                             <i:inputText label="#{applicationBundle['signingConditions']}"

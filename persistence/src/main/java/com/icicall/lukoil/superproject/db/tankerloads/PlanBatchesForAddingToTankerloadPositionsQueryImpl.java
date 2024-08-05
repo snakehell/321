@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.PlanBatchesForAddingToTankerloadPositionsQuery;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -85,13 +84,6 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                 .or(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(PlanBatchType.PURCHASING_BATCH.name())
                         .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.RIVER))
                         .and(PLAN_BATCHES.DESTINATION_POINT_ID.eq(loadingInstructionPort.getId()))));
-
-        if (tankerload.getCargoType() == CargoType.OIL) {
-            if (loadingInstruction.getOilType() == null) {
-                return falseCondition();
-            }
-            condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(loadingInstruction.getOilType().getId()));
-        }
 
         return condition;
     }

@@ -2,12 +2,14 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
@@ -35,4 +37,9 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
     boolean initial;
     ContractDto salesContract;
     TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
+
+    public boolean isAssociatedWithBuyer(@NonNull CounterpartyDto buyer) {
+        return planBatch != null
+                && buyer.equals(planBatch.getCustomer());
+    }
 }
