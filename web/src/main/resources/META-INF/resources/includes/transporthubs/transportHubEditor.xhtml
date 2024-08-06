@@ -44,9 +44,11 @@
                 </div>
 
                 <div class="row">
+                    <!--@elvariable id="unitIndex" type="java.lang.Integer"-->
                     <p:dataTable id="transportHubUnitsTable"
                                  value="#{transportHub.units}"
                                  var="unit"
+                                 rowIndexVar="unitIndex"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:column styleClass="action">
@@ -74,13 +76,22 @@
 
                         <p:column headerText="#{applicationBundle['routeNode']} #{applicationBundle['asterisk']}"
                                   styleClass="long-text">
-                            <super:routeNodeChooser value="#{unit.routeNode}"
+                            <p:remoteCommand name="onRouteNodeChange#{unitIndex}"
+                                             process="@this routeNodeChooser"
+                                             update="transportHubEditorForm:transportHubEditor:transportHubUnitsTable:#{unitIndex}:routeNodeChooser"
+                                             partialSubmit="true"/>
+
+                            <super:routeNodeChooser id="routeNodeChooser"
+                                                    value="#{unit.routeNode}"
+                                                    popupTitle="#{applicationBundle['routeNode']}"
+                                                    onChange="onRouteNodeChange#{unitIndex}();"
                                                     required="true"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['shipmentCondition']} #{applicationBundle['asterisk']}"
                                   styleClass="short-text">
-                            <i:selectOneMenu value="#{unit.shipmentCondition}"
+                            <i:selectOneMenu id="shipmentCondition"
+                                             value="#{unit.shipmentCondition}"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              required="true"
                                              hideNoSelectionOption="true">
@@ -89,16 +100,25 @@
                                 <f:selectItems value="#{shipmentConditions.allVisibleValues}"
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="transportHubEditorForm:transportHubEditor:transportHubUnitsTable:#{unitIndex}:shipmentCondition"
+                                        partialSubmit="true"/>
                             </i:selectOneMenu>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['cargoType']}"
                                   styleClass="short-text">
-                            <i:selectOneMenu value="#{unit.cargoType}">
+                            <i:selectOneMenu id="cargoType"
+                                             value="#{unit.cargoType}">
                                 <f:selectItem/>
                                 <f:selectItems value="#{availableCargoTypes.values}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="transportHubEditorForm:transportHubEditor:transportHubUnitsTable:#{unitIndex}:cargoType"
+                                        partialSubmit="true"/>
                             </i:selectOneMenu>
                         </p:column>
                     </p:dataTable>
