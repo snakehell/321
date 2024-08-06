@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAc
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -33,6 +34,7 @@ public interface TransshipmentActPositionSavedMapper {
                     s.getImportStatus()
                             .getMessages()
                             .stream()
+                            .sorted(Comparator.comparing(Status.Message::getType).reversed())
                             .map(messageConverter)
                             .distinct()
                             .forEach(m -> processedAct.getMessages().add(m));
