@@ -47,7 +47,7 @@
             <br>
             <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
             <#list createdReceipts as act>
-                Акт ${act.number} от ${formatDate(act.date)}<#sep>,
+                Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
             <br>
             Итого: ${createdReceipts?size}
@@ -61,7 +61,7 @@
             <br>
             <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
             <#list createdDispatches as act>
-                Акт ${act.number} от ${formatDate(act.date)}<#sep>,
+                Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
             <br>
             Итого: ${createdDispatches?size}
@@ -80,7 +80,7 @@
             <br>
             <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
             <#list updatedReceipts as act>
-                Акт ${act.number} от ${formatDate(act.date)}<#sep>,
+                Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
             <br>
             Итого: ${updatedReceipts?size}
@@ -94,7 +94,7 @@
             <br>
             <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
             <#list updatedDispatches as act>
-                Акт ${act.number} от ${formatDate(act.date)}<#sep>,
+                Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
             <br>
             Итого: ${updatedDispatches?size}
