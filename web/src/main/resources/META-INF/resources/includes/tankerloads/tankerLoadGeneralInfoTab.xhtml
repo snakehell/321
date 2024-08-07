@@ -498,7 +498,7 @@
 
         <div class="row">
             <p:dataTable id="notesTable"
-                         value="#{tankerload.tankerloadComments}"
+                         value="#{tankerloadEditor.tankerloadNotes}"
                          var="tankerloadComment"
                          tableStyleClass="if-data-table highlight"
                          emptyMessage="#{dataTableBundle['noData']}">
@@ -506,7 +506,7 @@
                 <p:column styleClass="action"
                           rendered="#{not tankerload.deleted}">
                     <f:facet name="header">
-                        <p:commandLink action="#{tankerloadEditor.createEmptyTankerloadComment()}"
+                        <p:commandLink action="#{tankerloadEditor.createEmptyTankerloadNoteRow()}"
                                        process="notesTable"
                                        update="notesTable"
                                        partialSubmit="true"
@@ -516,7 +516,7 @@
                         </p:commandLink>
                     </f:facet>
 
-                    <p:commandLink action="#{tankerloadEditor.removeTankerloadComment(tankerloadComment)}"
+                    <p:commandLink action="#{tankerloadEditor.removeTankerloadNote(tankerloadComment)}"
                                    process="@this"
                                    update="notesTable"
                                    partialSubmit="true"

@@ -6,27 +6,32 @@ import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadCommentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -34,7 +39,6 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
-import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
@@ -82,10 +86,15 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadEditor implements EditorController<TankerloadDto> {
+    private static final String DEFAULT_CONSIGNEE_VALUE = "TO THE ORDER OF ";
+    private static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
+            "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
+    private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHARTER PARTY\"";
+
     final ShipmentConditions shipmentConditions;
-    final TransshipmentActTypes transshipmentActTypes;
     final TankerloadService tankerloadService;
     final TransshipmentActService transshipmentActService;
+    final TransshipmentActTypeService transshipmentActTypeService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final UserService userService;
     final Uoms uoms;
@@ -94,8 +103,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final UploadDocumentManager uploadDocumentManager;
     final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
-    final ResourceBundle loadingInstructionsBundle;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    final User currentUser;
     @Qualifier("loadingInstructionExecutives")
     final List<ResponsiblePersonDto> executives;
     @Qualifier("loadingInstructionAddressees")
@@ -109,6 +118,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     List<LoadingInstructionRow> loadingInstructionsRows = new ArrayList<>();
     @Getter
+    List<TankerloadCommentDto> tankerloadNotes = new ArrayList<>();
+    @Getter
     LocalDate actualLoadingDate;
 
     @Getter
@@ -118,6 +129,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     @Setter
     BigDecimal plannedNetLoadingVolumeTon;
+
+    @Getter
+    @Setter
+    PlanBatchDto planBatch;
 
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
@@ -134,16 +149,27 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
-        activeTabIndex = 0;
-        loadingInstructionEditor.close();
+        this.activeTabIndex = 0;
+
         userWithEnclosedInformation = userService.build(user.getId(), true);
-        isReadinessStatusDisabled = tankerload.getId() != null && tankerload.isComplete();
+        loadingInstructionEditor.close();
+        loadingInstructionsRows.clear();
+        uploadDocumentManager.clearUploadDocuments();
 
         fillActualLoadingData();
         fillVolumes();
         fillRelatedShipments();
-        fillLoadingInstructionsTable();
-        fillUploadDocuments();
+
+        isReadinessStatusDisabled = tankerload.getId() != null && tankerload.isComplete();
+
+        if (tankerload.getCargoType() == CargoType.OIL) {
+            fillLoadingInstructionsTable();
+        }
+
+        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT && tankerload.getId() != null) {
+            uploadDocumentManager.init(tankerload.getId());
+        }
+        prepareTankerloadNotes();
     }
 
     @Override
@@ -156,6 +182,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         processPositions();
         var actsToSave = processOutsideActs();
 
+        tankerload.setTankerloadComments(tankerloadNotes);
         TankerloadDto savedTankerload = tankerloadService.save(tankerload,
                 actsToSave,
                 userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
@@ -202,14 +229,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public void createEmptyTankerloadComment() {
-        tankerload.getTankerloadComments()
-                .add(0, new TankerloadCommentDto());
+    private void prepareTankerloadNotes() {
+        tankerloadNotes.clear();
+        tankerloadNotes.addAll(tankerload.getTankerloadComments());
     }
 
-    public void removeTankerloadComment(TankerloadCommentDto tankerloadComment) {
-        tankerload.getTankerloadComments()
-                .remove(tankerloadComment);
+    public void createEmptyTankerloadNoteRow() {
+        tankerloadNotes.add(0, new TankerloadCommentDto());
+    }
+
+    public void removeTankerloadNote(TankerloadCommentDto tankerloadNote) {
+        tankerloadNotes.remove(tankerloadNote);
     }
 
     private List<TransshipmentActDto> resolveTransshipmentActs(UUID tankerloadPositionId) {
@@ -235,47 +265,35 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillLoadingInstructionsTable() {
-        loadingInstructionsRows.clear();
+        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
+                .stream()
+                .map(TankerloadPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .filter(PlanBatchDto::isCommissionOilPlanBatch)
+                .map(PlanBatchDto::getCustomer)
+                .collect(Collectors.groupingBy(
+                        Function.identity(),
+                        Collectors.counting()
+                ))
+                .entrySet().stream()
+                .sorted(Map.Entry.<CounterpartyDto, Long>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
 
-        if (tankerload.getCargoType() == CargoType.OIL) {
-            List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
+        uniqueSortedBuyers.forEach(b -> {
+            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions()
                     .stream()
-                    .map(TankerloadPositionDto::getPlanBatch)
-                    .filter(Objects::nonNull)
-                    .filter(PlanBatchDto::isCommissionOilPlanBatch)
-                    .map(PlanBatchDto::getCustomer)
-                    .collect(Collectors.groupingBy(
-                            Function.identity(),
-                            Collectors.counting()
-                    ))
-                    .entrySet().stream()
-                    .sorted(Map.Entry.<CounterpartyDto, Long>comparingByValue().reversed())
-                    .map(Map.Entry::getKey)
-                    .collect(Collectors.toList());
+                    .filter(li -> li.getCustomer().equals(b))
+                    .findFirst()
+                    .orElse(null);
 
-            uniqueSortedBuyers.forEach(b -> {
-                LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions()
-                        .stream()
-                        .filter(li -> li.getCustomer().equals(b))
-                        .findFirst()
-                        .orElse(null);
+            loadingInstructionsRows.add(new LoadingInstructionRow(b, loadingInstruction));
+        });
 
-                loadingInstructionsRows.add(new LoadingInstructionRow(b, loadingInstruction));
-            });
-
-            tankerload.getLoadingInstructions().stream()
-                    .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
-                    .forEach(li -> loadingInstructionsRows.add(
-                            new LoadingInstructionRow(li.getCustomer(), li)));
-        }
-    }
-
-    private void fillUploadDocuments() {
-        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT && tankerload.getId() != null) {
-            uploadDocumentManager.init(tankerload.getId());
-        } else {
-            uploadDocumentManager.clearUploadDocuments();
-        }
+        tankerload.getLoadingInstructions().stream()
+                .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
+                .forEach(li -> loadingInstructionsRows.add(
+                        new LoadingInstructionRow(li.getCustomer(), li)));
     }
 
     private void saveVolumes() {
@@ -290,9 +308,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .stream()
                 .map(LoadingInstructionRow::getLoadingInstruction)
                 .filter(Objects::nonNull)
-                .peek(l -> l.setTankerload(tankerload))
                 .collect(Collectors.toList());
 
+        loadingInstructions.forEach(p -> p.setTankerload(tankerload));
         tankerload.setLoadingInstructions(loadingInstructions);
 
         updateUnloadPoint();
@@ -548,14 +566,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         LocalDate creationDate = LocalDate.now();
 
-        OilTypeDto oilType = tankerload.getTankerloadPositions()
-                .stream()
-                .filter(p -> p.isAssociatedWithBuyer(row.getBuyer()))
-                .map(TankerloadPositionDto::getPlanBatch)
-                .map(PlanBatchDto::getOilType)
-                .findFirst()
-                .orElse(null);
-
         LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
                 .creationDate(creationDate)
                 .customer(row.buyer)
@@ -563,10 +573,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .tankerload(tankerload)
                 .addressee(findAddressee())
                 .executive(findExecutive())
-                .freightConditions(loadingInstructionsBundle.getString("defaultFreightConditionsValue"))
-                .signingConditions(loadingInstructionsBundle.getString("defaultSigningConditionsValue"))
+                .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
+                .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
                 .consignee(getConsignee(row))
-                .oilType(oilType)
                 .build();
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
@@ -598,7 +607,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private ResponsiblePersonDto findExecutive() {
         return executives.stream()
-                .filter(e -> Objects.equals(e.getLogin(), user.getUsername()))
+                .filter(e -> Objects.equals(e.getLogin(), currentUser.getUsername()))
                 .findFirst()
                 .orElse(null);
     }
@@ -613,18 +622,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private String getConsignee(LoadingInstructionRow row) {
-        if (row.getBuyer() == null) {
-            return null;
+        if (row.getBuyer() != null) {
+            if (!StringUtils.isBlank(row.getBuyer().getEnglishName())) {
+                return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getEnglishName();
+            }
+            return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getName();
         }
+        return null;
+    }
 
-        String defaultConsigneePrefix = loadingInstructionsBundle.getString("defaultConsigneePrefix");
-        String buyerName = row.getBuyer().getEnglishName();
-
-        if (StringUtils.isBlank(buyerName)) {
-            buyerName = row.getBuyer().getName();
-        }
-
-        return String.format("%s %s", defaultConsigneePrefix, buyerName);
+    public List<CargoAcceptanceTypeDto> getCargoAcceptanceTypes() {
+        return tankerloadService.getAllCargoAcceptanceTypes();
     }
 
     public void onCargoTypeChange() {
@@ -679,6 +687,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
+    public List<NotifyPartyDto> getNotifyParties() {
+        return tankerloadService.getAllNotifyParties();
+    }
+
     public void createEmptyRelatedShipment() {
         val manualAct = generateManualTransshipmentAct();
 
@@ -704,19 +716,24 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private TransshipmentActDto generateManualTransshipmentAct() {
-        TransshipmentActTypeDto actType = transshipmentActTypes.getValues()
-                .stream()
-                .filter(TransshipmentActTypeDto::isOutsideBillOfLading)
-                .reduce((first, second) -> {
-                    throw new IllegalStateException("Several suitable act types was found");
-                })
-                .orElseThrow(() -> new NoSuchElementException("Outside bill of lading act type not found"));
+        ShipmentConditionDto shipmentCondition = shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.DISPATCH)
+                .outside(true)
+                .shipmentCondition(shipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto actType = transshipmentActTypeService.find(searchCriteria)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Outside bill of lading act type not found by action type "
+                                + ActionType.DISPATCH));
 
         return TransshipmentActDto.builder()
                 .operation(Operation.DISPATCH)
                 .actType(actType)
                 .cargoType(tankerload.getCargoType())
-                .shipmentCondition(shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA))
+                .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(tankerload.getDeparturePoint())
                 .tanker(tankerload.getTanker())
                 .build();
