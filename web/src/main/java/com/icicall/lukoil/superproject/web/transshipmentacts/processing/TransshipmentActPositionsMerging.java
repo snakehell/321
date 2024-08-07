@@ -37,7 +37,6 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -120,10 +119,11 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         uploadAct.getTransshipmentActData()
                 .stream()
                 .peek(a -> markDuplicate(uploadAct, duplicates, a, remainsFailedActs))
-                .collect(groupingBy(p -> GroupKey.build(p, uploadAct.getOperation())))
-                .values()
+                .collect(groupingBy(p -> UploadActPart.build(p, uploadAct.getOperation())))
+                .entrySet()
                 .stream()
-                .map(v -> mergeAct(uploadAct, v, remainsFailedActs, updatedActs, userCompanyId, userName))
+                .map(e -> mergeAct(
+                        uploadAct, e.getKey(), e.getValue(), remainsFailedActs, updatedActs, userCompanyId, userName))
                 .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
                 .forEach(a -> processAct(uploadAct, a, remainsFailedActs, updatedActs));
@@ -211,6 +211,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
     }
 
     private Collection<ModifyingAct> mergeAct(UploadAct uploadAct,
+                                              UploadActPart uploadActPart,
                                               List<TransshipmentActData> uploadActPositions,
                                               Set<UUID> remainsFailedActs,
                                               Map<UUID, TransshipmentActDto> updatedActs,
@@ -287,6 +288,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
         Collection<ProcessingPosition> processingPositions = buildProcessingPositions(saved,
                 uploadAct,
+                uploadActPart,
                 uploadActPositions,
                 existedActs,
                 updatedActs,
@@ -358,6 +360,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     private Collection<ProcessingPosition> buildProcessingPositions(TransshipmentActSaved saved,
                                                                     UploadAct uploadAct,
+                                                                    UploadActPart uploadActPart,
                                                                     List<TransshipmentActData> uploadActPositions,
                                                                     Map<UUID, TransshipmentActDto> existedActs,
                                                                     Map<UUID, TransshipmentActDto> updatedActs,
@@ -366,15 +369,16 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                                     UomDto tonUom,
                                                                     BigDecimal conversionRate,
                                                                     ShipmentConditionDto drainShipmentConditionFilter) {
-        final Collection<UniquePositionData> allShipmentsData = uploadActPositions.stream()
+        final Collection<UniqueShipmentData> allShipmentsData = uploadActPositions.stream()
                 .filter(pos -> pos.getShipment() != null)
-                .map(pos -> new UniquePositionData(pos.getShipment(),
+                .map(pos -> new UniqueShipmentData(pos.getShipment(),
                         getContainerNumber(uploadAct.getOperation(), pos.getDto())))
                 .collect(Collectors.toSet());
 
         return uploadActPositions.stream()
                 .flatMap(p -> buildProcessingPositions(saved,
                                 uploadAct,
+                                uploadActPart,
                                 p,
                                 allShipmentsData,
                                 existedActs,
@@ -390,8 +394,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     private Stream<ProcessingPosition> buildProcessingPositions(TransshipmentActSaved saved,
                                                                 UploadAct uploadAct,
+                                                                UploadActPart uploadActPart,
                                                                 TransshipmentActData transshipmentActData,
-                                                                Collection<UniquePositionData> allShipmentsData,
+                                                                Collection<UniqueShipmentData> allShipmentsData,
                                                                 Map<UUID, TransshipmentActDto> existedActs,
                                                                 Map<UUID, TransshipmentActDto> updatedActs,
                                                                 Map<UUID, ModifyingAct> modifiedActs,
@@ -426,8 +431,16 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         while (shipmentIterator.hasNext()) {
             ShipmentDto shipment = shipmentIterator.next();
             BigDecimal shipmentFreeVolume = uploadAct.getFreeVolume(shipment);
+            UniqueShipmentData shipmentData =  new UniqueShipmentData(
+                    shipment, getContainerNumber(uploadAct.getOperation(), transshipmentActData.getDto()));
 
             if ((shipmentFreeVolume != null && shipmentFreeVolume.signum() < 1) || positionUploadAmount.signum() < 1) {
+                //TODO: refactor
+                if (uploadAct.getOperation() == Operation.RECEIPT) {
+                    uploadAct.addMapping(
+                            transshipmentActData.getDto().getId(), uploadActPart.getLastActMapping(shipmentData));
+                }
+
                 continue;
             }
 
@@ -463,6 +476,8 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         : processingPosition.getPosition().getTransshipmentAct();
                 uploadAct.writeOffShipmentAmount(
                         shipment, updatedAct, processingPosition.getPosition(), processingPosition.getPositionAmount());
+                uploadActPart.addActMapping(
+                        shipmentData, uploadAct.getTransshipmentAct(transshipmentActData.getDto().getId()));
             }
         }
 
@@ -474,7 +489,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                        UploadAct uploadAct,
                                                        TransshipmentActData transshipmentActData,
                                                        BigDecimal positionAmount,
-                                                       Collection<UniquePositionData> allShipmentsData,
+                                                       Collection<UniqueShipmentData> allShipmentsData,
                                                        Map<UUID, TransshipmentActDto> existedActs,
                                                        Map<UUID, TransshipmentActDto> updatedActs,
                                                        Map<UUID, ModifyingAct> modifiedActs,
@@ -536,14 +551,14 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
             saved.setAction(Action.UPDATE);
             status = saved.getImportStatusBuilder();
 
-            final Collection<UniquePositionData> existedActShipmentIds = found.getPositions()
+            final Collection<UniqueShipmentData> existedActShipmentIds = found.getPositions()
                     .stream()
                     .filter(pos -> !pos.isDeleted())
                     .map(pos -> {
                         ShipmentDto sh = pos.getInventoryPositionSurplus() != null
                                 ? null
                                 : pos.getShipment();
-                        return new UniquePositionData(sh, pos.getContainerNumber());
+                        return new UniqueShipmentData(sh, pos.getContainerNumber());
                     })
                     .collect(Collectors.toSet());
 
@@ -1226,38 +1241,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     .value(positionAmount)
                     .uom(tonUom)
                     .build();
-        }
-    }
-
-    @Value
-    private static class UniquePositionData {
-        String containerNumber;
-        LocalDate shipmentDate;
-        String waybillNumber;
-        String vehicleNumber;
-        UUID materialTechnicalResourceId;
-
-        UniquePositionData(ShipmentDto shipment, String containerNumber) {
-            this.containerNumber = containerNumber;
-            this.shipmentDate = shipment.getShipmentDate();
-            this.waybillNumber = shipment.getWaybillNumber();
-            this.vehicleNumber = shipment.getVehicleNumber();
-            this.materialTechnicalResourceId = shipment.getMaterialTechnicalResource().getId();
-        }
-    }
-
-    @Value
-    private static class GroupKey {
-        RouteNodeDto transshipmentPoint;
-        RouteNodeDto destinationPoint;
-        MaterialTechnicalResourceNodeDto material;
-        boolean isDuplicate;
-
-        static GroupKey build(TransshipmentActData transshipmentActData, Operation operation) {
-            return new GroupKey(transshipmentActData.getActTransshipmentPoint(operation).getValue(),
-                    transshipmentActData.getActDestinationPoint(operation),
-                    transshipmentActData.getActMaterial(operation).getValue(),
-                    transshipmentActData.isDuplicate());
         }
     }
 

@@ -1,0 +1,24 @@
+package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
+
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import lombok.Value;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Value
+class UniqueShipmentData {
+    String containerNumber;
+    LocalDate shipmentDate;
+    String waybillNumber;
+    String vehicleNumber;
+    UUID materialTechnicalResourceId;
+
+    UniqueShipmentData(ShipmentDto shipment, String containerNumber) {
+        this.containerNumber = containerNumber;
+        this.shipmentDate = shipment.getShipmentDate();
+        this.waybillNumber = shipment.getWaybillNumber();
+        this.vehicleNumber = shipment.getVehicleNumber();
+        this.materialTechnicalResourceId = shipment.getMaterialTechnicalResource().getId();
+    }
+}
