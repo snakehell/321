@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -95,6 +96,7 @@ public class LoadingInstructionEditor {
     List<ResponsiblePersonDto> selectableAddressees = new ArrayList<>();
 
     final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
+    OilTypeDto oilTypeFromInitialPlanBatch;
     ResponsiblePersonDto oldAddressee;
     ResponsiblePersonDto oldExecutive;
 
@@ -114,6 +116,7 @@ public class LoadingInstructionEditor {
         availableDocumentTypesCount = getAllAvailableDocumentTypes().size();
         sortDocuments();
         fillDetails();
+        fillOilType();
         updateAllAvailablePlanBatches();
         fillAddressees();
         fillExecutives();
@@ -150,7 +153,9 @@ public class LoadingInstructionEditor {
         details.addAll(
                 row.getLoadingInstruction().getTankerload().getTankerloadPositions()
                 .stream()
-                .filter(p -> p.isAssociatedWithBuyer(row.getBuyer()))
+                .filter(p -> p.getPlanBatch() != null
+                        && p.getPlanBatch().getCustomer() != null
+                        && p.getPlanBatch().getCustomer().equals(row.getBuyer()))
                 .collect(Collectors.toList()));
 
         if (loadingInstruction.getNumber() == null) {
@@ -182,6 +187,20 @@ public class LoadingInstructionEditor {
                         .collect(Collectors.toList()));
     }
 
+    private void fillOilType() {
+        if (isOilCargoType()) {
+            oilTypeFromInitialPlanBatch = details.stream()
+                    .map(TankerloadPositionDto::getPlanBatch)
+                    .map(PlanBatchDto::getOilType)
+                    .findFirst()
+                    .orElse(null);
+
+            if (oilTypeFromInitialPlanBatch != null) {
+                loadingInstruction.setOilType(oilTypeFromInitialPlanBatch);
+            }
+        }
+    }
+
     private void fillAddressees() {
         selectableAddressees.clear();
         selectableAddressees.addAll(addressees);
@@ -200,7 +219,16 @@ public class LoadingInstructionEditor {
 
     public void updateAllAvailablePlanBatches() {
         allAvailablePlanBatches.clear();
+
         allAvailablePlanBatches.addAll(tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction));
+    }
+
+    public boolean isOilCargoType() {
+        return this.loadingInstruction.getTankerload().getCargoType() == CargoType.OIL;
+    }
+
+    public boolean isOilTypePreFilled() {
+        return oilTypeFromInitialPlanBatch != null;
     }
 
     private ValidationResult validate() {

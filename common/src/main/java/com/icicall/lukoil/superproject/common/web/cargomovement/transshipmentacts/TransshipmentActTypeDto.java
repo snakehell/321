@@ -35,23 +35,14 @@ public class TransshipmentActTypeDto implements Serializable, Identifiable<UUID>
                 .anyMatch(shipmentConditionCode::equals);
     }
 
-    public boolean isBillOfLading() {
-        return isMatchesBillOfLandingCondition()
-                && !outside;
+    public boolean isConsignment() {
+        return ActionType.DISPATCH.equals(actionType)
+                && !outside
+                && isShipmentConditionPresent(SEA);
     }
 
     public boolean isPipeDispatch() {
         return ActionType.DISPATCH.equals(actionType)
                 && isShipmentConditionPresent(PIPE);
-    }
-
-    public boolean isOutsideBillOfLading() {
-        return isMatchesBillOfLandingCondition()
-                && outside;
-    }
-
-    private boolean isMatchesBillOfLandingCondition() {
-        return ActionType.DISPATCH.equals(actionType)
-                && isShipmentConditionPresent(SEA);
     }
 }
