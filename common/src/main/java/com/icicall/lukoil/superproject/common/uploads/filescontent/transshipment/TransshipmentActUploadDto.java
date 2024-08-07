@@ -237,6 +237,24 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
     String enabledFifo;
 
     /**
+     * Разрешение на изменение актов приема (по умолчанию разрешено).
+     */
+    @TemplateField(Fields.enabledDrainActUpdates)
+    String enabledDrainActUpdates;
+
+    /**
+     * Разрешение на изменение актов отгрузки (по умолчанию разрешено).
+     */
+    @TemplateField(Fields.enabledLoadingActUpdates)
+    String enabledLoadingActUpdates;
+
+    /**
+     * Признак слива заводской отгрузки в полном объеме.
+     */
+    @TemplateField(Fields.enabledFullDrain)
+    String enabledFullDrain;
+
+    /**
      * Проверяет все поля объекта, за исключением полей родителя (в т.ч. id),
      * при необходимости сравнить по id, необходимо использовать equals.
       */

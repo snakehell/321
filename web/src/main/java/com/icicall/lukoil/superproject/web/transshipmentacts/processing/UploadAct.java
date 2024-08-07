@@ -110,13 +110,20 @@ public class UploadAct {
     }
 
     void addUpdatedAct(UUID id, TransshipmentActDto transshipmentAct) {
-        transshipmentActDataMapping.put(id, transshipmentAct.getId());
+        addMapping(id, transshipmentAct);
         savingTransshipmentActs.addAct(transshipmentAct);
     }
 
     void addFoundAct(UUID id, TransshipmentActDto transshipmentAct) {
-        transshipmentActDataMapping.put(id, transshipmentAct.getId());
+        addMapping(id, transshipmentAct);
         foundTransshipmentActs.add(transshipmentAct);
+    }
+
+    void addMapping(UUID id, TransshipmentActDto transshipmentAct) {
+        UUID actId = transshipmentAct == null
+                ? null
+                : transshipmentAct.getId();
+        transshipmentActDataMapping.put(id, actId);
     }
 
     void markedInspectorPermissionViolation() {
@@ -142,7 +149,7 @@ public class UploadAct {
                 .orElse(null);
     }
 
-    private TransshipmentActDto getTransshipmentAct(UUID id) {
+    TransshipmentActDto getTransshipmentAct(UUID id) {
         UUID actId = transshipmentActDataMapping.get(id);
         if (actId != null) {
             return savingTransshipmentActs.findAct(actId)
@@ -234,6 +241,11 @@ public class UploadAct {
 
         public boolean isImportFailed() {
             return importStatusBuilder.hasErrors();
+        }
+
+        boolean isContainPosition(UUID positionId) {
+            return positions.stream()
+                    .anyMatch(p -> Objects.equals(p.getId(), positionId));
         }
     }
 

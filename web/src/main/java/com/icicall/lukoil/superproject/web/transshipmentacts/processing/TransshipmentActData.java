@@ -21,6 +21,7 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -48,6 +49,8 @@ public class TransshipmentActData {
     BigDecimal drainActAmount;
     @Getter
     ShipmentConditionDto drainShipmentCondition;
+    boolean enabledDrainActUpdates;
+    boolean enabledFullDrain;
 
     LocalDate loadingActDate;
     String loadingActNumber;
@@ -60,6 +63,7 @@ public class TransshipmentActData {
     String loadingDestinationPointCode;
     RouteNodeDto loadingDestinationPoint;
     MaterialTechnicalResourceNodeDto loadingMaterial;
+    boolean enabledLoadingActUpdates;
     @Getter
     LocalDate cargoManifestStampDate;
     @Getter
@@ -87,7 +91,7 @@ public class TransshipmentActData {
 
     public EntityField<String> getActNumber(Operation operation) {
         if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainActNumber, drainActNumber);
+            return new EntityField<>(Fields.drainActNumber, resolveDrainActNumber());
         }
         if (operation == Operation.DISPATCH) {
             return new EntityField<>(Fields.loadingActNumber, loadingActNumber);
@@ -141,7 +145,7 @@ public class TransshipmentActData {
 
     public EntityField<BigDecimal> getActPositionAmount(Operation operation) {
         if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainAmount, drainActAmount);
+            return new EntityField<>(Fields.drainAmount, resolveDrainAmount());
         }
         if (operation == Operation.DISPATCH) {
             return new EntityField<>(Fields.loadingAmount, loadingActAmount);
@@ -149,11 +153,58 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
+    public UomDto getUom(Operation operation) {
+        if (operation == Operation.RECEIPT) {
+            return drainActAmount == null && enabledFullDrain
+                    ? tonUom
+                    : uom;
+        }
+        if (operation == Operation.DISPATCH) {
+            return uom;
+        }
+        throw new IllegalStateException("Unknown upload act operation: " + operation);
+    }
+
+    public boolean isEnabledUpdates(Operation operation) {
+        if (operation == Operation.RECEIPT) {
+            return enabledDrainActUpdates;
+        }
+        if (operation == Operation.DISPATCH) {
+            return enabledLoadingActUpdates;
+        }
+        throw new IllegalStateException("Unknown upload act operation: " + operation);
+    }
+
     public String getCustomsCargoDeclaration() {
         return Optional.ofNullable(dto.getCustomsCargoDeclaration())
                 .map(String::strip)
                 .filter(StringUtils::hasText)
                 .orElse(null);
+    }
+
+    private String resolveDrainActNumber() {
+        if (!StringUtils.hasText(drainActNumber) && enabledFullDrain) {
+            return Objects.requireNonNullElse(shipments, List.<ShipmentDto>of())
+                    .stream()
+                    .map(ShipmentDto::getWaybillNumber)
+                    .filter(StringUtils::hasText)
+                    .map(String::strip)
+                    .findFirst()
+                    .orElse(null);
+        }
+        return drainActNumber;
+    }
+
+    private BigDecimal resolveDrainAmount() {
+        if (drainActAmount == null && enabledFullDrain) {
+            return Objects.requireNonNullElse(shipments, List.<ShipmentDto>of())
+                    .stream()
+                    .map(ShipmentDto::getWeight)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
+        }
+        return drainActAmount;
     }
 
     @Value

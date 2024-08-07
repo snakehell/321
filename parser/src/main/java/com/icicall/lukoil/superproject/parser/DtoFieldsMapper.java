@@ -68,8 +68,7 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
         settings.stream()
                 .filter(s -> s.getSearchBinding() == SearchBinding.HEADER)
                 .filter(s -> Objects.equals(s.getHeaderName(), headerName))
-                .findFirst()
-                .ifPresent(s -> s.addMapping(index));
+                .forEach(s -> s.addMapping(index));
     }
 
     public Optional<Field> findField(String headerName) {

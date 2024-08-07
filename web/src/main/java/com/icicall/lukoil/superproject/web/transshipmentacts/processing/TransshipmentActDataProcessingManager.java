@@ -432,6 +432,7 @@ public class TransshipmentActDataProcessingManager {
                 .producerId(extractField(filters.getProducer(), CounterpartyDto::getId))
                 .materialId(filters.getMtr().getId())
                 .transshipmentPointId(filters.getOperationPoint().getId())
+                .onlyActive(true)
                 .build();
     }
 
