@@ -242,6 +242,11 @@ public class UploadAct {
         public boolean isImportFailed() {
             return importStatusBuilder.hasErrors();
         }
+
+        boolean isContainPosition(UUID positionId) {
+            return positions.stream()
+                    .anyMatch(p -> Objects.equals(p.getId(), positionId));
+        }
     }
 
     @Value

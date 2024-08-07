@@ -609,6 +609,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         processingPosition.getPositionAmount()));
                 return null;
             } else {
+                final TransshipmentActSaved searchPositionSaved = saved;
                 Optional<TransshipmentActPositionDto> foundPosition = found.getPositions()
                         .stream()
                         .filter(pos -> !pos.isDeleted())
@@ -617,6 +618,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         .filter(pos -> Objects.equals(pos.getShipment().getId(), shipment.getId()))
                         .filter(pos -> Objects.equals(pos.getContainerNumber(),
                                 processingPosition.getContainerNumber()))
+                        .filter(pos -> !searchPositionSaved.isContainPosition(pos.getId()))
                         .findFirst();
                 if (foundPosition.isPresent()) {
                     TransshipmentActPositionDto fp = foundPosition.get();
@@ -678,9 +680,10 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         } else {
                             updatedActs.put(transshipmentActData.getDto().getId(), found);
 
-                            final TransshipmentActSaved finalSaved = saved;
+                            final TransshipmentActSaved createModifyingActSaved = saved;
                             ModifyingAct modifyingAct =
-                                    modifiedActs.computeIfAbsent(found.getId(), k -> new ModifyingAct(finalSaved));
+                                    modifiedActs.computeIfAbsent(found.getId(),
+                                            k -> new ModifyingAct(createModifyingActSaved));
                             modifyingAct.addPosition(processingPosition);
 
                             String message =
