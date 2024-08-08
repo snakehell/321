@@ -496,7 +496,7 @@ public class TransshipmentActValidator {
                 // Проверка на соответствие того, что ХО = 102020, Тип документа = Прием на комиссию/Коносамент
                 if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
-                        || actType.isConsignment())) {
+                        || actType.isBillOfLading())) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 102030,
@@ -521,7 +521,7 @@ public class TransshipmentActValidator {
                 // Проверка на соответствие того, что ХО = 302020,
                 // Тип документа = Акт приема-сдачи в трубу/Коносамент
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && (actType.isPipeDispatch() || actType.isConsignment())) {
+                        && (actType.isPipeDispatch() || actType.isBillOfLading())) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302030,
@@ -542,7 +542,7 @@ public class TransshipmentActValidator {
                 }
                 // Проверка на соответствие того, что ХО = 102020, Тип документа = Коносамент
                 if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && actType.isConsignment()) {
+                        && actType.isBillOfLading()) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 102030,
@@ -563,7 +563,7 @@ public class TransshipmentActValidator {
                 }
                 // Проверка на соответствие того, что ХО = 302020, Тип документа = Коносамент
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && actType.isConsignment()) {
+                        && actType.isBillOfLading()) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302030,
@@ -589,7 +589,7 @@ public class TransshipmentActValidator {
             if (EXPORT_NOT_TRANSPORTABLE_COM_OIL_SEA_BO.equals(businessOperation.getCode())
                     && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
                     || isAcceptanceActOfFirstShoulder(actType, previousAct)
-                    || actType.isConsignment())) {
+                    || actType.isBillOfLading())) {
                 return true;
             }
             // Проверка на соответствие того, что ХО = 102060,
