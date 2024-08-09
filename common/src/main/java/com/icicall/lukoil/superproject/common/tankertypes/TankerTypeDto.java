@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.tankertypes;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,6 +18,7 @@ public class TankerTypeDto implements Serializable {
     String name;
     boolean subTypeNullable;
     boolean subSubTypeNullable;
+    CargoType cargoType;
     List<TankerSubTypeDto> subTypes;
     List<TankerSubSubTypeDto> subSubTypes;
 }
