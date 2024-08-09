@@ -11,6 +11,7 @@
         <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
         <cc:attribute name="label" type="java.lang.String" required="false"/>
         <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="transshipmentActLabel" type="java.lang.String" required="false" default="#{applicationBundle['transshipmentActNumber']}"/>
         <cc:attribute name="destinationStation"
                       type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"/>
         <cc:attribute name="refinery" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
@@ -18,7 +19,7 @@
                       type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
         <cc:attribute name="shipmentCondition"
                       type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
-        <cc:attribute name="previousAct"
+        <cc:attribute name="transshipmentAct"
                       type="com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
@@ -110,9 +111,9 @@
                                  disabled="#{not empty cc.attrs.materialTechnicalResource}"
                                  styleClass="col s12 m8"/>
 
-                    <i:inputText value="#{cc.previousActNumberTemplate}"
-                                 label="#{applicationBundle['actNumberPrevious']}"
-                                 disabled="#{not empty cc.attrs.previousAct}"
+                    <i:inputText value="#{cc.transshipmentActNumberTemplate}"
+                                 label="#{cc.attrs.transshipmentActLabel}"
+                                 disabled="#{not empty cc.attrs.transshipmentAct}"
                                  styleClass="col s12 m4"/>
 
                     <i:inputText value="#{cc.refineryNameTemplate}"
