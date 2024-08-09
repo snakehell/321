@@ -32,7 +32,7 @@ public class ShipmentChooser extends UINamingContainer {
         CounterpartyDto refinery = getRefinery();
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
         ShipmentConditionDto shipmentCondition = getShipmentConditionType();
-        TransshipmentActChooserDto previousAct = getPreviousAct();
+        TransshipmentActChooserDto transshipmentAct = getTransshipmentAct();
 
         return ShipmentSearchCriteria.builder()
                 .destinationStationId(destinationStation == null
@@ -56,11 +56,11 @@ public class ShipmentChooser extends UINamingContainer {
                 .shipmentConditionId(shipmentCondition == null
                         ? null
                         : shipmentCondition.getId())
-                .actId(previousAct == null
+                .actId(transshipmentAct == null
                         ? null
-                        : previousAct.getId())
-                .actNumber(previousAct == null
-                        ? strip(getPreviousActNumberTemplate())
+                        : transshipmentAct.getId())
+                .actNumber(transshipmentAct == null
+                        ? strip(getTransshipmentActNumberTemplate())
                         : null)
                 .vehicleNumber(strip(getVehicleNumberTemplate()))
                 .shippingDocumentNumber(strip(getShippingDocumentNumberTemplate()))
@@ -190,25 +190,25 @@ public class ShipmentChooser extends UINamingContainer {
         return (RouteNodeDto) getStateHelper().eval(PropertyKeys.destinationStation);
     }
 
-    public String getPreviousActNumberTemplate() {
-        TransshipmentActChooserDto previousAct = getPreviousAct();
-        if (previousAct != null) {
-            return previousAct.getNumber();
+    public String getTransshipmentActNumberTemplate() {
+        TransshipmentActChooserDto transshipmentAct = getTransshipmentAct();
+        if (transshipmentAct != null) {
+            return transshipmentAct.getNumber();
         }
 
-        return getPreviousActNumberTemplateValue();
+        return getTransshipmentActNumberTemplateValue();
     }
 
-    private String getPreviousActNumberTemplateValue() {
-        return (String) getStateHelper().get(PropertyKeys.previousActNumberTemplate);
+    private String getTransshipmentActNumberTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.transshipmentActNumberTemplate);
     }
 
-    public void setPreviousActNumberTemplate(String destinationStationNameTemplate) {
-        getStateHelper().put(PropertyKeys.previousActNumberTemplate, destinationStationNameTemplate);
+    public void setTransshipmentActNumberTemplate(String destinationStationNameTemplate) {
+        getStateHelper().put(PropertyKeys.transshipmentActNumberTemplate, destinationStationNameTemplate);
     }
 
-    private TransshipmentActChooserDto getPreviousAct() {
-        return (TransshipmentActChooserDto) getStateHelper().eval(PropertyKeys.previousAct);
+    private TransshipmentActChooserDto getTransshipmentAct() {
+        return (TransshipmentActChooserDto) getStateHelper().eval(PropertyKeys.transshipmentAct);
     }
 
     private enum PropertyKeys {
@@ -225,7 +225,7 @@ public class ShipmentChooser extends UINamingContainer {
         shipmentDateSince,
         shipmentDateTill,
         shipmentRequestTemplate,
-        previousAct,
-        previousActNumberTemplate
+        transshipmentAct,
+        transshipmentActNumberTemplate
     }
 }
