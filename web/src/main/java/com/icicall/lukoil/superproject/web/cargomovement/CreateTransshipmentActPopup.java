@@ -673,7 +673,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         // Проставляем суммарное значение Подобрано, т. для всей группы в случае, если оно отлично от 0
         fifoGroups.forEach(group ->
-                group.setSelectedMass(group.getPositionsSelectedMass().compareTo(BigDecimal.ZERO) == 0
+                group.setSelectedMass(group.getPositionsSelectedMass().signum() == 0
                         ? null
                         : group.getPositionsSelectedMass()));
 

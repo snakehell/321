@@ -345,7 +345,7 @@ public class TransshipmentActValidator {
                     var residue = transshipmentActService.getAvailableSurplusVolume(surplus.getId(), actPositionIds)
                             .subtract(summedPositionVolumesWithinSurplus);
 
-                    return residue.compareTo(BigDecimal.ZERO) < 0;
+                    return residue.signum() < 0;
                 });
     }
 

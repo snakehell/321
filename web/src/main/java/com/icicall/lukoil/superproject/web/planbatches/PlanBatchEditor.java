@@ -1463,7 +1463,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(Objects::nonNull)
                 .reduce(volumeTon, BigDecimal::subtract);
 
-        return subtractVolume.compareTo(BigDecimal.ZERO) == 0;
+        return subtractVolume.signum() == 0;
     }
 
     private void saveMaterialTechnicalResource() {

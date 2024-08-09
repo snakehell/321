@@ -148,7 +148,7 @@ public class CargoMovementService {
                                     .build())
                             .build();
                 })
-                .filter(p -> p.getAmount().getValue().compareTo(BigDecimal.ZERO) > 0)
+                .filter(p -> p.getAmount().getValue().signum() > 0)
                 .collect(Collectors.toList());
 
         List<ShipmentDto> leftActs = findLeftShipmentActs(positions, shipments);
