@@ -446,7 +446,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (isAnyTankerloadPositionMatchPredicate(TankerloadPositionDto::getNetVolume,
                 v -> v.compareTo(volumeTon) > 0)) {
 
-            ToastAssistant.showError(messagesBundle.getString("volumeToBeShippedExceedsBatchVolume"));
+            ToastAssistant.showError(messagesBundle.getString("massNetToBeShippedExceedsBatchMassNet"));
             Faces.validationFailed();
         }
     }
