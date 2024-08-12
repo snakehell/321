@@ -146,9 +146,9 @@ public class TransshipmentActBuilder {
             messageDetails = String.format("№%s",
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getVehicleNumber));
         } else {
-            messageDetails = String.format("№%s, %s %s от %s",
+            messageDetails = format(filesImporterMessagesBundle.getString("formattedShipmentData"),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getVehicleNumber),
-                    filesImporterMessagesBundle.getString("waybillNumber"), waybillNumber, shipmentDate);
+                    waybillNumber, shipmentDate);
         }
 
         return messageDetails;
