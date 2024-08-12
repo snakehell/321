@@ -97,8 +97,8 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             markDuplicate(duplicates, data);
 
             if (data.isDuplicate()) {
-                String messageDetails = String.format("%s №%s (№%s от %s, ГТД %s)",
-                        filesImporterMessagesBundle.getString("string"),
+                String messageDetails = format(
+                        filesImporterMessagesBundle.getString("formattedShipmentDataWithCcd"),
                         extractField(data.getDto(), TransshipmentActUploadDto::getLineNumber),
                         extractField(data.getDto(), TransshipmentActUploadDto::getLoadingActNumber),
                         extractField(data.getDto(), TransshipmentActUploadDto::getLoadingActDate),
@@ -148,12 +148,12 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 userCompanyId);
 
         if (remain.isContinueSelection() || !remainsFailedActs.isEmpty()) {
-            String messageDetails = String.format("%s №%s (№%s от %s, ГТД %s)",
-                    filesImporterMessagesBundle.getString("string"),
+            String messageDetails = format(filesImporterMessagesBundle.getString("formattedShipmentDataWithCcd"),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLineNumber),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLoadingActNumber),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLoadingActDate),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration));
+
             status.addValidationError(Fields.customsCargoDeclaration,
                     format(filesImporterMessagesBundle.getString(AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
                             transshipmentActData.getDto().getVehicleNumber(), messageDetails));

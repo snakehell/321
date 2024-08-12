@@ -236,10 +236,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     ? extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getShipmentDate)
                     : "";
 
-            String message = String.format("%s №%s (%s %s от %s)",
-                    filesImporterMessagesBundle.getString("string"),
+            String message = format(filesImporterMessagesBundle.getString("formattedShipmentDataWithString"),
                     extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLineNumber),
-                    filesImporterMessagesBundle.getString("waybillNumber"), waybillNumber, shipmentDate);
+                    waybillNumber, shipmentDate);
 
             status.addValidationError(Status.Message.Scope.GLOBAL,
                     format(filesImporterMessagesBundle.getString(DUPLICATES_FOUND), message));
@@ -629,10 +628,20 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         if (!enabledUpdates) {
                             message = filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED);
                         } else {
-                            String messageDetails = String.format("%s %s от %s ",
-                                    filesImporterMessagesBundle.getString("waybillNumber"),
-                                    transshipmentActData.getDto().getWaybillNumber(),
-                                    transshipmentActData.getDto().getShipmentDate());
+                            String waybillNumber = extractField(transshipmentActData.getDto(),
+                                    TransshipmentActUploadDto::getWaybillNumber) != null
+                                    ? extractField(transshipmentActData.getDto(),
+                                    TransshipmentActUploadDto::getWaybillNumber)
+                                    : "";
+                            String shipmentDate = extractField(transshipmentActData.getDto(),
+                                    TransshipmentActUploadDto::getShipmentDate) != null
+                                    ? extractField(transshipmentActData.getDto(),
+                                    TransshipmentActUploadDto::getShipmentDate)
+                                    : "";
+
+                            String messageDetails = format(
+                                    filesImporterMessagesBundle.getString("formattedShipmentShortData"),
+                                    waybillNumber, shipmentDate);
                             message = format(
                                     filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES),
                                     messageDetails);
@@ -742,6 +751,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     String messageDetails = formMessageDetails(transshipmentActData, shipment);
                     status.addValidationError("previousActNumber",
                             format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
+                    uploadAct.failed(transshipmentActData.getDto().getId());
                 }
             } else {
                 Collection<TransshipmentActDto> foundPreviousActs = findExistedActs(Operation.RECEIPT,
@@ -985,7 +995,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             if (sum.compareTo(documentValue) < 0) {
-                String messageDetails = String.format("%s по №%s от %s",
+                String messageDetails = format(filesImporterMessagesBundle.getString("formattedVolumeDetails"),
                         documentValue.subtract(sum),
                         entity.getNumber(),
                         entity.getDate());
@@ -1176,8 +1186,8 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 ? dtoShipmentDate
                 : String.valueOf(shipment.getShipmentDate());
 
-        return String.format("%s %s от %s",
-                filesImporterMessagesBundle.getString("waybillNumber"), waybillNumber, shipmentDate);
+        return format(
+                filesImporterMessagesBundle.getString("formattedShipmentShortData"), waybillNumber, shipmentDate);
     }
 
 
