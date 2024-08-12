@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ObjectUtils {
@@ -28,10 +29,26 @@ public class ObjectUtils {
             @NonNull Collection<E> elements,
             @NonNull Function<E, R> extract,
             @NonNull Supplier<C> collectionSupplier) {
-        return elements.stream()
-                .map(extract)
+        return extractElementFieldsToStream(elements, extract)
+                .collect(Collectors.toCollection(collectionSupplier));
+    }
+
+    public static <E, R, V, C extends Collection<V>> C extractElementFieldsToCollection(
+            @NonNull Collection<E> elements,
+            @NonNull Function<E, R> extract,
+            @NonNull Function<R, V> subExtract,
+            @NonNull Supplier<C> collectionSupplier) {
+        return extractElementFieldsToStream(elements, extract)
+                .map(subExtract)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toCollection(collectionSupplier));
+    }
+
+    private static <E, R> Stream<R> extractElementFieldsToStream(@NonNull Collection<E> elements,
+                                                                 @NonNull Function<E, R> extract) {
+        return elements.stream()
+                .map(extract)
+                .filter(Objects::nonNull);
     }
 
     public static <E, T> boolean isFieldNull(E source, Function<E, T> fieldExtractor) {

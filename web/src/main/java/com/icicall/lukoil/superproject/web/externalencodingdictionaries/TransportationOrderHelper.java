@@ -24,14 +24,13 @@ import javax.faces.view.ViewScoped;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.text.MessageFormat.format;
 
@@ -43,39 +42,23 @@ public class TransportationOrderHelper {
     ResourceBundle messagesBundle;
     ResourceBundle applicationBundle;
 
-    private Set<String> getRouteNodesCodes(List<PlanBatchDto> planBatches) {
-        Set<String> dictionaryCodes = new HashSet<>();
-
-        for (PlanBatchDto planBatch : planBatches) {
-            if (planBatch.getDestinationPoint() != null) {
-                dictionaryCodes.add(planBatch.getDestinationPoint().getCode());
-            }
-
-            if (planBatch.getDeparturePoint() != null) {
-                dictionaryCodes.add(planBatch.getDeparturePoint().getCode());
-            }
-        }
-
-        return dictionaryCodes;
-    }
-
-    private Set<String> getMaterialsCodes(List<PlanBatchDto> planBatches) {
-        return planBatches.stream()
-                .map(PlanBatchDto::getMaterial)
-                .filter(Objects::nonNull)
-                .map(MaterialTechnicalResourceNodeDto::getCode)
-                .collect(Collectors.toSet());
-    }
-
     public ExternalEncodingDictionarySearchCriteria getSearchCriteria(
             List<PlanBatchDto> planBatches, ExternalEncodingDictionaryDocumentType type) {
+
         Set<String> codes = new HashSet<>();
+
         if (type == ExternalEncodingDictionaryDocumentType.PRODUCT) {
-            codes = getMaterialsCodes(planBatches);
+            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getMaterial,
+                    MaterialTechnicalResourceNodeDto::getCode, HashSet::new));
         } else if (type == ExternalEncodingDictionaryDocumentType.ROUTE_NODE) {
-            codes = getRouteNodesCodes(planBatches);
+            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDestinationPoint,
+                    RouteNodeDto::getCode, HashSet::new));
+
+            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDeparturePoint,
+                    RouteNodeDto::getCode, HashSet::new));
         } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
-            codes = getConsigneeCodes(planBatches);
+            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getConsignee,
+                    CounterpartyDto::getCode, HashSet::new));
         }
 
         if (codes.isEmpty()) {
@@ -87,14 +70,6 @@ public class TransportationOrderHelper {
                 .belonging(ExternalEncodingDictionaryBelonging.TN)
                 .documentType(type)
                 .build();
-    }
-
-    private Set<String> getConsigneeCodes(List<PlanBatchDto> planBatches) {
-        return planBatches.stream()
-                .map(PlanBatchDto::getConsignee)
-                .filter(Objects::nonNull)
-                .map(CounterpartyDto::getCode)
-                .collect(Collectors.toSet());
     }
 
     public void displayMatchesWarningMessages(
