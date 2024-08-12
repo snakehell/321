@@ -143,8 +143,8 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['loadingInstructionDateShort']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{row.date}"/>
+                              styleClass="date">
+                        <h:outputText value="#{row.loadingInstruction.creationDate}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['unloadingPoint']}"

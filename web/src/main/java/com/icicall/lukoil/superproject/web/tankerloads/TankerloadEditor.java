@@ -874,12 +874,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         CounterpartyDto buyer;
         LoadingInstructionDto loadingInstruction;
 
-        public String getDate() {
-            return loadingInstruction != null
-                    ? loadingInstruction.getCreationDate().toString()
-                    : null;
-        }
-
         public String getUnloadingPoints() {
             return loadingInstruction == null
                     ? null
