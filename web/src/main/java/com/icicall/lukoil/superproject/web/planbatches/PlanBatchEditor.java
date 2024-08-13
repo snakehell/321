@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
+import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
@@ -46,6 +47,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -218,6 +220,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ResponsiblePersonsService responsiblePersonsService;
     final AuthorityDocumentsService authorityDocumentsService;
     final ResourceBundle enumsBundle;
+    final CargoFlowService cargoFlowService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -1391,6 +1394,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    private void updateCargoFlow() {
+        CounterpartyDto producer = planBatch.getProducer();
+        if (producer != null) {
+            var searchCriteria = CargoFlowSearchCriteria.builder()
+                    .cargoType(planBatch.getCargoType())
+                    .market(planBatch.getMarket())
+                    .producer(producer)
+                    .salesPlace(planBatch.getSalesPlace())
+                    .businessOperation(planBatch.getBusinessOperation())
+                    .username(currentUser.getUsername())
+                    .build();
+
+            var cargoFlows = cargoFlowService.findSingle(searchCriteria);
+
+            if (cargoFlows.isPresent()) {
+                planBatch.setCargoFlow(cargoFlows.get());
+            } else {
+                planBatch.setCargoFlow(null);
+            }
+
+            onCargoFlowChange();
+        }
+    }
+
     private void fillCounterparties() {
         if (planBatch.getId() != null) {
             return;
@@ -1589,10 +1616,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onSalesPlaceChange() {
-        planBatch.setCargoFlow(null);
         planBatch.setDestinationPoint(null);
         planBatch.setDeparturePoint(null);
         planBatch.setCompoundType(null);
+
+        updateCargoFlow();
 
         if (needToUpdateRelatedFieldsWithNewSalesPlace()) {
             updateRelatedFieldsWithSalesPlace();
@@ -1737,7 +1765,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onProducerChange() {
-        planBatch.setCargoFlow(null);
         planBatch.setSalesPlace(null);
         planBatch.setDestinationPoint(null);
         planBatch.setDeparturePoint(null);
@@ -1761,6 +1788,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateSalesContractData();
         }
         fillSalesPlaces();
+        updateCargoFlow();
         updateTankerloads();
     }
 

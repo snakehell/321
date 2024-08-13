@@ -21,6 +21,7 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,7 +31,10 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -70,13 +74,33 @@ public class CargoFlowsImpl implements CargoFlows {
         return jooq.fetch(query, CargoFlow.class);
     }
 
+    @Override
+    public Optional<CargoFlow> findSingle(@NonNull CargoFlowSearchCriteria searchCriteria) {
+        val cargoFlowId = field("cargo_flow_id", UUID.class);
+        val foundCount = field("found_count", Integer.class);
+        val foundCargoFlowsByCondition = select(CARGO_FLOWS.ID.as(cargoFlowId),
+                count().over().as(foundCount))
+                .select()
+                .from(CARGO_FLOWS)
+                .where(buildCondition(searchCriteria));
+
+        val query = jooq.create()
+                .select(CARGO_FLOWS.asterisk())
+                .from(CARGO_FLOWS)
+                .join(foundCargoFlowsByCondition)
+                    .on(foundCargoFlowsByCondition.field(cargoFlowId).eq(CARGO_FLOWS.ID))
+                .where(foundCargoFlowsByCondition.field(foundCount).eq(1));
+
+        return jooq.fetchOptional(query, CargoFlow.class);
+    }
+
     private Condition buildCondition(CargoFlowSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
-                    COUNTERPARTIES.ID,
+                    CARGO_FLOWS.PRODUCER_ID,
                     UUID.class,
                     UserRestrictionType.PRODUCER);
 
