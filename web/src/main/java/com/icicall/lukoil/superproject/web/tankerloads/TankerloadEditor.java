@@ -641,7 +641,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL) {
             if (tankerload.getTanker().getType().getCargoType() != tankerload.getCargoType()) {
                 tankerload.setTanker(null);
-                tankerload.setFlag(null);
+                tankerload.setTankerFlag(null);
             }
         }
     }
