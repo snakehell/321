@@ -45,6 +45,7 @@ import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -326,6 +327,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     SalesPlaceDto previousSalesPlace;
 
+    CargoFlowDto previousCargoFlow;
+
     @Getter
     boolean isCompleteStatusDisabled;
 
@@ -352,6 +355,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         isCompleteStatusDisabled = planBatch.getId() != null && isComplete();
         userWithEnclosedInfo = userService.build(currentUser.getId(), true);
 
+        previousCargoFlow = planBatch.getCargoFlow();
         prepareShippingDocumentData(planBatch);
         fillTankerloads();
         fillCargoTypes();
@@ -1634,6 +1638,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setDestinationPoint(null);
             planBatch.setDeparturePoint(null);
             planBatch.setCompoundType(null);
+            previousCargoFlow = null;
 
             updateTankerloads();
             return;
@@ -1663,7 +1668,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateRelatedFieldsWithSalesPlace();
         }
 
-        updateTransportationTariffPayer();
+        if (!Objects.equals(planBatch.getCargoFlow(), previousCargoFlow)) {
+            updateTransportationTariffPayer();
+            previousCargoFlow = planBatch.getCargoFlow();
+        }
 
         if (planBatch.getPlanBatchType() != PURCHASING_BATCH) {
 
