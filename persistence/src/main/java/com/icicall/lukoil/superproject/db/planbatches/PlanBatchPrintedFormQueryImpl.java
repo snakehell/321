@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarationPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -80,6 +79,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrder;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -95,7 +95,6 @@ import static org.jooq.impl.DSL.listAgg;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -140,12 +139,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val sumVolumeNetGost = buildSumVolumeNet(TON).asTable("volume_net_gost");
         val sumVolumeNetGostWhenAstm = buildSumVolume(TON).asTable("volume_gost");
         val tankerloadPositionWithMaxDate = buildTankerloadPositionWithMaxDate();
-
-        Field<LocalDate> dateForTankerName = when(
-                TANKERLOADS.TRANSFERRING,
-                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
-                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
-        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID, dateForTankerName);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
+                getTankerloadDateForTankerName(TANKERLOADS));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)

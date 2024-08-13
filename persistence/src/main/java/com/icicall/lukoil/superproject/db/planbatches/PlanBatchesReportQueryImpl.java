@@ -28,7 +28,6 @@ import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +44,6 @@ import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -98,6 +96,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
@@ -185,12 +184,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
-
-        Field<LocalDate> dateForTankerName = when(
-                TANKERLOADS.TRANSFERRING,
-                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
-                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
-        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID, dateForTankerName);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
+                getTankerloadDateForTankerName(TANKERLOADS));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)

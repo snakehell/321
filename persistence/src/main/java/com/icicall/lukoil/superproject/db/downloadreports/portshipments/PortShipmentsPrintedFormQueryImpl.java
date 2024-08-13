@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.TankerloadPositionShipmentStatusConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -40,6 +39,7 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE_NON_OUTSIDE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoinWithRestrictions;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -76,10 +76,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
 
         val availableMtrClasses = getAvailableMtrClassesExpression(username);
         val actualLoadingData = buildActualLoadingDataJoinWithRestrictions(TANKERLOADS.ID, username);
-        val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
-                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
-                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
-        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val statusInfo = buildTankerloadPositionsStatusInfo();
         val gradeInfo = buildGradeInfo();
         val instructionsInfo = buildInstructionsInfo();
