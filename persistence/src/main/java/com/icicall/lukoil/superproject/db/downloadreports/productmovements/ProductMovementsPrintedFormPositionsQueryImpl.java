@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -41,7 +40,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -52,7 +51,6 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -68,11 +66,7 @@ public class ProductMovementsPrintedFormPositionsQueryImpl implements ProductMov
 
     @Override
     public List<ProductMovementsFlatRowDto> perform(@NonNull ProductMovementsSearchCriteria searchCriteria) {
-        val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
-        val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
-                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
-                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
-        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
 
         val query = jooq.create()

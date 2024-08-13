@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedF
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -43,6 +42,7 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -54,7 +54,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -73,10 +72,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val cargoNames = buildCargoFromTankerloadPositions(PRINTED_FORM_NEXT_LINE);
-        val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
-                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
-                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
-        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val linkedTransshipmentActs = buildTransshipmentActs();
         val additionalInfo = buildAdditionalInfo();
 

@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.db.tankers;
 
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.db.tables.Tankerloads;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.NonNull;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -34,6 +36,12 @@ public class TankerNamesView {
                 TANKER_NAMES.NAME.as(TANKER_NAME_RU))
                 .from(TANKER_NAMES)
                 .where(TANKER_NAMES.TANKER_ID.eq(tankerId)).and(buildTankerNamesDateCondition(date));
+    }
+
+    public static Field<LocalDate> getTankerloadDateForTankerName(@NonNull Tankerloads tankerloads) {
+        return when(tankerloads.TRANSFERRING,
+                QueryUtils.getLastDayOfMonthForYearMonth(tankerloads.PLAN_BATCH_TILL))
+                .otherwise(tankerloads.SHIPPING_DATE_TILL);
     }
 
     @SuppressWarnings("all")
@@ -81,7 +89,7 @@ public class TankerNamesView {
         return condition;
     }
 
-    private static Condition buildTankerNamesDateCondition(Field<LocalDate> date) {
+    protected static Condition buildTankerNamesDateCondition(Field<LocalDate> date) {
         return date.ge(TANKER_NAMES.SINCE_DATE)
                 .and(date.le(TANKER_NAMES.TILL_DATE)
                         .or(TANKER_NAMES.TILL_DATE.isNull()));
