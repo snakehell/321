@@ -16,9 +16,17 @@ class UniqueShipmentData {
 
     UniqueShipmentData(ShipmentDto shipment, String containerNumber) {
         this.containerNumber = containerNumber;
-        this.shipmentDate = shipment.getShipmentDate();
-        this.waybillNumber = shipment.getWaybillNumber();
-        this.vehicleNumber = shipment.getVehicleNumber();
-        this.materialTechnicalResourceId = shipment.getMaterialTechnicalResource().getId();
+
+        if (shipment != null) {
+            this.shipmentDate = shipment.getShipmentDate();
+            this.waybillNumber = shipment.getWaybillNumber();
+            this.vehicleNumber = shipment.getVehicleNumber();
+            this.materialTechnicalResourceId = shipment.getMaterialTechnicalResource().getId();
+        } else {
+            this.shipmentDate = null;
+            this.waybillNumber = null;
+            this.vehicleNumber = null;
+            this.materialTechnicalResourceId = null;
+        }
     }
 }

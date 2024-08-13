@@ -477,6 +477,7 @@ public class TransshipmentActDataProcessingManager {
                             transshipmentActPositionSavedMapper.map(i, this::buildImportResultMessage);
                     return positions.stream();
                 })
+                .distinct()
                 .collect(toList());
     }
 

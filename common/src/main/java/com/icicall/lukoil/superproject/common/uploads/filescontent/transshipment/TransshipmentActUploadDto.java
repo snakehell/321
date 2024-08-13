@@ -80,6 +80,12 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
     String drainShipmentConditionCode;
 
     /**
+     * Верхний предел даты слива (приемного акта) для поиска существующего акта.
+     */
+    @TemplateField(value = Fields.drainTillDate, type = FieldType.LOCAL_DATE)
+    String drainTillDate;
+
+    /**
      * Номер ТС погрузки / наименование танкера, в скобках номер коносамента.
      */
     @TemplateField(value = Fields.loadingVehicleNumber)
