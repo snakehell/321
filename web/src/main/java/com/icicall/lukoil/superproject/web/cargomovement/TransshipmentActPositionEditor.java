@@ -285,7 +285,10 @@ public class TransshipmentActPositionEditor {
             }
         }
 
-        updateTankerloadPositions();
+        //TODO: check all tankerload positions update calls when rewriting cargo movement editor.
+        if (cargoMovementEditor.isSeaShipment()) {
+            updateTankerloadPositions();
+        }
     }
 
     public boolean isCommissionOilWithoutTransportationBySea() {
