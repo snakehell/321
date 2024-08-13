@@ -109,7 +109,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                         gradeInfo.field(GRADE),
                         instructionsInfo.field(BUYER),
                         actualLoadingData.field(LOADING_DATE_NON_OUTSIDE),
-                        TANKERLOADS.FLAG)
+                        TANKERLOADS.TANKER_FLAG)
                 .from(TANKERLOADS)
                 .join(ROUTE_NODES)
                     .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
@@ -155,7 +155,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 GRADE,
                 BUYER,
                 LOADING_DATE_NON_OUTSIDE,
-                TANKERLOADS.FLAG
+                TANKERLOADS.TANKER_FLAG
         };
 
         return query.fetchGroups(keys, values)
@@ -236,7 +236,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .grade(row.get(GRADE))
                 .buyer(row.get(BUYER))
                 .billOfLadingDate(convertToDate(row.get(LOADING_DATE_NON_OUTSIDE)))
-                .flag(row.get(TANKERLOADS.FLAG))
+                .tankerFlag(row.get(TANKERLOADS.TANKER_FLAG))
                 .build();
     }
 }
