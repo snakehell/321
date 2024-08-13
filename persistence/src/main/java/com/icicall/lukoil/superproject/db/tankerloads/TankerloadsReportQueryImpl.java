@@ -87,7 +87,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERLOADS.SHIPPING_DATE_TILL,
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.DELETED,
-                        TANKERLOADS.FLAG,
+                        TANKERLOADS.TANKER_FLAG,
                         TANKERS.IMO,
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
@@ -157,7 +157,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingInstructionCustomerName(r.get(COUNTERPARTIES.NAME))
                             .loadingInstructionVolume(r.get(volume.field(LOADING_INSTRUCTION_VOLUME)))
                             .loadingInstructionNumber(r.get(LOADING_INSTRUCTIONS.NUMBER))
-                            .tankerFlag(r.get(TANKERLOADS.FLAG))
+                            .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
                             .cargo(r.get(cargoNames.field(CARGO_NAME)))
                             .build();
                 });

@@ -231,7 +231,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void onTankerChange() {
-        tankerload.setFlag(extractField(tankerload.getTanker(), TankerDto::getFlag));
+        tankerload.setTankerFlag(extractField(tankerload.getTanker(), TankerDto::getFlag));
     }
 
     private void fillLoadingInstructionsTable() {

@@ -130,10 +130,10 @@ public class Tankerload {
     String berth;
 
     /**
-     * Флаг.
+     * Флаг танкера.
      */
-    @Column(name = "flag")
-    String flag;
+    @Column(name = "tanker_flag")
+    String tankerFlag;
 
     /**
      * Признак удаления.

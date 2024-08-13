@@ -37,7 +37,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     AmountDto plannedNetLoadingVolume;
     String loadingOrderPosition;
     String berth;
-    String flag;
+    String tankerFlag;
     boolean deleted;
     YearMonth planBatchSince;
     YearMonth planBatchTill;

@@ -73,9 +73,9 @@ public class PortShipmentsPrintedFormPosition {
      */
     Date billOfLadingDate;
     /**
-     * Флаг.
+     * Флаг (поле флаг танкера из Танкерных номинаций).
      */
-    String flag;
+    String tankerFlag;
 
     @SuppressWarnings("unused")
     public String getDateInterval() {

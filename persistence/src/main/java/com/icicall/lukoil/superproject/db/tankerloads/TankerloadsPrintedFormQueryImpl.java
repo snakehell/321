@@ -93,7 +93,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     tankerName.field(TANKER_NAME_ENGLISH),
                     TANKERS.IMO,
                     TANKERS.MMSI,
-                    TANKERLOADS.FLAG,
+                    TANKERLOADS.TANKER_FLAG,
                     TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
                     TANKERLOADS.PLANNED_NET_LOADING_VOLUME,
                     actualLoadingData.field(MASS_GROSS),
@@ -142,7 +142,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .shippingDateTill(convertToDate(r.get(TANKERLOADS.SHIPPING_DATE_TILL)))
                     .actualLoadingDate(actualLoadingDate)
                     .tankerName(tanker.getDisplayName())
-                    .tankerFlag(r.get(TANKERLOADS.FLAG))
+                    .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
                     .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
                     .plannedNetVolume(r.get(TANKERLOADS.PLANNED_NET_LOADING_VOLUME))
                     .shippedGrossVolume(r.get(actualLoadingData.field(MASS_GROSS)))
