@@ -492,7 +492,13 @@
                                        label="#{applicationBundle['transportationTariffPayer']}"
                                        rendered="#{businessOperation.transportable}"
                                        required="true"
+                                       onChange="onTransportationTariffPayerChooserChange()"
                                        styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onTransportationTariffPayerChooserChange"
+                             process="@this transportationTariffPayerChooser"
+                             update="transportationTariffPayerChooser"
+                             partialSubmit="true"/>
 
             <i:selectOneMenu id="compoundTypeSelectOneMenu"
                              value="#{planBatch.compoundType}"
