@@ -354,16 +354,21 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         getManualRowsStream()
                 .filter(RelatedShipment::isOnlyOneOutsideAct)
                 .forEach(rs -> {
-                    rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
+                    TransshipmentActDto masterTransshipmentAct = rs.masterTransshipmentAct;
 
-                    if (rs.masterTransshipmentAct.getPositions().size() == 0) {
+                    masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
+                    masterTransshipmentAct.setDeliveryDate(masterTransshipmentAct.getDeliveryDate() == null
+                            ? masterTransshipmentAct.getDate()
+                            : masterTransshipmentAct.getDeliveryDate());
+
+                    if (masterTransshipmentAct.getPositions().size() == 0) {
                         createTransshipmentActPosition(rs)
-                                .ifPresent(p -> rs.getMasterTransshipmentAct().getPositions().add(p));
+                                .ifPresent(p -> masterTransshipmentAct.getPositions().add(p));
                     }
 
-                    if (!CollectionUtils.isEmpty(rs.getMasterTransshipmentAct().getPositions())) {
+                    if (!CollectionUtils.isEmpty(masterTransshipmentAct.getPositions())) {
                         saveShippedVolumes(rs);
-                        actsToSave.add(rs.getMasterTransshipmentAct());
+                        actsToSave.add(masterTransshipmentAct);
                     }
                 });
 

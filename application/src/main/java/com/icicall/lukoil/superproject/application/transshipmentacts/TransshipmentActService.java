@@ -542,6 +542,9 @@ public class TransshipmentActService {
 
         TransshipmentActDto pipeAcceptanceAct = TransshipmentActDto.builder()
                 .actType(transshipmentActType)
+                .deliveryDate(transshipmentAct.getDeliveryDate() == null
+                        ? transshipmentAct.getDate()
+                        : transshipmentAct.getDeliveryDate())
                 .cargoType(CargoType.OIL)
                 .material(transshipmentAct.getMaterial())
                 .shipmentCondition(shipmentCondition)
