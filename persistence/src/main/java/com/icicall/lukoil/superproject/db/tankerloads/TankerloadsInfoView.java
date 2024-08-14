@@ -4,19 +4,25 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.db.SeparatePattern;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -69,6 +75,31 @@ class TankerloadsInfoView {
             condition = condition.and(addPositionsCondition(searchCriteria));
         }
 
+        if (StringUtils.hasText(searchCriteria.getTankerFlag())) {
+            condition = condition.and(TANKERLOADS.TANKER_FLAG.likeIgnoreCase(
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getTankerFlag())));
+        }
+
+        if (searchCriteria.getUnloadPointId() != null) {
+            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointId()));
+        }
+
+        if (searchCriteria.getTankerId() != null) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        }
+
+        if (searchCriteria.getTankerTypeId() != null) {
+            condition = condition.and(TANKERS.TANKER_TYPE_ID.eq(searchCriteria.getTankerTypeId()));
+        }
+
+        if (searchCriteria.getTankerSubTypeId() != null) {
+            condition = condition.and(TANKERS.TANKER_SUB_TYPE_ID.eq(searchCriteria.getTankerSubTypeId()));
+        }
+
+        if (searchCriteria.getTankerSubSubTypeId() != null) {
+            condition = condition.and(TANKERS.TANKER_SUB_SUB_TYPE_ID.eq(searchCriteria.getTankerSubSubTypeId()));
+        }
+
         return condition;
     }
 
@@ -97,6 +128,15 @@ class TankerloadsInfoView {
         }
 
         return exists(positionsSubquery.where(condition));
+    }
+
+    private static Condition addUnloadPointsCondition(UUID unloadPointId) {
+        return exists(selectOne()
+                .from(LOADING_INSTRUCTIONS)
+                .join(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
+                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                    .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(unloadPointId))));
     }
 
     protected static Select<? extends Record> buildCargoFromTankerloadPositions(SeparatePattern pattern) {
