@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -68,5 +69,20 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
         }
 
         return null;
+    }
+
+    /**
+     * Метод проверяет, что транспортное средство отгрузки в позиции присутствует в списке.
+     *
+     * @param shipmentVehicleNumbers    Список ТС отгрузки.
+     * @return {@code true}, если ТС отгрузки присутствует в списке, иначе {@code false}.
+     */
+    public boolean isMatchedByVehicleNumber(List<String> shipmentVehicleNumbers) {
+        String vehicleNumber = Optional.ofNullable(shipment)
+                .map(ShipmentDto::getVehicleNumber)
+                .map(String::toLowerCase)
+                .orElse("");
+
+        return shipmentVehicleNumbers.contains(vehicleNumber);
     }
 }

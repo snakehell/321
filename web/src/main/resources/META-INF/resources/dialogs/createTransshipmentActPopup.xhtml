@@ -94,12 +94,24 @@
                     </i:selectOneMenu>
                 </div>
 
+                <i:selectBooleanCheckbox value="#{createTransshipmentActPopup.filterByShipmentVehicle}"
+                                         label="#{applicationBundle['includingShipmentVehicle']}"
+                                         rendered="#{createTransshipmentActPopup.filterByShipmentVehicleEnabled}"
+                                         disabled="#{createTransshipmentActPopup.emptyShipmentVehicleNumbers}"
+                                         styleClass="col s12 m4">
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{createTransshipmentActPopup.onFilterByShipmentVehicleChange}"
+                            update="@this
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
+                            partialSubmit="true"/>
+                </i:selectBooleanCheckbox>
+
                 <i:selectBooleanCheckbox value="#{createTransshipmentActPopup.selectedByFifo}"
                                          label="#{applicationBundle['selectByFifo']}"
-                                         rendered="#{createTransshipmentActPopup.preset}"
-                                         disabled="#{createTransshipmentActPopup.actType.actionType eq ActionType.RECEIPT
-                                                or createTransshipmentActPopup.transshipmentFromShipment}"
-                                         styleClass="col s12 m6">
+                                         rendered="#{createTransshipmentActPopup.fifoEnabled}"
+                                         styleClass="col s12 m4">
                     <p:ajax event="change"
                             process="@this"
                             listener="#{createTransshipmentActPopup.onSelectByFifoChange}"
@@ -115,8 +127,8 @@
                                  value="#{createTransshipmentActPopup.totalMass}"
                                  disabled="#{createTransshipmentActPopup.totalMassDisabled}"
                                  required="true"
-                                 rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
-                                 styleClass="col s12 m6">
+                                 rendered="#{createTransshipmentActPopup.selectedByFifo}"
+                                 styleClass="col s12 m4 item-spacing">
                         <p:ajax event="change"
                                 process="@this"
                                 listener="#{createTransshipmentActPopup.onTotalMassChange}"
@@ -132,7 +144,7 @@
                     <p:dataTable id="remainsTable"
                                  value="#{createTransshipmentActPopup.fifoGroups}"
                                  var="group"
-                                 rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
+                                 rendered="#{createTransshipmentActPopup.selectedByFifo}"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage= "#{dataTableBundle['noData']}">
 
