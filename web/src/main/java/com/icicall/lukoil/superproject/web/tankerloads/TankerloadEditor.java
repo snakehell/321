@@ -541,10 +541,20 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void addLoadingInstruction(LoadingInstructionRow row) {
-        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+        boolean emptyTanker = tankerload.getTanker() == null;
+        boolean emptyPosition = StringUtils.isBlank(tankerload.getLoadingOrderPosition());
+        if (emptyPosition || emptyTanker) {
             String errorMessage = messagesBundle.getString("fieldNotFilledIn");
-            ToastAssistant.showError(MessageFormat.format(errorMessage,
-                    applicationBundle.getString("loadingOrderPosition")));
+            if (emptyPosition) {
+                ToastAssistant.showError(MessageFormat.format(errorMessage,
+                        applicationBundle.getString("loadingOrderPosition")));
+            }
+
+            if (emptyTanker) {
+                ToastAssistant.showError(MessageFormat.format(errorMessage,
+                        applicationBundle.getString("loadingInstructionVessel")));
+            }
+
             String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
             Ajax.oncomplete(request);
             return;

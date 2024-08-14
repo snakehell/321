@@ -35,6 +35,18 @@ public class LoadingInstructionPrintedForm {
     List<DetailItemPrintedForm> details;
     boolean hasRouteTelegram;
 
+    /**
+     * Месяц в поле Position в печатной форме (берется из поля Партия по).
+     * Поле используется для генерации названия файла в печатной форме.
+     */
+    String monthNumber;
+    /**
+     * Дата погрузки с - Дата погрузки по, если оба поля заполнены.
+     * Иначе Партия с - Партия по.
+     * Поле используется для генерации названия файла в печатной форме.
+     */
+    String tankerloadDatesPeriod;
+
     @Value
     public static class UnloadPointPrintedForm {
         String billOfLadingNumber;
