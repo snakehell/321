@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.PositionRemainsCalculationGroup;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
@@ -19,12 +20,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.Carg
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -32,11 +32,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -75,24 +73,25 @@ public class CargoMovementService {
         return Collections.emptyList();
     }
 
-    public TransshipmentActPositionsResultDto buildPositions(@NotEmpty List<CargoMovementReportDto> dtos,
-                                                             TransshipmentActTypeDto actType,
-                                                             List<FifoDistributionGroup> fifoGroups,
-                                                             ShipmentConditionDto shipmentCondition,
-                                                             boolean transshipmentFromShipment) {
-        ReportDataType dataType = dtos.get(0).getDataType();
-        Collection<UUID> ids = dtos.stream()
-                .map(CargoMovementReportDto::getId)
-                .collect(Collectors.toList());
+    /**
+     * Метод для формирования позиций в попапе для создания актов.
+     */
+    public TransshipmentActPositionsResultDto buildPositions(
+            @NonNull TransshipmentActPositionBuildingParameters parameters) {
 
+        if (CollectionUtils.isEmpty(parameters.getIds())) {
+            throw new IllegalArgumentException("Ids list can not be null or empty");
+        }
+
+        ReportDataType dataType = parameters.getCurrentReportDataType();
         if (dataType == ReportDataType.SHIPMENT) {
-            var result = buildActPositionsFromShipments(ids, transshipmentFromShipment);
+            var result = buildActPositionsFromShipments(parameters);
             result.setPositions(positionsUnification(result));
             return result;
         }
 
         if (dataType == ReportDataType.TRANSSHIPMENT || dataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
-            var result = buildActPositionsFromActs(ids, actType, fifoGroups, shipmentCondition);
+            var result = buildActPositionsFromActs(parameters);
             result.setPositions(positionsUnification(result));
             return result;
         }
@@ -122,13 +121,14 @@ public class CargoMovementService {
         return existingPosition;
     }
 
-    private TransshipmentActPositionsResultDto buildActPositionsFromShipments(Collection<UUID> ids,
-                                                                              boolean transshipmentFromShipment) {
+    private TransshipmentActPositionsResultDto buildActPositionsFromShipments(
+            TransshipmentActPositionBuildingParameters parameters) {
+
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
         val shipmentsRelatedPositions =
-                shipmentService.getNextActsPositions(ids, transshipmentFromShipment);
+                shipmentService.getNextActsPositions(parameters.getIds(), parameters.isTransshipmentFromShipment());
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
-                .ids(ids)
+                .ids(parameters.getIds())
                 .build();
 
         List<ShipmentDto> shipments = shipmentService.getAll(searchCriteria);
@@ -169,30 +169,31 @@ public class CargoMovementService {
                         .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
-    private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
-                                                                         TransshipmentActTypeDto actType,
-                                                                         List<FifoDistributionGroup> fifoGroups,
-                                                                         ShipmentConditionDto shipmentCondition) {
+    private TransshipmentActPositionsResultDto buildActPositionsFromActs(
+            TransshipmentActPositionBuildingParameters parameters) {
+
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
-                .ids(ids)
+                .ids(parameters.getIds())
                 .build();
         List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
-        return actType.getActionType().equals(ActionType.DISPATCH)
-                ? buildPositionsWithVolumes(acts, actType, fifoGroups, shipmentCondition)
+        return parameters.getActType().getActionType().equals(ActionType.DISPATCH)
+                ? buildPositionsWithVolumes(acts, parameters)
                 : new TransshipmentActPositionsResultDto(
-                        buildPositionsWithInitialVolumes(acts, actType, shipmentCondition));
+                        buildPositionsWithInitialVolumes(acts, parameters));
     }
 
-    private TransshipmentActPositionsResultDto buildPositionsWithVolumes(List<TransshipmentActDto> acts,
-                                                                         TransshipmentActTypeDto actType,
-                                                                         List<FifoDistributionGroup> fifoGroups,
-                                                                         ShipmentConditionDto shipmentCondition) {
+    private TransshipmentActPositionsResultDto buildPositionsWithVolumes(
+            List<TransshipmentActDto> acts,
+            TransshipmentActPositionBuildingParameters parameters) {
+
+        var fifoGroups = parameters.getFifoGroups();
+
         if (isSelectedByFifo(fifoGroups)) {
             var positionsByFifo = fifoGroups.stream()
                     .flatMap(group -> group.getPositions().stream()
                             .flatMap(basePosition ->
-                                    buildNextActPositions(actType, shipmentCondition, List.of(basePosition))
+                                    buildNextActPositions(parameters, List.of(basePosition))
                                             .stream()
                                             .peek(newPosition -> applySelectedMass(basePosition, newPosition))
                             )
@@ -203,7 +204,7 @@ public class CargoMovementService {
             return new TransshipmentActPositionsResultDto(positionsByFifo);
         }
 
-        var positions = buildPositionsWithInitialVolumes(acts, actType, shipmentCondition);
+        var positions = buildPositionsWithInitialVolumes(acts, parameters);
 
         var actsIds = acts.stream()
                 .map(TransshipmentActDto::getId)
@@ -243,51 +244,49 @@ public class CargoMovementService {
      * Используется в попапе создания акта.
      *
      * @param acts                      Список актов, на основе которых создается новый ПД
-     * @param actType                   Тип создаваемого акта
-     * @param shipmentCondition         Условие отгрузки создаваемого акта
+     * @param parameters                Параметры для формирования позиций
      * @return список созданных позиций нового акта
      */
     private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
             List<TransshipmentActDto> acts,
-            TransshipmentActTypeDto actType,
-            ShipmentConditionDto shipmentCondition) {
+            TransshipmentActPositionBuildingParameters parameters) {
 
+        var shipmentVehicleNumbers = parameters.getShipmentVehicleNumbers();
         return acts.stream()
                 .flatMap(act -> act.getPositions().stream()
                         .filter(position -> !position.isDeleted())
+                        .filter(position -> CollectionUtils.isEmpty(shipmentVehicleNumbers)
+                                || position.isMatchedByVehicleNumber(shipmentVehicleNumbers))
                         .map(position -> buildNextActPosition(
-                                actType,
-                                shipmentCondition,
+                                parameters,
                                 position,
                                 act)))
                 .collect(Collectors.toList());
     }
 
     private List<TransshipmentActPositionDto> buildNextActPositions(
-            TransshipmentActTypeDto actType,
-            ShipmentConditionDto shipmentCondition,
+            TransshipmentActPositionBuildingParameters parameters,
             List<TransshipmentActPositionDto> positions) {
 
         return positions.stream()
                 .map(position -> buildNextActPosition(
-                        actType,
-                        shipmentCondition,
+                        parameters,
                         position,
                         position.getTransshipmentAct()))
                 .collect(Collectors.toList());
     }
 
-    private TransshipmentActPositionDto buildNextActPosition(TransshipmentActTypeDto actType,
-                                                             ShipmentConditionDto shipmentCondition,
+    private TransshipmentActPositionDto buildNextActPosition(TransshipmentActPositionBuildingParameters parameters,
                                                              TransshipmentActPositionDto position,
                                                              TransshipmentActDto previousAct) {
         return TransshipmentActPositionDto.builder()
                 .id(UUID.randomUUID())
                 .previousTransshipmentAct(previousAct)
                 .shipment(position.getShipment())
-                .planBatch(!shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
-                        ? null
-                        : position.getPlanBatch())
+                .planBatch(!parameters.getShipmentCondition().isPipe()
+                        && parameters.getActType().getActionType() == ActionType.DISPATCH
+                            ? null
+                            : position.getPlanBatch())
                 .inventorySurplus(position.getInventorySurplus())
                 .inventoryPositionSurplus(position.getInventoryPositionSurplus())
                 .customsCargoDeclaration(position.getCustomsCargoDeclaration())

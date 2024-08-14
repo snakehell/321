@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
@@ -31,7 +32,7 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
-import com.icicall.lukoil.superproject.web.uoms.Uoms;
+import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -62,6 +63,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -81,11 +83,14 @@ public class CreateTransshipmentActPopup implements Serializable {
     final ShipmentService shipmentService;
     final TransshipmentActService transshipmentActService;
     final InventoryService inventoryService;
-    final Uoms uoms;
 
     @Getter
     @Setter
     boolean selectedByFifo;
+
+    @Getter
+    @Setter
+    boolean filterByShipmentVehicle;
 
     @Getter
     @Setter
@@ -119,6 +124,11 @@ public class CreateTransshipmentActPopup implements Serializable {
     @Setter
     RouteNodeDto operationPoint;
 
+    /**
+     * Текущий режим отчета.
+     */
+    ReportDataType currentReportDataType;
+
     @Getter
     boolean preset;
 
@@ -134,10 +144,28 @@ public class CreateTransshipmentActPopup implements Serializable {
     @Getter
     List<TransshipmentActTypeDto> actTypes;
 
+    /**
+     * Номера ТС отгрузки из фильтра в РМ.
+     */
+    List<String> shipmentVehicleNumbers;
+
     @Getter
     @Setter
     List<CargoMovementReportDto> selectedItems;
 
+    /**
+     * Позиции актов приема с остатками к распределению.
+     */
+    List<TransshipmentActPositionDto> preprocessedPositions;
+
+    /**
+     * Позиции излишков, приравненные к позициям актов приема.
+     */
+    List<TransshipmentActPositionDto> basedOnSurplusPositions;
+
+    /**
+     * Группы позиций к распределению по FIFO.
+     */
     @Getter
     final List<FifoDistributionGroup> fifoGroups = new ArrayList<>();
 
@@ -155,16 +183,18 @@ public class CreateTransshipmentActPopup implements Serializable {
         selectedItems = Collections.emptyList();
 
         preset = false;
-        selectedByFifo = false;
-        totalMass = null;
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
+        currentReportDataType = null;
         transshipmentFromShipment = false;
-        fifoGroups.clear();
+
+        fillShipmentVehicleNumbers(null);
+        fillFifoInfo();
         return true;
     }
 
-    public boolean preparePreset(List<CargoMovementReportDto> selected) {
+    public boolean preparePreset(List<CargoMovementReportDto> selected,
+                                 String shipmentVehicleNumber) {
         transshipmentFromShipment = false;
         selectedItems = selected;
         StringJoiner messages = validateSelectedActs(selectedItems);
@@ -175,11 +205,12 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         preset = true;
-        selectedByFifo = false;
-        totalMass = null;
-        fifoGroups.clear();
 
         CargoMovementReportDto reportDto = selectedItems.get(0);
+        currentReportDataType = reportDto.getDataType();
+
+        fillShipmentVehicleNumbers(shipmentVehicleNumber);
+        fillFifoInfo();
 
         ActionType currentActionType = extractActionType(reportDto);
         RouteNodeDto transshipmentPoint = null;
@@ -210,7 +241,6 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         if (currentActionType == ActionType.RECEIPT) {
-            fillFifoGroups();
             transshipmentPoint = reportDto.getOperationPoint();
 
             shipmentConditionPreset = false;
@@ -254,11 +284,13 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         preset = true;
-        selectedByFifo = false;
-        totalMass = null;
         operationPoint = null;
 
         CargoMovementReportDto reportDto = selectedItems.get(0);
+        currentReportDataType = reportDto.getDataType();
+
+        fillShipmentVehicleNumbers(null);
+        fillFifoInfo();
 
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(ActionType.DISPATCH);
 
@@ -289,60 +321,123 @@ public class CreateTransshipmentActPopup implements Serializable {
         return true;
     }
 
+    private void fillShipmentVehicleNumbers(String shipmentVehicleNumber) {
+        if (currentReportDataType == ReportDataType.TRANSSHIPMENT
+                || currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+
+            shipmentVehicleNumbers = Optional.ofNullable(StringUtils.split(strip(shipmentVehicleNumber),
+                            Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX))
+                    .stream()
+                    .flatMap(Collection::stream)
+                    .map(s -> s.trim().toLowerCase())
+                    .distinct()
+                    .collect(Collectors.toList());
+        } else {
+            shipmentVehicleNumbers = Collections.emptyList();
+        }
+
+        // Ставим активность флажку "С учетом ТС отгрузки" только если фильтр заполнен
+        filterByShipmentVehicle = !isEmptyShipmentVehicleNumbers();
+    }
+
+    public boolean isEmptyShipmentVehicleNumbers() {
+        return CollectionUtils.isEmpty(shipmentVehicleNumbers);
+    }
+
+    private void fillFifoInfo() {
+        selectedByFifo = false;
+
+        fillPreprocessedPositions();
+        fillBasedOnSurplusPositions();
+        fillFifoGroups();
+    }
+
+    private void fillPreprocessedPositions() {
+        preprocessedPositions = Collections.emptyList();
+
+        if (currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            // Заполнение строк с ГТД
+            var actIds = selectedItems.stream()
+                    .map(CargoMovementReportDto::getId)
+                    .collect(Collectors.toSet());
+
+            TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                    .ids(actIds)
+                    .build();
+
+            // Получение неудаленных позиций выбранных актов с проставлением нынешнего акта
+            // в роли "предыдущего" плеча для группировки при расчете остатков.
+            preprocessedPositions = transshipmentActService.getActs(searchCriteria)
+                    .stream()
+                    .flatMap(a -> a.getPositions().stream())
+                    .filter(p -> !p.isDeleted())
+                    .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
+                    .collect(Collectors.toList());
+
+            preprocessedPositions = cargoMovementService.calculatePositionsVolumes(actIds, preprocessedPositions);
+        }
+    }
+
+    private void fillBasedOnSurplusPositions() {
+        basedOnSurplusPositions = Collections.emptyList();
+
+        if (currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            // Заполнение строк с излишками
+            // Условия поиска позиций инвентаризации:
+            // - Тип "Излишек"
+            // - Пункт перевалки актов инвентаризации находится в одном транспортном хабе с Узлом операции
+            // выбранных актов приема или равен ему, если транспортного хаба нет
+            // - Продукт позиций акта инвентаризации = Продукту выбранных актов приема
+            var item = selectedItems.get(0);
+            var inventoryPositionSearchCriteria = new InventorySurplusBalanceSearchCriteria(
+                    item.getOperationPoint().getId(),
+                    item.getMtrId(),
+                    CargoType.OIL_PRODUCT,
+                    null,
+                    null,
+                    null);
+
+            basedOnSurplusPositions = inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
+                    .stream()
+                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
+                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
+                    .collect(Collectors.toList());
+        }
+    }
+
     private void fillFifoGroups() {
-        // Заполнение строк с ГТД
-        var actIds = selectedItems.stream()
-                .map(CargoMovementReportDto::getId)
-                .collect(Collectors.toSet());
+        fifoGroups.clear();
+        totalMass = null;
 
-        TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
-                .ids(actIds)
-                .build();
+        if (currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            // Формирование групп на основании позиций актов приема
+            fifoGroups.addAll(preprocessedPositions.stream()
+                    .filter(this::shouldFilterPositionByVehicleNumber)
+                    .collect(Collectors.groupingBy(
+                            p -> Optional.ofNullable(p.getCustomsCargoDeclaration()),
+                            Collectors.toList()
+                    ))
+                    .entrySet()
+                    .stream()
+                    .map(FifoDistributionGroup::new)
+                    .collect(Collectors.toList()));
 
-        // Получение неудаленных позиций выбранных актов с проставлением нынешнего акта
-        // в роли "предыдущего" плеча для группировки при расчете остатков.
-        var preprocessedPositions = transshipmentActService.getActs(searchCriteria)
-                .stream()
-                .flatMap(a -> a.getPositions().stream())
-                .filter(p -> !p.isDeleted())
-                .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
-                .collect(Collectors.toList());
+            // Если не включен фильтр по ТС отгрузки - пытаемся сформировать группы на основании излишков
+            if (!filterByShipmentVehicle) {
+                fifoGroups.addAll(basedOnSurplusPositions.stream()
+                        .map(FifoDistributionGroup::new)
+                        .collect(Collectors.toList()));
+            }
 
-        preprocessedPositions = cargoMovementService.calculatePositionsVolumes(actIds, preprocessedPositions);
+            Collections.sort(fifoGroups);
+        }
+    }
 
-        fifoGroups.addAll(preprocessedPositions.stream()
-                .collect(Collectors.groupingBy(
-                        p -> Optional.ofNullable(p.getCustomsCargoDeclaration()),
-                        Collectors.toList()
-                ))
-                .entrySet()
-                .stream()
-                .map(FifoDistributionGroup::new)
-                .collect(Collectors.toList()));
-
-        // Заполнение строк с излишками
-        // Условия поиска позиций инвентаризации:
-        // - Тип "Излишек"
-        // - Пункт перевалки актов инвентаризации находится в одном транспортном хабе с Узлом операции
-        // выбранных актов приема или равен ему, если транспортного хаба нет
-        // - Продукт позиций акта инвентаризации = Продукту выбранных актов приема
-        var item = selectedItems.get(0);
-        var inventoryPositionSearchCriteria = new InventorySurplusBalanceSearchCriteria(
-                item.getOperationPoint().getId(),
-                item.getMtrId(),
-                CargoType.OIL_PRODUCT,
-                null,
-                null,
-                null);
-
-        fifoGroups.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
-                .stream()
-                .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
-                        transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
-                .map(FifoDistributionGroup::new)
-                .collect(Collectors.toList()));
-
-        Collections.sort(fifoGroups);
+    /**
+     * Метод проверяет необходимо ли фильтровать позиции по номеру транспортного средства в отгрузке.
+     */
+    private boolean shouldFilterPositionByVehicleNumber(TransshipmentActPositionDto position) {
+        return !filterByShipmentVehicle || position.isMatchedByVehicleNumber(shipmentVehicleNumbers);
     }
 
     private <T> boolean hasUniqueFields(Collection<CargoMovementReportDto> selected,
@@ -578,12 +673,27 @@ public class CreateTransshipmentActPopup implements Serializable {
                 }
             }
 
-            val transshipmentActResult = cargoMovementService.buildPositions(
-                    selectedItems,
-                    actType,
-                    fifoGroups,
-                    shipmentCondition,
-                    transshipmentFromShipment);
+            // В случае, если в поле "С учетом отгрузки ТС" не стоит галка, то очищаем список,
+            // чтобы отключить фильтрацию при создании позиций.
+            if (!filterByShipmentVehicle) {
+                shipmentVehicleNumbers = Collections.emptyList();
+            }
+
+            List<UUID> ids = selectedItems.stream()
+                    .map(CargoMovementReportDto::getId)
+                    .collect(Collectors.toList());
+
+            var parameters = TransshipmentActPositionBuildingParameters.builder()
+                    .ids(ids)
+                    .actType(actType)
+                    .shipmentCondition(shipmentCondition)
+                    .transshipmentFromShipment(transshipmentFromShipment)
+                    .currentReportDataType(currentReportDataType)
+                    .fifoGroups(fifoGroups)
+                    .shipmentVehicleNumbers(shipmentVehicleNumbers)
+                    .build();
+
+            val transshipmentActResult = cargoMovementService.buildPositions(parameters);
 
             positions = transshipmentActResult.getPositions();
 
@@ -681,6 +791,15 @@ public class CreateTransshipmentActPopup implements Serializable {
         totalMass = getTotalSelectedMass();
     }
 
+    public boolean isFifoEnabled() {
+        return currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT;
+    }
+
+    public boolean isFilterByShipmentVehicleEnabled() {
+        return currentReportDataType == ReportDataType.TRANSSHIPMENT
+                || currentReportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT;
+    }
+
     public void onSelectByFifoChange() {
         // Проставляем null в подобранные массы групп и их позиций, а также общее поле "Масса, т"
         fifoGroups.stream()
@@ -730,6 +849,10 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         totalMass = getTotalSelectedMass();
+    }
+
+    public void onFilterByShipmentVehicleChange() {
+        fillFifoGroups();
     }
 
     public BigDecimal getTotalAvailableMass() {

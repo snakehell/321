@@ -882,7 +882,7 @@
                             <i:popupHandle id="transshipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
                                            styleClass="btn-flat"
-                                           listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems)}"
+                                           listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems, filters.shipmentVehicleNumber)}"
                                            render="createTransshipmentActPopup:content">
                                 <i class="fa fa-sign-out"
                                    title="#{applicationBundle['createDispatchDocumentBasedOnChosenRecords']}"
