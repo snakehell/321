@@ -43,6 +43,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +58,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.MM;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.MONTH_YEAR_WITH_DOT;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DETAILS_TABLE;
@@ -75,6 +79,8 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.HAS_ROUTE_TELEGRAM;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.MONTH_NUMBER;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.TANKERLOAD_DATES_PERIOD;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LITASCO_MIDDLE_EAST_DMCC_EMAIL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LITASCO_SA_EMAIL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LUKOIL_ASIA_PACIFIC_PTE_LTD_EMAIL;
@@ -84,6 +90,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.TWO;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsFirst;
 import static java.util.Comparator.nullsLast;
 
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
@@ -130,6 +137,11 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = BUILD_DETAILS_TABLE)
     @Mapping(target = "hasRouteTelegram", source = "loadingInstruction",
             qualifiedByName = HAS_ROUTE_TELEGRAM)
+    @Mapping(target = "monthNumber", source = "loadingInstruction.tankerload.planBatchTill",
+            qualifiedByName = MONTH_NUMBER)
+    @Mapping(target = "tankerloadDatesPeriod", source = "loadingInstruction.tankerload",
+            qualifiedByName = TANKERLOAD_DATES_PERIOD)
+
     public abstract LoadingInstructionPrintedForm mapToPrintedForm(LoadingInstructionDto loadingInstruction,
                                                                    LocalUserPresentation userPresentation);
 
@@ -235,6 +247,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
         return unloadPoints.stream()
                 .map(UnloadPointPrintedForm::new)
+                .sorted(Comparator.comparing(UnloadPointPrintedForm::getBillOfLadingNumber, nullsFirst(naturalOrder())))
                 .collect(Collectors.toList());
     }
 
@@ -320,6 +333,32 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .others(getOtherDocuments(documents))
                 .isPresentAnyCountersign(isPresentAnyCountersign)
                 .build();
+    }
+
+    @Named(MONTH_NUMBER)
+    String getMonthNumber(YearMonth planBatchTill) {
+        return DateUtils.getDateFormatter(MM).format(planBatchTill);
+    }
+
+    @Named(TANKERLOAD_DATES_PERIOD)
+    String getTankerloadDatesPeriod(TankerloadDto tankerload) {
+        LocalDate sinceDate = tankerload.getShippingDateSince();
+        LocalDate tillDate = tankerload.getShippingDateTill();
+        DateTimeFormatter formatter;
+        String since;
+        String till;
+
+        if (sinceDate != null && tillDate != null) {
+            formatter = DateUtils.getDateFormatter(DEFAULT);
+            since = formatter.format(sinceDate);
+            till = formatter.format(tillDate);
+        } else {
+            formatter = DateUtils.getDateFormatter(MONTH_YEAR_WITH_DOT);
+            since = formatter.format(tankerload.getPlanBatchSince());
+            till = formatter.format(tankerload.getPlanBatchTill());
+        }
+
+        return String.format("%s-%s", since, till);
     }
 
     private List<DocumentaryInstructionItemPrintedForm> getBillOfLadingDocuments(
@@ -575,6 +614,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_BUYER_EMAIL = "extractBuyerEmail";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
         static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";
+        static final String MONTH_NUMBER = "monthNumber";
+        static final String TANKERLOAD_DATES_PERIOD = "tankerloadDatesPeriod";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

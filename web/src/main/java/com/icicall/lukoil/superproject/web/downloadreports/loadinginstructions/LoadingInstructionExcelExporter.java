@@ -9,8 +9,9 @@ import org.springframework.stereotype.Component;
 import processor.ExcelProcessor;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -25,19 +26,21 @@ public class LoadingInstructionExcelExporter {
 
     public void downloadReport(LoadingInstructionPrintedForm printedForm) throws IOException {
         Map<String, Object> data = new HashMap<>();
-
         data.put("report", printedForm);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(LOADING_INSTRUCTION_TEMPLATE_PATH);
-
         byte[] excelContent = excelProcessor.process(data);
 
-        Faces.sendFile(excelContent, generateFileName(), true);
+        Faces.sendFile(excelContent, generateFileName(printedForm), true);
     }
 
-    public String generateFileName() {
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+    private String generateFileName(LoadingInstructionPrintedForm printedForm) {
+        List<String> params = new ArrayList<>();
+        params.add(printedForm.getMonthNumber());
+        params.add(printedForm.getTankerloadDatesPeriod());
+        params.add(printedForm.getVesselEn().toUpperCase());
+        params.add(printedForm.getInstr());
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, currentDate);
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, params);
     }
 }

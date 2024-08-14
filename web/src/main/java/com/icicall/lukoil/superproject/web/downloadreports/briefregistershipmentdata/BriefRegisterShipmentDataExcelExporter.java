@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.MONTH_YEAR_WITH_DOT;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 
 @Component
@@ -36,7 +37,7 @@ public class BriefRegisterShipmentDataExcelExporter {
     public void downloadReport(BriefRegisterShipmentDataPrintedForm briefRegisterShipmentDataPrintedForm,
                                YearMonth since,
                                YearMonth till) throws IOException {
-        DateTimeFormatter dateTimeFormatter = DateUtils.getDateFormatter(DateUtils.DatePattern.MONTH_YEAR_WITH_POINT);
+        DateTimeFormatter dateTimeFormatter = DateUtils.getDateFormatter(MONTH_YEAR_WITH_DOT);
         Map<String, Object> data = new HashMap<>();
         data.put("report", briefRegisterShipmentDataPrintedForm);
         data.put("since", dateTimeFormatter.format(since));
