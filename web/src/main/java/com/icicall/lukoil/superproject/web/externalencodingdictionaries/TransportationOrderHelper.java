@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -81,13 +80,13 @@ public class TransportationOrderHelper {
                     p -> extractField(p.getDestinationPoint(), RouteNodeDto::getCode);
 
             displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE), planBatches,
-                    extractDestinationCode, MessagesKeys.DESTINATION_POINT_FOR);
+                    extractDestinationCode, MessagesKey.DESTINATION_POINTS);
 
             Function<PlanBatchDto, String> extractDepartureCode =
                     p -> extractField(p.getDeparturePoint(), RouteNodeDto::getCode);
 
             displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE),
-                    planBatches, extractDepartureCode, MessagesKeys.DEPARTURE_POINT_FOR);
+                    planBatches, extractDepartureCode, MessagesKey.DEPARTURE_POINTS);
         }
 
         if (matches.containsKey(ExternalEncodingDictionaryDocumentType.PRODUCT)) {
@@ -95,7 +94,7 @@ public class TransportationOrderHelper {
                     p -> extractField(p.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
 
             displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.PRODUCT), planBatches,
-                    extractMaterialCode, MessagesKeys.PRODUCT_FOR);
+                    extractMaterialCode, MessagesKey.PRODUCTS);
         }
 
         if (matches.containsKey(ExternalEncodingDictionaryDocumentType.COUNTERPARTY)) {
@@ -103,24 +102,24 @@ public class TransportationOrderHelper {
                     p -> extractField(p.getConsignee(), CounterpartyDto::getCode);
 
             displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.COUNTERPARTY), planBatches,
-                    extractConsigneeCode, MessagesKeys.CONSIGNEE_FOR);
+                    extractConsigneeCode, MessagesKey.CONSIGNEE);
         }
     }
 
     private void displayWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
                                         List<PlanBatchDto> planBatches,
                                         Function<PlanBatchDto, String> extractCode,
-                                        String key) {
+                                        MessagesKey messageKey) {
         WarningMessage message = getWarningMessageData(extractCode, matches, planBatches);
 
-        if (!message.getNoMatchesFound().isBlank() && !key.equals(MessagesKeys.CONSIGNEE_FOR)) {
+        if (!message.getNoMatchesFound().isBlank() && messageKey != MessagesKey.CONSIGNEE) {
             ToastAssistant.showInfo(format(messagesBundle.getString("descriptionsNotFound"),
-                    applicationBundle.getString(key), message.getNoMatchesFound()));
+                    applicationBundle.getString(messageKey.getKey()), message.getNoMatchesFound()));
         }
 
         if (!message.getTooManyMatchesFound().isBlank()) {
             ToastAssistant.showInfo(format(messagesBundle.getString("tooManyDescriptions"),
-                    applicationBundle.getString(key), message.getTooManyMatchesFound()));
+                    applicationBundle.getString(messageKey.getKey()), message.getTooManyMatchesFound()));
         }
     }
 
@@ -166,12 +165,15 @@ public class TransportationOrderHelper {
         String tooManyMatchesFound;
     }
 
-    @NoArgsConstructor(access = AccessLevel.PRIVATE)
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    private static final class MessagesKeys {
-        static final String DESTINATION_POINT_FOR = "destinationPointFor";
-        static final String DEPARTURE_POINT_FOR = "departurePointFor";
-        static final String PRODUCT_FOR = "productFor";
-        static final String CONSIGNEE_FOR = "consigneeFor";
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    @Getter(value = AccessLevel.PRIVATE)
+    private enum MessagesKey {
+        DESTINATION_POINTS("destinationPointsFor"),
+        DEPARTURE_POINTS("departurePointsFor"),
+        PRODUCTS("productsFor"),
+        CONSIGNEE("consigneesFor");
+
+        String key;
     }
 }
