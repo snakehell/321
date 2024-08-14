@@ -205,6 +205,17 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
+                            <p:panel id="tankerFlagFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText value="#{filters.tankerFlag}"
+                                                 label="#{applicationBundle['tankerFlag']}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
                             <p:panel id="statusFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
@@ -216,6 +227,17 @@
                                                        var="loadingStatusEnum"
                                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
                                     </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="unloadPointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:unloadPointChooser value="#{filters.unloadPoint}"
+                                                              label="#{applicationBundle['destinationPoint']}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
@@ -260,6 +282,85 @@
                                                                value="#{filters.customer}"
                                                                label="#{applicationBundle['buyer']}"
                                                                styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:tankerChooser id="tankerChooser"
+                                                         label="#{applicationBundle['tanker']}"
+                                                         value="#{filters.tanker}"
+                                                         styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerTypesSelectOneMenu"
+                                                     value="#{filters.tankerType}"
+                                                     label="#{applicationBundle['tankerType']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.types}"
+                                                       var="tankerType"
+                                                       itemLabel="#{tankerType.name}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{tankerloadsManager.onTankerTypeChange()}"
+                                                update="tankerloadsForm:tankerloadsWrapper:tankerSubTypeFilter
+                                                        tankerloadsForm:tankerloadsWrapper:tankerSubSubTypeFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerSubTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerSubTypesSelectOneMenu"
+                                                     value="#{filters.tankerSubType}"
+                                                     label="#{applicationBundle['tankerSubType']}"
+                                                     rendered="#{tankerloadsManager.tankerTypeFilled}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.getSubTypesByType(filters.tankerType)}"
+                                                       var="tankerSubType"
+                                                       itemLabel="#{tankerSubType.name}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{tankerloadsManager.onTankerSubTypeChange()}"
+                                                update="tankerloadsForm:tankerloadsWrapper:tankerSubSubTypeFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerSubSubTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerSubSubTypesSelectOneMenu"
+                                                     value="#{filters.tankerSubSubType}"
+                                                     label="#{applicationBundle['tankerSubSubType']}"
+                                                     rendered="#{tankerloadsManager.tankerTypeFilled}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.getSubSubTypesByType(filters.tankerType, filters.tankerSubType)}"
+                                                       var="tankerSubSubType"
+                                                       itemLabel="#{tankerSubSubType.name}"/>
+                                    </i:selectOneMenu>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

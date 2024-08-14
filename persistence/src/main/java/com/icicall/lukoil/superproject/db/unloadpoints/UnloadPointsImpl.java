@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.tables.UnloadPoints.UNLOAD_POINTS;
 import static org.jooq.impl.DSL.noCondition;
@@ -64,5 +65,10 @@ public class UnloadPointsImpl implements UnloadPoints {
                 .limit(1);
 
         return jooq.fetchOptional(query, UnloadPoint.class);
+    }
+
+    @Override
+    public UnloadPoint get(@NonNull UUID id) {
+        return entityManager.find(UnloadPoint.class, id);
     }
 }

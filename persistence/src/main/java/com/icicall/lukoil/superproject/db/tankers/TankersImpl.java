@@ -128,6 +128,7 @@ public class TankersImpl implements Tankers {
         if (searchCriteria.getTypeCargoType() != null) {
             condition = condition.and(TANKER_TYPES.CARGO_TYPE.eq(searchCriteria.getTypeCargoType().name()));
         }
+
         return condition;
     }
 }

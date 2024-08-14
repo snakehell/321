@@ -6,6 +6,7 @@ import lombok.NonNull;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface UnloadPoints {
     List<UnloadPoint> getAll(UnloadPointSearchCriteria searchCriteria);
@@ -13,4 +14,6 @@ public interface UnloadPoints {
     UnloadPoint add(UnloadPoint unloadPoint);
 
     Optional<UnloadPoint> findByDestination(@NonNull String destination);
+
+    UnloadPoint get(@NonNull UUID id);
 }

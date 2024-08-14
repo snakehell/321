@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -22,4 +23,10 @@ public class SearchCriteria {
     OilTypeDto oilType;
     CounterpartyDto customer;
     boolean showDeleted;
+    String tankerFlag;
+    UUID unloadPointId;
+    Integer tankerId;
+    UUID tankerTypeId;
+    UUID tankerSubTypeId;
+    UUID tankerSubSubTypeId;
 }
