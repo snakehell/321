@@ -293,7 +293,7 @@ public class TransshipmentActService {
                     || transshipmentActDto.getShipmentCondition().isSea()
                     || transshipmentActDto.getShipmentCondition().isPipe())
                     && transshipmentActDto.getOperation() == Operation.RECEIPT
-                    && isNotDeleted(transshipmentActDto)
+                    && !isActDeleted(transshipmentActDto)
                     && isAllPositionsMatchPredicate(transshipmentActDto,
                                                     TransshipmentActPositionDto::getPlanBatch,
                                                     this::isCommissionOilWithoutTransportation)) {
@@ -321,6 +321,7 @@ public class TransshipmentActService {
 
         if (transshipmentAct.getCargoType() == CargoType.OIL
                 && !actHasDensity20(transshipmentAct)
+                && !isActDeleted(transshipmentAct)
                 && !isPositionBarrelEqualsActBarrel(transshipmentAct)) {
             return "actsVolumeBarrelIsNotEqualToPositionsVolumeBarrelSum";
         }
@@ -355,13 +356,16 @@ public class TransshipmentActService {
                 .anyMatch(vol -> vol.getQualityIndicator() == OilQualityIndicator.DENSITY_20);
     }
 
+    /**
+     * Данная проверка действительна только для не удаленных актов.
+     */
     private boolean isPositionBarrelEqualsActBarrel(TransshipmentActDto transshipmentAct) {
         BigDecimal actBarrel = transshipmentAct.getAdditionalAmounts()
                 .stream()
                 .filter(amount -> Objects.equals(KsssCodeConstants.Uom.BARREL, amount.getUom().getCode()))
                 .map(AmountDto::getValue)
                 .findFirst()
-                .orElseGet(() -> BigDecimal.ZERO);
+                .orElse(BigDecimal.ZERO);
 
         return transshipmentAct.getPositions()
                 .stream()
@@ -462,19 +466,13 @@ public class TransshipmentActService {
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
         return isBillOfLadingDocumentType(transshipmentAct)
-                && isNotDeleted(transshipmentAct)
+                && !isActDeleted(transshipmentAct)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 TransshipmentActPositionDto::getPlanBatch,
                                                 PlanBatchTypeUtils::isCommissionOilWithTransportationBySea)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 Function.identity(),
                                                 this::isEmptyPreviousTransshipmentAct);
-    }
-
-    private boolean isNotDeleted(TransshipmentActDto transshipmentAct) {
-        return getActUndeletedPositions(transshipmentAct)
-                .findAny()
-                .isPresent();
     }
 
     private boolean isStatusChangedToApproval(TransshipmentActDto transshipmentAct, Approval currentApproval) {
@@ -869,6 +867,12 @@ public class TransshipmentActService {
         return transshipmentAct.getPositions()
                 .stream()
                 .allMatch(TransshipmentActPosition::isDeleted);
+    }
+
+    private boolean isActDeleted(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(TransshipmentActPositionDto::isDeleted);
     }
 
     public boolean hasLinkedDocuments(UUID id) {
