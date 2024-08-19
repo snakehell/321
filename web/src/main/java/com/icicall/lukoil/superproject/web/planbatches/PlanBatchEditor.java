@@ -1677,6 +1677,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setDeparturePoint(null);
             planBatch.setCompoundType(null);
             previousCargoFlow = null;
+            updateTransportationTariffPayer();
 
             updateTankerloads();
             return;
