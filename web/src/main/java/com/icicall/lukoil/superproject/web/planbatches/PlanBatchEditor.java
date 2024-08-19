@@ -387,6 +387,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         // Имя исполнителя зависит от состояния пп и транспортного заказа,
         // поэтому его нужно "доставать" после инициализации всего остального
         resolveExecutiveName();
+        fillCargoFlow();
     }
 
     @Override
@@ -646,6 +647,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             } else {
                 currentExecutiveName = null;
             }
+        }
+    }
+
+    private void fillCargoFlow() {
+        if (planBatch.getId() == null
+                && (planBatch.getPlanBatchType() == AGENT_OIL
+                    ||  planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION)) {
+
+            updateCargoFlow();
         }
     }
 
