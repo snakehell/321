@@ -57,6 +57,12 @@ public class UploadMessage {
     String from;
 
     /**
+     * Mail host (согласно настройкам сервиса).
+     */
+    @Column(name = "host_sender")
+    String host;
+
+    /**
      * "Date" field (время отправления).
      */
     @Column(name = "sent_timestamp")

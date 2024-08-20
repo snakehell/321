@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -66,7 +67,7 @@ public class MessageProcessor {
             message.getAttachments()
                     .stream()
                     .sorted(Comparator.comparing(a -> resolveDataType(a.getFileName()), nullsLast(naturalOrder())))
-                    .forEach(a -> uploadAttachment(a, message.getFrom(), message.getUploadTimestamp()));
+                    .forEach(a -> uploadAttachment(a, message));
         }
     }
 
@@ -78,9 +79,11 @@ public class MessageProcessor {
     }
 
     private void uploadAttachment(AttachmentDto attachment,
-                                  String email,
-                                  LocalDateTime uploadTimestamp) {
+                                  UploadMessageDto message) {
         DataType dataType = resolveDataType(attachment.getFileName());
+
+        LocalDateTime occurrenceTimestamp = Optional.ofNullable(message.getSentDate())
+                .orElse(message.getUploadTimestamp());
 
         UploadDocumentEventDto event = UploadDocumentEventDto.builder()
                 .fileName(attachment.getFileName())
@@ -89,10 +92,12 @@ public class MessageProcessor {
                         ? attachment.getSize().longValue()
                         : null)
                 .dataType(dataType)
-                .uploadUsername(email)
-                .uploadTimestamp(uploadTimestamp)
+                .uploadUsername(message.getFrom())
+                .uploadTimestamp(message.getUploadTimestamp())
                 .uploadDocumentHeaderId(attachment.getUploadDocumentHeaderId())
                 .source(UploadDocumentEventSource.OUTSIDE_LOAD)
+                .sourceHost(message.getHost())
+                .occurrenceTimestamp(occurrenceTimestamp)
                 .build();
 
         UploadResult<Collection<UploadDocumentContentDto>> uploadResult =

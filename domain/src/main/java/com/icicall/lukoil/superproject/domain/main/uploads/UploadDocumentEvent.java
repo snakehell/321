@@ -80,12 +80,25 @@ public class UploadDocumentEvent {
     Status status;
 
     /**
-     * Источник загрузки.
+     * Источник загрузки (тип).
      */
     @Column(name = "source", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     Source source;
+
+    /**
+     * Источник загрузки (хост).
+     */
+    @Column(name = "source_host")
+    String sourceHost;
+
+    /**
+     * Дата/время возникновения события (для источника загрузки).
+     */
+    @Column(name = "occurrence_timestamp", nullable = false)
+    @NotNull
+    Instant occurrenceTimestamp;
 
     /**
      * Дата/время создания события.

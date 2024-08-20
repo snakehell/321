@@ -31,6 +31,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
+import org.omnifaces.util.Servlets;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -239,16 +241,20 @@ public class TransshipmentActDataProcessingManager {
     }
 
     private void uploadFile() {
+        LocalDateTime uploadTimestamp = Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime();
+
         event = UploadDocumentEventDto.builder()
                 .fileName(file.getFileName())
                 .contentType(file.getContentType())
                 .size(file.getSize())
                 .dataType(TRANSSHIPMENT_ACT_UPLOADS)
                 .uploadUsername(currentUser.getUsername())
-                .uploadTimestamp(Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime())
+                .uploadTimestamp(uploadTimestamp)
                 .processedUsername(currentUser.getUsername())
                 .uploadDocumentHeaderId(UUID.randomUUID())
                 .source(UploadDocumentEventSource.MANUAL_LOAD)
+                .sourceHost(Servlets.getRemoteAddr(Faces.getRequest()))
+                .occurrenceTimestamp(uploadTimestamp)
                 .build();
         content = file.getContent();
 
