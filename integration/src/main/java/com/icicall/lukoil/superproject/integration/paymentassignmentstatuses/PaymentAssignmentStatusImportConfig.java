@@ -18,6 +18,7 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentAssignmentStatusImportConfig {
     Validator validator;
+    PaymentAssignmentStatusSearchStrategy searchStrategy;
     PaymentAssignmentStatusMergeStrategy mergeStrategy;
     PaymentAssignmentStatusService paymentAssignmentStatusService;
 
@@ -25,7 +26,7 @@ public class PaymentAssignmentStatusImportConfig {
     public Config<PaymentAssignmentStatusDto, PaymentAssignmentStatus>
             paymentAssignmentStatusImportConfiguration() {
         return new Config<>(DtoValidation.jsr303(validator),
-                (dto, status) -> null,
+                searchStrategy,
                 PaymentAssignmentStatus::new,
                 mergeStrategy,
                 ((entity, status) -> Optional.of(paymentAssignmentStatusService.save(entity))));

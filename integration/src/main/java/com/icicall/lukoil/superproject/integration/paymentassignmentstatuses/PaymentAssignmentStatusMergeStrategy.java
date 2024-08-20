@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.INCORRECT_PLAN_BATCH_NUMBER_FORMAT;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.MISSING_PAYMENT_ASSIGNMENT;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.MISSING_PAYMENT_ASSIGNMENT_DATE;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.MISSING_PAYMENT_ASSIGNMENT_NUMBER;
@@ -40,13 +39,7 @@ public class PaymentAssignmentStatusMergeStrategy
                       Status.Builder<PaymentAssignmentStatus> status) {
         entity.setPaymentOrderStatus(convertToPaymentOrderStatus(dto.getPaymentOrderStatus()));
 
-        Integer parsedPlanBatchNumber = parsePlanBatchNumber(dto.getPlanBatchNumber(), status);
-
-        if (parsedPlanBatchNumber == null) {
-            return;
-        }
-
-        Optional<PlanBatch> planBatchOpt = planBatchService.find(parsedPlanBatchNumber);
+        Optional<PlanBatch> planBatchOpt = planBatchService.find(Integer.parseInt(dto.getPlanBatchNumber()));
         if (planBatchOpt.isEmpty()) {
             status.addValidationError(PaymentAssignmentStatusDto.Fields.planBatchNumber,
                     format(messagesBundle.getString(MISSING_PLAN_BATCH),
@@ -71,19 +64,6 @@ public class PaymentAssignmentStatusMergeStrategy
         entity.setShippingDocument(shippingDocument);
 
         addWarningMessages(dto, shippingDocument, status);
-    }
-
-    private Integer parsePlanBatchNumber(String planBatchNumber, Status.Builder<PaymentAssignmentStatus> status) {
-        try {
-            return Integer.parseInt(planBatchNumber);
-        } catch (NumberFormatException nfe) {
-            status.addValidationError(PaymentAssignmentStatusDto.Fields.planBatchNumber,
-                    format(messagesBundle.getString(INCORRECT_PLAN_BATCH_NUMBER_FORMAT),
-                            planBatchNumber)
-            );
-
-            return null;
-        }
     }
 
     private boolean isMatchedPaymentAssignment(PaymentAssignmentStatusDto dto,
