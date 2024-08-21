@@ -73,15 +73,25 @@ import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.b
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHLORINE_SALTS_MASS_CONCENTRATION;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHLORINE_SALTS_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.GROSS_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_DENSITY_AT_15_DEGREES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_DENSITY_AT_20_DEGREES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.SEDIMENTS_MASS_PERCENTAGE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
@@ -116,8 +126,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
     private static final Field<String> APPROVAL_STATUS = field("APPROVAL_STATUS", String.class);
     private static final Field<String> DOCUMENT_TYPE = field("DOCUMENT_TYPE", String.class);
-    private static final Field<String> DOCUMENT_NUMBER = field("DOCUMENT_NUMBER", String.class);
-    private static final Field<LocalDate> DOCUMENT_DATE = field("DOCUMENT_DATE", LocalDate.class);
     private static final Field<String> SHIPMENT_CONDITION = field("SHIPMENT_CONDITION", String.class);
     private static final Field<String> TANKER_NAME = field("TANKER_NAME", String.class);
     private static final Field<String> CCD_NUMBER = field("CCD_NUMBER", String.class);
@@ -135,20 +143,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final Field<LocalDate> SHIPMENT_DATE = field("SHIPMENT_DATE", LocalDate.class);
     private static final Field<Integer> PLAN_BATCH_NUMBER = field("PLAN_BATCH_NUMBER", Integer.class);
     private static final Field<LocalDate> PLAN_BATCH_DATE = field("PLAN_BATCH_DATE", LocalDate.class);
-    private static final Field<String> ROUTE_TELEGRAM_NUMBER = field("ROUTE_TELEGRAM_NUMBER", String.class);
     private static final Field<String> CONVERSION_TABLE_NUMBER = field("CONVERSION_TABLE_NUMBER", String.class);
-    private static final Field<BigDecimal> OIL_DENSITY_AT_15_DEGREES =
-            field("OIL_DENSITY_AT_15_DEGREES", BigDecimal.class);
-    private static final Field<BigDecimal> OIL_DENSITY_AT_20_DEGREES =
-            field("OIL_DENSITY_AT_20_DEGREES", BigDecimal.class);
-    private static final Field<BigDecimal> WATER_MASS_PERCENTAGE = field("WATER_MASS_PERCENTAGE", BigDecimal.class);
-    private static final Field<BigDecimal> MECHANIC_IMPURITIES_MASS_PERCENTAGE =
-            field("MECHANIC_IMPURITIES_MASS_PERCENTAGE", BigDecimal.class);
-    private static final Field<BigDecimal> SULFUR_MASS_PERCENTAGE = field("SULFUR_MASS_PERCENTAGE", BigDecimal.class);
-    private static final Field<BigDecimal> CHLORINE_SALTS_MASS_PERCENTAGE =
-            field("CHLORINE_SALTS_MASS_PERCENTAGE", BigDecimal.class);
-    private static final Field<BigDecimal> CHLORINE_SALTS_MASS_CONCENTRATION =
-            field("CHLORINE_SALTS_MASS_CONCENTRATION", BigDecimal.class);
     private static final Field<String> ENTITY_ID = field("ENTITY_ID", String.class);
     private static final Field<UUID> POSITION_ID = field("POSITION_ID", UUID.class);
     private static final Field<LocalDateTime> INTEGRATION_VERSION = field("INTEGRATION_VERSION", LocalDateTime.class);
@@ -224,7 +219,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(BigDecimal.class).as(OIL_DENSITY_AT_15_DEGREES),
                         castNull(BigDecimal.class).as(OIL_DENSITY_AT_20_DEGREES),
                         castNull(BigDecimal.class).as(WATER_MASS_PERCENTAGE),
-                        castNull(BigDecimal.class).as(MECHANIC_IMPURITIES_MASS_PERCENTAGE),
+                        castNull(BigDecimal.class).as(SEDIMENTS_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(SULFUR_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_CONCENTRATION))
@@ -328,7 +323,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         getOilDensityAt15Degrees().as(OIL_DENSITY_AT_15_DEGREES),
                         getOilDensityAt20Degrees().as(OIL_DENSITY_AT_20_DEGREES),
                         getWaterMassPercentage().as(WATER_MASS_PERCENTAGE),
-                        getMechanicImpuritiesMassPercentage().as(MECHANIC_IMPURITIES_MASS_PERCENTAGE),
+                        getSedimentsMassPercentage().as(SEDIMENTS_MASS_PERCENTAGE),
                         getSulfurMassPercentage().as(SULFUR_MASS_PERCENTAGE),
                         getChlorineSaltsMassPercentage().as(CHLORINE_SALTS_MASS_PERCENTAGE),
                         getChlorineSaltsMassConcentration().as(CHLORINE_SALTS_MASS_CONCENTRATION))
@@ -424,7 +419,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_WATER);
     }
 
-    private Field<BigDecimal> getMechanicImpuritiesMassPercentage() {
+    private Field<BigDecimal> getSedimentsMassPercentage() {
         return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
     }
 
@@ -522,7 +517,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .oilDensityAt15Degrees(row.get(OIL_DENSITY_AT_15_DEGREES))
                 .oilDensityAt20Degrees(row.get(OIL_DENSITY_AT_20_DEGREES))
                 .waterMassPercentage(row.get(WATER_MASS_PERCENTAGE))
-                .mechanicImpuritiesMassPercentage(row.get(MECHANIC_IMPURITIES_MASS_PERCENTAGE))
+                .sedimentsMassPercentage(row.get(SEDIMENTS_MASS_PERCENTAGE))
                 .sulfurSaltsMassPercentage(row.get(SULFUR_MASS_PERCENTAGE))
                 .chlorineSaltsMassPercentage(row.get(CHLORINE_SALTS_MASS_PERCENTAGE))
                 .chlorineSaltsMassConcentration(row.get(CHLORINE_SALTS_MASS_CONCENTRATION))
