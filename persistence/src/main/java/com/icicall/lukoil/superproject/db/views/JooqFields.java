@@ -13,6 +13,8 @@ public class JooqFields {
 
     public static final Field<UUID> ID = field("id", UUID.class);
     public static final Field<LocalDate> DATE = field("date", LocalDate.class);
+    public static final Field<String> DOCUMENT_NUMBER = field("document_number", String.class);
+    public static final Field<LocalDate> DOCUMENT_DATE = field("document_date", LocalDate.class);
     public static final Field<LocalDate> CREATION_DATE = field("creation_date", LocalDate.class);
     public static final Field<String> NAME = field("name", String.class);
     public static final Field<String> CODE = field("code", String.class);
@@ -27,6 +29,20 @@ public class JooqFields {
     public static final Field<BigDecimal> MASS_GOST = field("gost_volume", BigDecimal.class);
     public static final Field<BigDecimal> MASS_GROSS = field("gross_volume", BigDecimal.class);
     public static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
+    public static final Field<BigDecimal> WATER_MASS_PERCENTAGE =
+            field("water_mass_percentage", BigDecimal.class);
+    public static final Field<BigDecimal> CHLORINE_SALTS_MASS_PERCENTAGE =
+            field("chlorine_salts_mass_percentage", BigDecimal.class);
+    public static final Field<BigDecimal> SEDIMENTS_MASS_PERCENTAGE =
+            field("sediments_mass_percentage", BigDecimal.class);
+    public static final Field<BigDecimal> SULFUR_MASS_PERCENTAGE =
+            field("sulfur_mass_percentage", BigDecimal.class);
+    public static final Field<BigDecimal> CHLORINE_SALTS_MASS_CONCENTRATION =
+            field("chlorine_salts_mass_concentration", BigDecimal.class);
+    public static final Field<BigDecimal> OIL_DENSITY_AT_20_DEGREES =
+            field("oil_density_at_20_degrees", BigDecimal.class);
+    public static final Field<BigDecimal> OIL_DENSITY_AT_15_DEGREES =
+            field("oil_density_at_15_degrees", BigDecimal.class);
     public static final Field<String> TANKER_NAME_ENGLISH = field("tanker_name_english", String.class);
     public static final Field<String> TANKER_NAME_RU = field("tanker_name_ru", String.class);
     public static final Field<String> DESTINATION = field("destination", String.class);
@@ -34,4 +50,5 @@ public class JooqFields {
     public static final Field<BigDecimal> NET_MASS_IN_TONS_BY_GOST =
             field("NET_MASS_IN_TONS_BY_GOST", BigDecimal.class);
     public static final Field<BigDecimal> NET_MASS_IN_TONS = field("NET_MASS_IN_TONS", BigDecimal.class);
+    public static final Field<String> ROUTE_TELEGRAM_NUMBER = field("route_telegram_number", String.class);
 }

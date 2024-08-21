@@ -308,6 +308,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Качество нефти".
+     */
+    @Bean
+    public Workplace oilQuality() {
+        return Workplace.builder()
+                .id("reports.oilQuality")
+                .path("/reports/oilquality/oilQuality.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Танкерные отгрузки".
      */
     @Bean

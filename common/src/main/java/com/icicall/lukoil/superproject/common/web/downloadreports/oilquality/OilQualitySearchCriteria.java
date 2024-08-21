@@ -1,0 +1,21 @@
+package com.icicall.lukoil.superproject.common.web.downloadreports.oilquality;
+
+import lombok.Builder;
+import lombok.Value;
+
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
+
+@Value
+@Builder
+public class OilQualitySearchCriteria {
+    YearMonth sincePeriod;
+    YearMonth tillPeriod;
+    UUID salesPlaceId;
+    UUID oilTypeId;
+    UUID producerId;
+    Integer tankerId;
+    List<String> routeTelegramNumbers;
+    String username;
+}

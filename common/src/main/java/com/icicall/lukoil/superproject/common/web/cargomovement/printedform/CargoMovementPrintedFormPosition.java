@@ -237,7 +237,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Содержание механических примесей (массовая доля), %.
      */
-    BigDecimal mechanicImpuritiesMassPercentage;
+    BigDecimal sedimentsMassPercentage;
 
     /**
      * Содержание серы (массовая доля), %.
