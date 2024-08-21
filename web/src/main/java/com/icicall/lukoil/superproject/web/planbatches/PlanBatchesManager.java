@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
@@ -642,7 +643,7 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<String> templateFilter;
@@ -702,6 +703,8 @@ public class PlanBatchesManager implements Serializable {
         boolean showDeleted;
         String executive;
 
+        AvailableCargoTypes availableCargoTypes;
+
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        UserService userService,
@@ -727,6 +730,7 @@ public class PlanBatchesManager implements Serializable {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
+            this.availableCargoTypes = availableCargoTypes;
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -763,10 +767,10 @@ public class PlanBatchesManager implements Serializable {
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             executiveFilter = new WorkplaceFilter<>("executiveFilter", stringFilterConverter);
 
-            setFiltersValues(availableCargoTypes);
+            setFiltersValues();
         }
 
-        private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
+        public void setFiltersValues() {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
             planBatchType = workplaceSettings.getFilterValue(planBatchTypeFilter)
@@ -822,7 +826,7 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
         }
 
-        void save() {
+        public void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
             workplaceSettings.setFilterValue(planBatchTypeFilter, planBatchType);
             workplaceSettings.setFilterValue(cargoTypeClassificationFilter, cargoTypeClassification);

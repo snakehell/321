@@ -26,6 +26,11 @@
                                         searchAction="#{tankerloadsManager.update}"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
+                                        showColumnToggler="true"
+                                        showSettingsTemplates="true"
+                                        filters="#{tankerloadsManager.filters}"
+                                        settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
                     <c:set var="summaryAmountInfo"
@@ -387,15 +392,6 @@
                     </f:facet>
 
                     <f:facet name="toolbarItems">
-                        <i:toolbarItem id="columnToggler">
-                            <button jsf:id="columnTogglerButton"
-                                    type="button"
-                                    class="btn-flat waves-effect"
-                                    title="#{portalBundle['setupColumnsDisplay']}">
-                                <i class="fa fa-columns"/>
-                            </button>
-                        </i:toolbarItem>
-
                         <i:toolbarItem>
                             <p:commandLink id="prepareDownloadButton"
                                            action="#{tankerloadsManager.prepareReport()}"

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.InspectionResult;
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -266,7 +267,7 @@ public class TankerloadsManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<YearMonth> monthFilter;
@@ -337,7 +338,7 @@ public class TankerloadsManager implements Serializable {
             setFiltersValues();
         }
 
-        private void setFiltersValues() {
+        public void setFiltersValues() {
             month = workplaceSettings.getFilterValue(monthFilter)
                     .orElseGet(YearMonth::now);
             cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
@@ -368,7 +369,7 @@ public class TankerloadsManager implements Serializable {
                     .orElse(null);
         }
 
-        void save() {
+        public void save() {
             workplaceSettings.setFilterValue(monthFilter, month);
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(portFilter, port);
