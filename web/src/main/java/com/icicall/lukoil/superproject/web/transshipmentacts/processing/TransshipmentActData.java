@@ -48,6 +48,8 @@ public class TransshipmentActData {
     String drainActNumber;
     BigDecimal drainActAmount;
     @Getter
+    LocalDate drainTillDate;
+    @Getter
     ShipmentConditionDto drainShipmentCondition;
     boolean enabledDrainActUpdates;
     boolean enabledFullDrain;

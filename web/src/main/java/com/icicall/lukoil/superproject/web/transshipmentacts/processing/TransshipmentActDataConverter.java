@@ -111,6 +111,7 @@ public class TransshipmentActDataConverter {
         LocalDate drainActDate = ConversionUtils.convertUploadedToDate(dto.getDrainActDate());
         String drainActNumber = strip(dto.getDrainActNumber());
         Optional<BigDecimal> drainActAmount = ConversionUtils.convertToBigDecimal(dto.getDrainAmount());
+        LocalDate drainTillDate = ConversionUtils.convertUploadedToDate(dto.getDrainTillDate());
         Optional<ShipmentConditionDto> drainShipmentCondition = Optional.ofNullable(dto.getDrainShipmentConditionCode())
                 .map(String::strip)
                 .flatMap(shipmentConditions::find)
@@ -192,6 +193,7 @@ public class TransshipmentActDataConverter {
                 .drainActDate(drainActDate)
                 .drainActNumber(drainActNumber)
                 .drainActAmount(drainActAmount.orElse(null))
+                .drainTillDate(drainTillDate)
                 .drainShipmentCondition(drainShipmentCondition.orElse(null))
                 .enabledDrainActUpdates(enabledDrainActUpdates)
                 .enabledFullDrain(enabledFullDrain)

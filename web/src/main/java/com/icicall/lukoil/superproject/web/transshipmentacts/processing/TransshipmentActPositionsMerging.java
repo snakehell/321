@@ -475,8 +475,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         : processingPosition.getPosition().getTransshipmentAct();
                 uploadAct.writeOffShipmentAmount(
                         shipment, updatedAct, processingPosition.getPosition(), processingPosition.getPositionAmount());
-                uploadActPart.addActMapping(
-                        shipmentData, uploadAct.getTransshipmentAct(transshipmentActData.getDto().getId()));
+                uploadActPart.addActMapping(shipmentData, updatedAct);
             }
         }
 
@@ -550,7 +549,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
             saved.setAction(Action.UPDATE);
             status = saved.getImportStatusBuilder();
 
-            final Collection<UniqueShipmentData> existedActShipmentIds = found.getPositions()
+            final Collection<UniqueShipmentData> existedActShipments = found.getPositions()
                     .stream()
                     .filter(pos -> !pos.isDeleted())
                     .map(pos -> {
@@ -561,10 +560,10 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     })
                     .collect(Collectors.toSet());
 
-            boolean validActDate = operation != Operation.RECEIPT || found.getDate().equals(entity.getDate());
+            boolean validActDate = isValidActDate(operation, found, entity, transshipmentActData);
 
-            boolean sameAct = existedActShipmentIds.size() == allShipmentsData.size()
-                    && existedActShipmentIds.containsAll(allShipmentsData)
+            boolean sameAct = existedActShipments.size() == allShipmentsData.size()
+                    && existedActShipments.containsAll(allShipmentsData)
                     && validActDate;
 
             if (sameAct) {
@@ -754,14 +753,16 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     uploadAct.failed(transshipmentActData.getDto().getId());
                 }
             } else {
+                LocalDate dateTill =
+                        Optionals.firstNonEmpty(() -> Optional.ofNullable(transshipmentActData.getDrainTillDate()),
+                                () -> Optional.ofNullable(transshipmentActData.getDrainActDate()))
+                        .orElseGet(entity::getDate);
                 Collection<TransshipmentActDto> foundPreviousActs = findExistedActs(Operation.RECEIPT,
                         shipment.getCode(),
                         drainShipmentConditionFilter,
                         null,
                         shipment.getDestinationStation(),
-                        transshipmentActData.getDrainActDate() == null
-                                ? entity.getDate()
-                                : transshipmentActData.getDrainActDate(),
+                        dateTill,
                         true);
                 if (foundPreviousActs.size() == 1) {
                     TransshipmentActDto finalEntity = entity;
@@ -880,6 +881,16 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 position.getShipment());
 
         return processingPosition;
+    }
+
+    private boolean isValidActDate(Operation operation,
+                                   TransshipmentActDto found,
+                                   TransshipmentActDto entity,
+                                   TransshipmentActData transshipmentActData) {
+        if (operation == Operation.RECEIPT && transshipmentActData.getDrainTillDate() != null) {
+            return !found.getDate().isAfter(transshipmentActData.getDrainTillDate());
+        }
+        return found.getDate().equals(entity.getDate());
     }
 
     private boolean isSamePositions(@NonNull TransshipmentActPositionDto source,

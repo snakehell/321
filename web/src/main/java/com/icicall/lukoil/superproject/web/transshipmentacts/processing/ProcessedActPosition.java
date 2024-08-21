@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Value;
 
 import java.math.BigDecimal;
@@ -13,7 +14,9 @@ import java.util.UUID;
 
 @Value
 @Builder
+@EqualsAndHashCode
 public class ProcessedActPosition {
+    @EqualsAndHashCode.Exclude
     UUID id;
     ShipmentDto shipment;
     String containerNumber;
