@@ -42,6 +42,11 @@
                                         searchAction="#{planBatchesManager.update}"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
+                                        showColumnToggler="true"
+                                        showSettingsTemplates="true"
+                                        filters="#{planBatchesManager.filters}"
+                                        settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
                     <f:facet name="info">
@@ -956,7 +961,7 @@
                     </f:facet>
 
                     <f:facet name="toolbarItems">
-                        <div jsf:id="toolbarItem">
+                        <i:toolbarItem>
                             <p:commandLink action="#{planBatchesManager.exportPlanBatches()}"
                                            process="@this"
                                            partialSubmit="true"
@@ -967,15 +972,6 @@
                                            message="#{applicationBundle['confirmExport']}"/>
                                 <i class="fa fa-paper-plane-o"/>
                             </p:commandLink>
-                        </div>
-
-                        <i:toolbarItem id="columnToggler">
-                            <button jsf:id="columnTogglerButton"
-                                    type="button"
-                                    class="btn-flat waves-effect"
-                                    title="#{portalBundle['setupColumnsDisplay']}">
-                                <i class="fa fa-columns"/>
-                            </button>
                         </i:toolbarItem>
 
                         <i:toolbarItem>
@@ -992,6 +988,7 @@
                         </i:toolbarItem>
 
                         <!--  Не работает должным образом под тегом toolbarItem-->
+                        <!--  При помещении dropdown'a с popupHandl'ом внутри toolbarItem popup перестает открываться при нажатии на popupHandle-->
                         <i:dropdown id="dropdownMenu"
                                     icon="fa fa-list-ol"
                                     title="#{applicationBundle['unloadMultipleOrder']}"
@@ -999,6 +996,7 @@
                                                 and planBatchesManager.cargoTypesFilterContainOilProductOnly
                                                 and filters.shippingPeriodType != ShippingPeriodType.PERIOD}"
                                     constrainWidth="false"
+                                    styleClass="toolbar-item"
                                     handleStyleClass="btn-flat waves-effect">
                             <li>
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
@@ -1015,9 +1013,9 @@
                             </li>
                         </i:dropdown>
 
-                        <div jsf:id="createAgentActsItem">
+                        <i:toolbarItem id="createAgentActsItem"
+                                       rendered="#{accessLevels.canWrite() and planBatchesManager.cargoTypesFilterContainOilOnly}">
                             <p:commandLink action="#{planBatchesManager.createAgentTransshipmentActs()}"
-                                           rendered="#{accessLevels.canWrite() and planBatchesManager.cargoTypesFilterContainOilOnly}"
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
@@ -1027,7 +1025,7 @@
                                            message="#{applicationBundle['confirmCreateAgentTransshipmentActs']}"/>
                                 <i class="fa fa-plus-circle"/>
                             </p:commandLink>
-                        </div>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"

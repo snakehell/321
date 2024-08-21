@@ -41,6 +41,11 @@
                                         searchAction="#{cargoMovementManager.update}"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
+                                        showColumnToggler="true"
+                                        showSettingsTemplates="true"
+                                        filters="#{cargoMovementManager.filters}"
+                                        settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
                     <f:facet name="info">
@@ -869,15 +874,6 @@
                     </f:facet>
 
                     <f:facet name="toolbarItems">
-                        <i:toolbarItem id="columnToggler">
-                            <button jsf:id="columnTogglerButton"
-                                    type="button"
-                                    class="btn-flat waves-effect"
-                                    title="#{portalBundle['setupColumnsDisplay']}">
-                                <i class="fa fa-columns"/>
-                            </button>
-                        </i:toolbarItem>
-
                         <i:toolbarItem rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle id="transshipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
@@ -943,7 +939,7 @@
 
                         <i:toolbarItem rendered="#{accessLevels.canDelete()
                                                    and (filters.reportDataType == ReportDataType.TRANSSHIPMENT or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
-                        <p:commandLink action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
+                            <p:commandLink action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['removeSelectedRows']}"
                                            styleClass="btn-flat waves-effect"

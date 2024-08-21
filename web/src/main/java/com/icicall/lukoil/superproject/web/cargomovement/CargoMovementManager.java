@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -462,7 +463,7 @@ public class CargoMovementManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<ReportDataType> reportDataTypeFilter;
@@ -600,7 +601,7 @@ public class CargoMovementManager implements Serializable {
             setFiltersValues();
         }
 
-        private void setFiltersValues() {
+        public void setFiltersValues() {
             reportDataType = workplaceSettings.getFilterValue(reportDataTypeFilter)
                     .orElse(ReportDataType.SHIPMENT);
             cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
@@ -670,7 +671,7 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
         }
 
-        void save() {
+        public void save() {
             workplaceSettings.setFilterValue(reportDataTypeFilter, reportDataType);
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
