@@ -104,7 +104,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                         extractField(data.getDto(), TransshipmentActUploadDto::getLoadingActDate),
                         extractField(data.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration));
 
-                TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, data);
+                TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, data, null);
                 saved.getImportStatusBuilder().addValidationError(Status.Message.Scope.GLOBAL,
                         format(filesImporterMessagesBundle.getString(DUPLICATES_FOUND), messageDetails));
                 uploadAct.failed(data.getDto().getId());
@@ -124,7 +124,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         val loadingAmountField = transshipmentActData.getActPositionAmount(uploadAct.getOperation());
         if (loadingAmountField.isEmpty()) {
 
-            TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData);
+            TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData, null);
             saved.getImportStatusBuilder()
                     .addValidationError(
                             loadingAmountField.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
@@ -198,7 +198,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                                           Set<UUID> remainsFailedActs,
                                           String userName,
                                           String userCompanyId) {
-        TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData);
+        TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData, null);
         TransshipmentActDto entity = saved.getTransshipmentAct();
 
         String customsCargoDeclaration = transshipmentActData.getCustomsCargoDeclaration();
@@ -241,7 +241,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         }
         while (remainAmount.isContinueSelection()) {
             createAct(uploadAct,
-                    transshipmentActBuilder.merge(uploadAct, transshipmentActData),
+                    transshipmentActBuilder.merge(uploadAct, transshipmentActData, null),
                     preprocessedPositions,
                     transshipmentActData,
                     remainAmount,

@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -48,7 +49,9 @@ public class TransshipmentActBuilder {
     TankerService tankerService;
     TransshipmentActTypeService transshipmentActTypeService;
 
-    public TransshipmentActSaved merge(UploadAct uploadAct, TransshipmentActData transshipmentActData) {
+    public TransshipmentActSaved merge(UploadAct uploadAct,
+                                       TransshipmentActData transshipmentActData,
+                                       List<TransshipmentActData> uploadActPositions) {
         if (transshipmentActData == null) {
             throw new IllegalStateException("Empty uploads");
         }
@@ -58,10 +61,10 @@ public class TransshipmentActBuilder {
         Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
 
         if (!transshipmentActData.isEnabledFifo() && transshipmentActData.getShipments().isEmpty()) {
-            String messageDetails = formMessageDetails(transshipmentActData);
-
-            status.addValidationError(Fields.waybillNumber,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_VEHICLE_NUMBER), messageDetails));
+            uploadActPositions.forEach(p -> {
+                status.addValidationError(Fields.waybillNumber,
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_VEHICLE_NUMBER), formMessageDetails(p)));
+            });
             uploadAct.failed(transshipmentActData.getDto().getId());
         }
 

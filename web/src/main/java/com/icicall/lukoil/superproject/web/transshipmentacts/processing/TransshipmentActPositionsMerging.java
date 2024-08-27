@@ -221,7 +221,8 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
 
-        TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData);
+        TransshipmentActSaved saved =
+                transshipmentActBuilder.merge(uploadAct, transshipmentActData, uploadActPositions);
         saved.setAction(Action.CREATE);
         TransshipmentActDto entity = saved.getTransshipmentAct();
         Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
@@ -701,7 +702,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         }
                     }
                 } else if (foundActApproved) {
-                    String messageDetails = formMessageDetails(transshipmentActData, shipment);
+                    String messageDetails = formMessageDetails(transshipmentActData, shipment, true);
                     status.addValidationError("actNumber", format(
                             filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES), messageDetails));
                     uploadAct.failed(transshipmentActData.getDto().getId());
@@ -747,7 +748,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 if (previous.isPresent()) {
                     processingPosition.setPreviousAct(previous.get());
                 } else {
-                    String messageDetails = formMessageDetails(transshipmentActData, shipment);
+                    String messageDetails = formMessageDetails(transshipmentActData, shipment, false);
                     status.addValidationError("previousActNumber",
                             format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
                     uploadAct.failed(transshipmentActData.getDto().getId());
@@ -779,7 +780,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                     transshipmentActData.getDto().getVehicleNumber(),
                                     filesImporterMessagesBundle.getString(OF_RECEIPT)));
                 } else {
-                    String messageDetails = formMessageDetails(transshipmentActData, shipment);
+                    String messageDetails = formMessageDetails(transshipmentActData, shipment, false);
                     status.addValidationError("previousActNumber",
                             format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
                 }
@@ -814,7 +815,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         processingPosition.setPositionAmount(correctedPositionAmount);
                     } else {
                         if (remainsFailedActs.add(entity.getId())) {
-                            String messageDetails = formMessageDetails(transshipmentActData, shipment);
+                            String messageDetails = formMessageDetails(transshipmentActData, shipment, true);
 
                             status.addValidationError("actAmount",
                                     format(filesImporterMessagesBundle.getString(
@@ -1183,7 +1184,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 .build();
     }
 
-    private String formMessageDetails(TransshipmentActData transshipmentActData, ShipmentDto shipment) {
+    private String formMessageDetails(TransshipmentActData transshipmentActData,
+                                      ShipmentDto shipment,
+                                      boolean shortMessage) {
         String dtoWaybillNumber = extractField(
                 transshipmentActData.getDto(), TransshipmentActUploadDto::getWaybillNumber);
 
@@ -1197,10 +1200,26 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 ? dtoShipmentDate
                 : String.valueOf(shipment.getShipmentDate());
 
-        return format(
-                filesImporterMessagesBundle.getString("formattedShipmentShortData"), waybillNumber, shipmentDate);
-    }
+        if (!shortMessage) {
+            String dtoVehicleNumber = extractField(transshipmentActData.getDto(),
+                    TransshipmentActUploadDto::getVehicleNumber);
 
+            String vehicleNumber = !isBlank(dtoVehicleNumber)
+                    ? dtoVehicleNumber
+                    : String.valueOf(shipment.getVehicleNumber());
+
+            String shipmentData = format(filesImporterMessagesBundle.getString("formattedShipmentData"),
+                    vehicleNumber, waybillNumber, shipmentDate);
+
+            String lineNumber = format(filesImporterMessagesBundle.getString("lineNumber"),
+                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getLineNumber));
+
+            return String.join(", ", shipmentData, lineNumber);
+        }
+
+        return format(filesImporterMessagesBundle.getString("formattedShipmentShortData"),
+                waybillNumber, shipmentDate);
+    }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE)
