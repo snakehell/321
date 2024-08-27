@@ -170,7 +170,7 @@ public class TransshipmentActDataProcessingManager {
         uploadFile();
 
         dtos = parsing();
-        if (UploadDocumentEventStatus.PARSING_ERROR.equals(event.getStatus())) {
+        if (UploadDocumentEventStatus.PARSING_ERROR.equals(parsingStatus)) {
             fileUploaded = true;
             this.receipts = Collections.emptyList();
             this.dispatches = Collections.emptyList();
