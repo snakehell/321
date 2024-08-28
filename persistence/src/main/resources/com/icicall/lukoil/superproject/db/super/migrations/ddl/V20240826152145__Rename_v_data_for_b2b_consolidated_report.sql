@@ -1,0 +1,1 @@
+alter view v_data_for_b2b_consolidated_report rename to v_data_for_b2b_report;
