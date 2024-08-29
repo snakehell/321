@@ -42,4 +42,11 @@ public class FormatUtils {
 
         return decimalFormat.format(value);
     }
+
+    public static String getLocalizedYearMonthPeriod(YearMonth shippingPeriodSince,
+                                                     YearMonth shippingPeriodTill,
+                                                     Locale locale) {
+        return String.format("%s - %s", getLocalizedYearMonth(shippingPeriodSince, locale),
+                getLocalizedYearMonth(shippingPeriodTill, locale));
+    }
 }

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.db.SeparatePattern;
@@ -40,12 +41,26 @@ class TankerloadsInfoView {
                                      Select<? extends Record> actualLoadingData) {
         Condition condition = noCondition();
 
-        if (searchCriteria.getMonth() != null) {
-            LocalDate firstDayMonth = searchCriteria.getMonth().atDay(1);
+        ShippingPeriodType periodType = searchCriteria.getPeriodType();
+        Field<LocalDate> loadingDate = trunc(actualLoadingData.field(LOADING_DATE), DatePart.MONTH);
 
-            condition = condition.and((TANKERLOADS.PLAN_BATCH_SINCE.le(firstDayMonth)
-                .and(TANKERLOADS.PLAN_BATCH_TILL.ge(firstDayMonth)))
-                .or(trunc(actualLoadingData.field(LOADING_DATE), DatePart.MONTH).eq(firstDayMonth)));
+        if (periodType == ShippingPeriodType.MONTH && searchCriteria.getMonth() != null) {
+            LocalDate month = searchCriteria.getMonth().atDay(1);
+
+            condition = condition.and((TANKERLOADS.PLAN_BATCH_SINCE.le(month)
+                    .and(TANKERLOADS.PLAN_BATCH_TILL.ge(month)))
+                    .or(loadingDate.eq(month)));
+        } else if (periodType == ShippingPeriodType.PERIOD
+                && searchCriteria.getSince() != null
+                && searchCriteria.getTill() != null) {
+
+            LocalDate since = searchCriteria.getSince().atDay(1);
+            LocalDate till = searchCriteria.getTill().atDay(1);
+
+            condition = condition.and((TANKERLOADS.PLAN_BATCH_SINCE.le(till)
+                    .and(TANKERLOADS.PLAN_BATCH_TILL.ge(since)))
+                    .or(loadingDate.le(till)
+                            .and(loadingDate.ge(since))));
         }
 
         if (searchCriteria.getCargoType() != null) {
