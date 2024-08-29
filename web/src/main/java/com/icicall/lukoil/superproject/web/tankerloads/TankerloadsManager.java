@@ -6,6 +6,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -36,6 +38,7 @@ import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConvert
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ShippingPeriodTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerSubSubTypeFilterConverter;
@@ -48,6 +51,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.tankerloads.Tankerloa
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -55,6 +59,7 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -65,6 +70,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -92,6 +98,7 @@ public class TankerloadsManager implements Serializable {
     final DataTableContextSorter dataTableContextSorter;
     final TankerloadOrderPositionSorter orderPositionSorter;
     final TankerloadsExcelExporter excelExporter;
+    final LocaleController localeController;
 
     @Getter
     SummaryAmountInfo summaryAmountInfo;
@@ -114,6 +121,11 @@ public class TankerloadsManager implements Serializable {
     }
 
     public void update() {
+        if (filters.isPeriodMoreThanYear()) {
+            ToastAssistant.showError(messagesBundle.getString("shippingPeriodCannotBeMoreThanYear"));
+            return;
+        }
+
         items = tankerloadService.getReport(filters.toSearchCriteria());
         sortItems();
         summaryAmountInfo.fillAmountFields(items);
@@ -219,6 +231,16 @@ public class TankerloadsManager implements Serializable {
                 .count();
     }
 
+    public String getPeriod() {
+        val locale = localeController.getLocale();
+
+        if (filters.getPeriodType() == ShippingPeriodType.MONTH) {
+            return FormatUtils.getLocalizedYearMonth(filters.getMonth(), locale);
+        }
+
+        return FormatUtils.getLocalizedYearMonthPeriod(filters.getSince(), filters.getTill(), locale);
+    }
+
     public void prepareReport() {
         printedForms = tankerloadService.getPrintedForms(filters.toSearchCriteria());
 
@@ -270,7 +292,10 @@ public class TankerloadsManager implements Serializable {
     public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
+        final WorkplaceFilter<ShippingPeriodType> periodTypeFilter;
         final WorkplaceFilter<YearMonth> monthFilter;
+        final WorkplaceFilter<YearMonth> sinceFilter;
+        final WorkplaceFilter<YearMonth> tillFilter;
         final WorkplaceFilter<CargoType> cargoTypeFilter;
         final WorkplaceFilter<RouteNodeDto> portFilter;
         final WorkplaceFilter<LoadingStatus> loadingStatusFilter;
@@ -285,8 +310,11 @@ public class TankerloadsManager implements Serializable {
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
         final WorkplaceFilter<TankerSubSubTypeDto> tankerSubSubTypeFilter;
 
-        String userName;
+        final String username;
+        ShippingPeriodType periodType;
         YearMonth month;
+        YearMonth since;
+        YearMonth till;
         CargoType cargoType;
         RouteNodeDto port;
         LoadingStatus loadingStatus;
@@ -303,6 +331,7 @@ public class TankerloadsManager implements Serializable {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
+                       ShippingPeriodTypeFilterConverter periodTypeFilterConverter,
                        CargoTypeFilterConverter cargoTypeFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
@@ -317,9 +346,12 @@ public class TankerloadsManager implements Serializable {
                        TankerSubSubTypeFilterConverter tankerSubSubTypeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.userName = currentUser.getUsername();
+            this.username = currentUser.getUsername();
 
+            periodTypeFilter = new WorkplaceFilter<>("periodTypeFilter", periodTypeFilterConverter);
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
+            sinceFilter = WorkplaceFilter.ofYearMonth("sinceFilter");
+            tillFilter = WorkplaceFilter.ofYearMonth("tillFilter");
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
             loadingStatusFilter = new WorkplaceFilter<>("loadingStatusFilter", loadingStatusFilterConverter);
@@ -339,7 +371,13 @@ public class TankerloadsManager implements Serializable {
         }
 
         public void setFiltersValues() {
+            periodType = workplaceSettings.getFilterValue(periodTypeFilter)
+                    .orElse(ShippingPeriodType.MONTH);
             month = workplaceSettings.getFilterValue(monthFilter)
+                .orElseGet(YearMonth::now);
+            since = workplaceSettings.getFilterValue(sinceFilter)
+                    .orElseGet(YearMonth::now);
+            till = workplaceSettings.getFilterValue(tillFilter)
                     .orElseGet(YearMonth::now);
             cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
                     .orElse(null);
@@ -370,7 +408,10 @@ public class TankerloadsManager implements Serializable {
         }
 
         public void save() {
+            workplaceSettings.setFilterValue(periodTypeFilter, periodType);
             workplaceSettings.setFilterValue(monthFilter, month);
+            workplaceSettings.setFilterValue(sinceFilter, since);
+            workplaceSettings.setFilterValue(tillFilter, till);
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(portFilter, port);
             workplaceSettings.setFilterValue(loadingStatusFilter, loadingStatus);
@@ -389,8 +430,11 @@ public class TankerloadsManager implements Serializable {
 
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
-                    .username(userName)
+                    .username(username)
+                    .periodType(periodType)
                     .month(month)
+                    .since(since)
+                    .till(till)
                     .cargoType(cargoType)
                     .port(port)
                     .loadingStatus(loadingStatus)
@@ -405,6 +449,11 @@ public class TankerloadsManager implements Serializable {
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
                     .build();
+        }
+
+        private boolean isPeriodMoreThanYear() {
+            return periodType == ShippingPeriodType.PERIOD
+                    && ChronoUnit.MONTHS.between(since, till) > 11;
         }
     }
 }

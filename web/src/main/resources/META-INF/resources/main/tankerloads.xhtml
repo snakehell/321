@@ -18,6 +18,8 @@
                            var="LoadingStatusEnum"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
+                           var="ShippingPeriodType"/>
 
         <div id="tankerloadsContainer" class="extra-wide-container">
             <h:form id="tankerloadsForm">
@@ -42,12 +44,10 @@
                                 <div jsf:id="monthSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('monthSubtotalId')}"
                                      jsf:rendered="#{not empty tankerloadsManager.filters.month}">
-                                    <h:outputText value="#{portalBundle['month']}: "
+                                    <h:outputText value="#{applicationBundle['shippingInterval']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{tankerloadsManager.filters.month}"
-                                                  styleClass="value">
-                                        <f:converter converterId="LocalizedYearMonthConverter"/>
-                                    </h:outputText>
+                                    <h:outputText value="#{tankerloadsManager.period}"
+                                                  styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="cargoTypeSubtotalId" class="col s12 m4
@@ -164,11 +164,54 @@
                             <c:set var="filters"
                                    value="#{tankerloadsManager.filters}"/>
 
-                            <p:panel id="monthFilter"
+                            <p:panel id="periodTypeFilter"
                                      styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['range']}"
+                                                     value="#{filters.periodType}">
+                                        <f:selectItems value="#{ShippingPeriodType.values()}"
+                                                       var="periodType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, periodType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="tankerloadsForm:tankerloadsWrapper:monthFilter
+                                                        tankerloadsForm:tankerloadsWrapper:sinceFilter
+                                                        tankerloadsForm:tankerloadsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="monthFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.MONTH ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:yearMonthChooser label="#{portalBundle['month']}"
                                                         value="#{filters.month}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="sinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['planBatchSince']}"
+                                                        value="#{filters.since}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['planBatchTill']}"
+                                                        value="#{filters.till}"
                                                         styleClass="col s12 m6 xl12"/>
                                 </div>
 
