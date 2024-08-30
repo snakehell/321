@@ -32,10 +32,14 @@ public class ConversionUtils {
     }
 
     public Optional<BigDecimal> convertToBigDecimal(String code) {
-        return Optional.ofNullable(code)
-                .filter(StringUtils::hasText)
-                .map(String::trim)
-                .map(BigDecimal::new);
+        try {
+            return Optional.ofNullable(code)
+                    .filter(StringUtils::hasText)
+                    .map(String::trim)
+                    .map(BigDecimal::new);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     public BigDecimal convertToExistBigDecimal(String code) {
@@ -97,7 +101,11 @@ public class ConversionUtils {
     }
 
     private LocalDate tryExcelDateParse(String date) {
-        return LocalDate.parse(date);
+        try {
+            return LocalDate.parse(date);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public String cleanUp(String source) {
