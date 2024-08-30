@@ -6,6 +6,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -77,7 +78,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
-import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
@@ -123,6 +123,7 @@ public class PlanBatchesManager implements Serializable {
     final TransshipmentActPlacementService transshipmentActPlacementService;
     final PlanBatchExcelExporter excelExporter;
     final AvailableCargoTypes availableCargoTypes;
+    final LocaleController localeController;
 
     @Getter
     final Filters filters;
@@ -236,14 +237,14 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public String getShippingPeriodName() {
-        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+        val locale = localeController.getLocale();
 
-        if (filters.shippingPeriodType == ShippingPeriodType.MONTH) {
-            return FormatUtils.getLocalizedYearMonth(filters.shippingPeriod, locale);
+        if (filters.getShippingPeriodType() == ShippingPeriodType.MONTH) {
+            return FormatUtils.getLocalizedYearMonth(filters.getShippingPeriod(), locale);
         }
 
-        return String.format("%s - %s", FormatUtils.getLocalizedYearMonth(filters.shippingMonthSince, locale),
-                FormatUtils.getLocalizedYearMonth(filters.shippingMonthTill, locale));
+        return FormatUtils
+                .getLocalizedPeriod(filters.getShippingMonthSince(), filters.getShippingMonthTill(), locale);
 
     }
 
