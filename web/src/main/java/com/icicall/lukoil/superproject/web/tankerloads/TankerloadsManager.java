@@ -238,7 +238,7 @@ public class TankerloadsManager implements Serializable {
             return FormatUtils.getLocalizedYearMonth(filters.getMonth(), locale);
         }
 
-        return FormatUtils.getLocalizedYearMonthPeriod(filters.getSince(), filters.getTill(), locale);
+        return FormatUtils.getLocalizedPeriod(filters.getSince(), filters.getTill(), locale);
     }
 
     public void prepareReport() {
