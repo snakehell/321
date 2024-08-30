@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -70,7 +71,9 @@ public class TransshipmentActDataConverter {
         Cache<String, MaterialTechnicalResourceNodeDto> materials =
                 new Cache<>(code -> mtrService.findByCode(code).orElse(null));
 
-        return transshipmentActUploadDtos.stream()
+        return Optional.ofNullable(transshipmentActUploadDtos)
+                .orElseGet(Collections::emptyList)
+                .stream()
                 .map(dto -> convertDto(dto, uoms, shipmentConditions, transportHubUnits, ports, routeNodes, materials))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
