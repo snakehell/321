@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
+import static com.icicall.lukoil.superproject.db.SeparatePattern.COMMA;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
@@ -44,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static java.util.stream.Collectors.toList;
@@ -51,6 +54,7 @@ import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.cardinality;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcat;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
@@ -67,6 +71,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
     private static final Field<String> GRADE = field("grade", String.class);
     private static final Field<String> IDS = field("ids", String.class);
     private static final Field<Boolean> HAS_LOADING_INSTRUCTIONS = field("has_loading_instructions", Boolean.class);
+    private static final Field<String> CHARTER_PARTY_DATES = field("charter_party_dates", String.class);
+    private static final Field<String> CONTRACT_FULL_NUMBER = field("contract_full_number", String.class);
 
     Jooq jooq;
 
@@ -78,7 +84,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
         val actualLoadingData = buildActualLoadingDataJoinWithRestrictions(TANKERLOADS.ID, username);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val statusInfo = buildTankerloadPositionsStatusInfo();
-        val gradeInfo = buildGradeInfo();
+        val planBatchesInfo = buildPlanBatchesInfo();
         val instructionsInfo = buildInstructionsInfo();
 
         Field<Boolean> hasLoadingInstructions = field(instructionsInfo.field(IDS).isNotNull());
@@ -103,10 +109,12 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                         destination.as(DESTINATION),
                         hasLoadingInstructions.as(HAS_LOADING_INSTRUCTIONS),
                         statusInfo.field(TANKERLOAD_POSITION_STATUS),
-                        gradeInfo.field(GRADE),
+                        planBatchesInfo.field(GRADE),
                         instructionsInfo.field(BUYER),
                         actualLoadingData.field(LOADING_DATE_NON_OUTSIDE),
-                        TANKERLOADS.TANKER_FLAG)
+                        TANKERLOADS.TANKER_FLAG,
+                        planBatchesInfo.field(CONTRACT_FULL_NUMBER),
+                        instructionsInfo.field(CHARTER_PARTY_DATES))
                 .from(TANKERLOADS)
                 .join(ROUTE_NODES)
                     .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
@@ -119,7 +127,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .outerApply(actualLoadingData)
                 .outerApply(tankerName)
                 .outerApply(statusInfo)
-                .outerApply(gradeInfo)
+                .outerApply(planBatchesInfo)
                 .outerApply(instructionsInfo)
                 .where(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
                         .and(TANKERLOADS.DELETED.isFalse())
@@ -152,7 +160,9 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 GRADE,
                 BUYER,
                 LOADING_DATE_NON_OUTSIDE,
-                TANKERLOADS.TANKER_FLAG
+                TANKERLOADS.TANKER_FLAG,
+                CONTRACT_FULL_NUMBER,
+                CHARTER_PARTY_DATES
         };
 
         return query.fetchGroups(keys, values)
@@ -171,31 +181,52 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
-    private static Select<? extends Record> buildGradeInfo() {
-        return select(when(cardinality(arrayAggDistinct(OIL_TYPES.CODE)).eq(1),
-                min(OIL_TYPES.ENGLISH_NAME))
-                .otherwise("*").as(GRADE))
+    private static Select<? extends Record> buildPlanBatchesInfo() {
+        return select(when(cardinality(arrayAggDistinct(OIL_TYPES.CODE).filterWhere(OIL_TYPES.CODE.isNotNull())).eq(1),
+                        min(OIL_TYPES.ENGLISH_NAME))
+                        .otherwise("*").as(GRADE),
+                when(cardinality(arrayAggDistinct(CONTRACTS.CODE).filterWhere(CONTRACTS.CODE.isNotNull())).eq(1),
+                        min(CONTRACTS.FULL_NUMBER))
+                        .otherwise("*").as(CONTRACT_FULL_NUMBER))
                 .from(TANKERLOAD_POSITIONS)
                 .join(PLAN_BATCHES)
                     .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
-                .join(OIL_TYPES)
+                .leftJoin(OIL_TYPES)
                     .on(OIL_TYPES.ID.eq(PLAN_BATCHES.OIL_TYPE_ID))
+                .leftJoin(CONTRACTS)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
     private static Select<? extends Record> buildInstructionsInfo() {
-        return select(groupConcatDistinct(LOADING_INSTRUCTIONS.ID).separator(", ").as(IDS),
-                groupConcatDistinct(concat(COUNTERPARTIES.ENGLISH_NAME)).separator(", ").as(BUYER),
-                groupConcatDistinct(UNLOAD_POINTS.DESTINATION).separator(", ").as(DESTINATION))
+        val charterPartyDatesInfo = buildCharterPartyDatesInfo();
+
+        return select(groupConcatDistinct(LOADING_INSTRUCTIONS.ID).separator(COMMA.getPattern()).as(IDS),
+                groupConcatDistinct(concat(COUNTERPARTIES.ENGLISH_NAME)).separator(COMMA.getPattern()).as(BUYER),
+                groupConcatDistinct(UNLOAD_POINTS.DESTINATION).separator(COMMA.getPattern()).as(DESTINATION),
+                groupConcatDistinct(charterPartyDatesInfo.field(CHARTER_PARTY_DATES))
+                        .separator(COMMA.getPattern()).as(CHARTER_PARTY_DATES))
                 .from(LOADING_INSTRUCTIONS)
                 .join(COUNTERPARTIES)
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
+                .join(charterPartyDatesInfo)
+                    .on(charterPartyDatesInfo.field(ID).eq(LOADING_INSTRUCTIONS.TANKERLOAD_ID))
                 .leftJoin(LOADING_INSTRUCTION_UNLOAD_POINTS)
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
                 .leftJoin(UNLOAD_POINTS)
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+    }
+
+    private static Select<? extends Record> buildCharterPartyDatesInfo() {
+        val loadingInstructions = LOADING_INSTRUCTIONS.as("loading_instructions");
+
+        return select(groupConcat(field("to_char({0}, 'DD.MM.YYYY')", loadingInstructions.CHARTER_PARTY_DATE))
+                        .separator(COMMA.getPattern()).as(CHARTER_PARTY_DATES),
+                loadingInstructions.TANKERLOAD_ID.as(ID))
+                .from(loadingInstructions)
+                .groupBy(loadingInstructions.TANKERLOAD_ID);
     }
 
     private PortShipmentsPrintedForm convert(Map.Entry<Record, Result<Record>> row) {
@@ -234,6 +265,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .buyer(row.get(BUYER))
                 .billOfLadingDate(convertToDate(row.get(LOADING_DATE_NON_OUTSIDE)))
                 .tankerFlag(row.get(TANKERLOADS.TANKER_FLAG))
+                .contract(row.get(CONTRACT_FULL_NUMBER))
+                .charterPartyDates(row.get(CHARTER_PARTY_DATES))
                 .build();
     }
 }
