@@ -1443,7 +1443,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
-            planBatch.setResourceOwner(getLukoilCounterparty());
+            setDefaultFieldsForAgentOil();
+        }
+    }
+
+    private void setDefaultFieldsForAgentOil() {
+        planBatch.setResourceOwner(getLukoilCounterparty());
+
+        if (planBatch.getConsignee() == null) {
             planBatch.setConsignee(getLukoilCounterparty());
         }
     }
