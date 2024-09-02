@@ -8,11 +8,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import javax.faces.view.ViewScoped;
 import java.util.UUID;
 
 @Component
-@ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SubsoilTractFilterConverter implements WorkplaceFilterConverter<SubsoilTractDto> {

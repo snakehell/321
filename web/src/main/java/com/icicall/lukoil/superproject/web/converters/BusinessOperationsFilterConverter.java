@@ -11,7 +11,6 @@ import org.jooq.tools.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import javax.faces.view.ViewScoped;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -19,7 +18,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
-@ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BusinessOperationsFilterConverter implements WorkplaceFilterConverter<Collection<BusinessOperationDto>> {
