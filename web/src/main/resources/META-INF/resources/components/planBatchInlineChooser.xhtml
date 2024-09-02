@@ -6,7 +6,6 @@
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:of="http://omnifaces.org/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
@@ -41,20 +40,20 @@
     </cc:interface>
     <cc:implementation>
         <div id="#{cc.clientId}">
-            <super:linkChooser id="chooser"
-                               value="#{cc.attrs.value}"
-                               label="#{cc.attrs.label}"
-                               searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
-                               clearSearchResultBeforePopupOpen="true"
-                               popupTitle="#{cc.attrs.popupTitle}"
-                               renderOnSearch="template"
-                               disabled="#{cc.attrs.disabled}"
-                               onChange="#{cc.attrs.onChange}"
-                               icon="#{cc.attrs.icon}"
-                               update="#{cc.attrs.update}"
-                               linkStyleClass="#{cc.attrs.linkStyleClass}"
-                               title="#{cc.attrs.title}"
-                               styleClass="#{cc.attrs.styleClass}">
+            <i:inlineChooser id="inlineChooser"
+                             value="#{cc.attrs.value}"
+                             label="#{cc.attrs.label}"
+                             searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                             clearSearchResultBeforePopupOpen="true"
+                             popupTitle="#{cc.attrs.popupTitle}"
+                             renderOnSearch="template"
+                             disabled="#{cc.attrs.disabled}"
+                             onChange="#{cc.attrs.onChange}"
+                             icon="#{cc.attrs.icon}"
+                             update="#{cc.attrs.update}"
+                             linkStyleClass="#{cc.attrs.linkStyleClass}"
+                             title="#{cc.attrs.title}"
+                             styleClass="#{cc.attrs.styleClass}">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto"-->
                 <f:facet name="itemLayout">
@@ -136,7 +135,7 @@
                                  disabled="#{not empty cc.attrs.salesPlace}"
                                  styleClass="col s12 m4"/>
                 </div>
-            </super:linkChooser>
+            </i:inlineChooser>
         </div>
     </cc:implementation>
 </ui:composition>

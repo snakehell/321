@@ -9,10 +9,10 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
-@FacesComponent(RouteNodeLinkerLinkChooser.COMPONENT_TYPE)
-public class RouteNodeLinkerLinkChooser extends UINamingContainer {
+@FacesComponent(RouteNodeLinkerInlineChooser.COMPONENT_TYPE)
+public class RouteNodeLinkerInlineChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
-            "com.icicall.lukoil.superproject.web.components.counterparties.routenodes.RouteNodeLinkerLinkChooser";
+            "com.icicall.lukoil.superproject.web.components.counterparties.routenodes.RouteNodeLinkerInlineChooser";
 
     public RouteNodeSearchCriteria getSearchCriteria() {
         return RouteNodeSearchCriteria.builder()

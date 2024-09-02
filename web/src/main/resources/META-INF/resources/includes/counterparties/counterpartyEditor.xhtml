@@ -118,17 +118,17 @@
                                      tableStyleClass="if-data-table highlight">
                             <p:column styleClass="action">
                                 <f:facet name="header">
-                                    <super:routeNodeCounterpartyLinkChooser id="routeNodeLinkChooser"
-                                                                            popupTitle="#{applicationBundle['routeNode']}"
-                                                                            value="#{counterpartyEditor.chosenRouteNode}"
-                                                                            excludableCounterpartyFilter="#{counterparty.id}"
-                                                                            linkStyleClass="btn-flat"
-                                                                            icon="fa fa-plus-circle"
-                                                                            onChange="onRouteNodeChosen()"
-                                                                            title="#{portalBundle['add']}"/>
+                                    <super:routeNodeCounterpartyInlineChooser id="routeNodeInlineChooser"
+                                                                              popupTitle="#{applicationBundle['routeNode']}"
+                                                                              value="#{counterpartyEditor.chosenRouteNode}"
+                                                                              excludableCounterpartyFilter="#{counterparty.id}"
+                                                                              linkStyleClass="btn-flat"
+                                                                              icon="fa fa-plus-circle"
+                                                                              onChange="onRouteNodeChosen()"
+                                                                              title="#{portalBundle['add']}"/>
 
                                     <p:remoteCommand name="onRouteNodeChosen"
-                                                     process="@this routeNodeLinkChooser"
+                                                     process="@this routeNodeInlineChooser"
                                                      update="linkedRouteNodesTable"
                                                      actionListener="#{counterpartyEditor.addChosenRouteNode()}"
                                                      partialSubmit="true"/>

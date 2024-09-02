@@ -16,17 +16,16 @@
             <p:column styleClass="action"
                       rendered="#{accessLevels.canWrite()}">
                 <f:facet name="header">
-                    <super:subsoilTractLinkChooser id="subsoilTractLinkChooser"
-                                                   popupTitle="#{applicationBundle['licenseArea']}"
-                                                   value="#{planBatchEditor.chosenSubsoilTract}"
-                                                   required="true"
-                                                   linkStyleClass="btn-flat"
-                                                   icon="fa fa-plus-circle"
-                                                   onChange="onSubsoilTractChosen()"
-                                                   title="#{portalBundle['add']}"/>
+                    <super:subsoilTractInlineChooser id="subsoilTractInlineChooser"
+                                                     popupTitle="#{applicationBundle['licenseArea']}"
+                                                     value="#{planBatchEditor.chosenSubsoilTract}"
+                                                     linkStyleClass="btn-flat"
+                                                     icon="fa fa-plus-circle"
+                                                     onChange="onSubsoilTractChosen()"
+                                                     title="#{portalBundle['add']}"/>
 
                     <p:remoteCommand name="onSubsoilTractChosen"
-                                     process="@this subsoilTractLinkChooser"
+                                     process="@this subsoilTractInlineChooser"
                                      actionListener="#{planBatchEditor.addChosenSubsoilTract()}"
                                      update="subsoilTractVolumesTable"
                                      partialSubmit="true"/>
