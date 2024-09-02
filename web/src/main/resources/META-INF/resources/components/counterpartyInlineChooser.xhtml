@@ -5,7 +5,6 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
 
@@ -30,20 +29,20 @@
 
     <cc:implementation>
         <div id="#{cc.clientId}">
-            <super:linkChooser id="chooser"
-                               value="#{cc.attrs.value}"
-                               label="#{cc.attrs.label}"
-                               searchAction="#{counterpartyChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
-                               clearSearchResultBeforePopupOpen="true"
-                               popupTitle="#{cc.attrs.popupTitle}"
-                               renderOnSearch="searchPanel"
-                               disabled="#{cc.attrs.disabled}"
-                               onChange="#{cc.attrs.onChange}"
-                               icon="#{cc.attrs.icon}"
-                               update="#{cc.attrs.update}"
-                               linkStyleClass="#{cc.attrs.linkStyleClass}"
-                               title="#{cc.attrs.title}"
-                               styleClass="#{cc.attrs.styleClass} chooser-with-details">
+            <i:inlineChooser id="inlineChooser"
+                             value="#{cc.attrs.value}"
+                             label="#{cc.attrs.label}"
+                             searchAction="#{counterpartyChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                             clearSearchResultBeforePopupOpen="true"
+                             popupTitle="#{cc.attrs.popupTitle}"
+                             renderOnSearch="searchPanel"
+                             disabled="#{cc.attrs.disabled}"
+                             onChange="#{cc.attrs.onChange}"
+                             icon="#{cc.attrs.icon}"
+                             update="#{cc.attrs.update}"
+                             linkStyleClass="#{cc.attrs.linkStyleClass}"
+                             title="#{cc.attrs.title}"
+                             styleClass="#{cc.attrs.styleClass} chooser-with-details">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"-->
                 <f:facet name="itemLayout">
@@ -83,7 +82,7 @@
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
                     </i:selectManyMenu>
                 </div>
-            </super:linkChooser>
+            </i:inlineChooser>
         </div>
     </cc:implementation>
 </ui:composition>

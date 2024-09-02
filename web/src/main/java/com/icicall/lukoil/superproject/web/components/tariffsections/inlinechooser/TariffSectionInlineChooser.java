@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.components.tariffsections.linkchooser;
+package com.icicall.lukoil.superproject.web.components.tariffsections.inlinechooser;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
@@ -13,10 +13,10 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
-@FacesComponent(TariffSectionLinkChooser.COMPONENT_TYPE)
-public class TariffSectionLinkChooser extends UINamingContainer {
+@FacesComponent(TariffSectionInlineChooser.COMPONENT_TYPE)
+public class TariffSectionInlineChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
-            "com.icicall.lukoil.superproject.web.components.tariffSections.linkchooser.TariffSectionLinkChooser";
+            "com.icicall.lukoil.superproject.web.components.tariffSections.inlinechooser.TariffSectionInlineChooser";
 
     public TariffSectionSearchCriteria getSearchCriteria() {
         List<TariffSectionDto> existingTariffSections = getExistingTariffSections();
@@ -41,41 +41,41 @@ public class TariffSectionLinkChooser extends UINamingContainer {
     }
 
     public String getTariffSectionNameTemplate() {
-        return (String) getStateHelper().get(TariffSectionLinkChooser.PropertyKeys.tariffSectionNameTemplate);
+        return (String) getStateHelper().get(TariffSectionInlineChooser.PropertyKeys.tariffSectionNameTemplate);
     }
 
     public void setTariffSectionNameTemplate(String tariffSectionNameTemplate) {
         getStateHelper().put(
-                TariffSectionLinkChooser.PropertyKeys.tariffSectionNameTemplate, tariffSectionNameTemplate);
+                TariffSectionInlineChooser.PropertyKeys.tariffSectionNameTemplate, tariffSectionNameTemplate);
     }
 
     public String getCodeTemplate() {
-        return (String) getStateHelper().get(TariffSectionLinkChooser.PropertyKeys.codeTemplate);
+        return (String) getStateHelper().get(TariffSectionInlineChooser.PropertyKeys.codeTemplate);
     }
 
     public void setCodeTemplate(String codeTemplate) {
-        getStateHelper().put(TariffSectionLinkChooser.PropertyKeys.codeTemplate, codeTemplate);
+        getStateHelper().put(TariffSectionInlineChooser.PropertyKeys.codeTemplate, codeTemplate);
     }
 
     public String getServiceProviderNameTemplate() {
-        return (String) getStateHelper().get(TariffSectionLinkChooser.PropertyKeys.serviceProviderNameTemplate);
+        return (String) getStateHelper().get(TariffSectionInlineChooser.PropertyKeys.serviceProviderNameTemplate);
     }
 
     public void setServiceProviderNameTemplate(String serviceProviderNameTemplate) {
-        getStateHelper().put(TariffSectionLinkChooser.PropertyKeys.serviceProviderNameTemplate,
+        getStateHelper().put(TariffSectionInlineChooser.PropertyKeys.serviceProviderNameTemplate,
                 serviceProviderNameTemplate);
     }
 
     public boolean getActive() {
-        return (boolean) getStateHelper().eval(TariffSectionLinkChooser.PropertyKeys.active, true);
+        return (boolean) getStateHelper().eval(TariffSectionInlineChooser.PropertyKeys.active, true);
     }
 
     public void setActive(boolean active) {
-        getStateHelper().put(TariffSectionLinkChooser.PropertyKeys.active, active);
+        getStateHelper().put(TariffSectionInlineChooser.PropertyKeys.active, active);
     }
 
     private CargoType getCargoType() {
-        return (CargoType) getStateHelper().eval(TariffSectionLinkChooser.PropertyKeys.cargoType);
+        return (CargoType) getStateHelper().eval(TariffSectionInlineChooser.PropertyKeys.cargoType);
     }
 
     @SuppressWarnings("unchecked")

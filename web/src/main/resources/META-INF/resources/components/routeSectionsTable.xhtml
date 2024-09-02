@@ -55,18 +55,18 @@
                     </div>
 
                     <div class="row tariff-section">
-                        <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
-                                                        value="#{routeSectionsTableManager.chosenTariffSection}"
-                                                        linkStyleClass="btn-flat btn-outlined-neutral"
-                                                        styleClass="btn-add-tariff-section"
-                                                        cargoType="#{cc.attrs.route.cargoType}"
-                                                        onChange="onTariffSectionChosen()"
-                                                        rendered="#{not cc.attrs.readOnly}"
-                                                        existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
-                                                        popupTitle="#{applicationBundle['tariffSection']}"
-                                                        label="#{applicationBundle['addTariffSection']}"/>
+                        <super:tariffSectionInlineChooser id="tariffSectionInlineChooser"
+                                                          popupTitle="#{applicationBundle['tariffSection']}"
+                                                          value="#{routeSectionsTableManager.chosenTariffSection}"
+                                                          linkStyleClass="btn-flat btn-outlined-neutral"
+                                                          styleClass="btn-add-tariff-section"
+                                                          cargoType="#{cc.attrs.route.cargoType}"
+                                                          onChange="onTariffSectionChosen()"
+                                                          rendered="#{not cc.attrs.readOnly}"
+                                                          existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
+                                                          label="#{applicationBundle['addTariffSection']}"/>
                         <p:remoteCommand name="onTariffSectionChosen"
-                                         process="@this tariffSectionLinkChooser"
+                                         process="@this tariffSectionInlineChooser"
                                          actionListener="#{routeSectionsTableManager.addChosenTariffSection()}"
                                          update="#{cc.clientId}:providersTable
                                              #{cc.clientId}:calculation"

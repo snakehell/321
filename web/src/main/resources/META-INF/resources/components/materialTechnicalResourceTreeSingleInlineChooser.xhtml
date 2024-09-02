@@ -2,7 +2,7 @@
                 xmlns:cc="http://xmlns.jcp.org/jsf/composite"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.materialtechnicalresources.MaterialTechnicalResourceNodeTreeSingleChooser">
         <cc:attribute name="disabled" type="boolean" default="false"/>
@@ -28,25 +28,25 @@
         <div id="#{cc.clientId}">
             <o:importConstants type="com.icicall.lukoil.superproject.web.config.TreeIconsConfig"
                                var="TreeIcons"/>
-            <super:treeLinkChooser value="#{cc.attrs.value}"
-                                   ajax="true"
-                                   beforePopupOpen="#{cc.cleanup()}"
-                                   clearSearchResultBeforePopupOpen="true"
-                                   disabled="#{cc.attrs.disabled}"
-                                   eagerLoading="#{cc.attrs.eagerLoading}"
-                                   instantSearch="#{cc.attrs.instantSearch}"
-                                   label="#{cc.attrs.label}"
-                                   onChange="#{cc.attrs.onChange}"
-                                   popupTitle="#{applicationBundle['product']}"
-                                   required="#{cc.attrs.required}"
-                                   searchAction="#{mtrTreeSingleChooserManager.search(cc.filters)}"
-                                   disabledTypes="#{cc.attrs.selectOnlyFinalProduct ? TreeIcons.FOLDER_TYPE : null}"
-                                   styleClass="#{cc.attrs.styleClass}"
-                                   icon="#{cc.attrs.icon}"
-                                   title="#{cc.attrs.title}"
-                                   linkStyleClass="#{cc.attrs.linkStyleClass}"
-                                   typeIcons="#{productNodeTypeIcons}"
-                                   valueFormatter="#{node -> mtrTreeSingleChooserManager.getFormatValue(node)}">
+
+            <i:inlineTreeChooser value="#{cc.attrs.value}"
+                                 ajax="true"
+                                 beforePopupOpen="#{cc.cleanup()}"
+                                 clearSearchResultBeforePopupOpen="true"
+                                 disabled="#{cc.attrs.disabled}"
+                                 eagerLoading="#{cc.attrs.eagerLoading}"
+                                 instantSearch="#{cc.attrs.instantSearch}"
+                                 label="#{cc.attrs.label}"
+                                 onChange="#{cc.attrs.onChange}"
+                                 popupTitle="#{applicationBundle['product']}"
+                                 searchAction="#{mtrTreeSingleChooserManager.search(cc.filters)}"
+                                 disabledTypes="#{cc.attrs.selectOnlyFinalProduct ? TreeIcons.FOLDER_TYPE : null}"
+                                 styleClass="#{cc.attrs.styleClass}"
+                                 icon="#{cc.attrs.icon}"
+                                 title="#{cc.attrs.title}"
+                                 linkStyleClass="#{cc.attrs.linkStyleClass}"
+                                 typeIcons="#{productNodeTypeIcons}"
+                                 valueFormatter="#{node -> mtrTreeSingleChooserManager.getFormatValue(node)}">
 
                 <div class="row">
                     <div class="input-field col s12 m6">
@@ -59,7 +59,7 @@
                                      placeholder="#{applicationBundle['ksssCode']}"/>
                     </div>
                 </div>
-            </super:treeLinkChooser>
+            </i:inlineTreeChooser>
         </div>
     </cc:implementation>
 </ui:composition>

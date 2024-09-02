@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.components.tariffsections.linkchooser;
+package com.icicall.lukoil.superproject.web.components.tariffsections.inlinechooser;
 
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
@@ -15,7 +15,7 @@ import java.util.List;
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TariffSectionLinkChooserManager {
+public class TariffSectionInlineChooserManager {
 
     TariffSectionService service;
 
