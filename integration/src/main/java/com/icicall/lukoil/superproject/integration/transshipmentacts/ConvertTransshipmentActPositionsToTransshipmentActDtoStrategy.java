@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
+import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
@@ -18,6 +19,7 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBo
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -55,9 +57,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMatcher.findByDate;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.EXTERNAL;
@@ -386,11 +385,11 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
         static PositionGroup of(TransshipmentActPosition position,
                                 Optional<PreviousStageTransshipmentActData> previousActData) {
+            final TransshipmentAct transshipmentAct = position.getTransshipmentAct();
             final boolean pipeTransportation =
-                    Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), PIPE);
+                    transshipmentAct.getShipmentCondition().getTransportationType() == TransportationType.PIPE;
             final boolean waterShipmentCondition =
-                    Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), SEA)
-                    || Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), RIVER);
+                    transshipmentAct.getShipmentCondition().getTransportationType() == TransportationType.WATER;
 
             PositionGroup.PositionGroupBuilder builder = PositionGroup.builder();
 
@@ -412,6 +411,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
                 if (SalesMarket.EXPORT == shipment.getSalesMarket()) {
                     builder.order(shipment.getOrderNumberLukoil());
+
                     if (StringUtils.hasText(shipment.getOrderPositionLukoil())) {
                         Integer orderPosition;
                         try {
@@ -432,8 +432,36 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
             }
 
-            if (position.getTransshipmentAct().getMaterial() != null) {
-                MaterialTechnicalResource material = position.getTransshipmentAct().getMaterial();
+            previousActData.ifPresent(d -> {
+                builder.actNumberPrevious(d.getActNumber())
+                        .actDatePrevious(d.getActDate())
+                        .vehicleNameIdPrevious(d.getVehicleNameId())
+                        .vehicleNumberPrevious(d.isPipeTransportation()
+                                ? PIPE_VEHICLE_NUMBER
+                                : d.getVehicleNumber())
+                        .vehicleCodePrevious(d.getVehicleCode());
+
+                if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
+                    builder.vehicleCode(d.getVehicleCode())
+                            .vehicleNumber(d.isPipeTransportation()
+                                    ? PIPE_VEHICLE_NUMBER
+                                    : d.getVehicleNumber())
+                            .vehicleNameId(d.getVehicleNameId());
+                }
+            });
+
+            if (inventorySurplus) {
+                Inventory inventory = position.getInventoryPositionSurplus().getInventory();
+
+                builder.inventoryCode(position.getInventoryPositionSurplus().getExternalCode())
+                        .actNumberPrevious(inventory.getNumber())
+                        .actDatePrevious(inventory.getDate())
+                        .vehicleNumberPrevious(null)
+                        .vehicleCodePrevious(null);
+            }
+
+            if (transshipmentAct.getMaterial() != null) {
+                MaterialTechnicalResource material = transshipmentAct.getMaterial();
 
                 builder.material(material.getId())
                         .materialCode(material.getCode());
@@ -455,32 +483,23 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
             }
 
-            if (waterShipmentCondition && position.getTransshipmentAct().getTanker() != null) {
-                Tanker tanker = position.getTransshipmentAct().getTanker();
+            if (waterShipmentCondition && transshipmentAct.getTanker() != null) {
+                fillVehicleData(builder, transshipmentAct.getTanker(), transshipmentAct.getDate());
+            }
 
-                builder.vehicleCode(tanker.getId().toString());
-
-                TankerName tankerName = getTankerNameByDate(tanker, position.getTransshipmentAct().getDate());
-
-                if (tankerName != null) {
-                    builder.vehicleNumber(tankerName.getName())
-                            .vehicleNameId(tankerName.getId().toString());
-                }
+            if (StringUtils.hasText(transshipmentAct.getVehicleNumber())) {
+                builder.vehicleNumber(transshipmentAct.getVehicleNumber());
             }
 
             if (StringUtils.hasText(position.getCustomsCargoDeclaration())) {
                 builder.ccd(position.getCustomsCargoDeclaration());
             }
 
-            if (StringUtils.hasText(position.getTransshipmentAct().getVehicleNumber())) {
-                builder.vehicleNumber(position.getTransshipmentAct().getVehicleNumber());
-            }
+            if (transshipmentAct.getSalesOrder() != null) {
+                builder.order(transshipmentAct.getSalesOrder().getCode());
 
-            if (position.getTransshipmentAct().getSalesOrder() != null) {
-                builder.order(position.getTransshipmentAct().getSalesOrder().getCode());
-
-                if (position.getTransshipmentAct().getSalesOrderPosition() != null) {
-                    builder.orderPosition(position.getTransshipmentAct().getSalesOrderPosition().getPositionNumber());
+                if (transshipmentAct.getSalesOrderPosition() != null) {
+                    builder.orderPosition(transshipmentAct.getSalesOrderPosition().getPositionNumber());
                 }
             }
 
@@ -489,25 +508,20 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     .uomCode(position.getAmount().getUom().getCode())
                     .containerNumber(position.getContainerNumber());
 
-            previousActData.ifPresent(d -> builder.actNumberPrevious(d.getActNumber())
-                    .actDatePrevious(d.getActDate())
-                    .vehicleNameIdPrevious(d.getVehicleNameId())
-                    .vehicleNumberPrevious(d.isPipeTransportation()
-                            ? PIPE_VEHICLE_NUMBER
-                            : d.getVehicleNumber())
-                    .vehicleCodePrevious(d.getVehicleCode()));
-
-            if (inventorySurplus) {
-                Inventory inventory = position.getInventoryPositionSurplus().getInventory();
-
-                builder.inventoryCode(position.getInventoryPositionSurplus().getExternalCode())
-                        .actNumberPrevious(inventory.getNumber())
-                        .actDatePrevious(inventory.getDate())
-                        .vehicleNumberPrevious(null)
-                        .vehicleCodePrevious(null);
-            }
-
             return builder.build();
+        }
+
+        private static void fillVehicleData(PositionGroup.PositionGroupBuilder builder, Tanker tanker, LocalDate date) {
+            if (tanker != null) {
+                builder.vehicleCode(tanker.getId().toString());
+
+                TankerName tankerName = getTankerNameByDate(tanker, date);
+
+                if (tankerName != null) {
+                    builder.vehicleNumber(tankerName.getName())
+                            .vehicleNameId(tankerName.getId().toString());
+                }
+            }
         }
 
         private static TankerName getTankerNameByDate(Tanker tanker, LocalDate date) {
