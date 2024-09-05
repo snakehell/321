@@ -3,12 +3,13 @@ package com.icicall.lukoil.superproject.mail.uploader;
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
+import com.icicall.lukoil.superproject.mail.config.MailConnectionConfigurationProperties;
 import com.icicall.lukoil.superproject.mail.utils.DateTimeUtils;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -30,13 +31,22 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
+@EnableConfigurationProperties(value = MailConnectionConfigurationProperties.class)
 @Service
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MailUploaderImpl implements MailUploader {
 
     UploadMessageService uploadMessageService;
     MessageProcessor messageProcessor;
+    String host;
+
+    public MailUploaderImpl(UploadMessageService uploadMessageService,
+                            MessageProcessor messageProcessor,
+                            MailConnectionConfigurationProperties properties) {
+        this.uploadMessageService = uploadMessageService;
+        this.messageProcessor = messageProcessor;
+        this.host = properties.getUri();
+    }
 
     @Override
     public void upload(MimeMessage message) {
@@ -62,6 +72,7 @@ public class MailUploaderImpl implements MailUploader {
             uploadMessageBuilder
                     .messageId(message.getMessageID())
                     .from(buildFrom(message))
+                    .host(host)
                     .sentDate(DateTimeUtils.convertToLocalDateTime(message.getSentDate()))
                     .receivedDate(DateTimeUtils.convertToLocalDateTime(message.getReceivedDate()))
                     .uploadTimestamp(LocalDateTime.now())

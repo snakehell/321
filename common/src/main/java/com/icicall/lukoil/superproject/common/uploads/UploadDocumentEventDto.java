@@ -31,6 +31,8 @@ public class UploadDocumentEventDto {
     DataType dataType;
     UploadDocumentEventStatus status;
     UploadDocumentEventSource source;
+    String sourceHost;
+    LocalDateTime occurrenceTimestamp;
     String uploadUsername;
     LocalDateTime uploadTimestamp;
     String processedUsername;

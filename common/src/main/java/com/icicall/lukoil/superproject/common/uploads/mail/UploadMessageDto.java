@@ -15,6 +15,7 @@ import java.util.Collection;
 public class UploadMessageDto {
     String messageId;
     String from;
+    String host;
     LocalDateTime sentDate;
     LocalDateTime receivedDate;
     LocalDateTime uploadTimestamp;

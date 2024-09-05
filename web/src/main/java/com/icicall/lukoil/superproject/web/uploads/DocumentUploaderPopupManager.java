@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
+import org.omnifaces.util.Faces;
+import org.omnifaces.util.Servlets;
 import org.primefaces.model.file.UploadedFile;
 import org.primefaces.model.file.UploadedFiles;
 import org.springframework.stereotype.Component;
@@ -102,6 +104,8 @@ public class DocumentUploaderPopupManager {
                         .processedUsername(currentUser.getUsername())
                         .uploadDocumentHeaderId(UUID.randomUUID())
                         .source(UploadDocumentEventSource.MANUAL_LOAD)
+                        .sourceHost(Servlets.getRemoteAddr(Faces.getRequest()))
+                        .occurrenceTimestamp(uploadTimestamp)
                         .build();
 
                 List<UploadResult.Message> processingMessages = new ArrayList<>(
