@@ -2,8 +2,10 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.PreviousStageTransshipmentActFindQuery;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -52,9 +54,11 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
         val shipmentTankerNameSubquery =
                 getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
         val operationConverter = new OperationConverter();
+        val cargoTypeConverter = new CargoTypeConverter();
 
         return jooq.create()
                 .select(TRANSSHIPMENT_ACTS.OPERATION,
+                        TRANSSHIPMENT_ACTS.CARGO_TYPE,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
                         shipmentShipmentConditions.CODE,
@@ -100,6 +104,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                 .limit(1)
                 .fetchOptional(r -> {
                     val actOperation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
+                    val cargoType = r.get(TRANSSHIPMENT_ACTS.CARGO_TYPE, cargoTypeConverter);
 
                     val shipmentWaybillNumber = r.get(SHIPMENTS.WAYBILL_NUMBER);
                     val shipmentShipmentDate = r.get(SHIPMENTS.SHIPMENT_DATE);
@@ -145,6 +150,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousStageDispatchActTankerNameId,
                                 previousStageDispatchActTankerCode);
                         fillActData(builder, actData);
+                        return builder.build();
                     } else if ((dispatch && previousActPipeTransportation)
                             || (receipt && hasText(previousActNumber))) {
                         ActData actData = new ActData(
@@ -156,7 +162,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousActTankerNameId,
                                 previousActTankerCode);
                         fillActData(builder, actData);
-                    } else {
+                        return builder.build();
+                    } else if (cargoType == CargoType.OIL_PRODUCT) {
                         ActData actData = new ActData(
                                 shipmentWaybillNumber,
                                 shipmentShipmentDate,
@@ -166,9 +173,10 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 shipmentTankerNameId,
                                 shipmentTankerCode);
                         fillActData(builder, actData);
+                        return builder.build();
                     }
 
-                    return builder.build();
+                    return null;
                 });
     }
 
