@@ -1,8 +1,8 @@
-package com.icicall.lukoil.superproject.web.converters;
+package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.tankertypes.TankerTypesService;
-import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
+import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -13,19 +13,19 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TankerTypeFilterConverter implements WorkplaceFilterConverter<TankerTypeDto> {
+public class TankerSubTypeFilterConverter implements WorkplaceFilterConverter<TankerSubTypeDto> {
 
     TankerTypesService service;
 
     @Override
-    public String convertToRaw(TankerTypeDto tankerType) {
-        return tankerType != null
-                ? tankerType.getId().toString()
+    public String convertToRaw(TankerSubTypeDto tankerSubTypeDto) {
+        return tankerSubTypeDto != null
+                ? tankerSubTypeDto.getId().toString()
                 : null;
     }
 
     @Override
-    public TankerTypeDto convertToValue(String id) {
-        return service.getType(UUID.fromString(id));
+    public TankerSubTypeDto convertToValue(String id) {
+        return service.getSubType(UUID.fromString(id));
     }
 }

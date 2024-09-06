@@ -10,8 +10,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferac
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.TransneftParticipation;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransneftParticipationFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -85,7 +84,6 @@ public class MassTransferActReportManager {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       TransneftParticipationFilterConverter transneftParticipationFilterConverter,
                        User currentUser,
                        UserService userService) {
             this.workplaceSettings = workplaceSettings;
@@ -94,8 +92,8 @@ public class MassTransferActReportManager {
 
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            transneftParticipationFilter = new WorkplaceFilter<>("transneftParticipationFilter",
-                    transneftParticipationFilterConverter);
+            transneftParticipationFilter = WorkplaceFilter.ofEnum("transneftParticipationFilter",
+                    TransneftParticipation.class);
 
             setFiltersValues();
         }

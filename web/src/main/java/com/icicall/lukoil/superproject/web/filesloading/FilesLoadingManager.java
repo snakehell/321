@@ -12,9 +12,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
-import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.UploadDocumentEventStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -176,21 +173,18 @@ public class FilesLoadingManager {
         List<UploadDocumentEventStatus> eventStatuses;
         String dataTemplate;
 
-        public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       StringFilterConverter stringFilterConverter,
-                       DataTypeFilterConverter dataTypeFilterConverter,
-                       UploadDocumentEventStatusesFilterConverter eventStatusesFilterConverter) {
-
+        public Filters(WorkplaceSettingsHolder workplaceSettings) {
             this.workplaceSettings = workplaceSettings;
 
-            templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
+            templateFilter = WorkplaceFilter.ofString("templateFilter");
             uploadFromFilter = WorkplaceFilter.ofLocalDate("uploadFromFilter");
             uploadToFilter = WorkplaceFilter.ofLocalDate("uploadToFilter");
             processedFromFilter = WorkplaceFilter.ofLocalDate("processedFromFilter");
             processedToFilter = WorkplaceFilter.ofLocalDate("processedToFilter");
-            dataTypeFilter = new WorkplaceFilter<>("dataTypeFilter", dataTypeFilterConverter);
-            eventStatusesFilter = new WorkplaceFilter<>("eventStatusesFilter", eventStatusesFilterConverter);
-            dataTemplateFilter = new WorkplaceFilter<>("dataTemplateFilter", stringFilterConverter);
+            dataTypeFilter = WorkplaceFilter.ofEnum("dataTypeFilter", DataType.class);
+            eventStatusesFilter = WorkplaceFilter.ofEnumCollection("eventStatusesFilter",
+                    UploadDocumentEventStatus.class);
+            dataTemplateFilter = WorkplaceFilter.ofString("dataTemplateFilter");
 
             setFiltersValues();
         }

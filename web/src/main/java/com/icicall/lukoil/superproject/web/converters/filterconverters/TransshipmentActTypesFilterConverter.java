@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.converters;
+package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
@@ -17,13 +17,14 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.FILTER_DELIMITER;
+
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActTypesFilterConverter implements
         WorkplaceFilterConverter<Collection<TransshipmentActTypeDto>> {
 
-    private static final String DELIMITER = ",";
     TransshipmentActTypeService service;
 
     @Override
@@ -34,7 +35,7 @@ public class TransshipmentActTypesFilterConverter implements
 
         return transshipmentActTypes.stream()
                 .map(b -> b.getId().toString())
-                .collect(Collectors.joining(DELIMITER));
+                .collect(Collectors.joining(FILTER_DELIMITER));
     }
 
     @Override
@@ -43,7 +44,7 @@ public class TransshipmentActTypesFilterConverter implements
             return null;
         }
 
-        List<UUID> ids = Arrays.stream(raw.split(DELIMITER))
+        List<UUID> ids = Arrays.stream(raw.split(FILTER_DELIMITER))
                 .map(UUID::fromString)
                 .collect(Collectors.toList());
 

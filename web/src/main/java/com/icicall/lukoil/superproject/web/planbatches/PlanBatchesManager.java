@@ -43,24 +43,16 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
-import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CargoTypeClassificationFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CargoTypesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CounterpartiesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.MarketFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.PaymentOrderStatusFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
-import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
-import com.icicall.lukoil.superproject.web.converters.ShippingPeriodTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SubsoilTractFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.BusinessOperationsFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SubsoilTractFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -710,51 +702,39 @@ public class PlanBatchesManager implements Serializable {
                        User currentUser,
                        UserService userService,
                        AvailableCargoTypes availableCargoTypes,
-                       StringFilterConverter stringFilterConverter,
-                       ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
-                       PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
-                       CargoTypeClassificationFilterConverter cargoTypeClassificationFilterConverter,
-                       CargoTypesFilterConverter cargoTypesFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       SalesPlaceConverter salesPlaceConverter,
+                       SalesPlaceFilterConverter salesPlaceFilterConverter,
                        ContractFilterConverter contractFilterConverter,
-                       ShipmentConditionConverter shipmentConditionConverter,
-                       TransferStatusesFilterConverter transferStatusesFilterConverter,
+                       ShipmentConditionFilterConverter shipmentConditionConverter,
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       SubsoilTractFilterConverter subsoilTractFilterConverter,
-                       MarketFilterConverter marketFilterConverter,
-                       PaymentOrderStatusFilterConverter paymentOrderStatusFilterConverter) {
+                       SubsoilTractFilterConverter subsoilTractFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
             this.availableCargoTypes = availableCargoTypes;
 
-            templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
-            planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
-            cargoTypeClassificationFilter
-                    = new WorkplaceFilter<>("cargoTypeClassificationFilter",
-                    cargoTypeClassificationFilterConverter);
-            cargoTypesFilter = new WorkplaceFilter<>("cargoTypesFilter", cargoTypesFilterConverter);
+            templateFilter = WorkplaceFilter.ofString("templateFilter");
+            planBatchTypeFilter = WorkplaceFilter.ofEnum("planBatchTypeFilter", PlanBatchType.class);
+            cargoTypeClassificationFilter = WorkplaceFilter.ofEnum("cargoTypeClassificationFilter",
+                    CargoTypeClassification.class);
+            cargoTypesFilter = WorkplaceFilter.ofEnumCollection("cargoTypesFilter", CargoType.class);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
-            enlargedDirectionNameTemplateFilter
-                    = new WorkplaceFilter<>("enlargedDirectionNameTemplateFilter", stringFilterConverter);
-            shippingPeriodTypeFilter
-                    = new WorkplaceFilter<>("shippingPeriodTypeFilter", shippingPeriodTypeFilterConverter);
+            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
+            enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
+            shippingPeriodTypeFilter = WorkplaceFilter.ofEnum("shippingPeriodTypeFilter", ShippingPeriodType.class);
             shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
             shippingMonthSinceFilter = WorkplaceFilter.ofYearMonth("shippingMonthSinceFilter");
             shippingMonthTillFilter = WorkplaceFilter.ofYearMonth("shippingMonthTillFilter");
             purchaseContractFilter = new WorkplaceFilter<>("purchaseContractFilter", contractFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
-            shipmentConditionFilter =
-                    new WorkplaceFilter<>("shipmentConditionFilter", shipmentConditionConverter);
-            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            shipmentConditionFilter = new WorkplaceFilter<>("shipmentConditionFilter", shipmentConditionConverter);
+            transferStatusesFilter = WorkplaceFilter.ofEnumCollection("transferStatusesFilter", TransferStatus.class);
             businessOperationFilter = new WorkplaceFilter<>("businessOperationFilter",
                     businessOperationsFilterConverter);
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
@@ -762,11 +742,10 @@ public class PlanBatchesManager implements Serializable {
             headLossCalculatedFilter = WorkplaceFilter.ofBoolean("headLossCalculatedFilter");
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
-            marketFilter = new WorkplaceFilter<>("marketFilter", marketFilterConverter);
-            paymentOrderStatusFilter = new WorkplaceFilter<>("paymentOrderStatusFilter",
-                paymentOrderStatusFilterConverter);
+            marketFilter = WorkplaceFilter.ofEnum("marketFilter", Market.class);
+            paymentOrderStatusFilter = WorkplaceFilter.ofEnum("paymentOrderStatusFilter", PaymentOrderStatus.class);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
-            executiveFilter = new WorkplaceFilter<>("executiveFilter", stringFilterConverter);
+            executiveFilter = WorkplaceFilter.ofString("executiveFilter");
 
             setFiltersValues();
         }

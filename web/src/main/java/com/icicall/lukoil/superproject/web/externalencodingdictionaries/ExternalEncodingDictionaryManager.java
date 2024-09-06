@@ -7,9 +7,6 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
-import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionaryBelongingConverter;
-import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionaryDocumentTypeConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
@@ -102,17 +99,14 @@ public class ExternalEncodingDictionaryManager {
         ExternalEncodingDictionaryDocumentType documentType;
         String dictionaryCode;
 
-        public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       StringFilterConverter stringFilterConverter,
-                       ExternalEncodingDictionaryBelongingConverter eedBelongingFilterConverter,
-                       ExternalEncodingDictionaryDocumentTypeConverter eedDocumentTypeFilterConverter) {
-
+        public Filters(WorkplaceSettingsHolder workplaceSettings) {
             this.workplaceSettings = workplaceSettings;
 
-            belongingFilter = new WorkplaceFilter<>("belongingFilter", eedBelongingFilterConverter);
-            externalCodeFilter = new WorkplaceFilter<>("externalCodeFilter", stringFilterConverter);
-            documentTypeFilter = new WorkplaceFilter<>("documentTypeFilter", eedDocumentTypeFilterConverter);
-            dictionaryCodeFilter = new WorkplaceFilter<>("dictionaryCodeFilter", stringFilterConverter);
+            belongingFilter = WorkplaceFilter.ofEnum("belongingFilter", ExternalEncodingDictionaryBelonging.class);
+            externalCodeFilter = WorkplaceFilter.ofString("externalCodeFilter");
+            documentTypeFilter = WorkplaceFilter.ofEnum("documentTypeFilter",
+                    ExternalEncodingDictionaryDocumentType.class);
+            dictionaryCodeFilter = WorkplaceFilter.ofString("dictionaryCodeFilter");
 
             setFiltersValues();
         }

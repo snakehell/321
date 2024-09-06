@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.converters;
+package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.FILTER_DELIMITER;
+
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CounterpartiesFilterConverter implements WorkplaceFilterConverter<Collection<CounterpartyDto>> {
-
-    static final String DELIMITER = ",";
 
     CounterpartyService service;
 
@@ -33,7 +33,7 @@ public class CounterpartiesFilterConverter implements WorkplaceFilterConverter<C
         return values.stream()
                 .map(CounterpartyDto::getId)
                 .map(UUID::toString)
-                .collect(Collectors.joining(DELIMITER));
+                .collect(Collectors.joining(FILTER_DELIMITER));
     }
 
     @Override
@@ -42,7 +42,7 @@ public class CounterpartiesFilterConverter implements WorkplaceFilterConverter<C
             return null;
         }
 
-        List<UUID> ids = Arrays.stream(raw.split(DELIMITER))
+        List<UUID> ids = Arrays.stream(raw.split(FILTER_DELIMITER))
                 .map(UUID::fromString)
                 .collect(Collectors.toList());
 
