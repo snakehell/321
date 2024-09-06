@@ -14,11 +14,9 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
-import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -143,21 +141,19 @@ public class InventoriesManager implements Serializable {
         boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       StringFilterConverter stringFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                       ContractFilterConverter contractFilterConverter,
-                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
+                       ContractFilterConverter contractFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
 
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
-            numberTemplateFilter = new WorkplaceFilter<>("numberTemplateFilter", stringFilterConverter);
+            numberTemplateFilter = WorkplaceFilter.ofString("numberTemplateFilter");
             transshipmentPointFilter = new WorkplaceFilter<>("transshipmentPointFilter", routeNodeFilterConverter);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
-            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            transferStatusesFilter = WorkplaceFilter.ofEnumCollection("transferStatusesFilter", TransferStatus.class);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
 
             setFiltersValues();

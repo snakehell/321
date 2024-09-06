@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.converters;
+package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;

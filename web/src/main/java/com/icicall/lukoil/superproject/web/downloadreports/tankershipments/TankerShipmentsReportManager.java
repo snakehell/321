@@ -10,8 +10,8 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipment
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;

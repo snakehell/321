@@ -35,21 +35,13 @@ import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.Transship
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage;
-import com.icicall.lukoil.superproject.web.converters.ApprovalStatusFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.ReportDataTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SalesMarketFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.ShipmentStatusesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TransshipmentStatusesFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -539,62 +531,52 @@ public class CargoMovementManager implements Serializable {
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        UserService userService,
-                       ReportDataTypeFilterConverter reportDataTypeFilterConverter,
-                       CargoTypeFilterConverter cargoTypeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter manufacturerFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
                        TankerFilterConverter tankerFilterConverter,
-                       StringFilterConverter stringFilterConverter,
-                       SalesMarketFilterConverter salesMarketFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
-                       TransferStatusesFilterConverter transferStatusesFilterConverter,
-                       ApprovalStatusFilterConverter approvalStatusFilterConverter,
-                       ShipmentStatusesFilterConverter shipmentStatusesFilterConverter,
-                       TransshipmentStatusesFilterConverter transshipmentStatusesFilterConverter) {
+                       TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
 
-            reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
-            cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
+            reportDataTypeFilter = WorkplaceFilter.ofEnum("reportDataTypeFilter", ReportDataType.class);
+            cargoTypeFilter = WorkplaceFilter.ofEnum("cargoTypeFilter", CargoType.class);
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter  = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             manufacturerFilter  = new WorkplaceFilter<>("manufacturerFilter", manufacturerFilterConverter);
-            marketFilter = new WorkplaceFilter<>("marketFilter", salesMarketFilterConverter);
+            marketFilter = WorkplaceFilter.ofEnum("marketFilter", SalesMarket.class);
             shipmentConditionFilter  = new WorkplaceFilter<>("shipmentConditionFilter",
                     shipmentConditionFilterConverter);
             tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
-            routeTelegramFilter = new WorkplaceFilter<>("routeTelegramFilter", stringFilterConverter);
-            vehicleNumberFilter = new WorkplaceFilter<>("vehicleNumberFilter", stringFilterConverter);
+            routeTelegramFilter = WorkplaceFilter.ofString("routeTelegramFilter");
+            vehicleNumberFilter = WorkplaceFilter.ofString("vehicleNumberFilter");
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
-            documentNumberFilter = new WorkplaceFilter<>("documentNumberFilter", stringFilterConverter);
-            contractNumberFilter = new WorkplaceFilter<>("contractNumberFilter", stringFilterConverter);
-            customsCargoDeclarationFilter = new WorkplaceFilter<>("customsCargoDeclarationFilter",
-                    stringFilterConverter);
+            documentNumberFilter = WorkplaceFilter.ofString("documentNumberFilter");
+            contractNumberFilter = WorkplaceFilter.ofString("contractNumberFilter");
+            customsCargoDeclarationFilter = WorkplaceFilter.ofString("customsCargoDeclarationFilter");
             operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
             destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
-            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
-            additionalDocumentsTransferStatusesFilter =
-                    new WorkplaceFilter<>("additionalDocumentsTransferStatusesFilter", transferStatusesFilterConverter);
-            shipmentVehicleNumberFilter = new WorkplaceFilter<>("shipmentVehicleNumberFilter", stringFilterConverter);
-            shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
+            transferStatusesFilter = WorkplaceFilter.ofEnumCollection("transferStatusesFilter", TransferStatus.class);
+            additionalDocumentsTransferStatusesFilter = WorkplaceFilter.ofEnumCollection(
+                    "additionalDocumentsTransferStatusesFilter", TransferStatus.class);
+            shipmentVehicleNumberFilter = WorkplaceFilter.ofString("shipmentVehicleNumberFilter");
+            shipmentDocumentNumberFilter = WorkplaceFilter.ofString("shipmentDocumentNumberFilter");
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
-            approvalStatusFilter = new WorkplaceFilter<>("approvalStatusFilter", approvalStatusFilterConverter);
-            planBatchFilter = new WorkplaceFilter<>("planBatchFilter", stringFilterConverter);
-            idFilter = new WorkplaceFilter<>("idFilter", stringFilterConverter);
-            shipmentStatusesFilter = new WorkplaceFilter<>("shipmentStatusFilter",
-                    shipmentStatusesFilterConverter);
-            transshipmentStatusesFilter = new WorkplaceFilter<>("transshipmentStatusFilter",
-                    transshipmentStatusesFilterConverter);
+            approvalStatusFilter = WorkplaceFilter.ofEnum("approvalStatusFilter", ApprovalStatus.class);
+            planBatchFilter = WorkplaceFilter.ofString("planBatchFilter");
+            idFilter = WorkplaceFilter.ofString("idFilter");
+            shipmentStatusesFilter = WorkplaceFilter.ofEnumCollection("shipmentStatusFilter", ShipmentStatus.class);
+            transshipmentStatusesFilter = WorkplaceFilter.ofEnumCollection("transshipmentStatusFilter",
+                    TransshipmentStatus.class);
             withDeviationsFilter = WorkplaceFilter.ofBoolean("withDeviationsFilter");
-            salesOrderNumberFilter = new WorkplaceFilter<>("salesOrderNumberFilter", stringFilterConverter);
+            salesOrderNumberFilter = WorkplaceFilter.ofString("salesOrderNumberFilter");
             shipmentDateSinceFilter = WorkplaceFilter.ofLocalDate("shipmentDateSinceFilter");
             shipmentDateTillFilter = WorkplaceFilter.ofLocalDate("shipmentDateTillFilter");
 

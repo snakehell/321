@@ -9,9 +9,9 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionDto;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;

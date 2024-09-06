@@ -10,7 +10,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
-import com.icicall.lukoil.superproject.web.converters.ResponsiblePersonFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.ResponsiblePersonFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;

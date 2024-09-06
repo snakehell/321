@@ -32,19 +32,15 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
-import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.ShippingPeriodTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerSubSubTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerSubTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.UnloadPointFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubSubTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.downloadreports.tankerloads.TankerloadsExcelExporter;
@@ -331,14 +327,10 @@ public class TankerloadsManager implements Serializable {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
-                       ShippingPeriodTypeFilterConverter periodTypeFilterConverter,
-                       CargoTypeFilterConverter cargoTypeFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       LoadingStatusFilterConverter loadingStatusFilterConverter,
-                       StringFilterConverter stringFilterConverter,
                        UnloadPointFilterConverter unloadPointFilterConverter,
                        TankerFilterConverter tankerFilterConverter,
                        TankerTypeFilterConverter tankerTypeFilterConverter,
@@ -348,18 +340,18 @@ public class TankerloadsManager implements Serializable {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            periodTypeFilter = new WorkplaceFilter<>("periodTypeFilter", periodTypeFilterConverter);
+            periodTypeFilter = WorkplaceFilter.ofEnum("periodTypeFilter", ShippingPeriodType.class);
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
             sinceFilter = WorkplaceFilter.ofYearMonth("sinceFilter");
             tillFilter = WorkplaceFilter.ofYearMonth("tillFilter");
-            cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
+            cargoTypeFilter = WorkplaceFilter.ofEnum("cargoTypeFilter", CargoType.class);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
-            loadingStatusFilter = new WorkplaceFilter<>("loadingStatusFilter", loadingStatusFilterConverter);
+            loadingStatusFilter = WorkplaceFilter.ofEnum("loadingStatusFilter", LoadingStatus.class);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             customerFilter = new WorkplaceFilter<>("customerFilter", counterpartyFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
-            tankerFlagFilter = new WorkplaceFilter<>("tankerFlagFilter", stringFilterConverter);
+            tankerFlagFilter = WorkplaceFilter.ofString("tankerFlagFilter");
             unloadPointFilter = new WorkplaceFilter<>("unloadPointFilter", unloadPointFilterConverter);
             tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
             tankerTypeFilter = new WorkplaceFilter<>("tankerTypeFilter", tankerTypeFilterConverter);

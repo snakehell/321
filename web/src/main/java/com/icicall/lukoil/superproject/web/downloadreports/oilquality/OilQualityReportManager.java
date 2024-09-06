@@ -11,11 +11,10 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.Oil
 import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualitySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
-import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -122,22 +121,21 @@ public class OilQualityReportManager {
         String routeTelegramNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       SalesPlaceConverter salesPlaceConverter,
+                       SalesPlaceFilterConverter salesPlaceFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
                        TankerFilterConverter tankerFilterConverter,
-                       StringFilterConverter stringFilterConverter,
                        User currentUser) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter = WorkplaceFilter.ofYearMonth("tillPeriodFilter");
-            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
+            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
             tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
-            routeTelegramNumberFilter = new WorkplaceFilter<>("routeTelegramNumberFilter", stringFilterConverter);
+            routeTelegramNumberFilter = WorkplaceFilter.ofString("routeTelegramNumberFilter");
 
             setFiltersValues();
         }
