@@ -363,6 +363,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Трубные поставки нефти".
+     */
+    @Bean
+    public Workplace pipePipeOilSuppliesReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.pipeOilSupplies")
+                .path("/reports/pipeoilsupplies/pipeOilSupplies.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean

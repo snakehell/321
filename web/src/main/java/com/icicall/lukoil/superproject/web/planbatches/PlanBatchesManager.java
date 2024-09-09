@@ -59,6 +59,7 @@ import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.utils.TransportationOrderNamingHelper;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -74,7 +75,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.text.MessageFormat;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -116,6 +116,7 @@ public class PlanBatchesManager implements Serializable {
     final PlanBatchExcelExporter excelExporter;
     final AvailableCargoTypes availableCargoTypes;
     final LocaleController localeController;
+    final TransportationOrderNamingHelper transportationOrderNamingHelper;
 
     @Getter
     final Filters filters;
@@ -309,12 +310,10 @@ public class PlanBatchesManager implements Serializable {
 
             if (lastUnloadedOrder == null) {
                 return applicationBundle.getString("createOrder");
-            } else if (lastUnloadedOrder.getChangeNumber() == 0) {
-                hyperlinkLabelJoiner.add(lastUnloadedOrder.getNumber());
             } else {
-                hyperlinkLabelJoiner.add(
-                        MessageFormat.format(applicationBundle.getString("correctedTransportationOrder"),
-                                lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
+                String name = transportationOrderNamingHelper.getFormattedName(
+                        lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber());
+                hyperlinkLabelJoiner.add(name);
             }
 
             if (planBatch.isModified()) {
