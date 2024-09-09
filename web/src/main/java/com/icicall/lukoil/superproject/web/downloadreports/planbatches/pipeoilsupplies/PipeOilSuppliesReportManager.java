@@ -9,8 +9,8 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplie
 import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplies.PipeOilSuppliesSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -114,7 +114,7 @@ public class PipeOilSuppliesReportManager {
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       SalesPlaceConverter salesPlaceConverter) {
+                       SalesPlaceFilterConverter salesPlaceFilterConverter) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
@@ -122,7 +122,7 @@ public class PipeOilSuppliesReportManager {
             monthTillFilter = WorkplaceFilter.ofYearMonth("monthTillFilter");;
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
             marketFilter = WorkplaceFilter.ofEnum("marketFilter", Market.class);
-            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
+            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
             enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
 
             setFiltersValues();
