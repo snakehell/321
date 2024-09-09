@@ -1,0 +1,84 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:o="http://omnifaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
+                           var="Market"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Role"/>
+
+        <div id="pipeOilSuppliesContainer" class="container">
+
+            <h:form id="pipeOilSuppliesReportForm"
+                    styleClass="card">
+                <div class="card-content">
+                    <c:set var="filters"
+                           value="#{pipeOilSuppliesReportManager.filters}"/>
+
+                    <div>
+                        <h6 class="header-title">
+                            #{applicationBundle['chooseReportCriteria']}
+                        </h6>
+                    </div>
+
+                    <div jsf:id="filters">
+                        <div class="row">
+                            <i:yearMonthChooser label="#{portalBundle['timePeriod']} #{applicationBundle['sinceLowerCase']}"
+                                                value="#{filters.monthSince}"
+                                                styleClass="col s12 m3"/>
+
+                            <i:yearMonthChooser label="#{portalBundle['timePeriod']} #{applicationBundle['tillLowerCase']}"
+                                                value="#{filters.monthTill}"
+                                                styleClass="col s12 m3"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                       value="#{filters.producer}"
+                                                       roles="#{[Role.NGDO]}"
+                                                       restricted="true"
+                                                       styleClass="col s12 m6"/>
+
+                            <i:selectOneMenu styleClass="col s12 m3"
+                                             label="#{applicationBundle['market']}"
+                                             value="#{filters.market}">
+                                <f:selectItem/>
+                                <f:selectItems value="#{Market.values()}"
+                                               var="market"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                            </i:selectOneMenu>
+
+                            <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
+                                                     value="#{filters.salesPlace}"
+                                                     styleClass="col s12 m3"/>
+
+                            <i:inputText label="#{applicationBundle['enlargedDirectionFull']}"
+                                         value="#{filters.enlargedDirectionNameTemplate}"
+                                         styleClass="col s12 m6"/>
+                        </div>
+                    </div>
+
+                    <div class="card-action">
+                        <p:commandLink action="#{pipeOilSuppliesReportManager.prepareReport()}"
+                                       value="#{applicationBundle['createReport']}"
+                                       update="@this filters"
+                                       process="@this filters"
+                                       class="btn waves-effect waves-light"
+                                       partialSubmit="true"/>
+                        <button id="hiddenDownloadButton"
+                                style="display: none"
+                                jsf:immediate="true"
+                                jsf:action="#{pipeOilSuppliesReportManager.downloadReport()}"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

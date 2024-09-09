@@ -46,14 +46,12 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES_AUD;
-import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.RELATED_PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
-import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
@@ -77,6 +75,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
+import static com.icicall.lukoil.superproject.db.subsoiltracts.SubsoilTractsView.buildLicenseAreaNames;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
@@ -129,7 +128,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                         .asTable("route_telegram_transfer_status");
-        val licenseAreaNames = buildLicenseAreaNames();
+        val licenseAreaNames = buildLicenseAreaNames(PLAN_BATCHES.ID);
         val actualLoadingData = buildActualLoadingDataFromPlanBatch();
         val actsNumbers = buildActsNumber();
         val sumAgentOut = buildSumAgentOut();
@@ -362,14 +361,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                     .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID);
-    }
-
-    private Select<? extends Record> buildLicenseAreaNames() {
-        return select(listAgg(SUBSOIL_TRACTS.NAME, "; ").withinGroupOrderBy(SUBSOIL_TRACTS.NAME).as(NAME))
-                .from(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES)
-                .join(SUBSOIL_TRACTS).on(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.SUBSOIL_TRACT_ID.eq(SUBSOIL_TRACTS.ID))
-                .where(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .groupBy(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID);
     }
 
     private Select<? extends Record> buildSumAgentOut() {
