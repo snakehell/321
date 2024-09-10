@@ -33,6 +33,7 @@ public class LoadingInstructionPrintedForm {
     DistributionPrintedForm distribution;
     ResponsiblePersonDto executive;
     List<DetailItemPrintedForm> details;
+    List<String> buyerRequirements;
     boolean hasRouteTelegram;
 
     /**

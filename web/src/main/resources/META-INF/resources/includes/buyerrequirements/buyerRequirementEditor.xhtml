@@ -1,0 +1,39 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <h:form id="buyerRequirementEditorForm">
+        <i:editor id="editor"
+                  controller="#{buyerRequirementEditor}"
+                  title="#{applicationBundle['buyerRequirement']}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="container">
+
+            <c:set var="buyerRequirement"
+                   value="#{buyerRequirementEditor.buyerRequirement}"/>
+
+            <div class="row">
+                <i:inputText value="#{buyerRequirement.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
+
+                <i:inputText value="#{buyerRequirement.name}"
+                             label="#{applicationBundle['name']}"
+                             required="true"
+                             styleClass="col s12"/>
+
+                <i:inputTextarea value="#{buyerRequirement.requirementText}"
+                                 label="#{applicationBundle['requirementText']}"
+                                 required="true"
+                                 styleClass="col s12"/>
+
+                <i:selectBooleanCheckbox value="#{buyerRequirement.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12 m3"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

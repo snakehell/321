@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.buyerrequirements.BuyerRequirementDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.InstructionPart;
 import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
@@ -13,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionBuyerRequirementDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -46,6 +48,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -65,6 +68,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateForm
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DETAILS_TABLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DISTRIBUTION;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUYER_REQUIREMENTS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BL_TO_BE_MARKED_BLOCK;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
@@ -88,6 +92,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.SIGNING_CONDITION_FIRST_PART;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.SIGNING_CONDITION_SECOND_PART;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.TWO;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_SEPARATOR;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsFirst;
@@ -141,6 +146,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = MONTH_NUMBER)
     @Mapping(target = "tankerloadDatesPeriod", source = "loadingInstruction.tankerload",
             qualifiedByName = TANKERLOAD_DATES_PERIOD)
+    @Mapping(target = "buyerRequirements", source = "loadingInstruction",
+            qualifiedByName = BUYER_REQUIREMENTS)
 
     public abstract LoadingInstructionPrintedForm mapToPrintedForm(LoadingInstructionDto loadingInstruction,
                                                                    LocalUserPresentation userPresentation);
@@ -248,6 +255,26 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return unloadPoints.stream()
                 .map(UnloadPointPrintedForm::new)
                 .sorted(Comparator.comparing(UnloadPointPrintedForm::getBillOfLadingNumber, nullsFirst(naturalOrder())))
+                .collect(Collectors.toList());
+    }
+
+    @Named(BUYER_REQUIREMENTS)
+    List<String> extractBuyerRequirements(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return Collections.emptyList();
+        }
+
+        var buyerRequirements = loadingInstruction.getBuyerRequirements();
+
+        if (CollectionUtils.isEmpty(buyerRequirements)) {
+            return Collections.emptyList();
+        }
+
+        return buyerRequirements.stream()
+                .sorted(Comparator.comparing(LoadingInstructionBuyerRequirementDto::getNumber))
+                .map(LoadingInstructionBuyerRequirementDto::getBuyerRequirement)
+                .map(BuyerRequirementDto::getRequirementText)
+                .flatMap(r -> Arrays.stream(r.split(LINE_SEPARATOR)))
                 .collect(Collectors.toList());
     }
 
@@ -616,6 +643,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";
         static final String MONTH_NUMBER = "monthNumber";
         static final String TANKERLOAD_DATES_PERIOD = "tankerloadDatesPeriod";
+        static final String BUYER_REQUIREMENTS = "buyerRequirements";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

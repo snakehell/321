@@ -1,0 +1,57 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.buyerrequirements.BuyerRequirementChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:chooser id="chooser"
+                       value="#{cc.attrs.value}"
+                       label="#{cc.attrs.label}"
+                       searchAction="#{buyerRequirementChooserManager.search(cc.getSearchCriteria())}"
+                       clearSearchResultBeforePopupOpen="true"
+                       popupTitle="#{cc.attrs.popupTitle}"
+                       required="#{cc.attrs.required}"
+                       valueFormatter="#{buyerRequirement -> buyerRequirement.name}"
+                       renderOnSearch="nameTemplate"
+                       disabled="#{cc.attrs.disabled}"
+                       onChange="#{cc.attrs.onChange}"
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.buyerrequirements.BuyerRequirementDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{item.name}"/>
+                    </div>
+
+                    <div class="details">
+                        <h:outputText value="#{buyerRequirementChooserManager.getRequirementText(item)}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <div class="input-field col s12">
+                        <p:inputText id="nameTemplate"
+                                     value="#{cc.nameTemplate}"
+                                     placeholder="#{portalBundle['name']}"/>
+                    </div>
+                </div>
+            </i:chooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

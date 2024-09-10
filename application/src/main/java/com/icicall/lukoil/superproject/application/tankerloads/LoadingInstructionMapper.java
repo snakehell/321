@@ -18,7 +18,8 @@ import java.util.UUID;
         CargoAcceptanceTypeMapper.class,
         NotifyPartyMapper.class,
         LoadingInstructionUnloadPointMapper.class,
-        ResponsiblePersonsMapper.class
+        ResponsiblePersonsMapper.class,
+        LoadingInstructionBuyerRequirementMapper.class
 })
 public abstract class LoadingInstructionMapper
         extends AbstractEntityMapper<LoadingInstruction, LoadingInstructionDto, UUID>
@@ -39,6 +40,8 @@ public abstract class LoadingInstructionMapper
     protected LoadingInstruction bind(@MappingTarget LoadingInstruction loadingInstruction) {
         loadingInstruction.getUnloadPoints()
                 .forEach(p -> p.setLoadingInstruction(loadingInstruction));
+        loadingInstruction.getBuyerRequirements()
+                .forEach(b -> b.setLoadingInstruction(loadingInstruction));
         return loadingInstruction;
     }
 }

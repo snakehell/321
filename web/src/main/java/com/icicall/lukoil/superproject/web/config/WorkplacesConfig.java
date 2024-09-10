@@ -275,6 +275,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Требования покупателя".
+     */
+    @Bean
+    public Workplace buyerRequirementsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.buyerRequirements")
+                .path("/dictionaries/buyerRequirements.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Отгрузки в портах".
      */
     @Bean
