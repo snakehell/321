@@ -44,6 +44,8 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     List<LoadingInstructionDocumentDto> documents = new ArrayList<>();
     @Builder.Default
     List<LoadingInstructionUnloadPointDto> unloadPoints = new ArrayList<>();
+    @Builder.Default
+    List<LoadingInstructionBuyerRequirementDto> buyerRequirements = new ArrayList<>();
 
     public void sortUnloadPoints() {
         unloadPoints.sort(Comparator.comparing(LoadingInstructionUnloadPointDto::getBillOfLadingNumber,

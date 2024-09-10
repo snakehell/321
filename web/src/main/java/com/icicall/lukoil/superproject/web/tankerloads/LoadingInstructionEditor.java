@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionBuyerRequirementDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -35,6 +36,7 @@ import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -109,6 +111,8 @@ public class LoadingInstructionEditor {
         opened = true;
         defaultCopiesNumber = null;
         loadingInstruction.sortUnloadPoints();
+        loadingInstruction.getBuyerRequirements()
+                .sort(Comparator.comparing(LoadingInstructionBuyerRequirementDto::getNumber));
         unloadPointEditor.close();
 
         availableDocumentTypesCount = getAllAvailableDocumentTypes().size();
@@ -358,10 +362,24 @@ public class LoadingInstructionEditor {
                                 .build()));
     }
 
+    public void createBuyerRequirement() {
+        List<LoadingInstructionBuyerRequirementDto> buyerRequirements = loadingInstruction.getBuyerRequirements();
+
+        buyerRequirements.add(LoadingInstructionBuyerRequirementDto.builder()
+                        .id(UUID.randomUUID())
+                        .number(buyerRequirements.size() + 1)
+                        .build());
+    }
+
     public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
         availableDocumentTypesCount++;
         loadingInstruction.getDocuments()
                 .remove(loadingInstructionDocument);
+    }
+
+    public void removeBuyerRequirement(LoadingInstructionBuyerRequirementDto buyerRequirement) {
+        loadingInstruction.getBuyerRequirements()
+                .remove(buyerRequirement);
     }
 
     public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {

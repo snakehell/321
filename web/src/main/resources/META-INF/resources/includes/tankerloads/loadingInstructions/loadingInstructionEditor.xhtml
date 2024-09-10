@@ -478,6 +478,74 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="row">
+                    <div class="editor-block">
+                        <div class="row">
+                            <h:outputText value="#{applicationBundle['additionalBuyerRequirements']}"
+                                          styleClass="editor-block-title"/>
+                        </div>
+                        <div class="row">
+                            <p:dataTable id="additionalBuyerRequirementsTable"
+                                         value="#{loadingInstruction.buyerRequirements}"
+                                         var="additionalBuyerRequirement"
+                                         tableStyleClass="if-data-table highlight"
+                                         emptyMessage="#{dataTableBundle['noData']}">
+
+                                <p:column styleClass="action">
+                                    <f:facet name="header">
+                                        <p:commandLink action="#{loadingInstructionEditor.createBuyerRequirement()}"
+                                                       process="additionalBuyerRequirementsTable"
+                                                       update="additionalBuyerRequirementsTable"
+                                                       partialSubmit="true"
+                                                       styleClass="btn-flat"
+                                                       title="#{portalBundle['add']}">
+                                            <i class="fa fa-plus-circle"/>
+                                        </p:commandLink>
+                                    </f:facet>
+
+                                    <p:commandLink action="#{loadingInstructionEditor.removeBuyerRequirement(additionalBuyerRequirement)}"
+                                                   process="@this"
+                                                   update="additionalBuyerRequirementsTable"
+                                                   partialSubmit="true"
+                                                   styleClass="btn-flat"
+                                                   title="#{portalBundle['delete']}">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['ordinalNumberShort']} #{applicationBundle['asterisk']}"
+                                          styleClass="number">
+                                    <i:inputText id="number"
+                                                 required="true"
+                                                 value="#{additionalBuyerRequirement.number}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['name']} #{applicationBundle['asterisk']}"
+                                          styleClass="long-text">
+                                    <super:buyerRequirementChooser id="buyerRequirement"
+                                                                   value="#{additionalBuyerRequirement.buyerRequirement}"
+                                                                   popupTitle="#{applicationBundle['additionalRequirement']}"
+                                                                   onChange="onBuyerRequirementChosen()"
+                                                                   required="true"/>
+
+                                    <p:remoteCommand name="onBuyerRequirementChosen"
+                                                     process="@this buyerRequirement"
+                                                     update="requirementText"
+                                                     partialSubmit="true"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['requirementText']}"
+                                          styleClass="long-text preformatted">
+                                        <h:outputText id="requirementText"
+                                                      value="#{additionalBuyerRequirement.buyerRequirement.requirementText}"/>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="card-action">

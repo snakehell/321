@@ -172,6 +172,14 @@ public class LoadingInstruction {
     @BatchSize(size = DEFAULT_UNLOAD_POINTS_BATCH_SIZE)
     Set<LoadingInstructionUnloadPoint> unloadPoints = new HashSet<>();
 
+    /**
+     * Требования покупателя.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "loadingInstruction", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    Set<LoadingInstructionBuyerRequirement> buyerRequirements = new HashSet<>();
+
     public void setDocuments(Collection<LoadingInstructionDocument> documents) {
         this.documents.clear();
 
@@ -187,6 +195,15 @@ public class LoadingInstruction {
         if (loadingInstructionUnloadPoints != null) {
             loadingInstructionUnloadPoints.forEach(p -> p.setLoadingInstruction(this));
             this.unloadPoints.addAll(loadingInstructionUnloadPoints);
+        }
+    }
+
+    public void setBuyerRequirements(Collection<LoadingInstructionBuyerRequirement> buyerRequirements) {
+        this.buyerRequirements.clear();
+
+        if (buyerRequirements != null) {
+            buyerRequirements.forEach(p -> p.setLoadingInstruction(this));
+            this.buyerRequirements.addAll(buyerRequirements);
         }
     }
 }
