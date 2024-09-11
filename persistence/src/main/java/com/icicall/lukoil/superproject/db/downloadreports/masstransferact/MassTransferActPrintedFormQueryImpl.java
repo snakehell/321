@@ -54,7 +54,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
@@ -98,7 +97,7 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
     private List<MassTransferActPositionPrintedForm> getReportPositions(
             @NonNull MassTransferActSearchCriteria searchCriteria) {
 
-        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
+        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes(TRANSSHIPMENT_ACT_POSITIONS.ID);
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
 
         val mainPositionOrderingField = searchCriteria.getTransneftParticipation()
@@ -144,12 +143,11 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                     .on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCERS.ID))
                 .join(PURCHASE_CONTRACTS)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
-                .leftJoin(additionalVolumes)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
                 .leftJoin(PREVIOUS_ACTS)
                     .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
                 .join(availableMtrClasses)
                     .on(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(availableMtrClasses.field(CARGO_TYPE)))
+                .outerApply(additionalVolumes)
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .orderBy(COUNTERPARTIES.NAME,
                         mainPositionOrderingField,

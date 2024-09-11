@@ -19,7 +19,6 @@ public class SubsoilTractsView {
                 .from(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES)
                 .join(SUBSOIL_TRACTS)
                     .on(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.SUBSOIL_TRACT_ID.eq(SUBSOIL_TRACTS.ID))
-                .where(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(planBatchId))
-                .groupBy(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID);
+                .where(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(planBatchId));
     }
 }

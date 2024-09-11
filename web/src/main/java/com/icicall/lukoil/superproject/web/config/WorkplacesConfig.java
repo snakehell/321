@@ -330,6 +330,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Полный реестр отгрузок".
+     */
+    @Bean
+    public Workplace fullRegisterShipmentData() {
+        return Workplace.builder()
+                .id("reports.fullRegisterShipmentData")
+                .path("/reports/fullregistershipmentsdata/fullRegisterShipmentsData.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Танкерные отгрузки".
      */
     @Bean
