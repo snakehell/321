@@ -14,6 +14,9 @@ public class JooqFields {
     public static final Field<UUID> ID = field("id", UUID.class);
     public static final Field<LocalDate> DATE = field("date", LocalDate.class);
     public static final Field<String> DOCUMENT_NUMBER = field("document_number", String.class);
+    public static final Field<String> SALES_PLACE = field("sales_place", String.class);
+    public static final Field<String> OIL_TYPE = field("oil_type", String.class);
+    public static final Field<String> PRODUCER = field("producer", String.class);
     public static final Field<LocalDate> DOCUMENT_DATE = field("document_date", LocalDate.class);
     public static final Field<LocalDate> CREATION_DATE = field("creation_date", LocalDate.class);
     public static final Field<String> NAME = field("name", String.class);

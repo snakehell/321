@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.Oil
 import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.OilQualityTypeConverter;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
@@ -48,6 +47,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.BusinessOperations.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.buildActInPreviousActNumber;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -60,7 +60,10 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_DENSITY_AT_15_DEGREES;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_DENSITY_AT_20_DEGREES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.PRODUCER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SEDIMENTS_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -99,12 +102,8 @@ import static org.jooq.impl.DSL.when;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuery {
-    private static final TransshipmentActs ACTS =  TRANSSHIPMENT_ACTS.as("acts");
     private static final Field<String> ACTION_TYPE = field("action_type", String.class);
     private static final Field<String> OIL_QUALITY_TYPE = field("oil_quality_type", String.class);
-    private static final Field<String> SALES_PLACE = field("sales_place", String.class);
-    private static final Field<String> OIL_TYPE = field("oil_type", String.class);
-    private static final Field<String> PRODUCER = field("producer", String.class);
     private static final Field<String> SHIPMENT_CONDITION_CODE = field("shipment_condition_code", String.class);
     private static final Field<Boolean> IS_COMMISSION = field("is_commission", Boolean.class);
     private static final Field<Boolean> IS_AGENT = field("is_agent", Boolean.class);
@@ -361,15 +360,7 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
 
         // Проверка, что документ не указан в поле Номер документа предыдущего плеча
         // не удаленной позиции не стороннего акта
-        condition = condition.and(notExists(selectOne()
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                    .on(ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
-                .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
-                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
+        condition = condition.and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID)));
 
         return condition;
     }

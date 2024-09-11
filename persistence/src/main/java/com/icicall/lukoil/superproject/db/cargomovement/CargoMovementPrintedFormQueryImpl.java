@@ -267,7 +267,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
                 SHIPMENTS.DEPARTURE_STATION_ID);
 
-        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
+        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes(TRANSSHIPMENT_ACT_POSITIONS.ID);
 
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
 
@@ -352,8 +352,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                                     .and(currentRequestStatus.field(INTEGRATION_VERSION)
                                             .lt(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP)))
                                     .or(defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name()))))
-                .leftJoin(additionalVolumes)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES)
@@ -374,6 +372,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
                 .leftJoin(UOMS)
                     .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
+                .outerApply(additionalVolumes)
                 .outerApply(tankerName)
                 .outerApply(shipmentTankerName)
                 .outerApply(additionalDocumentsRequestStatus)
