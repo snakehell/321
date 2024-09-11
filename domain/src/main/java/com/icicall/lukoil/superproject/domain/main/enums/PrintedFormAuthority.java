@@ -40,5 +40,10 @@ public enum PrintedFormAuthority {
     /**
      * Исполнитель в отчете "Сводка по экспорту".
      */
-    EXPORT_SUMMARY_EXECUTIVE
+    EXPORT_SUMMARY_EXECUTIVE,
+
+    /**
+     * Ответственное лицо в отчете "Исполнение контрактов".
+     */
+    CONTRACTS_FULFILLMENT_RESPONSIBLE
 }
