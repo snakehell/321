@@ -92,7 +92,10 @@ public class OilQualityReportManager {
     }
 
     public void downloadReport() throws IOException {
-        oilQualityExcelExporter.downloadReport(printedForm);
+        if (printedForm != null) {
+            oilQualityExcelExporter.downloadReport(printedForm);
+        }
+        printedForm = null;
     }
 
     @Component

@@ -415,7 +415,10 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm);
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm);
+        }
+        printedForm = null;
     }
 
     private void displayErrorMessageIfFailureRequestStatus(RequestStatus requestStatus) {

@@ -62,7 +62,10 @@ public class MassTransferActReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm, filters.month);
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm, filters.getMonth());
+        }
+        printedForm = null;
     }
 
     @Component
