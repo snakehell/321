@@ -86,7 +86,10 @@ public class PipeOilSuppliesReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm);
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm);
+        }
+        printedForm = null;
     }
 
     @Component

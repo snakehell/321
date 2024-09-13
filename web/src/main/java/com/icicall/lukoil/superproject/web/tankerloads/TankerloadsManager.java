@@ -67,6 +67,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -255,8 +256,10 @@ public class TankerloadsManager implements Serializable {
     }
 
     public void downloadReport() throws IOException {
-        YearMonth shippingPeriod = filters.getMonth();
-        excelExporter.downloadReport(printedForms, shippingPeriod);
+        if (!CollectionUtils.isEmpty(printedForms)) {
+            excelExporter.downloadReport(printedForms, filters.getMonth());
+        }
+        printedForms = Collections.emptyList();
     }
 
     public boolean isTankerTypeFilled() {

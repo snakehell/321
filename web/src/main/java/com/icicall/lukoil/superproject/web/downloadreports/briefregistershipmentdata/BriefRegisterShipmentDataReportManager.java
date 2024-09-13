@@ -78,7 +78,10 @@ public class BriefRegisterShipmentDataReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm, filters.getSincePeriod(), filters.getTillPeriod());
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm, filters.getSincePeriod(), filters.getTillPeriod());
+        }
+        printedForm = null;
     }
 
     @Component

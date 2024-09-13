@@ -96,7 +96,10 @@ public class ExportSummaryReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm, filters.toSearchCriteria());
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm, filters.toSearchCriteria());
+        }
+        printedForm = null;
     }
 
     @Component

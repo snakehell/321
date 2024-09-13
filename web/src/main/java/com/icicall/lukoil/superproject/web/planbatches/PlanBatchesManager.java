@@ -547,15 +547,18 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void downloadReport() throws IOException {
-        List<YearMonth> shippingDates;
+        if (!CollectionUtils.isEmpty(report)) {
+            List<YearMonth> shippingDates;
 
-        if (filters.shippingPeriodType == ShippingPeriodType.MONTH) {
-            shippingDates = List.of(filters.shippingPeriod);
-        } else {
-            shippingDates = List.of(filters.shippingMonthSince, filters.shippingMonthTill);
+            if (filters.getShippingPeriodType() == ShippingPeriodType.MONTH) {
+                shippingDates = List.of(filters.getShippingPeriod());
+            } else {
+                shippingDates = List.of(filters.getShippingMonthSince(), filters.getShippingMonthTill());
+            }
+
+            excelExporter.downloadReport(report, shippingDates);
         }
-
-        excelExporter.downloadReport(report, shippingDates);
+        report = Collections.emptyList();
     }
 
     private StringJoiner validateSelectedPlanBatches(Collection<PlanBatchReportDto> selected) {

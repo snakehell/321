@@ -23,12 +23,14 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -93,7 +95,10 @@ public class TariffManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForms, filters.sinceDate, filters.tillDate);
+        if (!CollectionUtils.isEmpty(printedForms)) {
+            excelExporter.downloadReport(printedForms, filters.getSinceDate(), filters.getTillDate());
+        }
+        printedForms = Collections.emptyList();
     }
 
     public List<CurrencyDto> getCurrencies() {

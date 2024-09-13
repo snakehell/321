@@ -91,7 +91,10 @@ public class TankerShipmentsReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm, filters.sincePeriod, filters.tillPeriod);
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm, filters.getSincePeriod(), filters.getTillPeriod());
+        }
+        printedForm = null;
     }
 
     @Component

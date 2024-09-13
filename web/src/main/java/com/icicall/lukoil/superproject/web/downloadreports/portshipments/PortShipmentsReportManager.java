@@ -20,6 +20,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
+import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -69,7 +70,10 @@ public class PortShipmentsReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm, filters.sincePeriod, filters.tillPeriod);
+        if (!CollectionUtils.isEmpty(printedForm)) {
+            excelExporter.downloadReport(printedForm, filters.getSincePeriod(), filters.getTillPeriod());
+        }
+        printedForm = Collections.emptyList();
     }
 
     @Component
