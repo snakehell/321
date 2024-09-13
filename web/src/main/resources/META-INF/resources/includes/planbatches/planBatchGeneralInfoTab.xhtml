@@ -527,7 +527,7 @@
                          required="#{planBatchEditor.complete}"
                          styleClass="col s12 m3"/>
 
-            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['gtd']}"
+            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['ccd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
                           rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                       or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
@@ -540,7 +540,7 @@
                                               and businessOperation.shipmentCondition.sea ? 'm6' : 'm3'}"/>
 
             <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
-                                                 label="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                                 label="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.temporaryCustomCargoDeclaration}"
                                                  contract="#{planBatch.salesContract}"
                                                  termType="#{DeclarationTermType.TEMPORARY}"
@@ -573,7 +573,7 @@
                           styleClass="col s12 m2"/>
 
             <super:customCargoDeclarationChooser id="fullCustomCargoDeclarationChooser"
-                                                 label="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                                 label="#{applicationBundle['full']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.customCargoDeclaration}"
                                                  contract="#{planBatch.salesContract}"
                                                  termType="#{DeclarationTermType.FULL}"

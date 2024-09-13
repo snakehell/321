@@ -82,20 +82,20 @@
                      rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
                      styleClass="col s12 m6"/>
 
-        <i:inputText id="generalGtd"
-                     label="#{applicationBundle['gtd']}"
+        <i:inputText id="generalCcd"
+                     label="#{applicationBundle['ccd']}"
                      value="#{cargoMovementEditor.customsCargoDeclaration}"
                      disabled="#{cargoMovementEditor.customCargoDeclarationDisabled}"
                      styleClass="#{cargoMovementEditor.seaShipment
                                        ? 'col s12 m3'
                                        : 'col s12 m6'}">
             <p:ajax event="change"
-                    process="@this generalGtd"
+                    process="@this generalCcd"
                     listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
-                    update="generalGtd
+                    update="generalCcd
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionsTable
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:transshipmentActPositionsSummaries
-                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionGtd"
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionCcd"
                     partialSubmit="true"/>
         </i:inputText>
 
@@ -181,7 +181,7 @@
                         <div class="col s12 m4">
                             <ui:repeat value="#{cargoMovementEditor.customCargoDeclarationVolumes.entrySet()}"
                                        var="groupedCcd">
-                                <h:outputText value="#{applicationBundle['gtd']} #{groupedCcd.key}: "
+                                <h:outputText value="#{applicationBundle['ccd']} #{groupedCcd.key}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{groupedCcd.value}">
                                     <f:converter converterId="super.amountConverter"/>
@@ -283,7 +283,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['gtd']}"
+                    <p:column headerText="#{applicationBundle['ccd']}"
                               styleClass="short-text">
                         <h:outputText value="#{position.customsCargoDeclaration}"/>
                     </p:column>
@@ -310,7 +310,7 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalCcd
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalTankerloadPosition"
                                        title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">

@@ -25,11 +25,11 @@
                              styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.code}"
-                             label="#{applicationBundle['typeCode']} #{applicationBundle['gtd']}"
+                             label="#{applicationBundle['typeCode']} #{applicationBundle['ccd']}"
                              styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.name}"
-                             label="#{applicationBundle['typeName']} #{applicationBundle['gtd']}"
+                             label="#{applicationBundle['typeName']} #{applicationBundle['ccd']}"
                              styleClass="col s12 m8"/>
 
                 <i:inputText value="#{customCargoDeclaration.number}"
@@ -122,7 +122,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                    <p:column headerText="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                               styleClass="long-text">
                         <h:outputText value="#{position.temporaryCustomDeclaration}"/>
                     </p:column>

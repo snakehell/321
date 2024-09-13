@@ -1370,14 +1370,14 @@
                         </p:column>
 
                         <p:column id="temporaryCustomCargoDeclaration"
-                                  headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                  headerText="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('temporaryCustomCargoDeclaration')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.temporaryCustomCargoDeclaration}"/>
                         </p:column>
 
                         <p:column id="fullCustomCargoDeclaration"
-                                  headerText="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                  headerText="#{applicationBundle['full']} #{applicationBundle['ccd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('fullCustomCargoDeclaration')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customCargoDeclaration}"/>

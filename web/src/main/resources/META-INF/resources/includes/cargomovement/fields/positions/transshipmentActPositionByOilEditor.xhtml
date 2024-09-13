@@ -108,14 +108,14 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText id="positionGtd"
-                                 label="#{applicationBundle['gtd']}"
+                    <i:inputText id="positionCcd"
+                                 label="#{applicationBundle['ccd']}"
                                  value="#{position.customsCargoDeclaration}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  styleClass="col s12 m6">
                         <p:ajax event="change"
-                                process="@this positionGtd"
-                                update="positionGtd"
+                                process="@this positionCcd"
+                                update="positionCcd"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </div>
@@ -206,7 +206,7 @@
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalGtd">
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalCcd">
                 </p:commandLink>
             </div>
         </div>

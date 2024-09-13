@@ -623,10 +623,10 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="gtdFilter"
+                            <p:panel id="ccdFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <i:inputText label="#{applicationBundle['gtd']}"
+                                    <i:inputText label="#{applicationBundle['ccd']}"
                                                  value="#{filters.customsCargoDeclaration}"
                                                  styleClass="col s12 m6 xl12"/>
                                 </div>
@@ -1310,9 +1310,9 @@
                             </h:outputText>
                         </p:column>
 
-                        <p:column id="gtd"
-                                  headerText="#{applicationBundle['gtd']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('gtd')}"
+                        <p:column id="ccd"
+                                  headerText="#{applicationBundle['ccd']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('ccd')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.customsCargoDeclaration}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
