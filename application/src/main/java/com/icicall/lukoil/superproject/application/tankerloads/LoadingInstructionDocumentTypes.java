@@ -19,5 +19,5 @@ public interface LoadingInstructionDocumentTypes {
 
     LoadingInstructionDocumentType add(LoadingInstructionDocumentType loadingInstructionDocumentType);
 
-    boolean nameAlreadyUsed(LoadingInstructionDocumentTypeDto loadingInstructionDocumentTypeDto);
+    boolean isNameUsed(LoadingInstructionDocumentTypeDto loadingInstructionDocumentTypeDto);
 }

@@ -286,6 +286,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Принятие груза".
+     */
+    @Bean
+    public Workplace cargoAcceptanceTypesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.cargoAcceptance")
+                .path("/dictionaries/cargoAcceptanceTypes.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Отгрузки в портах".
      */
     @Bean

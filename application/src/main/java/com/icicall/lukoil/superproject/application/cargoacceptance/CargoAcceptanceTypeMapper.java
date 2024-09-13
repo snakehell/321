@@ -1,8 +1,8 @@
-package com.icicall.lukoil.superproject.application.tankerloads;
+package com.icicall.lukoil.superproject.application.cargoacceptance;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
-import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.CargoAcceptanceType;
 import org.mapstruct.Mapper;
 

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.cargoacceptance.CargoAcceptanceTypeMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;

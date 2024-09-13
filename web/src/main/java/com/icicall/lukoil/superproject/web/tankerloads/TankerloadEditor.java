@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
@@ -95,6 +96,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final ResourceBundle messagesBundle;
     final ResourceBundle loadingInstructionsBundle;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    final AvailableCargoAcceptanceTypes availableCargoAcceptanceTypes;
     @Qualifier("loadingInstructionExecutives")
     final List<ResponsiblePersonDto> executives;
     @Qualifier("loadingInstructionAddressees")
@@ -580,6 +582,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .freightConditions(loadingInstructionsBundle.getString("defaultFreightConditionsValue"))
                 .signingConditions(loadingInstructionsBundle.getString("defaultSigningConditionsValue"))
                 .consignee(getConsignee(row))
+                .cargoAcceptanceType(availableCargoAcceptanceTypes.getDefaultValue())
                 .oilType(oilType)
                 .build();
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());

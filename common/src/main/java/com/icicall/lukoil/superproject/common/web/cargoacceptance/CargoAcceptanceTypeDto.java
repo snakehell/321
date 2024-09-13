@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.tankerloads;
+package com.icicall.lukoil.superproject.common.web.cargoacceptance;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AccessLevel;
@@ -18,4 +18,5 @@ public class CargoAcceptanceTypeDto implements Serializable, Identifiable<UUID> 
     @EqualsAndHashCode.Include
     UUID id;
     String name;
+    boolean active;
 }

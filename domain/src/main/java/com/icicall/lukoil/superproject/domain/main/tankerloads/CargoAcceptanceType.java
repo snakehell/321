@@ -36,7 +36,13 @@ public class CargoAcceptanceType {
     /**
      * Наименование.
      */
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, unique = true)
     @NotBlank
     String name;
+
+    /**
+     * Признак активности записи.
+     */
+    @Column(name = "active", nullable = false)
+    boolean active = true;
 }
