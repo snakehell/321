@@ -1,6 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
@@ -9,9 +12,14 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -30,16 +38,19 @@ import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
+import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO;
@@ -53,16 +64,21 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessO
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 import static java.util.stream.Collectors.toList;
 
 @Component
+@ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActValidator {
     TransshipmentActService transshipmentActService;
+    PlanBatchService planBatchService;
+    InventoryService inventoryService;
+    ResourceBundle applicationBundle;
 
     public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
         TransshipmentActDto transshipmentAct = holder.getTransshipmentAct();
@@ -107,6 +123,12 @@ public class TransshipmentActValidator {
         }
 
         if (transshipmentAct.isApproved()) {
+            String transferringValidationResult = validateTransferring(transshipmentAct);
+            if (!StringUtils.isBlank(transferringValidationResult)) {
+                return buildErrorMessage("previousDocumentsHaveNotBeenExported",
+                        List.of(transferringValidationResult));
+            }
+
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
                 if (!productOilPositionsHaveShipmentsOrSurplus(activePositions)) {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
@@ -441,6 +463,75 @@ public class TransshipmentActValidator {
         }
 
         return joiner.toString();
+    }
+
+    private String validateTransferring(TransshipmentActDto transshipmentAct) {
+        return Stream.of(validatePlanBatchesTransferring(transshipmentAct),
+                        validatePreviousActsTransferring(transshipmentAct),
+                        validateInventoriesTransferring(transshipmentAct))
+                .filter(s -> !StringUtils.isBlank(s))
+                .collect(Collectors.joining("; "));
+    }
+
+    private String validatePlanBatchesTransferring(TransshipmentActDto transshipmentAct) {
+        return getValidationItems(transshipmentAct,
+                TransshipmentActPositionDto::getPlanBatch,
+                planBatchService::getExportDetails)
+                .stream()
+                .filter(pb -> pb.getTransferStatus() == TransferStatus.ACTUAL_VERSION_NOT_SENT
+                        || pb.getTransferStatus() == TransferStatus.UNAVAILABLE)
+                .map(PlanBatchExportDto::getEntityId)
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> buildTransferringValidationMessage("batches", result)));
+    }
+
+    private String validatePreviousActsTransferring(TransshipmentActDto transshipmentAct) {
+        return getValidationItems(transshipmentAct,
+                TransshipmentActPositionDto::getPreviousTransshipmentAct,
+                ids -> transshipmentActService.getActs(TransshipmentActSearchCriteria.builder()
+                        .ids(ids)
+                        .build()))
+                .stream()
+                .filter(act -> act.getApprovalStatus() == ApprovalStatus.DRAFT)
+                .map(act -> String.format(applicationBundle.getString("numberFromDateFormat"),
+                        act.getNumber(), act.getDate().format(getDateFormatter())))
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> buildTransferringValidationMessage("transshipmentActs", result)));
+    }
+
+    private String validateInventoriesTransferring(TransshipmentActDto transshipmentAct) {
+        return getValidationItems(
+                transshipmentAct,
+                TransshipmentActPositionDto::getInventoryPositionSurplus,
+                ids -> inventoryService.getInventories(InventorySearchCriteria.builder()
+                        .positionIds(ids)
+                        .build()))
+                .stream()
+                .filter(act -> act.getApprovalStatus() == ApprovalStatus.DRAFT)
+                .map(inv -> String.format(applicationBundle.getString("numberFromDateFormat"),
+                        inv.getNumber(), inv.getDate().format(getDateFormatter())))
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> buildTransferringValidationMessage("inventoryActs", result)));
+    }
+
+    private <I, T> List<T> getValidationItems(TransshipmentActDto transshipmentAct,
+                                              Function<TransshipmentActPositionDto, Identifiable<I>> mapper,
+                                              Function<List<I>, List<T>> fetchFunction) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .map(mapper)
+                .filter(Objects::nonNull)
+                .map(Identifiable::getId)
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.toList(), fetchFunction));
+    }
+
+    private String buildTransferringValidationMessage(String key, String result) {
+        return !StringUtils.isBlank(result)
+                ? applicationBundle.getString(key) + " - " + result
+                : null;
     }
 
     private BigDecimal countVolumeDifference(PlanBatchDto planBatch,

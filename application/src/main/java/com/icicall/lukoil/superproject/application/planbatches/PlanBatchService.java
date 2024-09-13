@@ -44,6 +44,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.Instant;
@@ -363,11 +364,15 @@ public class PlanBatchService {
                 PlanBatchIntegrationRequestStatus::new);
     }
 
+    public List<PlanBatchExportDto> getExportDetails(@NotEmpty List<Integer> ids) {
+        return planBatchesForExportFindQuery.perform(ids);
+    }
+
     @Transactional
     public com.icicall.lukoil.superproject.common.utils.RequestStatus exportPlanBatches(
             @NotNull List<Integer> planBatchIds) {
         Map<ExportValidationGroup, List<PlanBatchExportDto>> exportValidationGroups =
-                splitOnValidationGroups(planBatchesForExportFindQuery.perform(planBatchIds));
+                splitOnValidationGroups(getExportDetails(planBatchIds));
 
         RequestStatusBuilder requestStatusBuilder =
                 com.icicall.lukoil.superproject.common.utils.RequestStatus.builder();

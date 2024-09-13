@@ -8,7 +8,9 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -25,4 +27,5 @@ public class InventorySearchCriteria {
     Boolean shortageIndicator;
     boolean showDeleted;
     String username;
+    Collection<UUID> positionIds;
 }

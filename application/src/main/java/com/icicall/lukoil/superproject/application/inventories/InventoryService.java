@@ -38,6 +38,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.toList;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -60,6 +62,13 @@ public class InventoryService {
 
     public InventoryDto get(@NonNull UUID id) {
         return mapper.mapToDto(inventories.get(id));
+    }
+
+    public List<InventoryDto> getInventories(@NotNull InventorySearchCriteria searchCriteria) {
+        return inventories.getInventories(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
     }
 
     @Transactional
