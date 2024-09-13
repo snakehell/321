@@ -1,0 +1,53 @@
+package com.icicall.lukoil.superproject.web.dictionaries.cargoacceptance;
+
+import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.lukoil.superproject.application.cargoacceptance.CargoAcceptanceTypeService;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.omnifaces.util.Messages;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import javax.faces.view.ViewScoped;
+import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+@ViewScoped
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class CargoAcceptanceTypeEditor implements EditorController<CargoAcceptanceTypeDto> {
+
+    final CargoAcceptanceTypeService service;
+    final ResourceBundle messagesBundle;
+
+    @Getter
+    CargoAcceptanceTypeDto cargoAcceptanceType;
+
+    @Override
+    public void prepare(CargoAcceptanceTypeDto cargoAcceptanceType) {
+        this.cargoAcceptanceType = cargoAcceptanceType;
+    }
+
+    @Override
+    public void save() {
+        RequestResult<CargoAcceptanceTypeDto> result = service.save(cargoAcceptanceType);
+
+        if (result.isFailure()) {
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .collect(Collectors.joining("<br/>"));
+            ToastAssistant.showError(messagesBundle.getString(messages));
+            Messages.addGlobalError(messages);
+        }
+    }
+}

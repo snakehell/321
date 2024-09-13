@@ -86,15 +86,12 @@ public class LoadingInstructionDocumentTypesImpl implements LoadingInstructionDo
     }
 
     @Override
-    public boolean nameAlreadyUsed(LoadingInstructionDocumentTypeDto dto) {
+    public boolean isNameUsed(LoadingInstructionDocumentTypeDto dto) {
         return jooq.create()
-                .fetchExists(
-                    jooq.create()
-                        .selectOne()
+                .fetchExists(selectOne()
                         .from(LOADING_INSTRUCTION_DOCUMENT_TYPES)
                         .where(LOADING_INSTRUCTION_DOCUMENT_TYPES.ID.notEqual(dto.getId()))
-                            .and(LOADING_INSTRUCTION_DOCUMENT_TYPES.NAME.eq(dto.getName()))
-                );
+                            .and(LOADING_INSTRUCTION_DOCUMENT_TYPES.NAME.eq(dto.getName())));
     }
 
     @Override

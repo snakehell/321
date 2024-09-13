@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;

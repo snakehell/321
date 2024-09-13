@@ -44,8 +44,8 @@ public class LoadingInstructionDocumentTypeService {
 
     @Transactional
     public RequestResult<LoadingInstructionDocumentTypeDto> save(LoadingInstructionDocumentTypeDto dto) {
-        if (loadingInstructionDocumentTypes.nameAlreadyUsed(dto)) {
-            return RequestResult.buildFailureRequestResult(dto, "documentNameAlreadyUsed");
+        if (loadingInstructionDocumentTypes.isNameUsed(dto)) {
+            return RequestResult.buildFailureRequestResult(dto, "recordNameAlreadyUsed");
         }
 
         loadingInstructionDocumentTypes.add(mapper.mapToEntity(dto));

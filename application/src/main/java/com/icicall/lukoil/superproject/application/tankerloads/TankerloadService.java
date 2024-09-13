@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
@@ -57,17 +56,13 @@ public class TankerloadService {
     TankerloadActualLoadingDataQuery actualLoadingDataQuery;
     Tankerloads tankerloads;
     LoadingInstructions loadingInstructions;
-    CargoAcceptanceTypes cargoAcceptanceTypes;
     NotifyParties notifyParties;
-    LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
     TankerloadPositions tankerloadPositions;
     PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
     RequestedEntitiesFindQuery<Tankerload> requestedEntitiesFindQuery;
     TankerloadMapper tankerloadMapper;
-    CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
-    LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
     PlanBatchMapper planBatchMapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     LoadingInstructionMapper loadingInstructionMapper;
@@ -85,13 +80,6 @@ public class TankerloadService {
 
     public Optional<TankerloadActualLoadingDataDto> getActualLoadingData(@NonNull UUID id) {
         return actualLoadingDataQuery.getActualLoadingData(id);
-    }
-
-    public List<CargoAcceptanceTypeDto> getAllCargoAcceptanceTypes() {
-        return cargoAcceptanceTypes.getAll()
-                .stream()
-                .map(cargoAcceptanceTypeMapper::mapToDto)
-                .collect(Collectors.toList());
     }
 
     public List<NotifyPartyDto> getAllNotifyParties() {

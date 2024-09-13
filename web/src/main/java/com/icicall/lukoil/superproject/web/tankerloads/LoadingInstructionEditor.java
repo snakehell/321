@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -16,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
+import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
@@ -67,6 +69,7 @@ public class LoadingInstructionEditor {
     final List<ResponsiblePersonDto> executives;
     @Qualifier("loadingInstructionAddressees")
     final List<ResponsiblePersonDto> addressees;
+    final AvailableCargoAcceptanceTypes availableCargoAcceptanceTypes;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
@@ -95,6 +98,8 @@ public class LoadingInstructionEditor {
     List<ResponsiblePersonDto> selectableExecutives = new ArrayList<>();
     @Getter
     List<ResponsiblePersonDto> selectableAddressees = new ArrayList<>();
+    @Getter
+    final List<CargoAcceptanceTypeDto> selectableCargoAcceptanceTypes = new ArrayList<>();
 
     final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     ResponsiblePersonDto oldAddressee;
@@ -121,6 +126,7 @@ public class LoadingInstructionEditor {
         updateAllAvailablePlanBatches();
         fillAddressees();
         fillExecutives();
+        fillCargoAcceptanceTypes();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -145,6 +151,18 @@ public class LoadingInstructionEditor {
 
     public boolean isExecutiveUnavailable(ResponsiblePersonDto executive) {
         return Objects.equals(executive, oldExecutive);
+    }
+
+    private void fillCargoAcceptanceTypes() {
+        selectableCargoAcceptanceTypes.clear();
+        selectableCargoAcceptanceTypes.addAll(availableCargoAcceptanceTypes.getValues());
+
+        if (loadingInstruction.getCargoAcceptanceType() != null
+                && !availableCargoAcceptanceTypes.getValues().contains(loadingInstruction.getCargoAcceptanceType())) {
+
+            selectableCargoAcceptanceTypes.add(loadingInstruction.getCargoAcceptanceType());
+            ToastAssistant.showInfo(messagesBundle.getString("cargoAcceptanceTypeDataWasChanged"));
+        }
     }
 
     private void fillDetails() {
