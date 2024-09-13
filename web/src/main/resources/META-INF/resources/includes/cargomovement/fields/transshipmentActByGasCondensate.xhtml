@@ -58,17 +58,17 @@
                      rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
                      styleClass="col s12 m6"/>
 
-        <i:inputText id="generalGtd"
-                     label="#{applicationBundle['gtd']}"
+        <i:inputText id="generalCcd"
+                     label="#{applicationBundle['ccd']}"
                      value="#{cargoMovementEditor.customsCargoDeclaration}"
                      disabled="#{cargoMovementEditor.customCargoDeclarationDisabled}"
                      styleClass="col s12 m3">
             <p:ajax event="change"
-                    process="@this generalGtd"
+                    process="@this generalCcd"
                     listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
-                    update="generalGtd
+                    update="generalCcd
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionsTable
-                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionGtd"
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionCcd"
                     partialSubmit="true"/>
         </i:inputText>
 
@@ -156,7 +156,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['gtd']}"
+                    <p:column headerText="#{applicationBundle['ccd']}"
                               styleClass="short-text">
                         <h:outputText value="#{position.customsCargoDeclaration}"/>
                     </p:column>
@@ -175,7 +175,7 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalGtd"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalCcd"
                                        title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"

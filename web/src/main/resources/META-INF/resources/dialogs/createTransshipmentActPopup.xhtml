@@ -104,7 +104,7 @@
                             listener="#{createTransshipmentActPopup.onFilterByShipmentVehicleChange}"
                             update="@this
                                     createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection
-                                    createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:ccdSection"
                             partialSubmit="true"/>
                 </i:selectBooleanCheckbox>
 
@@ -117,7 +117,7 @@
                             listener="#{createTransshipmentActPopup.onSelectByFifoChange}"
                             update="@this
                                     createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection
-                                    createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:ccdSection"
                             partialSubmit="true"/>
                 </i:selectBooleanCheckbox>
 
@@ -133,14 +133,14 @@
                                 process="@this"
                                 listener="#{createTransshipmentActPopup.onTotalMassChange}"
                                 update="mass
-                                        createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
+                                        createTransshipmentActPopup:createTransshipmentActPopupForm:ccdSection"
                                 partialSubmit="true"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <f:validateDoubleRange for="input" minimum="0.001" maximum="#{createTransshipmentActPopup.totalAvailableMass}"/>
                     </i:inputText>
                 </div>
 
-                <div jsf:id="gtdSection">
+                <div jsf:id="ccdSection">
                     <p:dataTable id="remainsTable"
                                  value="#{createTransshipmentActPopup.fifoGroups}"
                                  var="group"
@@ -148,7 +148,7 @@
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage= "#{dataTableBundle['noData']}">
 
-                        <p:column headerText="#{applicationBundle['gtdSurplus']}"
+                        <p:column headerText="#{applicationBundle['ccdSurplus']}"
                                   styleClass="short-text">
                             <h:outputText value="#{group.name}"/>
                         </p:column>
@@ -170,7 +170,7 @@
                                         process="@this"
                                         listener="#{createTransshipmentActPopup.onSelectedMassChange(group)}"
                                         update="selectedMass
-                                                createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection
+                                                createTransshipmentActPopup:createTransshipmentActPopupForm:ccdSection
                                                 createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection"
                                         partialSubmit="true"/>
                                 <f:converter for="input" converterId="super.amountConverter"/>
