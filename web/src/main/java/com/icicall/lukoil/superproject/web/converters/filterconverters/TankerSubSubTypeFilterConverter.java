@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
-import com.icicall.lukoil.superproject.application.tankertypes.TankerTypesService;
+import com.icicall.lukoil.superproject.application.tankertypes.TankerTypeService;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerSubSubTypeFilterConverter implements WorkplaceFilterConverter<TankerSubSubTypeDto> {
 
-    TankerTypesService service;
+    TankerTypeService service;
 
     @Override
     public String convertToRaw(TankerSubSubTypeDto tankerSubSubType) {

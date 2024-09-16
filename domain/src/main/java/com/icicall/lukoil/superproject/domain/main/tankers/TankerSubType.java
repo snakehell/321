@@ -14,10 +14,15 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Подтипы танкеров.
+ */
 @Entity
 @Table(name = "tanker_sub_types")
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -37,6 +42,7 @@ public class TankerSubType {
      * Наименование подтипа.
      */
     @Column(name = "sub_type_name", nullable = false, unique = true)
+    @NotBlank
     String name;
 
     /**
@@ -49,7 +55,8 @@ public class TankerSubType {
      * Тип танкера, к которому относится данный подтип.
      */
     @ManyToOne
-    @JoinColumn(name = "type_id")
+    @JoinColumn(name = "type_id", nullable = false)
+    @NotNull
     TankerType tankerType;
 
     /**

@@ -1,6 +1,6 @@
-package com.icicall.lukoil.superproject.web.tankers;
+package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
-import com.icicall.lukoil.superproject.application.tankertypes.TankerTypesService;
+import com.icicall.lukoil.superproject.application.tankertypes.TankerTypeService;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
@@ -18,7 +18,7 @@ import java.util.List;
 public class TankerTypes {
     List<TankerTypeDto> allTypes;
 
-    public TankerTypes(TankerTypesService service) {
+    public TankerTypes(TankerTypeService service) {
         this.allTypes = service.getAll();
     }
 
