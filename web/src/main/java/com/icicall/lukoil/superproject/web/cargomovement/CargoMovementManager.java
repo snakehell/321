@@ -693,6 +693,43 @@ public class CargoMovementManager implements Serializable {
             updateFilterValues();
         }
 
+        @Override
+        public void clear() {
+            reportDataType = ReportDataType.SHIPMENT;
+            cargoType = null;
+            mtrNode = null;
+            oilType = null;
+            manufacturer = null;
+            shipmentCondition = null;
+            tanker = null;
+            market = null;
+            routeTelegram = null;
+            vehicleNumber = null;
+            sinceDate = DateUtils.getStartOfCurrentMonth();
+            tillDate = DateUtils.getEndOfCurrentMonth();
+            documentNumber = null;
+            contractNumber = null;
+            customsCargoDeclaration = null;
+            operationPoint = null;
+            departurePoint = null;
+            destinationPoint = null;
+            transshipmentActTypes = new ArrayList<>();
+            transferStatuses = new ArrayList<>();
+            additionalDocumentsTransferStatuses = new ArrayList<>();
+            shipmentVehicleNumber = null;
+            shipmentDocumentNumber = null;
+            showDeleted = false;
+            approvalStatus = null;
+            planBatch = null;
+            id = null;
+            shipmentStatuses = new ArrayList<>();
+            transshipmentStatuses = new ArrayList<>();
+            withDeviations = null;
+            salesOrderNumber = null;
+            shipmentDateSince = null;
+            shipmentDateTill = null;
+        }
+
         // Требуется для того, чтобы принудительно не перезагружать страницу, а по нажатию на кнопку обновить
         // из БД подтягивались обновленные данные. (Пока что нужно для отображения актуального наименования танкера
         // если он был изменен в другой сессии).
