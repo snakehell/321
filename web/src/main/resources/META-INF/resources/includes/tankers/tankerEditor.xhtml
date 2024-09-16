@@ -172,6 +172,7 @@
                             <i:inputText id="englishNameRow"
                                          value="#{nameRow.englishName}"
                                          required="true">
+                                <f:converter for="input" converterId="super.tankerNameConverter"/>
                                 <p:ajax event="change"
                                         process="@this"
                                         update="englishNameRow"
@@ -184,6 +185,7 @@
                             <i:inputText id="nameRow"
                                          value="#{nameRow.name}"
                                          required="true">
+                                <f:converter for="input" converterId="super.tankerNameConverter"/>
                                 <p:ajax event="change"
                                         process="@this"
                                         update="nameRow"
