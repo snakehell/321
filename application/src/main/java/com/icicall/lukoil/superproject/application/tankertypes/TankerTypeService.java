@@ -19,7 +19,7 @@ import static java.util.stream.Collectors.toList;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TankerTypesService {
+public class TankerTypeService {
     TankerTypes tankerTypes;
     TankerTypeMapper tankerTypeMapper;
     TankerSubTypeMapper tankerSubTypeMapper;

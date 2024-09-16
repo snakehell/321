@@ -22,6 +22,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Version;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -76,28 +77,11 @@ public class Tanker {
     String status;
 
     /**
-     * Старый тип танкера.
-     */
-    @Column(name = "type")
-    String oldType;
-
-    /**
-     * Старый подтип.
-     */
-    @Column(name = "sub_type")
-    String oldSubType;
-
-    /**
-     * Старый под-подтип.
-     */
-    @Column(name = "sub_sub_type")
-    String oldSubSubType;
-
-    /**
      * Тип танкера.
      */
     @ManyToOne
-    @JoinColumn(name = "tanker_type_id")
+    @JoinColumn(name = "tanker_type_id", nullable = false)
+    @NotNull
     TankerType type;
 
     /**

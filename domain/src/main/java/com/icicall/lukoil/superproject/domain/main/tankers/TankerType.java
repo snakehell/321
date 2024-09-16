@@ -18,10 +18,14 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Типы танкеров.
+ */
 @Entity
 @Table(name = "tanker_types")
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -41,6 +45,7 @@ public class TankerType {
      * Наименование типа.
      */
     @Column(name = "type_name", nullable = false, unique = true)
+    @NotBlank
     String name;
 
     /**

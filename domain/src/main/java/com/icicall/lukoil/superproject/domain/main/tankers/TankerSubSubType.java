@@ -10,8 +10,12 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
 import java.util.UUID;
 
+/**
+ * Под-подтипы танкеров.
+ */
 @Entity
 @Table(name = "tanker_sub_sub_types")
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -28,8 +32,9 @@ public class TankerSubSubType {
     UUID id = UUID.randomUUID();
 
     /**
-     * Наименование подподтипа.
+     * Наименование под-подтипа.
      */
     @Column(name = "sub_sub_type_name", nullable = false, unique = true)
+    @NotBlank
     String name;
 }

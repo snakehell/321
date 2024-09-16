@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
-import com.icicall.lukoil.superproject.web.tankers.TankerTypes;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
