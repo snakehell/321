@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentac
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import lombok.Builder;
 import lombok.Value;
 
@@ -49,4 +50,5 @@ public class TransshipmentActSearchCriteria {
     Collection<String> customsCargoDeclarations;
     String vehicleNumber;
     Boolean onlyActive;
+    ApprovalStatus approvalStatus;
 }

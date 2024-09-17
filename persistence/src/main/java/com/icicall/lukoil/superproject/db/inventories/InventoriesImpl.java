@@ -90,6 +90,11 @@ public class InventoriesImpl implements Inventories {
                             .where(INVENTORY_POSITIONS.ID.in(searchCriteria.getPositionIds()))));
         }
 
+        if (searchCriteria.getApprovalStatus() != null) {
+            condition = condition.and(INVENTORIES.APPROVAL_STATUS
+                    .eq(searchCriteria.getApprovalStatus().name()));
+        }
+
         return condition;
     }
 }

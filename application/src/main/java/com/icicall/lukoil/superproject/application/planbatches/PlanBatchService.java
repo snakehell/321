@@ -50,6 +50,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -364,15 +365,16 @@ public class PlanBatchService {
                 PlanBatchIntegrationRequestStatus::new);
     }
 
-    public List<PlanBatchExportDto> getExportDetails(@NotEmpty List<Integer> ids) {
-        return planBatchesForExportFindQuery.perform(ids);
+    public List<PlanBatchExportDto> getExportDetails(@NotEmpty List<Integer> ids,
+                                                     List<TransferStatus> transferStatuses) {
+        return planBatchesForExportFindQuery.perform(ids, transferStatuses);
     }
 
     @Transactional
     public com.icicall.lukoil.superproject.common.utils.RequestStatus exportPlanBatches(
             @NotNull List<Integer> planBatchIds) {
         Map<ExportValidationGroup, List<PlanBatchExportDto>> exportValidationGroups =
-                splitOnValidationGroups(getExportDetails(planBatchIds));
+                splitOnValidationGroups(getExportDetails(planBatchIds, Collections.emptyList()));
 
         RequestStatusBuilder requestStatusBuilder =
                 com.icicall.lukoil.superproject.common.utils.RequestStatus.builder();
