@@ -88,4 +88,11 @@ public class MaterialTechnicalResource {
      */
     @Column(name = "selectable")
     boolean selectable = false;
+
+    /**
+     * Признак доступности в выпадающих списках поля "Груз" в редакторе и фильтре
+     * ПП для нефтепродуктов.
+     */
+    @Column(name = "available_for_planning", nullable = false)
+    boolean availableForPlanning = false;
 }

@@ -3,8 +3,10 @@ package com.icicall.lukoil.superproject.db.materialtechnicalresources;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResources;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.AccessLevel;
@@ -24,6 +26,9 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 
 @Repository
 @Transactional(readOnly = true)
@@ -36,6 +41,36 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     @Override
     public MaterialTechnicalResource get(@NonNull UUID id) {
         return entityManager.find(MaterialTechnicalResource.class, id);
+    }
+
+    public List<MaterialTechnicalResourceNodeDto> getAvailableForPlanning(String username) {
+        val availableMtrClasses = getAvailableMtrClassesExpression(username);
+        val cargoTypeConverter = new CargoTypeConverter();
+
+        val query = jooq.create()
+                .withRecursive(availableMtrClasses)
+                .select(MATERIAL_TECHNICAL_RESOURCES.ID,
+                        MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.CODE,
+                        MATERIAL_TECHNICAL_RESOURCES.ACTIVE,
+                        MATERIAL_TECHNICAL_RESOURCES.SELECTABLE,
+                        MATERIAL_TECHNICAL_RESOURCES.AVAILABLE_FOR_PLANNING,
+                        availableMtrClasses.field(CARGO_TYPE))
+                .from(MATERIAL_TECHNICAL_RESOURCES)
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .where(MATERIAL_TECHNICAL_RESOURCES.AVAILABLE_FOR_PLANNING);
+
+        return query.fetch(r -> MaterialTechnicalResourceNodeDto.builder()
+                .id(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .name(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .code(r.get(MATERIAL_TECHNICAL_RESOURCES.CODE))
+                .active(r.get(MATERIAL_TECHNICAL_RESOURCES.ACTIVE))
+                .selectable(r.get(MATERIAL_TECHNICAL_RESOURCES.SELECTABLE))
+                .availableForPlanning(r.get(MATERIAL_TECHNICAL_RESOURCES.AVAILABLE_FOR_PLANNING))
+                .productClass(false)
+                .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
+                .build());
     }
 
     @Override

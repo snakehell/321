@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -18,7 +19,9 @@ public class MaterialTechnicalResourceNodeDto implements Serializable, Identifia
     @EqualsAndHashCode.Include
     String code;
     UUID parentId;
+    CargoType cargoType;
     boolean active;
     boolean productClass;
     boolean selectable;
+    boolean availableForPlanning;
 }
