@@ -12,13 +12,16 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
@@ -34,18 +37,31 @@ public class PlanBatchesForExportFindQueryImpl implements PlanBatchesForExportFi
     Jooq jooq;
 
     @Override
-    public List<PlanBatchExportDto> perform(@NonNull List<Integer> planBatchIds) {
+    public List<PlanBatchExportDto> perform(@NonNull List<Integer> planBatchIds,
+                                            List<TransferStatus> transferStatuses) {
         val transferStatusConverter = new TransferStatusConverter();
         val readinessStatusConverter = new ReadinessStatusConverter();
 
         val currentRequestStatus = getCurrentRequestStatus();
         val defaultStatusValues = getDefaultRequestStatus();
 
+        val transferStatus = coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS));
+
+        Condition condition = PLAN_BATCHES.ID.in(planBatchIds);
+
+        if (!CollectionUtils.isEmpty(transferStatuses)) {
+            List<String> transferStatusNames = transferStatuses.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(transferStatus.in(transferStatusNames));
+        }
+
         val query = jooq.create()
                 .select(PLAN_BATCHES.ID,
                         PLAN_BATCHES.INTEGRATION_VERSION,
                         PLAN_BATCHES.READINESS_STATUS,
-                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS))
+                        transferStatus.as(STATUS))
                 .from(PLAN_BATCHES)
                 .outerApply(currentRequestStatus)
                 .join(defaultStatusValues).on(
@@ -53,7 +69,7 @@ public class PlanBatchesForExportFindQueryImpl implements PlanBatchesForExportFi
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
-                .where(PLAN_BATCHES.ID.in(planBatchIds));
+                .where(condition);
 
         return query.fetch(record -> {
             Instant integrationVersion = Optional.ofNullable(record.get(PLAN_BATCHES.INTEGRATION_VERSION))

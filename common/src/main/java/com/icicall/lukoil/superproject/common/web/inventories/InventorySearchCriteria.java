@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -28,4 +29,5 @@ public class InventorySearchCriteria {
     boolean showDeleted;
     String username;
     Collection<UUID> positionIds;
+    ApprovalStatus approvalStatus;
 }

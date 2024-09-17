@@ -236,6 +236,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(buildActPositionsCondition(searchCriteria));
         }
 
+        if (searchCriteria.getApprovalStatus() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS
+                    .eq(searchCriteria.getApprovalStatus().name()));
+        }
+
         return condition;
     }
 

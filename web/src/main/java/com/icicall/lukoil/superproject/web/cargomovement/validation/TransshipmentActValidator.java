@@ -16,7 +16,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
-import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
@@ -65,6 +64,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessO
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
+import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.UNAVAILABLE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
@@ -474,64 +475,65 @@ public class TransshipmentActValidator {
     }
 
     private String validatePlanBatchesTransferring(TransshipmentActDto transshipmentAct) {
-        return getValidationItems(transshipmentAct,
+        return buildValidationMessage(
+                transshipmentAct,
                 TransshipmentActPositionDto::getPlanBatch,
-                planBatchService::getExportDetails)
-                .stream()
-                .filter(pb -> pb.getTransferStatus() == TransferStatus.ACTUAL_VERSION_NOT_SENT
-                        || pb.getTransferStatus() == TransferStatus.UNAVAILABLE)
-                .map(PlanBatchExportDto::getEntityId)
-                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
-                        result -> buildTransferringValidationMessage("batches", result)));
+                ids -> planBatchService.getExportDetails(ids, List.of(ACTUAL_VERSION_NOT_SENT, UNAVAILABLE)),
+                PlanBatchExportDto::getEntityId,
+                "batches");
     }
 
     private String validatePreviousActsTransferring(TransshipmentActDto transshipmentAct) {
-        return getValidationItems(transshipmentAct,
+        return buildValidationMessage(
+                transshipmentAct,
                 TransshipmentActPositionDto::getPreviousTransshipmentAct,
                 ids -> transshipmentActService.getActs(TransshipmentActSearchCriteria.builder()
                         .ids(ids)
-                        .build()))
-                .stream()
-                .filter(act -> act.getApprovalStatus() == ApprovalStatus.DRAFT)
-                .map(act -> String.format(applicationBundle.getString("numberFromDateFormat"),
-                        act.getNumber(), act.getDate().format(getDateFormatter())))
-                .distinct()
-                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
-                        result -> buildTransferringValidationMessage("transshipmentActs", result)));
+                        .approvalStatus(ApprovalStatus.DRAFT)
+                        .build()),
+                act -> String.format(applicationBundle.getString("numberFromDateFormat"),
+                        act.getNumber(), act.getDate().format(getDateFormatter())),
+                "transshipmentActs");
     }
 
     private String validateInventoriesTransferring(TransshipmentActDto transshipmentAct) {
-        return getValidationItems(
+        return buildValidationMessage(
                 transshipmentAct,
                 TransshipmentActPositionDto::getInventoryPositionSurplus,
                 ids -> inventoryService.getInventories(InventorySearchCriteria.builder()
                         .positionIds(ids)
-                        .build()))
-                .stream()
-                .filter(act -> act.getApprovalStatus() == ApprovalStatus.DRAFT)
-                .map(inv -> String.format(applicationBundle.getString("numberFromDateFormat"),
-                        inv.getNumber(), inv.getDate().format(getDateFormatter())))
-                .distinct()
-                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
-                        result -> buildTransferringValidationMessage("inventoryActs", result)));
+                        .approvalStatus(ApprovalStatus.DRAFT)
+                        .build()),
+                inv -> String.format(applicationBundle.getString("numberFromDateFormat"),
+                        inv.getNumber(), inv.getDate().format(getDateFormatter())),
+                "inventoryActs");
     }
 
-    private <I, T> List<T> getValidationItems(TransshipmentActDto transshipmentAct,
-                                              Function<TransshipmentActPositionDto, Identifiable<I>> mapper,
-                                              Function<List<I>, List<T>> fetchFunction) {
-        return transshipmentAct.getPositions()
+    private <I, T> String buildValidationMessage(TransshipmentActDto transshipmentAct,
+                                                 Function<TransshipmentActPositionDto, Identifiable<I>> fieldMapper,
+                                                 Function<List<I>, List<T>> fetchFunction,
+                                                 Function<T, String> messageMapper,
+                                                 String key) {
+        List<I> ids = transshipmentAct.getPositions()
                 .stream()
-                .map(mapper)
+                .map(fieldMapper)
                 .filter(Objects::nonNull)
                 .map(Identifiable::getId)
                 .distinct()
-                .collect(Collectors.collectingAndThen(Collectors.toList(), fetchFunction));
-    }
+                .collect(Collectors.toList());
 
-    private String buildTransferringValidationMessage(String key, String result) {
-        return !StringUtils.isBlank(result)
-                ? applicationBundle.getString(key) + " - " + result
-                : null;
+        if (ids.isEmpty()) {
+            return null;
+        }
+
+        return fetchFunction.apply(ids)
+                .stream()
+                .map(messageMapper)
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> !StringUtils.isBlank(result)
+                                ? applicationBundle.getString(key) + " - " + result
+                                : null));
     }
 
     private BigDecimal countVolumeDifference(PlanBatchDto planBatch,
