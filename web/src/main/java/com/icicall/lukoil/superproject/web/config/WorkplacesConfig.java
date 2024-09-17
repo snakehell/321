@@ -132,6 +132,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Условия фрахта".
+     */
+    @Bean
+    public Workplace freightConditionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.freightConditions")
+                .path("/dictionaries/freightConditions.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Таможенные декларации".
      */
     @Bean

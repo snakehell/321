@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanc
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.InstructionPart;
 import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
+import com.icicall.lukoil.superproject.common.web.freightconditions.FreightConditionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
@@ -286,8 +287,9 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
         List<BlToBeMarkedBlockPrintedForm> blMarks = new ArrayList<>();
 
-        if (!StringUtils.isBlank(loadingInstruction.getFreightConditions())) {
-            blMarks.add(createBlToBeMarkedBlock(loadingInstruction.getFreightConditions().toUpperCase()));
+        FreightConditionDto freightCondition = loadingInstruction.getFreightCondition();
+        if (freightCondition != null) {
+            blMarks.add(createBlToBeMarkedBlock(freightCondition.getName().toUpperCase()));
         }
 
         var cargoAcceptanceType = extractField(

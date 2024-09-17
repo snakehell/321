@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
+import com.icicall.lukoil.superproject.domain.main.freightconditions.FreightCondition;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
 import lombok.AccessLevel;
@@ -147,8 +148,9 @@ public class LoadingInstruction {
     /**
      * Условия фрахта.
      */
-    @Column(name = "freight_conditions")
-    String freightConditions;
+    @ManyToOne
+    @JoinColumn(name = "freight_condition_id")
+    FreightCondition freightCondition;
 
     /**
      * Условия подписания.

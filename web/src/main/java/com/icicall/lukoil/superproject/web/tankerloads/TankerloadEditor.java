@@ -34,6 +34,7 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
+import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
@@ -96,6 +97,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final ResourceBundle messagesBundle;
     final ResourceBundle loadingInstructionsBundle;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    final AvailableFreightConditions availableFreightConditions;
     final AvailableCargoAcceptanceTypes availableCargoAcceptanceTypes;
     @Qualifier("loadingInstructionExecutives")
     final List<ResponsiblePersonDto> executives;
@@ -579,7 +581,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .tankerload(tankerload)
                 .addressee(findAddressee())
                 .executive(findExecutive())
-                .freightConditions(loadingInstructionsBundle.getString("defaultFreightConditionsValue"))
+                .freightCondition(availableFreightConditions.getDefaultValue())
                 .signingConditions(loadingInstructionsBundle.getString("defaultSigningConditionsValue"))
                 .consignee(getConsignee(row))
                 .cargoAcceptanceType(availableCargoAcceptanceTypes.getDefaultValue())

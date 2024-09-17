@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
+import com.icicall.lukoil.superproject.common.web.freightconditions.FreightConditionDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -36,7 +37,7 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     ResponsiblePersonDto addressee;
     LoadType loadType;
     ResponsiblePersonDto executive;
-    String freightConditions;
+    FreightConditionDto freightCondition;
     CargoAcceptanceTypeDto cargoAcceptanceType;
     String consignee;
     NotifyPartyDto notifyParty;
