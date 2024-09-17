@@ -389,9 +389,21 @@
                                                itemLabel="#{notifyParty.name}"/>
                             </i:selectOneMenu>
 
-                            <i:inputText label="#{applicationBundle['signingConditions']}"
-                                         value="#{loadingInstruction.signingConditions}"
-                                         styleClass="col s12 m12"/>
+                            <i:selectOneMenu label="#{applicationBundle['signingConditions']}"
+                                             value="#{loadingInstruction.signingCondition}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{loadingInstructionEditor.selectableSigningConditions}"
+                                               var="signingCondition"
+                                               itemDisabled="#{signingCondition.active eq false}"
+                                               itemLabel="#{signingCondition.name}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:saveLoadingInstruction"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
                         </div>
                     </div>
                     <div class="row">

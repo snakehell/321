@@ -264,6 +264,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Условия подписания".
+     */
+    @Bean
+    public Workplace signingConditionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.signingConditions")
+                .path("/dictionaries/signingConditions.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Ответственные лица".
      */
     @Bean

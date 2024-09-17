@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.freightconditions.FreightCondi
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.common.web.signingconditions.SigningConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionBuyerRequirementDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -20,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
+import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningConditions;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
@@ -67,6 +69,7 @@ public class LoadingInstructionEditor {
     final AvailableFreightConditions availableFreightConditions;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
+    final AvailableSigningConditions availableSigningConditions;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
     @Qualifier("loadingInstructionExecutives")
     final List<ResponsiblePersonDto> executives;
@@ -104,6 +107,8 @@ public class LoadingInstructionEditor {
     @Getter
     List<FreightConditionDto> selectableFreightConditions = new ArrayList<>();
     @Getter
+    List<SigningConditionDto> selectableSigningConditions = new ArrayList<>();
+    @Getter
     final List<CargoAcceptanceTypeDto> selectableCargoAcceptanceTypes = new ArrayList<>();
 
     final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
@@ -132,6 +137,7 @@ public class LoadingInstructionEditor {
         fillAddressees();
         fillExecutives();
         fillFreightConditions();
+        fillSigningConditions();
         fillCargoAcceptanceTypes();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
@@ -164,6 +170,18 @@ public class LoadingInstructionEditor {
 
             selectableFreightConditions.add(loadingInstruction.getFreightCondition());
             ToastAssistant.showInfo(messagesBundle.getString("freightConditionsWasChanged"));
+        }
+    }
+
+    private void fillSigningConditions() {
+        selectableSigningConditions.clear();
+        selectableSigningConditions.addAll(availableSigningConditions.getValues());
+
+        if (loadingInstruction.getSigningCondition() != null
+                && !availableSigningConditions.getValues().contains(loadingInstruction.getSigningCondition())) {
+
+            selectableSigningConditions.add(loadingInstruction.getSigningCondition());
+            ToastAssistant.showInfo(messagesBundle.getString("signingConditionsWereChanged"));
         }
     }
 
@@ -304,7 +322,9 @@ public class LoadingInstructionEditor {
                 && ((loadingInstruction.getCargoAcceptanceType() != null
                         && !loadingInstruction.getCargoAcceptanceType().isActive())
                     || (loadingInstruction.getFreightCondition() != null
-                        && !loadingInstruction.getFreightCondition().isActive()));
+                        && !loadingInstruction.getFreightCondition().isActive())
+                    || (loadingInstruction.getSigningCondition() != null
+                        && !loadingInstruction.getSigningCondition().isActive()));
     }
 
     private boolean isAllBillOfLadingsHasSingleUnloadPoint() {
