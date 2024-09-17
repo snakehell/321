@@ -344,9 +344,20 @@
                                           styleClass="editor-block-title"/>
                         </div>
                         <div class="row">
-                            <i:inputText label="#{applicationBundle['freightConditions']}"
-                                         value="#{loadingInstruction.freightConditions}"
-                                         styleClass="col s12 m6"/>
+                            <i:selectOneMenu label="#{applicationBundle['freightConditions']}"
+                                             value="#{loadingInstruction.freightCondition}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{loadingInstructionEditor.selectableFreightConditions}"
+                                               var="freightCondition"
+                                               itemDisabled="#{freightCondition.active eq false}"
+                                               itemLabel="#{freightCondition.name}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:saveLoadingInstruction"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
 
                             <i:selectOneMenu value="#{loadingInstruction.cargoAcceptanceType}"
                                              label="#{applicationBundle['cargoAcceptance']}"
@@ -563,7 +574,7 @@
                 <p:commandLink id="saveLoadingInstruction"
                                value="#{portalBundle['ok']}"
                                partialSubmit="true"
-                               disabled="#{loadingInstruction.cargoAcceptanceType.active eq false}"
+                               disabled="#{loadingInstructionEditor.saveButtonDisabled}"
                                process="@this loadingInstructions"
                                action="#{loadingInstructionEditor.save()}"
                                rendered="#{accessLevels.canWrite()}"
