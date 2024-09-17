@@ -25,4 +25,5 @@ public class MaterialTechnicalResourceDto implements Serializable, Identifiable<
     String regulatoryDocument;
     boolean active;
     boolean selectable;
+    boolean availableForPlanning;
 }

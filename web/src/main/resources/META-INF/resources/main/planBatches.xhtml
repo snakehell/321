@@ -684,7 +684,7 @@
                                                                                cargoTypeValue="#{filters.cargoTypes}"
                                                                                classificationListener="#{planBatchesManager.onCargoTypeClassificationChange()}"
                                                                                cargoTypeListener="#{planBatchesManager.onCargoTypeChange()}"
-                                                                               update="planBatchesForm:planBatchesWrapper:mtrChooser
+                                                                               update="planBatchesForm:planBatchesWrapper:mtrSelectOneMenu
                                                                                        planBatchesForm:planBatchesWrapper:oilTypeSelectOneMenu
                                                                                        planBatchesForm:planBatchesWrapper:toolbarItems
                                                                                        planBatchesForm:planBatchesWrapper:componentDiv
@@ -695,14 +695,18 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="mtrChooser"
+                            <p:panel id="mtrSelectOneMenu"
                                      styleClass="#{planBatchesManager.cargoTypesFilterNotContainOil ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
-                                    <super:materialTechnicalResourceTreeSingleChooser value="#{filters.mtrNode}"
-                                                                                      selectOnlyFinalProduct="true"
-                                                                                      label="#{applicationBundle['cargo']}"
-                                                                                      cargoType="#{filters.cargoTypes.get(0)}"
-                                                                                      styleClass="col s12 m6 xl12"/>
+                                    <i:selectOneMenu value="#{filters.mtrNode}"
+                                                     label="#{applicationBundle['cargo']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{availablePlanningMaterialTechnicalResourcesNodes.getValuesByCargoType(filters.cargoTypes)}"
+                                                       var="mtr"
+                                                       itemLabel="#{mtr.name}"/>
+                                    </i:selectOneMenu>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

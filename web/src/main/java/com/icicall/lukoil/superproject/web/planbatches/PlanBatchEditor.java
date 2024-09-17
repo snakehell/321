@@ -105,6 +105,7 @@ import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
 import com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
+import com.icicall.lukoil.superproject.web.materialtechnicalresources.AvailablePlanningMaterialTechnicalResourcesNodes;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.tankerloads.TankerloadOrderPositionSorter;
@@ -190,6 +191,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final Uoms uoms;
     final UomService uomService;
     final OilTypes oilTypes;
+    final AvailablePlanningMaterialTechnicalResourcesNodes availableMtrNodes;
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
@@ -236,6 +238,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Getter
     List<OilTypeDto> filteredOilTypes = Collections.emptyList();
+
+    @Getter
+    List<MaterialTechnicalResourceNodeDto> availableMtr = new ArrayList<>();
 
     @Getter
     List<OrderServicePaymentDto> orderServicePayments = Collections.emptyList();
@@ -388,6 +393,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         // поэтому его нужно "доставать" после инициализации всего остального
         resolveExecutiveName();
         fillCargoFlow();
+        fillAvailableMtr();
     }
 
     @Override
@@ -486,6 +492,29 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatchHasLinkedActPositionWithPostStatus
                 = planBatchService.hasLinkedActPositionsWithPostStatus(planBatch.getId());
+    }
+
+    private void fillAvailableMtr() {
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            return;
+        }
+
+        availableMtr.clear();
+        availableMtr.addAll(availableMtrNodes.getValuesByCargoType(planBatch.getCargoType()));
+
+        updatePlanBatchAvailableMtr();
+
+        if (planBatch.getId() == null && availableMtr.size() == 1) {
+            planBatch.setMaterial(availableMtr.get(0));
+        }
+    }
+
+    private void updatePlanBatchAvailableMtr() {
+        if (planBatch.getMaterial() != null && !availableMtrNodes.isMtrAvailable(planBatch.getMaterial())) {
+            availableMtr.add(planBatch.getMaterial());
+
+            ToastAssistant.showInfo(messagesBundle.getString("cargoDataWasChanged"));
+        }
     }
 
     private void fillTransportationOrderSignatories() {
@@ -2029,6 +2058,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         MaterialTechnicalResourceNodeDto material = contractPosition.getMaterial();
         planBatch.setMaterial(material);
+
+        updatePlanBatchAvailableMtr();
     }
 
     public void removeSubsoilTractVolume(SubsoilTractVolumeDto subsoilTractVolume) {

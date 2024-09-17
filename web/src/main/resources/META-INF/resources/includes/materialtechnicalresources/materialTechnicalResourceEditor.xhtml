@@ -49,14 +49,18 @@
                              disabled="true"
                              styleClass="col s12 m4"/>
 
-                <i:selectBooleanCheckbox value="#{mtr.active}"
-                                         label="#{applicationBundle['active']}"
-                                         disabled="true"
-                                         styleClass="col s12 m4"/>
+                <i:selectBooleanCheckbox value="#{mtr.availableForPlanning}"
+                                         label="#{applicationBundle['availableForPlanning']}"
+                                         styleClass="col s12 m3"/>
 
                 <i:selectBooleanCheckbox value="#{mtr.selectable}"
                                          label="#{applicationBundle['availableToSelect']}"
-                                         styleClass="col s12 m4"/>
+                                         styleClass="col s12 m3"/>
+
+                <i:selectBooleanCheckbox value="#{mtr.active}"
+                                         label="#{applicationBundle['active']}"
+                                         disabled="true"
+                                         styleClass="col s12 m2"/>
             </div>
         </i:editor>
     </h:form>

@@ -29,6 +29,10 @@ public class MaterialTechnicalResourceNodeService {
         return materialTechnicalResourceNodesGetQuery.perform(searchCriteria);
     }
 
+    public List<MaterialTechnicalResourceNodeDto> getAvailableForPlanning(String userName) {
+        return materialTechnicalResources.getAvailableForPlanning(userName);
+    }
+
     public MaterialTechnicalResourceNodeDto get(UUID id) {
         return mapper.mapToDto(materialTechnicalResources.get(id));
     }

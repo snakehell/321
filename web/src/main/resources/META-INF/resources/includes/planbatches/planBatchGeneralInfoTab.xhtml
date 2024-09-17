@@ -72,7 +72,7 @@
                                      transportationContractChooser
                                      planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable
                                      oilTypeSelectOneMenu
-                                     mtrChooser
+                                     mtrSelectOneMenu
                                      salesPlace
                                      incoterms1
                                      incoterms2
@@ -126,7 +126,7 @@
                                      compoundTypeSelectOneMenu
                                      tankerloadPositionsTable
                                      oilTypeSelectOneMenu
-                                     mtrChooser
+                                     mtrSelectOneMenu
                                      incoterms1
                                      incoterms2
                                      customerChooser
@@ -154,7 +154,7 @@
                                  actionListener="#{planBatchEditor.onSellerChange()}"
                                  update="purchaseDataContract
                                          oilTypeSelectOneMenu
-                                         mtrChooser"
+                                         mtrSelectOneMenu"
                                  partialSubmit="true"/>
             </div>
 
@@ -178,7 +178,7 @@
             <p:remoteCommand name="onPurchaseContractDataChange"
                              process="@this purchaseDataContract"
                              actionListener="#{planBatchEditor.onPurchaseContractDataChange()}"
-                             update="oilTypeSelectOneMenu mtrChooser"
+                             update="oilTypeSelectOneMenu mtrSelectOneMenu"
                              partialSubmit="true"/>
 
             <super:counterpartyChooser id="customerChooser"
@@ -195,7 +195,7 @@
                              actionListener="#{planBatchEditor.onCustomerChange}"
                              update="salesDataContract
                                      oilTypeSelectOneMenu
-                                     mtrChooser
+                                     mtrSelectOneMenu
                                      salesPlace
                                      incoterms1
                                      incoterms2
@@ -230,7 +230,7 @@
                              process="@this salesDataContract"
                              actionListener="#{planBatchEditor.onSalesContractDataChange()}"
                              update="oilTypeSelectOneMenu
-                                     mtrChooser
+                                     mtrSelectOneMenu
                                      salesPlace
                                      incoterms1
                                      incoterms2
@@ -264,7 +264,7 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms1
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms2
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
@@ -296,23 +296,25 @@
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
-            <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
-                                                              value="#{planBatch.material}"
-                                                              selectOnlyFinalProduct="true"
-                                                              label="#{applicationBundle['cargo']}"
-                                                              cargoType="#{planBatch.cargoType}"
-                                                              rendered="#{planBatch.cargoType ne CargoType.OIL}"
-                                                              onChange="onMtrChooserChange();"
-                                                              required="true"
-                                                              styleClass="col s12
-                                                              #{planBatch.cargoType eq CargoType.GAS_CONDENSATE ? 'm3' : 'm6'}"/>
-
-            <p:remoteCommand name="onMtrChooserChange"
-                             process="@this mtrChooser"
-                             actionListener="#{planBatchEditor.updateTankerloads()}"
-                             update="mtrChooser
-                                     planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
-                             partialSubmit="true"/>
+            <i:selectOneMenu id="mtrSelectOneMenu"
+                             value="#{planBatch.material}"
+                             label="#{applicationBundle['cargo']}"
+                             converter="#{selectItemsIdentifiableConverter}"
+                             rendered="#{planBatch.cargoType ne CargoType.OIL}"
+                             required="true"
+                             styleClass="col s12 #{planBatch.cargoType eq CargoType.GAS_CONDENSATE ? 'm3' : 'm6'}">
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{planBatchEditor.availableMtr}"
+                               itemDisabled="#{not availablePlanningMaterialTechnicalResourcesNodes.isMtrAvailable(mtr)}"
+                               var="mtr"
+                               itemLabel="#{mtr.name}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{planBatchEditor.updateTankerloads()}"
+                        update="@this
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
 
             <i:inputText id="incoterms1"
                          label="#{applicationBundle['incoterms1']}"
@@ -462,7 +464,7 @@
                                     fullCustomCargoDeclarationChooser
                                     fullCustomCargoDeclarationRegistrationDate
                                     oilTypeSelectOneMenu
-                                    mtrChooser
+                                    mtrSelectOneMenu
                                     salesPlace
                                     incoterms1
                                     incoterms2
@@ -616,9 +618,8 @@
                         <f:facet name="header">
                             <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
                                            process="tankerloadPositionsTable
-                                                    planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
-                                           update="tankerloadPositionsTable
-                                                   planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
+                                                    planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu"
+                                           update="tankerloadPositionsTable"
                                            partialSubmit="true"
                                            styleClass="btn-flat"
                                            title="#{applicationBundle['addTankerLoadPosition']}">
@@ -717,7 +718,6 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser"
                         partialSubmit="true"/>
