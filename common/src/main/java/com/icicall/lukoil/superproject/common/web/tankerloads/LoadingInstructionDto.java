@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.freightconditions.FreightConditionDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.signingconditions.SigningConditionDto;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -41,7 +42,7 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     CargoAcceptanceTypeDto cargoAcceptanceType;
     String consignee;
     NotifyPartyDto notifyParty;
-    String signingConditions;
+    SigningConditionDto signingCondition;
     @Builder.Default
     List<LoadingInstructionDocumentDto> documents = new ArrayList<>();
     @Builder.Default

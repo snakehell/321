@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.cargoacceptance.CargoAcceptan
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.freightconditions.FreightConditionsMapper;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsMapper;
+import com.icicall.lukoil.superproject.application.singningconditions.SigningConditionsMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import org.mapstruct.AfterMapping;
@@ -22,6 +23,7 @@ import java.util.UUID;
         LoadingInstructionUnloadPointMapper.class,
         ResponsiblePersonsMapper.class,
         FreightConditionsMapper.class,
+        SigningConditionsMapper.class,
         LoadingInstructionBuyerRequirementMapper.class
 })
 public abstract class LoadingInstructionMapper

@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.freightconditions.FreightCondi
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.common.web.signingconditions.SigningConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionBuyerRequirementDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -302,7 +303,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
             blMarks.add(createBlToBeMarkedBlock(loadingInstruction.getConsignee().toUpperCase()));
         }
 
-        String signingConditions = loadingInstruction.getSigningConditions();
+        String signingConditions = extractField(loadingInstruction.getSigningCondition(), SigningConditionDto::getName);
         if (!StringUtils.isBlank(signingConditions)) {
             boolean defaultSigningConditions = signingConditions.startsWith(SIGNING_CONDITION_FIRST_PART)
                     && signingConditions.endsWith(SIGNING_CONDITION_SECOND_PART);

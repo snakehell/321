@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
 import com.icicall.lukoil.superproject.domain.main.freightconditions.FreightCondition;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
+import com.icicall.lukoil.superproject.domain.main.signingconditions.SigningCondition;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -155,8 +156,9 @@ public class LoadingInstruction {
     /**
      * Условия подписания.
      */
-    @Column(name = "signing_conditions")
-    String signingConditions;
+    @ManyToOne
+    @JoinColumn(name = "signing_condition_id")
+    SigningCondition signingCondition;
 
     /**
      * Документы инструкции.

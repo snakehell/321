@@ -36,6 +36,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
@@ -92,6 +93,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final Uoms uoms;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
+    final AvailableSigningConditions availableSigningConditions;
     final UploadDocumentManager uploadDocumentManager;
     final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
@@ -582,7 +584,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .addressee(findAddressee())
                 .executive(findExecutive())
                 .freightCondition(availableFreightConditions.getDefaultValue())
-                .signingConditions(loadingInstructionsBundle.getString("defaultSigningConditionsValue"))
+                .signingCondition(availableSigningConditions.getDefaultValue())
                 .consignee(getConsignee(row))
                 .cargoAcceptanceType(availableCargoAcceptanceTypes.getDefaultValue())
                 .oilType(oilType)
