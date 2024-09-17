@@ -839,6 +839,38 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.save();
         }
 
+        @Override
+        public void clear() {
+            template = null;
+            planBatchType = null;
+            cargoTypeClassification = getDefaultCargoTypeClassification(availableCargoTypes.getValuesClassifications());
+            cargoTypes = getDefaultCargoTypes(availableCargoTypes.getValuesByClassification(cargoTypeClassification),
+                    cargoTypeClassification);
+            mtrNode = null;
+            oilType = null;
+            producer = null;
+            salesPlace = null;
+            enlargedDirectionNameTemplate = null;
+            shippingPeriodType = ShippingPeriodType.MONTH;
+            shippingPeriod = YearMonth.now();
+            shippingMonthSince = YearMonth.now();
+            shippingMonthTill = YearMonth.now();
+            purchaseContract = null;
+            salesContract = null;
+            shipmentCondition = null;
+            transferStatuses = new ArrayList<>();
+            businessOperations = new ArrayList<>();
+            resourceOwners = new ArrayList<>();
+            departurePoint = null;
+            headLossCalculated = null;
+            subsoilTract = null;
+            subsoilTractsIncluded = null;
+            market = null;
+            paymentOrderStatus = null;
+            showDeleted = false;
+            executive = null;
+        }
+
         public PlanBatchSearchCriteria toSearchCriteria() {
             PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder builder = getSearchCriteriaBuilder()
                     .shippingPeriodType(shippingPeriodType)
@@ -916,6 +948,11 @@ public class PlanBatchesManager implements Serializable {
                 return savedValue.get();
             }
 
+            return getDefaultCargoTypeClassification(availableValues);
+        }
+
+        private CargoTypeClassification getDefaultCargoTypeClassification(
+                List<CargoTypeClassification> availableValues) {
             return availableValues.stream()
                     .findFirst()
                     .orElse(null);
@@ -929,6 +966,11 @@ public class PlanBatchesManager implements Serializable {
                 return new ArrayList<>(savedValue.get());
             }
 
+            return getDefaultCargoTypes(availableValues, classification);
+        }
+
+        private List<CargoType> getDefaultCargoTypes(List<CargoType> availableValues,
+                                                     CargoTypeClassification classification) {
             return classification == CargoTypeClassification.PRODUCTS || availableValues.size() == 1
                     ? availableValues
                     : new ArrayList<>();

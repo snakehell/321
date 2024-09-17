@@ -423,6 +423,27 @@ public class TankerloadsManager implements Serializable {
             workplaceSettings.save();
         }
 
+        @Override
+        public void clear() {
+            periodType = ShippingPeriodType.MONTH;
+            month = YearMonth.now();
+            since = YearMonth.now();
+            till = YearMonth.now();
+            cargoType = null;
+            port = null;
+            loadingStatus = null;
+            mtrNode = null;
+            oilType = null;
+            customer = null;
+            showDeleted = false;
+            tankerFlag = null;
+            unloadPoint = null;
+            tanker = null;
+            tankerType = null;
+            tankerSubType = null;
+            tankerSubSubType = null;
+        }
+
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
                     .username(username)
