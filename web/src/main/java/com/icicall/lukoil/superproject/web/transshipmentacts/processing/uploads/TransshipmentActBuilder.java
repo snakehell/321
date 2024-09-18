@@ -5,7 +5,6 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -15,7 +14,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.TransshipmentActData.EntityField;
+import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.ConvertedData.EntityField;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.UploadAct.TransshipmentActSaved;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,17 +25,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isBlank;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_PORT;
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_VEHICLE_NUMBER;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -49,10 +45,18 @@ public class TransshipmentActBuilder {
     TankerService tankerService;
     TransshipmentActTypeService transshipmentActTypeService;
 
-    public TransshipmentActSaved merge(UploadAct uploadAct,
-                                       TransshipmentActData transshipmentActData,
-                                       List<TransshipmentActData> uploadActPositions) {
-        if (transshipmentActData == null) {
+    public TransshipmentActSaved build(UploadAct uploadAct) {
+        TransshipmentActDto entity = uploadAct.create();
+        entity.setId(UUID.randomUUID());
+        entity.setNumber(uploadAct.getNumber());
+        entity.setDate(uploadAct.getDate());
+
+        return new TransshipmentActSaved(entity);
+    }
+
+    public TransshipmentActSaved build(UploadAct uploadAct,
+                                       ConvertedData convertedData) {
+        if (convertedData == null) {
             throw new IllegalStateException("Empty uploads");
         }
 
@@ -60,22 +64,14 @@ public class TransshipmentActBuilder {
         final TransshipmentActSaved actSaved = new TransshipmentActSaved(entity);
         Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
 
-        if (!transshipmentActData.isEnabledFifo() && transshipmentActData.getShipments().isEmpty()) {
-            uploadActPositions.forEach(p -> {
-                status.addValidationError(Fields.waybillNumber,
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_VEHICLE_NUMBER), formMessageDetails(p)));
-            });
-            uploadAct.failed(transshipmentActData.getDto().getId());
-        }
-
-        EntityField<String> actNumber = transshipmentActData.getActNumber(entity.getOperation());
+        EntityField<String> actNumber = convertedData.getActNumber(entity.getOperation());
         if (actNumber.isEmpty()) {
             status.addValidationError(actNumber.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         } else {
             entity.setNumber(actNumber.getValue());
         }
 
-        EntityField<LocalDate> actDate = transshipmentActData.getActDate(entity.getOperation());
+        EntityField<LocalDate> actDate = convertedData.getActDate(entity.getOperation());
         if (actDate.isEmpty()) {
             status.addValidationError(actDate.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         } else {
@@ -85,7 +81,7 @@ public class TransshipmentActBuilder {
         }
 
         EntityField<ShipmentConditionDto> actShipmentCondition =
-                transshipmentActData.getActShipmentCondition(entity.getOperation());
+                convertedData.getActShipmentCondition(entity.getOperation());
         if (actShipmentCondition.isEmpty()) {
             status.addValidationError(
                     actShipmentCondition.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
@@ -94,22 +90,22 @@ public class TransshipmentActBuilder {
         }
 
         fillTransshipmentActType(entity, status);
-        fillTanker(entity, transshipmentActData);
-        fillVehicleNumber(entity, transshipmentActData);
+        fillTanker(entity, convertedData);
+        fillVehicleNumber(entity, convertedData);
 
-        final UomDto uom = transshipmentActData.getUom();
+        final UomDto uom = convertedData.getUom();
         if (uom == null) {
             status.addValidationError(Fields.uomCode, filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         }
 
-        final ShipmentConditionDto shipmentCondition = transshipmentActData.getShipmentCondition();
+        final ShipmentConditionDto shipmentCondition = convertedData.getShipmentCondition();
         if (shipmentCondition == null) {
             status.addValidationError(Fields.shipmentConditionCode,
                     filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         }
 
         EntityField<RouteNodeDto> transshipmentPoint =
-                transshipmentActData.getActTransshipmentPoint(entity.getOperation());
+                convertedData.getActTransshipmentPoint(entity.getOperation());
         if (transshipmentPoint.isEmpty()) {
             status.addValidationError(
                     transshipmentPoint.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
@@ -117,44 +113,20 @@ public class TransshipmentActBuilder {
             entity.setTransshipmentPoint(transshipmentPoint.getValue());
         }
 
-        RouteNodeDto destinationPoint = transshipmentActData.getActDestinationPoint(entity.getOperation());
+        RouteNodeDto destinationPoint = convertedData.getActDestinationPoint(entity.getOperation());
         if (destinationPoint == null
-                && transshipmentActData.getLoadingDestinationPointCode() != null
+                && convertedData.getLoadingDestinationPointCode() != null
                 && entity.getOperation() == Operation.DISPATCH
                 && SEA.equals(entity.getShipmentCondition().getCode())) {
 
             status.addWarning(Status.Message.Scope.GLOBAL,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_PORT),
-                            transshipmentActData.getLoadingDestinationPointCode()));
+                            convertedData.getLoadingDestinationPointCode()));
         }
 
         entity.setDestinationPoint(destinationPoint);
 
         return actSaved;
-    }
-
-    private String formMessageDetails(TransshipmentActData transshipmentActData) {
-        String waybillNumber = extractField(transshipmentActData.getDto(),
-                TransshipmentActUploadDto::getWaybillNumber) != null
-                ? extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getWaybillNumber)
-                : "";
-        String shipmentDate = extractField(transshipmentActData.getDto(),
-                TransshipmentActUploadDto::getShipmentDate) != null
-                ? extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getShipmentDate)
-                : "";
-
-        String messageDetails;
-
-        if (isBlank(waybillNumber) && isBlank(shipmentDate)) {
-            messageDetails = String.format("№%s",
-                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getVehicleNumber));
-        } else {
-            messageDetails = format(filesImporterMessagesBundle.getString("formattedShipmentData"),
-                    extractField(transshipmentActData.getDto(), TransshipmentActUploadDto::getVehicleNumber),
-                    waybillNumber, shipmentDate);
-        }
-
-        return messageDetails;
     }
 
     private void fillTransshipmentActType(TransshipmentActDto entity,
@@ -192,11 +164,11 @@ public class TransshipmentActBuilder {
         }
     }
 
-    private void fillTanker(TransshipmentActDto entity, TransshipmentActData transshipmentActData) {
+    private void fillTanker(TransshipmentActDto entity, ConvertedData convertedData) {
         if (entity.getOperation() == Operation.DISPATCH
                 && entity.getShipmentCondition().getTransportationType() == TransportationType.WATER
                 && entity.getDate() != null) {
-            Optional.ofNullable(transshipmentActData.getTankerName())
+            Optional.ofNullable(convertedData.getTankerName())
                     .map(t -> TankerSearchCriteria.builder()
                             .name(t)
                             .tankerNameSearchDate(entity.getDate())
@@ -207,11 +179,11 @@ public class TransshipmentActBuilder {
         }
     }
 
-    private void fillVehicleNumber(TransshipmentActDto entity, TransshipmentActData transshipmentActData) {
+    private void fillVehicleNumber(TransshipmentActDto entity, ConvertedData convertedData) {
         if (entity.getOperation() == Operation.DISPATCH
                 && entity.getShipmentCondition().getTransportationType() != TransportationType.WATER
-                && StringUtils.hasText(transshipmentActData.getLoadingVehicleNumber())) {
-            entity.setVehicleNumber(transshipmentActData.getLoadingVehicleNumber());
+                && StringUtils.hasText(convertedData.getLoadingVehicleNumber())) {
+            entity.setVehicleNumber(convertedData.getLoadingVehicleNumber());
         }
     }
 }

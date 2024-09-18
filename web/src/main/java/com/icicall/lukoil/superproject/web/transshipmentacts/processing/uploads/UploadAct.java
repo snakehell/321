@@ -43,12 +43,9 @@ public class UploadAct {
     @Getter(value = AccessLevel.PACKAGE)
     final LocalDate date;
     @Getter(value = AccessLevel.PACKAGE)
-    final Collection<TransshipmentActData> transshipmentActData;
+    final Collection<ConvertedData> source;
     @Getter(value = AccessLevel.PACKAGE)
     List<TransshipmentActSaved> saved = new ArrayList<>();
-    @Getter(value = AccessLevel.PACKAGE)
-    @Setter(value = AccessLevel.PACKAGE)
-    Status<TransshipmentActDto> importStatus;
 
     final String vehicleNumber;
     boolean enabledFifo;
@@ -61,13 +58,13 @@ public class UploadAct {
     final TransshipmentActsDataHolder savingTransshipmentActs;
 
     UploadAct(UploadActGroupKey actGroup,
-              Collection<TransshipmentActData> transshipmentActData,
+              Collection<ConvertedData> convertedData,
               TransshipmentActsDataHolder savingTransshipmentActs) {
-        this(actGroup, transshipmentActData, savingTransshipmentActs, Collections.emptyList());
+        this(actGroup, convertedData, savingTransshipmentActs, Collections.emptyList());
     }
 
     UploadAct(UploadActGroupKey actGroup,
-              Collection<TransshipmentActData> transshipmentActData,
+              Collection<ConvertedData> convertedData,
               TransshipmentActsDataHolder savingTransshipmentActs,
               Collection<UploadAct> previousActsData) {
         operation = actGroup.getOperation();
@@ -76,7 +73,7 @@ public class UploadAct {
         vehicleNumber = actGroup.getVehicleNumber();
         enabledFifo = actGroup.isEnabledFifo();
 
-        this.transshipmentActData = transshipmentActData;
+        this.source = convertedData;
         this.savingTransshipmentActs = savingTransshipmentActs;
         this.foundTransshipmentActs = new HashSet<>();
         this.previousActsData = previousActsData;
@@ -142,8 +139,8 @@ public class UploadAct {
     }
 
     Integer getPriority() {
-        return transshipmentActData.stream()
-                .map(TransshipmentActData::getDto)
+        return source.stream()
+                .map(ConvertedData::getDto)
                 .map(TransshipmentActUploadDto::getLineNumber)
                 .filter(Objects::nonNull)
                 .min(Comparator.naturalOrder())
@@ -163,7 +160,7 @@ public class UploadAct {
     }
 
     private boolean containDto(UUID id) {
-        if (CollectionUtils.isEmpty(transshipmentActData)) {
+        if (CollectionUtils.isEmpty(source)) {
             return false;
         }
         return transshipmentActDataMapping.containsKey(id);
@@ -210,7 +207,6 @@ public class UploadAct {
         UUID id;
         TransshipmentActDto transshipmentAct;
         List<TransshipmentActPositionSaved> positions = new ArrayList<>();
-        @Setter
         Status.Builder<TransshipmentActDto> importStatusBuilder = Status.builder();
 
         TransshipmentActSaved(TransshipmentActDto act) {

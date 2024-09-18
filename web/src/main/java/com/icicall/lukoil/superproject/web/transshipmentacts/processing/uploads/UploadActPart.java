@@ -15,15 +15,13 @@ class UploadActPart {
     RouteNodeDto transshipmentPoint;
     RouteNodeDto destinationPoint;
     MaterialTechnicalResourceNodeDto material;
-    boolean isDuplicate;
 
     Map<UniqueShipmentData, TransshipmentActDto> lastSavedActByShipment = new HashMap<>();
 
-    static UploadActPart build(TransshipmentActData transshipmentActData, Operation operation) {
-        return new UploadActPart(transshipmentActData.getActTransshipmentPoint(operation).getValue(),
-                transshipmentActData.getActDestinationPoint(operation),
-                transshipmentActData.getActMaterial(operation).getValue(),
-                transshipmentActData.isDuplicate());
+    static UploadActPart build(ConvertedData convertedData, Operation operation) {
+        return new UploadActPart(convertedData.getActTransshipmentPoint(operation).getValue(),
+                convertedData.getActDestinationPoint(operation),
+                convertedData.getActMaterial(operation).getValue());
     }
 
     void addActMapping(@NonNull UniqueShipmentData shipmentData, TransshipmentActDto transshipmentAct) {

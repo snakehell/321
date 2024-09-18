@@ -83,7 +83,7 @@ import static java.util.stream.Collectors.toSet;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransshipmentActStageSharedUploaderManager {
     final UploadDocumentParser uploadDocumentParser;
-    final TransshipmentActDataConverter transshipmentActDataConverter;
+    final TransshipmentActUploadDtoConverter uploadDtoConverter;
     final TransshipmentActPositionsMerging transshipmentActPositionsMerging;
     final TransshipmentActPositionsFifoMerging transshipmentActPositionsFifoMerging;
     final TransshipmentActService transshipmentActService;
@@ -105,7 +105,7 @@ public class TransshipmentActStageSharedUploaderManager {
     TransshipmentActsDataHolder receiptActs;
     TransshipmentActsDataHolder dispatchActs;
     Collection<TransshipmentActUploadDto> dtos;
-    Collection<TransshipmentActData> actData;
+    Collection<ConvertedData> actData;
     boolean savingAvailable = false;
 
     @Getter
@@ -131,7 +131,7 @@ public class TransshipmentActStageSharedUploaderManager {
 
     @Autowired
     public TransshipmentActStageSharedUploaderManager(UploadDocumentParser uploadDocumentParser,
-                                                      TransshipmentActDataConverter transshipmentActDataConverter,
+                                                      TransshipmentActUploadDtoConverter uploadDtoConverter,
                                                       TransshipmentActPositionsMerging transshipmentActPositionsMerging,
                                                       TransshipmentActPositionsFifoMerging
                                                              transshipmentActPositionsFifoMerging,
@@ -152,7 +152,7 @@ public class TransshipmentActStageSharedUploaderManager {
                                                       TransshipmentActPositionCopyStrategy
                                                              transshipmentActPositionCopyStrategy) {
         this.uploadDocumentParser = uploadDocumentParser;
-        this.transshipmentActDataConverter = transshipmentActDataConverter;
+        this.uploadDtoConverter = uploadDtoConverter;
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
         this.transshipmentActPositionsFifoMerging = transshipmentActPositionsFifoMerging;
         this.transshipmentActService = transshipmentActService;
@@ -229,16 +229,16 @@ public class TransshipmentActStageSharedUploaderManager {
             return;
         }
 
-        Collection<TransshipmentActData> transshipmentActData = transshipmentActDataConverter.convert(dtos);
+        Collection<ConvertedData> convertedData = uploadDtoConverter.convert(dtos);
 
-        if (!CollectionUtils.isEmpty(transshipmentActData)) {
-            if (checkEnabledFifo(transshipmentActData)) {
+        if (!CollectionUtils.isEmpty(convertedData)) {
+            if (checkEnabledFifo(convertedData)) {
 
                 //В случае подбора по фифо ищем узел операции для фильтра,
                 // на данный момент это узел из транспортного хаба, которому принадлежит
                 // заданный по базе данных узел операции для конфигурации по фифо
-                RouteNodeDto defaultOperationPoint = transshipmentActData.stream()
-                        .map(TransshipmentActData::getLoadingTransshipmentPointToReceipt)
+                RouteNodeDto defaultOperationPoint = convertedData.stream()
+                        .map(ConvertedData::getLoadingTransshipmentPointToReceipt)
                         .filter(Objects::nonNull)
                         .findFirst()
                         .orElseThrow(() -> new RuntimeException(
@@ -247,19 +247,19 @@ public class TransshipmentActStageSharedUploaderManager {
 
                 filters.setFiltersValues(defaultOperationPoint);
                 fifoFiltersInUsed = true;
-                actData = transshipmentActData;
+                actData = convertedData;
                 return;
             }
 
             fileUploaded = true;
-            processing(transshipmentActData, false);
+            processing(convertedData, false);
         }
     }
 
-    private boolean checkEnabledFifo(Collection<TransshipmentActData> transshipmentActsData) {
+    private boolean checkEnabledFifo(Collection<ConvertedData> transshipmentActsData) {
         return transshipmentActsData.stream()
                 .findFirst()
-                .map(TransshipmentActData::isEnabledFifo)
+                .map(ConvertedData::isEnabledFifo)
                 .orElse(false);
     }
 
@@ -373,7 +373,7 @@ public class TransshipmentActStageSharedUploaderManager {
         filters.save();
     }
 
-    private void processing(Collection<TransshipmentActData> transshipmentActsData, boolean enabledFifo) {
+    private void processing(Collection<ConvertedData> transshipmentActsData, boolean enabledFifo) {
         final UploadDocumentStageDtoBuilder<Object> stageBuilder = UploadDocumentStageDto.builder()
                 .type(PROCESSING)
                 .startTimestamp(LocalDateTime.now());
