@@ -23,6 +23,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -86,6 +87,7 @@ public class MessageProcessor {
                 .orElse(message.getUploadTimestamp());
 
         UploadDocumentEventDto event = UploadDocumentEventDto.builder()
+                .id(UUID.randomUUID())
                 .fileName(attachment.getFileName())
                 .contentType(attachment.getContentType())
                 .size(attachment.getSize() != null

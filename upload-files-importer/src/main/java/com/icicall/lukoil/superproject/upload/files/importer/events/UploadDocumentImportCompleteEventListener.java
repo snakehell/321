@@ -51,7 +51,7 @@ public class UploadDocumentImportCompleteEventListener {
                             UploadDocumentSendNotificationEvent.builder()
                                     .dataType(event.getDataType())
                                     .fileName(event.getFileName())
-                                    .uploadDocumentEventStatus(uploadEntity.getUploadDocumentEventStatus())
+                                    .uploadStatus(uploadEntity.getUploadStatus())
                                     .uploadDocumentHeaders(uploadDocumentHeaders)
                                     .shippingDocument(uploadEntity.getShippingDocument())
                                     .build();
@@ -63,7 +63,7 @@ public class UploadDocumentImportCompleteEventListener {
                     UploadDocumentSendIntegrationRequestEvent integrationRequestEvent =
                             new UploadDocumentSendIntegrationRequestEvent(event.getDataType(),
                                     event.getFileName(),
-                                    uploadEntity.getUploadDocumentEventStatus(),
+                                    uploadEntity.getUploadStatus(),
                                     uploadEntity.getShippingDocument());
 
                     eventPublisher.publishEvent(integrationRequestEvent);

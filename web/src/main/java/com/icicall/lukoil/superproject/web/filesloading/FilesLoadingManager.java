@@ -8,7 +8,7 @@ import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
@@ -116,7 +116,7 @@ public class FilesLoadingManager {
     //TODO: setup data types as wp settings
     public boolean isReimportAvailable(UploadDocumentEventDto dto) {
         return dto != null
-                && dto.getStatus() == UploadDocumentEventStatus.PROCESSING_ERROR
+                && dto.getStatus() == UploadStatus.PROCESSING_ERROR
                 && !dto.isSuspended()
                 && (dto.getDataType() != DataType.TRANSSHIPMENT_ACT_UPLOADS
                     || dto.getDataType() != DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
@@ -160,7 +160,7 @@ public class FilesLoadingManager {
         final WorkplaceFilter<LocalDate> processedFromFilter;
         final WorkplaceFilter<LocalDate> processedToFilter;
         final WorkplaceFilter<DataType> dataTypeFilter;
-        final WorkplaceFilter<Collection<UploadDocumentEventStatus>> eventStatusesFilter;
+        final WorkplaceFilter<Collection<UploadStatus>> eventStatusesFilter;
         final WorkplaceFilter<String>  dataTemplateFilter;
 
 
@@ -170,7 +170,7 @@ public class FilesLoadingManager {
         LocalDate processedFrom;
         LocalDate processedTo;
         DataType dataType;
-        List<UploadDocumentEventStatus> eventStatuses;
+        List<UploadStatus> eventStatuses;
         String dataTemplate;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings) {
@@ -182,8 +182,7 @@ public class FilesLoadingManager {
             processedFromFilter = WorkplaceFilter.ofLocalDate("processedFromFilter");
             processedToFilter = WorkplaceFilter.ofLocalDate("processedToFilter");
             dataTypeFilter = WorkplaceFilter.ofEnum("dataTypeFilter", DataType.class);
-            eventStatusesFilter = WorkplaceFilter.ofEnumCollection("eventStatusesFilter",
-                    UploadDocumentEventStatus.class);
+            eventStatusesFilter = WorkplaceFilter.ofEnumCollection("eventStatusesFilter", UploadStatus.class);
             dataTemplateFilter = WorkplaceFilter.ofString("dataTemplateFilter");
 
             setFiltersValues();

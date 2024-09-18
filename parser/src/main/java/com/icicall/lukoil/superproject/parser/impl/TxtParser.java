@@ -39,7 +39,8 @@ public class TxtParser extends AbstractParser {
             final UploadConfigurationDto<T> uploadConfiguration = uploadConfigurations.stream()
                     .findFirst()
                     .get();
-            resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+            resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getConfigurationName());
+            resultBuilder.addUploadConfiguration(uploadConfiguration);
 
             String text = new String(content, uploadConfiguration.getCharset());
             T entity = uploadConfiguration.getNewEntitySupplier().get();

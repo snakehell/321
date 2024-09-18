@@ -100,10 +100,11 @@ public class DbfParser extends AbstractParser {
                             resultBuilder.add(entity);
                         } while (continueReading);
 
-                        resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                        resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getConfigurationName());
+                        resultBuilder.addUploadConfiguration(uploadConfiguration);
                         return resultBuilder.build();
                     } catch (Exception e) {
-                        log.error("Конфигурация загрузки failed: " + uploadConfiguration.getName());
+                        log.error("Конфигурация загрузки failed: " + uploadConfiguration.getConfigurationName());
                         log.error("Exception while parsing file content: ", e);
                     }
                 }

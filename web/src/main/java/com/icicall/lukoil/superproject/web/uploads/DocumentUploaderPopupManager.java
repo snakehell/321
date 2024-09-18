@@ -95,6 +95,7 @@ public class DocumentUploaderPopupManager {
         for (UploadedFile file : files.getFiles()) {
             try {
                 UploadDocumentEventDto event = UploadDocumentEventDto.builder()
+                        .id(UUID.randomUUID())
                         .fileName(file.getFileName())
                         .contentType(file.getContentType())
                         .size(file.getSize())

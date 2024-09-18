@@ -5,7 +5,7 @@ import com.icicall.lukoil.superproject.common.NotifyTypeConstants;
 import com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentData;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
@@ -40,7 +40,7 @@ public class UploadDocumentSendNotificationEventListener {
 
         if (event.getShippingDocument() != null) {
             String notifyType = resolveNotifyType(
-                    event.getDataType(), event.getFileName(), event.getUploadDocumentEventStatus());
+                    event.getDataType(), event.getFileName(), event.getUploadStatus());
             if (notifyType == null) {
                 log.error("Unknown notify type for data {}", event.getDataType());
                 return;
@@ -76,8 +76,8 @@ public class UploadDocumentSendNotificationEventListener {
 
     private String resolveNotifyType(@NonNull DataType dataType,
                                      @NonNull String fileName,
-                                     @NonNull UploadDocumentEventStatus status) {
-        if (status != UploadDocumentEventStatus.SUCCESS) {
+                                     @NonNull UploadStatus status) {
+        if (status != UploadStatus.SUCCESS) {
             return null;
         }
 

@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventsT
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.DataTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentSourceConverter;
@@ -40,9 +40,9 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
         val requiredDataTypes = dataTypes.stream()
                 .map(DataType::name)
                 .collect(Collectors.toList());
-        val requiredStatuses = List.of(UploadDocumentEventStatus.PARSED.name(),
-                UploadDocumentEventStatus.PROCESSING_ERROR.name());
-        val fptRequiredStatuses = List.of(UploadDocumentEventStatus.PARSING_ERROR);
+        val requiredStatuses = List.of(UploadStatus.PARSED.name(),
+                UploadStatus.PROCESSING_ERROR.name());
+        val fptRequiredStatuses = List.of(UploadStatus.PARSING_ERROR);
         val fptSearchTemplate = QueryUtils.getPatternToLikeCondition(".fpt");
         val fileTypeOrder = when(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate), 1)
                 .otherwise(0);

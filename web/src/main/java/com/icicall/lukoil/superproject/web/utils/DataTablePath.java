@@ -16,7 +16,9 @@ public enum DataTablePath {
     FILES_LOADING("filesLoadingForm:filesLoadingWrapper:filesLoadingTable"),
     INVENTORIES("inventoriesForm:inventoriesWrapper:inventoriesTable"),
     PLAN_BATCHES("planBatchesForm:planBatchesWrapper:planBatchesTable"),
-    TANKERLOADS("tankerloadsForm:tankerloadsWrapper:tankerloadsTable");
+    TANKERLOADS("tankerloadsForm:tankerloadsWrapper:tankerloadsTable"),
+    TRANSSHIPMENT_ACTS_PROCESSING(
+            "transshipmentActsProcessingForm:transshipmentActsProcessingWrapper:uploadEventsTable");
 
     String dataTableId;
 }

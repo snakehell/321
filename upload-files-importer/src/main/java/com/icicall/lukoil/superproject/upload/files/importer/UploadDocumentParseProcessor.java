@@ -4,8 +4,8 @@ import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsEx
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
@@ -46,7 +46,7 @@ public class UploadDocumentParseProcessor {
     ResourceBundle filesImporterMessagesBundle;
     ParsersFactory parsersFactory;
     ShippingDocumentService shippingDocumentService;
-    UploadConfigurationService uploadConfigurationService;
+    ParserUploadConfigurationService uploadConfigurationService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> process(
@@ -75,15 +75,17 @@ public class UploadDocumentParseProcessor {
 
             Result<T> parsingResult = parser.parse(content, uploadConfigurations);
 
+            parsingResultBuilder.addUploadConfiguration(
+                    buildUploadConfigurationDto(parsingResult.getUploadConfiguration()));
             parsingResult.getMessages()
                     .forEach(m -> addParsingMessage(m, parsingResultBuilder));
 
             if (parsingResult.hasErrors()) {
-                parsingResultBuilder.addError(filesImporterMessagesBundle.getString("errorDueFileParsing"));
-                parsingResultBuilder.withStatus(UploadDocumentEventStatus.PARSING_ERROR);
+                parsingResultBuilder.addError(filesImporterMessagesBundle.getString("errorDueFileParsing"))
+                        .withStatus(UploadStatus.PARSING_ERROR);
             } else {
-                parsingResultBuilder.addInfo(filesImporterMessagesBundle.getString("successfullyParsed"));
-                parsingResultBuilder.withStatus(UploadDocumentEventStatus.PARSED);
+                parsingResultBuilder.addInfo(filesImporterMessagesBundle.getString("successfullyParsed"))
+                        .withStatus(UploadStatus.PARSED);
             }
 
             Objects.requireNonNullElse(parsingResult.getResult(), Collections.<T>emptyList())
@@ -95,7 +97,7 @@ public class UploadDocumentParseProcessor {
             return parsingResultBuilder.withObject(parsingResult.getResult()).build();
         } else {
             return parsingResultBuilder.addError(filesImporterMessagesBundle.getString("fileFormatUnknown"))
-                    .withStatus(UploadDocumentEventStatus.PARSING_ERROR)
+                    .withStatus(UploadStatus.PARSING_ERROR)
                     .build();
         }
     }
@@ -144,5 +146,16 @@ public class UploadDocumentParseProcessor {
             }
         }
         return Collections.emptyList();
+    }
+
+    private com.icicall.lukoil.superproject.common.uploads.UploadConfigurationDto buildUploadConfigurationDto(
+            UploadConfigurationDto configuration) {
+        if (configuration != null) {
+            return new com.icicall.lukoil.superproject.common.uploads.UploadConfigurationDto(
+                    configuration.getId(),
+                    configuration.getName(),
+                    configuration.getDisplayName());
+        }
+        return null;
     }
 }

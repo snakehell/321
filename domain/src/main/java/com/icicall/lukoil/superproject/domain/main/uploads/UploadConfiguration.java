@@ -34,12 +34,15 @@ import java.util.UUID;
 public class UploadConfiguration {
 
     @Id
-    @Column(columnDefinition = "uuid", nullable = false)
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
     UUID id = UUID.randomUUID();
 
-    @Column(nullable = false)
+    @Column(name = "name", nullable = false)
     @NotBlank
     String name;
+
+    @Column(name = "display_name")
+    String displayName;
 
     @Column(name = "data_type", nullable = false)
     @Enumerated(EnumType.STRING)

@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.db.converters;
 
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import org.jooq.impl.EnumConverter;
 
-public class UploadDocumentStatusConverter extends EnumConverter<String, UploadDocumentEventStatus> {
+public class UploadDocumentStatusConverter extends EnumConverter<String, UploadStatus> {
     public UploadDocumentStatusConverter() {
-        super(String.class, UploadDocumentEventStatus.class);
+        super(String.class, UploadStatus.class);
     }
 }

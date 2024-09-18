@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.parser;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
@@ -13,15 +14,12 @@ import java.util.List;
 import static java.util.stream.Collectors.joining;
 
 @Value
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class Result<T> {
+    UploadConfigurationDto uploadConfiguration;
     List<Message> messages;
     Collection<T> result;
-
-    private Result(List<Message> messages, Collection<T> result) {
-        this.messages = new ArrayList<>(messages);
-        this.result = result;
-    }
 
     public static <T> Builder<T> builder() {
         return new Builder<>();
@@ -119,10 +117,11 @@ public class Result<T> {
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
-    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Builder<T> {
-        List<Message> messages = new ArrayList<>();
-        List<T> result = new ArrayList<>();
+        final List<Message> messages = new ArrayList<>();
+        final List<T> result = new ArrayList<>();
+        UploadConfigurationDto uploadConfiguration;
 
         public Builder<T> addMessage(Message msg) {
             Message message = new Message(msg.type, getNextMessageIndex(), msg.objectCode, msg.marker, msg.message);
@@ -169,13 +168,18 @@ public class Result<T> {
             return messages.size() + 1;
         }
 
+        public Builder<T> addUploadConfiguration(UploadConfigurationDto uploadConfiguration) {
+            this.uploadConfiguration = uploadConfiguration;
+            return this;
+        }
+
         public Builder<T> add(T result) {
             this.result.add(result);
             return this;
         }
 
         public Result<T> build() {
-            return new Result<>(messages, result);
+            return new Result<>(uploadConfiguration, messages, result);
         }
     }
 }

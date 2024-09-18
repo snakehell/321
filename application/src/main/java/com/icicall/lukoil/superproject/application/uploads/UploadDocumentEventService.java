@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -33,6 +34,7 @@ public class UploadDocumentEventService {
     UploadDocumentEvents uploadDocumentEvents;
     UploadDocumentEventsQuery uploadDocumentEventsQuery;
     UploadDocumentContents uploadDocumentContents;
+    UploadDocumentStageService uploadDocumentStageService;
     UploadDocumentContentMapper uploadDocumentContentMapper;
     UploadDocumentEventMapper uploadDocumentEventMapper;
     ApplicationEventPublisher publisher;
@@ -60,13 +62,30 @@ public class UploadDocumentEventService {
     }
 
     @Transactional
-    public UploadDocumentEvent save(UploadDocumentEvent event) {
-        return uploadDocumentEvents.add(event);
+    public UploadDocumentEvent save(UploadDocumentEventDto event) {
+        return uploadDocumentEvents.add(uploadDocumentEventMapper.mapToEntity(event));
     }
 
     @Transactional
-    public void save(UploadDocumentEventDto event, Collection<? extends UploadDocumentContentDto> fileContent) {
+    public <T> UploadDocumentEvent save(UploadDocumentEventDto event, UploadDocumentStageDto<T> stage) {
+        return save(event, List.of(stage));
+    }
+
+    @Transactional
+    public <T> UploadDocumentEvent save(UploadDocumentEventDto event, Collection<UploadDocumentStageDto<T>> stages) {
+        UploadDocumentEvent saved = uploadDocumentEvents.add(uploadDocumentEventMapper.mapToEntity(event));
+
+        stages.forEach(st -> uploadDocumentStageService.ensure(st, saved.getId()));
+
+        return saved;
+    }
+
+    @Transactional
+    public <T> void save(UploadDocumentEventDto event,
+                         UploadDocumentStageDto<T> stage,
+                         Collection<? extends UploadDocumentContentDto> fileContent) {
         UploadDocumentEvent savedEvent = uploadDocumentEvents.add(uploadDocumentEventMapper.mapToEntity(event));
+        uploadDocumentStageService.ensure(stage, event.getId());
 
         if (!CollectionUtils.isEmpty(fileContent)) {
             fileContent.stream()

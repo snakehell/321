@@ -1,20 +1,30 @@
 package com.icicall.lukoil.superproject.parser;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class UploadConfigurationDto<T extends UploadDocumentContentDto> {
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class UploadConfigurationDto<T extends UploadDocumentContentDto> implements Identifiable<UUID> {
     DataType dataType;
 
     @Getter
+    @EqualsAndHashCode.Include
+    UUID id;
+    @Getter
     String name;
+    @Getter
+    String displayName;
     @Getter
     Class<T> dtoClass;
     @Getter
@@ -27,19 +37,30 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> {
     Collection<UploadConfigurationValueDto> values;
 
     public UploadConfigurationDto(DataType dataType,
+                                  UUID id,
                                   String name,
+                                  String displayName,
                                   String charset,
                                   Integer sheetIndex,
                                   Supplier<T> newEntitySupplier,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, name, dataType.getClazz(), charset, sheetIndex, newEntitySupplier, values);
+        this(dataType, id, name, displayName, dataType.getClazz(), charset, sheetIndex, newEntitySupplier, values);
     }
 
     public UploadConfigurationDto(DataType dataType,
+                                  UUID id,
                                   String name,
+                                  String displayName,
                                   String charset,
                                   Integer sheetIndex,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, name, charset, sheetIndex, dataType.getNewEntitySupplier(), values);
+        this(dataType, id, name, displayName, charset, sheetIndex, dataType.getNewEntitySupplier(), values);
+    }
+
+    public String getConfigurationName() {
+        if (StringUtils.hasText(displayName)) {
+            return displayName;
+        }
+        return name;
     }
 }

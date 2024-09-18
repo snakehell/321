@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
@@ -100,7 +100,7 @@ public class RouteTelegramReconciliationImporter {
             }
         }
 
-        importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, foundId);
+        importResultBuilder.withStatus(UploadStatus.SUCCESS, foundId);
     }
 
     @Value
