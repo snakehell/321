@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.events;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentevents.ShippingDocumentEventService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
@@ -41,7 +41,7 @@ public class UploadDocumentSendIntegrationRequestEventListener {
     public void process(UploadDocumentSendIntegrationRequestEvent event) {
         log.debug("Process UploadDocumentSendIntegrationRequest event on transaction commit");
 
-        if (event.getUploadDocumentEventStatus() == UploadDocumentEventStatus.SUCCESS
+        if (event.getUploadStatus() == UploadStatus.SUCCESS
                 && processedDataTypes().contains(event.getDataType())
                 && event.getShippingDocument() != null
                 && !event.getShippingDocument().isDeleted()) {

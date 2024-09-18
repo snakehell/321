@@ -10,7 +10,7 @@
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
         <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.DataType" var="DataType"/>
-        <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus" var="UploadDocumentEventStatus"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.UploadStatus" var="UploadStatus"/>
 
         <ui:include src="/includes/uploads/documentUploaderPopup.xhtml"/>
         <ui:include src="/includes/uploads/documentUploaderResultPopup.xhtml"/>
@@ -133,7 +133,7 @@
                             <i:selectManyMenu value="#{filesLoadingManager.filters.eventStatuses}"
                                               label="#{portalBundle['status']}"
                                               styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{UploadDocumentEventStatus.values()}"
+                                <f:selectItems value="#{UploadStatus.values()}"
                                                var="status"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
                             </i:selectManyMenu>

@@ -2,13 +2,13 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
@@ -19,23 +19,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+
+import static com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageType.PARSING;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentParser {
-    UploadConfigurationService uploadConfigurationService;
+    ParserUploadConfigurationService uploadConfigurationService;
     UploadDocumentEventService uploadDocumentEventService;
     UploadDocuments uploadDocuments;
     UploadDocumentContents uploadDocumentContents;
-    UploadDocumentEventMapper mapper;
     UploadDocumentContentMapper uploadDocumentContentMapper;
-    UploadDocumentParseProcessor parser;
+    UploadDocumentParseProcessor parseProcessor;
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> parseData(
             UploadDocumentEventDto uploadDocumentEventDto,
@@ -70,20 +72,31 @@ public class UploadDocumentParser {
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
             byte[] content) {
+        UploadDocumentStageDto.UploadDocumentStageDtoBuilder<Object> stageBuilder = UploadDocumentStageDto.builder()
+                .type(PARSING)
+                .startTimestamp(LocalDateTime.now());
 
         UploadResult<Collection<T>> parsingResult =
-                parser.process(uploadDocumentEventDto, uploadConfigurations, content);
+                parseProcessor.process(uploadDocumentEventDto, uploadConfigurations, content);
+
+        stageBuilder.endTimestamp(LocalDateTime.now());
+
+        uploadDocumentEventDto.setUploadConfiguration(parsingResult.getUploadConfiguration());
 
         if (parsingResult.hasErrors()) {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.PARSING_ERROR);
+            uploadDocumentEventDto.setStatus(UploadStatus.PARSING_ERROR);
         } else {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.PARSED);
+            uploadDocumentEventDto.setStatus(UploadStatus.PARSED);
         }
 
-        uploadDocumentEventDto.setDescription(parsingResult.getMessagesText());
+        String description = parsingResult.getMessagesText();
+        uploadDocumentEventDto.setDescription(description);
+        stageBuilder.description(description)
+                .status(uploadDocumentEventDto.getStatus())
+                .details(parsingResult.getMessages());
 
         UploadDocumentEvent savedUploadDocumentEvent =
-                uploadDocumentEventService.save(mapper.mapToEntity(uploadDocumentEventDto));
+                uploadDocumentEventService.save(uploadDocumentEventDto, stageBuilder.build());
 
         addProcessingStatus(Objects.requireNonNullElse(parsingResult.getObject(), Collections.emptyList()),
                 parsingResult.hasErrors(),

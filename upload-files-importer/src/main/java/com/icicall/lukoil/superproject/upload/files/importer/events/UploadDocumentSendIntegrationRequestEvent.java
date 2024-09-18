@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer.events;
 
 import com.icicall.lukoil.superproject.common.uploads.DataType;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.NonNull;
 import lombok.Value;
@@ -12,6 +12,6 @@ public class UploadDocumentSendIntegrationRequestEvent {
     DataType dataType;
     @NonNull
     String fileName;
-    UploadDocumentEventStatus uploadDocumentEventStatus;
+    UploadStatus uploadStatus;
     ShippingDocument shippingDocument;
 }

@@ -1,0 +1,275 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+    <h:form id="stageSharedUploaderCardForm"
+            enctype="multipart/form-data">
+        <i:card id="stageSharedUploaderCard"
+                title="#{filesLoadingBundle['transshipmentActsDataProcessing']}"
+                styleClass="wide-container stage-shared-uploader-card">
+            <div jsf:id="fileUploadStages"
+                 class="transshipment-acts-data-processing row">
+                <i:inputFile value="#{transshipmentActStageSharedUploaderManager.file}"
+                             maxSize="#{transshipmentActStageSharedUploaderManager.maxSize()}"
+                             required="true"
+                             rendered="#{transshipmentActStageSharedUploaderManager.fileLoadingAvailable}"/>
+
+                <super:fifoActUploadedFilters id="filters"
+                                              styleClass="editor-block"
+                                              rendered="#{transshipmentActStageSharedUploaderManager.filtersAvailable}"/>
+
+                <div jsf:id="messages"
+                     jsf:rendered="#{transshipmentActStageSharedUploaderManager.fileUploaded}"
+                     class="messages-panel">
+                    <h:outputText value="#{filesLoadingBundle['loadedFile']}: " styleClass="label"/>
+                    <h:outputText value="#{transshipmentActStageSharedUploaderManager.fileName}"/>
+                    <br/>
+                    <br/>
+                    <h:outputText value="#{filesLoadingBundle['fileParsingResult']}: " styleClass="label"/>
+                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentActStageSharedUploaderManager.parsingStatus)}"
+                                  rendered="#{not empty transshipmentActStageSharedUploaderManager.parsingStatus}"/>
+                    <br/>
+                    <h:outputText value="#{filesLoadingBundle['uploadConfiguration']}: " styleClass="label"/>
+                    <h:outputText value="#{transshipmentActStageSharedUploaderManager.uploadConfiguration}"/>
+                    <br/>
+                    <ui:repeat value="#{transshipmentActStageSharedUploaderManager.parsingMessages}"
+                               rendered="#{transshipmentActStageSharedUploaderManager.parsingFailed}"
+                               var="parsingMessage">
+                        <h:outputText value="#{parsingMessage.message}"
+                                      styleClass="#{parsingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+                    </ui:repeat>
+                    <br/>
+                    <h:outputText value="#{filesLoadingBundle['dataProcessingResult']}: " styleClass="label"/>
+                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentActStageSharedUploaderManager.processingStatus)}"
+                                  rendered="#{not empty transshipmentActStageSharedUploaderManager.processingStatus}"/>
+                    <br/>
+
+                    <div class="editor-block">
+                        <div class="editor-block-title">
+                            <i:elementHider defaultState="SHOW"
+                                            hideButtonIcon="fa fa-angle-down"
+                                            showButtonIcon="fa fa-angle-right"
+                                            showButtonLabel="#{filesLoadingBundle['processedReceipts']}:"
+                                            showButtonLabelStyle="auto-capitalization"
+                                            hideButtonLabel="#{filesLoadingBundle['processedReceipts']}:"
+                                            hideButtonLabelStyle="auto-capitalization">
+                                <f:facet name="elementToHide">
+                                    <!--@elvariable id="receiptPosition" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedActPosition"-->
+                                    <p:dataTable id="receiptsTable"
+                                                 value="#{transshipmentActStageSharedUploaderManager.receipts}"
+                                                 var="receiptPosition"
+                                                 paginator="true"
+                                                 pageLinks="5"
+                                                 rows="100"
+                                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                                 paginatorAlwaysVisible="false"
+                                                 tableStyleClass="if-data-table highlight"
+                                                 rowStyleClass="#{receiptPosition.act.importFailed ? 'deleted' : ''}"
+                                                 emptyMessage="#{dataTableBundle['noData']}">
+                                        <p:headerRow groupBy="#{receiptPosition.act}"
+                                                     expandable="true">
+                                            <p:column styleClass="group-row" colspan="3">
+                                                <h:outputText value="#{of:format2(filesLoadingBundle['processedActLabel'],
+                                                                                      receiptPosition.act.number,
+                                                                                      if:formatDateTime(receiptPosition.act.date, 'dd.MM.yyyy'))}"/>
+                                                <h:outputText value=", #{if:getEnumDescriptionFromBundle(enumsBundle, receiptPosition.act.action)}"
+                                                              rendered="#{not empty receiptPosition.act.action}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="group-row preformatted" colspan="4">
+                                                <h:outputText value="#{receiptPosition.act.message}"/>
+                                            </p:column>
+                                        </p:headerRow>
+
+                                        <p:column headerText="#{applicationBundle['vehicleNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{receiptPosition.shipment.vehicleNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['waybillNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{receiptPosition.shipment.waybillNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['shipmentDate']}"
+                                                  styleClass="date">
+                                            <h:outputText value="#{receiptPosition.shipment.shipmentDate}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                                                  styleClass="amount">
+                                            <h:outputText value="#{receiptPosition.value}">
+                                                <f:converter converterId="super.amountConverter"/>
+                                            </h:outputText>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['ccd']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{receiptPosition.customsCargoDeclaration}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['containerNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{receiptPosition.containerNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['surplus']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{inventoryPositionNamingHelper.getFormattedData(receiptPosition.inventoryPositionSurplus)}"
+                                                          rendered="#{not empty receiptPosition.inventoryPositionSurplus}"/>
+                                        </p:column>
+                                    </p:dataTable>
+                                </f:facet>
+                            </i:elementHider>
+                        </div>
+                    </div>
+
+                    <br/>
+                    <br/>
+
+                    <div class="editor-block">
+                        <div class="editor-block-title">
+                            <i:elementHider defaultState="SHOW"
+                                            hideButtonIcon="fa fa-angle-down"
+                                            showButtonIcon="fa fa-angle-right"
+                                            hideButtonLabel="#{filesLoadingBundle['processedDispatches']}:"
+                                            showButtonLabel="#{filesLoadingBundle['processedDispatches']}:">
+                                <f:facet name="elementToHide">
+                                    <!--@elvariable id="dispatchPosition" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedActPosition"-->
+                                    <p:dataTable id="dispatchesTable"
+                                                 value="#{transshipmentActStageSharedUploaderManager.dispatches}"
+                                                 var="dispatchPosition"
+                                                 paginator="true"
+                                                 pageLinks="5"
+                                                 rows="100"
+                                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                                 paginatorAlwaysVisible="false"
+                                                 tableStyleClass="if-data-table highlight"
+                                                 rowStyleClass="#{dispatchPosition.act.importFailed ? 'deleted' : ''}"
+                                                 emptyMessage="#{dataTableBundle['noData']}">
+                                        <p:headerRow groupBy="#{dispatchPosition.act}"
+                                                     expandable="true">
+                                            <p:column styleClass="group-row" colspan="3">
+                                                <h:outputText value="#{of:format2(filesLoadingBundle['processedActLabel'],
+                                                                                      dispatchPosition.act.number,
+                                                                                      if:formatDateTime(dispatchPosition.act.date, 'dd.MM.yyyy'))}"/>
+                                                <h:outputText value=", #{if:getEnumDescriptionFromBundle(enumsBundle, dispatchPosition.act.action)}"
+                                                              rendered="#{not empty dispatchPosition.act.action}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="group-row preformatted" colspan="6">
+                                                <h:outputText value="#{dispatchPosition.act.message}"/>
+                                            </p:column>
+                                        </p:headerRow>
+
+                                        <p:column headerText="#{applicationBundle['vehicleNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{dispatchPosition.shipment.vehicleNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['waybillNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{dispatchPosition.shipment.waybillNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['shipmentDate']}"
+                                                  styleClass="date">
+                                            <h:outputText value="#{dispatchPosition.shipment.shipmentDate}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                                                  styleClass="amount">
+                                            <h:outputText value="#{dispatchPosition.value}">
+                                                <f:converter converterId="super.amountConverter"/>
+                                            </h:outputText>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['ccd']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{dispatchPosition.customsCargoDeclaration}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{of:format2(filesLoadingBundle['previousActLabel'],
+                                                                                  dispatchPosition.previousActNumber,
+                                                                                  if:formatDateTime(dispatchPosition.previousActDate, 'dd.MM.yyyy'))}"
+                                                          rendered="#{not empty dispatchPosition.previousActNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['nominationPosition']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{tankerloadPositionNamingHelper.getPositionName(dispatchPosition.tankerloadPosition)}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['containerNumber']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{dispatchPosition.containerNumber}"/>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['surplus']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{inventoryPositionNamingHelper.getFormattedData(dispatchPosition.inventoryPositionSurplus)}"
+                                                          rendered="#{not empty dispatchPosition.inventoryPositionSurplus}"/>
+                                        </p:column>
+                                    </p:dataTable>
+                                </f:facet>
+                            </i:elementHider>
+                        </div>
+                    </div>
+
+                    <br/>
+                    <br/>
+                    <h:outputText value="#{filesLoadingBundle['dataSavingResult']}: "
+                                  styleClass="label"
+                                  rendered="#{not empty transshipmentActStageSharedUploaderManager.savingStatus}"/>
+                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentActStageSharedUploaderManager.savingStatus)}"
+                                  rendered="#{not empty transshipmentActStageSharedUploaderManager.savingStatus}"/>
+                </div>
+            </div>
+
+            <div jsf:id="fileUploadButtons"
+                 class="card-action">
+                <p:commandLink action="#{transshipmentActStageSharedUploaderManager.upload()}"
+                               value="#{applicationBundle['upload']}"
+                               rendered="#{transshipmentActStageSharedUploaderManager.fileLoadingAvailable}"
+                               styleClass="btn waves-effect waves-light"
+                               process="@this fileUploadStages"
+                               update="fileUploadStages fileUploadButtons"
+                               partialSubmit="true"/>
+
+                <p:commandLink action="#{transshipmentActStageSharedUploaderManager.processingWithFilters()}"
+                               value="#{applicationBundle['select']}"
+                               rendered="#{transshipmentActStageSharedUploaderManager.filtersAvailable}"
+                               styleClass="btn waves-effect waves-light"
+                               process="@this fileUploadStages"
+                               update="fileUploadStages fileUploadButtons"
+                               partialSubmit="true"/>
+
+                <p:commandLink action="#{transshipmentActStageSharedUploaderManager.save()}"
+                               process="@this"
+                               rendered="#{transshipmentActStageSharedUploaderManager.savingAvailable}"
+                               update="fileUploadStages fileUploadButtons"
+                               partialSubmit="true"
+                               value="#{portalBundle['save']}"
+                               styleClass="btn waves-effect waves-light"/>
+
+                <p:commandLink action="#{transshipmentActStageSharedUploaderManager.reset()}"
+                               process="@this"
+                               rendered="#{transshipmentActStageSharedUploaderManager.fileReloadingAvailable}"
+                               update="fileUploadStages fileUploadButtons"
+                               partialSubmit="true"
+                               value="#{applicationBundle['processAnotherFile']}"
+                               styleClass="btn waves-effect waves-light"/>
+            </div>
+        </i:card>
+    </h:form>
+</ui:composition>

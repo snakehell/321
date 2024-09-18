@@ -29,7 +29,8 @@ public class UploadDocumentEventDto {
     Long size;
     String description;
     DataType dataType;
-    UploadDocumentEventStatus status;
+    UploadConfigurationDto uploadConfiguration;
+    UploadStatus status;
     UploadDocumentEventSource source;
     String sourceHost;
     LocalDateTime occurrenceTimestamp;

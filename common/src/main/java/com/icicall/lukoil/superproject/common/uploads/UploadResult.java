@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
 @Value
 public class UploadResult<T> {
     T object;
-    UploadDocumentEventStatus status;
+    UploadConfigurationDto uploadConfiguration;
+    UploadStatus status;
     List<Message> messages;
 
     public String getMessagesText() {
@@ -70,9 +71,15 @@ public class UploadResult<T> {
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Builder<T> {
+        UploadConfigurationDto uploadConfiguration;
         final List<Message> messages = new ArrayList<>();
-        UploadDocumentEventStatus status;
+        UploadStatus status;
         T object;
+
+        public Builder<T> addUploadConfiguration(UploadConfigurationDto uploadConfiguration) {
+            this.uploadConfiguration = uploadConfiguration;
+            return this;
+        }
 
         public Builder<T> addInfo(String msg) {
             if (!StringUtils.isBlank(msg)) {
@@ -95,7 +102,7 @@ public class UploadResult<T> {
             return this;
         }
 
-        public Builder<T> withStatus(UploadDocumentEventStatus status) {
+        public Builder<T> withStatus(UploadStatus status) {
             this.status = status;
             return this;
         }
@@ -106,7 +113,7 @@ public class UploadResult<T> {
         }
 
         public UploadResult<T> build() {
-            return new UploadResult<>(object, status, messages);
+            return new UploadResult<>(object, uploadConfiguration, status, messages);
         }
     }
 
@@ -114,6 +121,7 @@ public class UploadResult<T> {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class CollectionBuilder<T> {
         final HashMap<T, ResultHolder> results = new HashMap<>();
+        UploadConfigurationDto uploadConfiguration;
 
         private ResultHolder find(T id) {
             return results.computeIfAbsent(id, (k) -> new ResultHolder());
@@ -140,7 +148,12 @@ public class UploadResult<T> {
             return this;
         }
 
-        public CollectionBuilder<T> withStatus(UploadDocumentEventStatus status, T id) {
+        public CollectionBuilder<T> addUploadConfiguration(UploadConfigurationDto uploadConfiguration) {
+            this.uploadConfiguration = uploadConfiguration;
+            return this;
+        }
+
+        public CollectionBuilder<T> withStatus(UploadStatus status, T id) {
             find(id).status = status;
             return this;
         }
@@ -151,6 +164,7 @@ public class UploadResult<T> {
                     .map(e -> {
                         ResultHolder resultHolder = e.getValue();
                         return new UploadResult<>(e.getKey(),
+                                uploadConfiguration,
                                 resultHolder.getStatus(),
                                 resultHolder.getMessages());
                     })
@@ -162,7 +176,7 @@ public class UploadResult<T> {
         @Getter
         private static class ResultHolder {
             final List<Message> messages = new ArrayList<>();
-            UploadDocumentEventStatus status;
+            UploadStatus status;
         }
     }
 }

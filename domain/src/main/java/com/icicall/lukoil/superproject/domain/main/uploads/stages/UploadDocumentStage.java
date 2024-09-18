@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.uploads.stages;
 
-import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
+import com.icicall.lukoil.superproject.domain.main.uploads.UploadStatus;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -16,8 +16,6 @@ import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
@@ -45,10 +43,9 @@ public class UploadDocumentStage {
     /**
      * Событие загрузки файла.
      */
-    @ManyToOne
-    @JoinColumn(name = "upload_document_event_id", nullable = false)
+    @Column(name = "upload_document_event_id", columnDefinition = "uuid", nullable = false)
     @NotNull
-    UploadDocumentEvent uploadDocumentEvent;
+    UUID uploadDocumentEventId;
 
     /**
      * Стадия обработки.
@@ -59,12 +56,12 @@ public class UploadDocumentStage {
     Type type;
 
     /**
-     * Статус обработки.
+     * Статус загрузки/обработки.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     @NotNull
-    Status status;
+    UploadStatus status;
 
     /**
      * Дата и время начала стадии загрузки.
@@ -120,22 +117,5 @@ public class UploadDocumentStage {
          * Сохранение данных.
          */
         SAVING
-    }
-
-    public enum Status {
-        /**
-         * Ошибка выполнения стадии загрузки.
-         */
-        FAILURE,
-
-        /**
-         * Стадия загрузки выполнена с ошибками (успешно обработана часть данных).
-         */
-        PARTIALLY_SUCCESS,
-
-        /**
-         * Стадия загрузки выполнена успешно.
-         */
-        SUCCESS
     }
 }

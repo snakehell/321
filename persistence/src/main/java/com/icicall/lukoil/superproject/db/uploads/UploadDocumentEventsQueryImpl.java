@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventsQ
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.DataTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentSourceConverter;
@@ -122,7 +122,7 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
             }
         }
 
-        List<UploadDocumentEventStatus> eventStatusesCriteria = searchCriteria.getEventStatuses();
+        List<UploadStatus> eventStatusesCriteria = searchCriteria.getEventStatuses();
         if (!CollectionUtils.isEmpty(eventStatusesCriteria)) {
             List<String> eventStatuses = eventStatusesCriteria.stream()
                     .map(Enum::name)

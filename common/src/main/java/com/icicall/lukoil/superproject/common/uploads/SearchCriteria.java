@@ -5,6 +5,7 @@ import lombok.Value;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -15,6 +16,7 @@ public class SearchCriteria {
     LocalDate processedFrom;
     LocalDate processedTo;
     DataType dataType;
-    List<UploadDocumentEventStatus> eventStatuses;
+    List<UploadStatus> eventStatuses;
     String dataTemplate;
+    UUID uploadConfigurationId;
 }

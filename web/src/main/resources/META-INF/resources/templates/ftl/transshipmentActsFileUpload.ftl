@@ -45,7 +45,7 @@
     <#if createdReceipts?size!= 0>
         <span>Акты приема:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list createdReceipts as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
@@ -59,7 +59,7 @@
     <#if createdDispatches?size!= 0>
         <span>Акты отгрузки:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list createdDispatches as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
@@ -78,7 +78,7 @@
     <#if updatedReceipts?size!= 0>
         <span>Акты приема:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list updatedReceipts as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
@@ -92,7 +92,7 @@
     <#if updatedDispatches?size!= 0>
         <span>Акты отгрузки:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list updatedDispatches as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,
             </#list>
@@ -111,7 +111,7 @@
     <#if errorReceipts?size!= 0>
         <span>Акты приема:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list errorReceipts as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,<br>
             </#list>
@@ -125,7 +125,7 @@
     <#if errorDispatches?size!= 0>
         <span>Акты отгрузки:
             <br>
-            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct" -->
+            <#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct" -->
             <#list errorDispatches as act>
                 Акт ${act.number} от ${formatDate(act.date)} (${act.getMessage()})<#sep>,<br>
             </#list>

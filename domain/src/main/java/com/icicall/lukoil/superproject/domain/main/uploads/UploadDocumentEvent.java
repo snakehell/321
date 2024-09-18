@@ -13,7 +13,10 @@ import javax.persistence.Entity;
 import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -77,7 +80,7 @@ public class UploadDocumentEvent {
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
-    Status status;
+    UploadStatus status;
 
     /**
      * Источник загрузки (тип).
@@ -138,36 +141,17 @@ public class UploadDocumentEvent {
     UUID uploadDocumentHeaderId;
 
     /**
+     * Конфигурация загрузки файла.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "upload_configuration_id")
+    UploadConfiguration uploadConfiguration;
+
+    /**
      * Признак исключения из обработки.
      */
     @Column(name = "suspended", nullable = false)
     boolean suspended = false;
-
-    /**
-     * Статус загрузки/обработки.
-     */
-    public enum Status {
-        /**
-         * Ошибка разбора.
-         */
-        PARSING_ERROR,
-        /**
-         * Файл разобран.
-         */
-        PARSED,
-        /**
-         * Ошибка загрузки.
-         */
-        PROCESSING_ERROR,
-        /**
-         * Файл загружен.
-         */
-        SUCCESS,
-        /**
-         * Системная ошибка.
-         */
-        SYS_ERROR
-    }
 
     /**
      * Источник загрузки.

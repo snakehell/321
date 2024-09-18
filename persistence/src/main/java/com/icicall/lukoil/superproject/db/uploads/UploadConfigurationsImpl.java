@@ -11,7 +11,10 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
+import javax.validation.constraints.NotNull;
 import java.util.Collection;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_CONFIGURATIONS;
 
@@ -21,6 +24,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_CONFIGURATIONS;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadConfigurationsImpl implements UploadConfigurations {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Collection<UploadConfiguration> find(DataType dataType) {
@@ -29,5 +33,10 @@ public class UploadConfigurationsImpl implements UploadConfigurations {
                 .where(UPLOAD_CONFIGURATIONS.DATA_TYPE.eq(dataType.name()));
 
         return jooq.fetch(query, UploadConfiguration.class);
+    }
+
+    @Override
+    public UploadConfiguration get(@NotNull UUID id) {
+        return entityManager.find(UploadConfiguration.class, id);
     }
 }

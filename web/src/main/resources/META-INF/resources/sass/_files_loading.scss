@@ -3,5 +3,13 @@
     &.info {
       width: auto;
     }
+
+    &.timestamp {
+      white-space: nowrap;
+    }
+
+    &.filename {
+      max-width: 30rem;
+    }
   }
 }
