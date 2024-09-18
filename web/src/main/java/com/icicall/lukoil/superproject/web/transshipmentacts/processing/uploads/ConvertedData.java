@@ -12,10 +12,8 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -28,7 +26,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TransshipmentActData {
+class ConvertedData {
     @Getter
     TransshipmentActUploadDto dto;
     @Getter
@@ -76,12 +74,8 @@ public class TransshipmentActData {
     LocalDate loadingOrderDate;
     @Getter
     String loadingOrderNumber;
-    @Getter
-    @Setter
-    @NonFinal
-    boolean duplicate;
 
-    public EntityField<LocalDate> getActDate(Operation operation) {
+    EntityField<LocalDate> getActDate(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.drainActDate, drainActDate);
         }
@@ -91,7 +85,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public EntityField<String> getActNumber(Operation operation) {
+    EntityField<String> getActNumber(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.drainActNumber, resolveDrainActNumber());
         }
@@ -101,7 +95,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public EntityField<RouteNodeDto> getActTransshipmentPoint(Operation operation) {
+    EntityField<RouteNodeDto> getActTransshipmentPoint(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>("transshipmentPoint", extractField(shipment, ShipmentDto::getDestinationStation));
         }
@@ -111,7 +105,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public RouteNodeDto getActDestinationPoint(Operation operation) {
+    RouteNodeDto getActDestinationPoint(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return extractField(shipment, ShipmentDto::getDestinationStation);
         }
@@ -121,7 +115,7 @@ public class TransshipmentActData {
         return null;
     }
 
-    public EntityField<MaterialTechnicalResourceNodeDto> getActMaterial(Operation operation) {
+    EntityField<MaterialTechnicalResourceNodeDto> getActMaterial(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.materialCode,
                     extractField(shipment, ShipmentDto::getMaterialTechnicalResource));
@@ -135,7 +129,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public EntityField<ShipmentConditionDto> getActShipmentCondition(Operation operation) {
+    EntityField<ShipmentConditionDto> getActShipmentCondition(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.drainShipmentConditionCode, drainShipmentCondition);
         }
@@ -145,7 +139,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public EntityField<BigDecimal> getActPositionAmount(Operation operation) {
+    EntityField<BigDecimal> getActPositionAmount(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return new EntityField<>(Fields.drainAmount, resolveDrainAmount());
         }
@@ -155,7 +149,7 @@ public class TransshipmentActData {
         return EntityField.empty();
     }
 
-    public UomDto getUom(Operation operation) {
+    UomDto getUom(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return drainActAmount == null && enabledFullDrain
                     ? tonUom
@@ -167,7 +161,7 @@ public class TransshipmentActData {
         throw new IllegalStateException("Unknown upload act operation: " + operation);
     }
 
-    public boolean isEnabledUpdates(Operation operation) {
+    boolean isEnabledUpdates(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return enabledDrainActUpdates;
         }
@@ -177,7 +171,7 @@ public class TransshipmentActData {
         throw new IllegalStateException("Unknown upload act operation: " + operation);
     }
 
-    public String getCustomsCargoDeclaration() {
+    String getCustomsCargoDeclaration() {
         return Optional.ofNullable(dto.getCustomsCargoDeclaration())
                 .map(String::strip)
                 .filter(StringUtils::hasText)
@@ -211,7 +205,7 @@ public class TransshipmentActData {
 
     @Value
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    public static class EntityField<T> {
+    static class EntityField<T> {
         String fieldName;
         T value;
 
@@ -219,7 +213,7 @@ public class TransshipmentActData {
             return new EntityField<>("", null);
         }
 
-        public boolean isEmpty() {
+        boolean isEmpty() {
             return value == null;
         }
     }

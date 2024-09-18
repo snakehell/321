@@ -40,12 +40,15 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
-public class TransshipmentActDataConverter {
+public class TransshipmentActUploadDtoConverter {
     ShipmentConditionService shipmentConditionService;
     MaterialTechnicalResourceNodeService mtrService;
     UomService uomService;
@@ -53,7 +56,7 @@ public class TransshipmentActDataConverter {
     TransportHubService transportHubService;
     RouteNodeService routeNodeService;
 
-    public Collection<TransshipmentActData> convert(Collection<TransshipmentActUploadDto> transshipmentActUploadDtos) {
+    public Collection<ConvertedData> convert(Collection<TransshipmentActUploadDto> transshipmentActUploadDtos) {
         Cache<String, UomDto> uoms = new Cache<>(uomService::getByCode);
         Cache<String, ShipmentConditionDto> shipmentConditions =
                 new Cache<>(shipmentConditionService::getByCode);
@@ -79,13 +82,13 @@ public class TransshipmentActDataConverter {
                 .collect(Collectors.toList());
     }
 
-    private TransshipmentActData convertDto(TransshipmentActUploadDto dto,
-                                            Cache<String, UomDto> uoms,
-                                            Cache<String, ShipmentConditionDto> shipmentConditions,
-                                            Cache<Pair<RouteNodeDto, String>, RouteNodeDto> transportHubUnits,
-                                            Cache<String, RouteNodeDto> ports,
-                                            Cache<String, RouteNodeDto> routeNodes,
-                                            Cache<String, MaterialTechnicalResourceNodeDto> materials) {
+    private ConvertedData convertDto(TransshipmentActUploadDto dto,
+                                     Cache<String, UomDto> uoms,
+                                     Cache<String, ShipmentConditionDto> shipmentConditions,
+                                     Cache<Pair<RouteNodeDto, String>, RouteNodeDto> transportHubUnits,
+                                     Cache<String, RouteNodeDto> ports,
+                                     Cache<String, RouteNodeDto> routeNodes,
+                                     Cache<String, MaterialTechnicalResourceNodeDto> materials) {
         boolean enabledFifo = extractBoolean(dto.getEnabledFifo(), false);
 
         boolean strictSelectionFailed = !enabledFifo
@@ -149,7 +152,11 @@ public class TransshipmentActDataConverter {
             shipments.removeIf(s -> !s.isConfirmed());
         }
 
-        shipments.sort(Comparator.comparing(ShipmentDto::getWeight));
+        shipments.sort(Comparator.comparing(ShipmentDto::getShipmentDate, nullsLast(reverseOrder()))
+                .thenComparing(ShipmentDto::getWaybillNumber, nullsLast(naturalOrder()))
+                .thenComparing(ShipmentDto::getVehicleNumber, nullsLast(naturalOrder()))
+                .thenComparing(s -> s.getMaterialTechnicalResource().getId())
+                .thenComparing(ShipmentDto::getWeight, nullsLast(naturalOrder())));
 
         Optional<ShipmentDto> shipment = shipments.stream().findFirst();
 
@@ -185,7 +192,7 @@ public class TransshipmentActDataConverter {
         boolean enabledLoadingActUpdates = extractBoolean(dto.getEnabledLoadingActUpdates(), true);
         boolean enabledFullDrain = extractBoolean(dto.getEnabledFullDrain(), false);
 
-        return TransshipmentActData.builder()
+        return ConvertedData.builder()
                 .dto(dto)
                 .enabledFifo(enabledFifo)
                 .shipment(shipment.orElse(null))

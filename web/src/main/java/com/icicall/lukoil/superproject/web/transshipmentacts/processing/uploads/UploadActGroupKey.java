@@ -21,19 +21,19 @@ class UploadActGroupKey {
         return StringUtils.hasText(number) && date != null;
     }
 
-    static UploadActGroupKey buildDrainKey(TransshipmentActData transshipmentActData) {
+    static UploadActGroupKey buildDrainKey(ConvertedData convertedData) {
         return new UploadActGroupKey(RECEIPT,
-                transshipmentActData.getActNumber(RECEIPT).getValue(),
-                transshipmentActData.getActDate(RECEIPT).getValue(),
+                convertedData.getActNumber(RECEIPT).getValue(),
+                convertedData.getActDate(RECEIPT).getValue(),
                 null,
-                transshipmentActData.isEnabledFifo());
+                convertedData.isEnabledFifo());
     }
 
-    static UploadActGroupKey buildLoadKey(TransshipmentActData transshipmentActData) {
+    static UploadActGroupKey buildLoadKey(ConvertedData convertedData) {
         return new UploadActGroupKey(DISPATCH,
-                transshipmentActData.getActNumber(DISPATCH).getValue(),
-                transshipmentActData.getActDate(DISPATCH).getValue(),
-                transshipmentActData.getLoadingVehicleNumber(),
-                transshipmentActData.isEnabledFifo());
+                convertedData.getActNumber(DISPATCH).getValue(),
+                convertedData.getActDate(DISPATCH).getValue(),
+                convertedData.getLoadingVehicleNumber(),
+                convertedData.isEnabledFifo());
     }
 }

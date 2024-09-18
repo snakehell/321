@@ -27,7 +27,7 @@ import java.util.UUID;
 
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TransshipmentActsDataHolder {
+class TransshipmentActsDataHolder {
     final Set<TransshipmentActDto> acts = new HashSet<>();
     final Map<UUID, ProcessingTransshipment> shipmentAllocations = new HashMap<>();
 
@@ -35,14 +35,14 @@ public class TransshipmentActsDataHolder {
     @Setter
     boolean actsMatchInspectorPermissions = true;
 
-    public void addAct(TransshipmentActDto transshipmentAct) {
+    void addAct(TransshipmentActDto transshipmentAct) {
         if (transshipmentAct != null) {
             acts.removeIf(a -> Objects.equals(a.getId(), transshipmentAct.getId()));
             acts.add(transshipmentAct);
         }
     }
 
-    public void cleanActs() {
+    void cleanActs() {
         acts.clear();
     }
 
