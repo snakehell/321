@@ -4,5 +4,13 @@ package com.icicall.lukoil.superproject.domain.main.externalencodingdictionaries
  * Принадлежность справочника.
  */
 public enum ExternalEncodingDictionaryBelonging {
-    TN
+    /**
+     * Транснефть.
+     */
+    TN,
+
+    /**
+     * Минэнерго.
+     */
+    MINENERGO
 }
