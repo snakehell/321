@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -66,4 +67,6 @@ public interface TransshipmentActs {
     BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId);
 
     BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId);
+
+    Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids);
 }

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -565,5 +566,23 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .where(TRANSSHIPMENT_ACTS.ID.eq(transshipmentActId))
                 .fetchOptional(nextActsAmount)
                 .orElse(BigDecimal.ZERO);
+    }
+
+    @Override
+    public Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids) {
+        var query = jooq.create()
+                .selectDistinct(TRANSSHIPMENT_ACTS.NUMBER, TRANSSHIPMENT_ACTS.DATE)
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.in(ids)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+
+        return query.fetch(r -> TransshipmentActDto.builder()
+                .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
+                .date(r.get(TRANSSHIPMENT_ACTS.DATE))
+                .build());
     }
 }

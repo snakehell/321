@@ -1241,4 +1241,8 @@ public class TransshipmentActService {
                         .build())
                 .build();
     }
+
+    public Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids) {
+        return transshipmentActs.getTransshipmentActsWithNoShipmentAndSurplus(ids);
+    }
 }

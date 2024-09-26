@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteN
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -49,6 +50,7 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -63,6 +65,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.text.MessageFormat.format;
 
@@ -511,12 +514,10 @@ public class CreateTransshipmentActPopup implements Serializable {
                 if (i.getDestinationPoint() != null) {
                     destinationPointIds.add(i.getDestinationPoint().getId());
                 }
-                if (reportDataType == ReportDataType.SHIPMENT) {
-                    actIds.add(i.getId());
-                }
+                actIds.add(i.getId());
             });
 
-            if (!actIds.isEmpty()) {
+            if (reportDataType == ReportDataType.SHIPMENT) {
                 String shipmentsReceivedResult = allShipmentActsAvailableForReceipt(actIds);
 
                 if (!(shipmentsReceivedResult == null)) {
@@ -529,6 +530,14 @@ public class CreateTransshipmentActPopup implements Serializable {
 
                 if (oppositeActsExist) {
                     messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
+                }
+            } else {
+                String incorrectActs = getFormattedErrorMessageForActsWithoutShipmentAndSurplus(actIds);
+
+                if (!StringUtils.isBlank(incorrectActs)) {
+                    messages.add(format(
+                            messagesBundle.getString("selectedActsPositionsMustHaveShipmentAndSurplus"),
+                            incorrectActs));
                 }
             }
 
@@ -624,6 +633,18 @@ public class CreateTransshipmentActPopup implements Serializable {
             formattedShipments.add(formattedShipment);
         }
         return formattedShipments.toString();
+    }
+
+    private String getFormattedErrorMessageForActsWithoutShipmentAndSurplus(Set<UUID> actsIds) {
+        DateTimeFormatter formatter = DateUtils.getDateFormatter(DEFAULT);
+
+        return transshipmentActService.getTransshipmentActsWithNoShipmentAndSurplus(actsIds)
+                .stream()
+                .map(a -> String.format(
+                        transshipmentActsBundle.getString("transshipmentActLabelFormat"),
+                        a.getNumber(),
+                        formatter.format(a.getDate())))
+                .collect(Collectors.joining(", "));
     }
 
     public void onActTypeChange() {
