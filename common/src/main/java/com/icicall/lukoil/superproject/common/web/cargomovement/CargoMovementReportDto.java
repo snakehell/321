@@ -55,12 +55,28 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     boolean deleted;
     boolean hasLinkedDocuments;
     ChildDocumentsReportDto childDocuments;
-    BigDecimal remains;
     BigDecimal documentValue;
     BigDecimal grossVolume;
     BigDecimal gostVolume;
     BigDecimal barrelVolume;
-    BigDecimal deviation;
+    /**
+     * Поле отображает: <br/>
+     * 1) Отклонение при сливе для отгрузки с НПЗ и отгрузки с узла. <br/>
+     * 2) Остаток для приема на узле. <br/>
+     * Расчет по формуле: Масса, т - сумма Масс позиций следующего плеча.
+     */
+    BigDecimal drainDeviation;
+    /**
+     * Поле отображает процент отклонения при сливе: <br/>
+     * Используется для режимов отчета отгрузка с НПЗ и отгрузка с узла. <br/>
+     * Расчет по формуле: 100% * (Отклонение при сливе / Масса нетто документа)
+     */
+    BigDecimal drainDeviationPercent;
+    /**
+     * Поле отображает отклонение от предыдущего плеча. <br/>
+     * Используется в режиме отчета "Прием на узле".
+     */
+    BigDecimal previousShoulderDeviation;
     LoadingOrdersReportDto loadingOrders;
     StampDatesReportDto stampDates;
     String contractNumber;

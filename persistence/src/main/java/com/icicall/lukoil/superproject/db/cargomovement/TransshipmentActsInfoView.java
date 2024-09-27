@@ -53,6 +53,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.boolAnd;
@@ -116,6 +117,61 @@ class TransshipmentActsInfoView {
                         .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
                         .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
                         .and(nextActTypes.OUTSIDE.isFalse()));
+    }
+
+    /**
+     * Метод считает суммарное отклонение от предыдущего плеча по формуле: <b>sum(A - B)</b>.
+     * <li>
+     *   <b>A:</b>
+     *   <ul>
+     *     <li>Если поле "Номер документа предыдущего плеча" заполнено:
+     *         сумма объемов не удаленных позиций, принадлежащих акту предыдущего плеча,
+     *         у которых первичная отгрузка и поле "Излишек" совпадают с позицией.
+     *     </li>
+     *     <li>Если поле "Номер документа предыдущего плеча" не заполнено, и заполнено поле "Отгрузка":
+     *         используется значение "Масса нетто, т" первичной отгрузки.
+     *     </li>
+     *     <li>Если поле "Номер документа предыдущего плеча" не заполнено, и заполнено поле "Излишек":
+     *         используется значение "Количество, т" позиции акта инвентаризации.
+     *     </li>
+     *     <li>Если все три поля пустые:
+     *         используется значение "Масса нетто, т" позиции.
+     *     </li>
+     *   </ul>
+     * </li>
+     * <li>
+     *   <b>B:</b> "Масса нетто, т" позиции.
+     * </li>
+     */
+    static Select<? extends Record> buildPreviousShoulderDeviation() {
+        val prevActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("prev_act_positions");
+
+        Field<BigDecimal> previousShoulderValue = when(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull(),
+                select(sum(prevActPositions.VALUE))
+                        .from(prevActPositions)
+                        .where(prevActPositions.DELETED.isFalse()
+                                .and(prevActPositions.ACT_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
+                                .and(prevActPositions.SHIPMENT_ID
+                                        .isNotDistinctFrom(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                                .and(prevActPositions.INVENTORY_POSITION_ID
+                                        .isNotDistinctFrom(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID))))
+                .when(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull(),
+                        SHIPMENTS.WEIGHT)
+                .when(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNotNull(),
+                        INVENTORY_POSITIONS.QUANTITY)
+                .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+
+        return select(when(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
+                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())),
+                        sum(previousShoulderValue.subtract(TRANSSHIPMENT_ACT_POSITIONS.VALUE)))
+                .otherwise(BigDecimal.ZERO).as(VALUE))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }
 
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
@@ -501,15 +557,15 @@ class TransshipmentActsInfoView {
     }
 
     /**
-     * Метод считает процент отклонения по формуле: 100% * (Остаток / Масса нетто документа)
+     * Метод считает процент отклонения при сливе по формуле: 100% * (Отклонение при сливе / Масса нетто документа)
      * с округлением до двух знаков после запятой.
-     * @param  remains Остаток доступный к распределению
+     * @param  drainDeviation Остаток доступный к распределению
      * @param  volume Масса нетто документа отгрузки
      * @return Процент отклонения
      */
-    protected static BigDecimal calculateDeviation(BigDecimal remains, BigDecimal volume) {
+    protected static BigDecimal calculateDrainDeviationPercent(BigDecimal drainDeviation, BigDecimal volume) {
         if (!BigDecimalUtils.isNullOrZero(volume)) {
-            return BigDecimal.valueOf(100).multiply(BigDecimalUtils.divide(remains, volume, 4));
+            return BigDecimal.valueOf(100).multiply(BigDecimalUtils.divide(drainDeviation, volume, 4));
         }
         return null;
     }

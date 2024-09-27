@@ -37,7 +37,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -119,8 +119,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         receiptValue))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
-                    BigDecimal remains = volume.subtract(r.get(RECEIPT_VALUE));
-                    BigDecimal deviation = calculateDeviation(remains, volume);
+                    BigDecimal drainDeviation = volume.subtract(r.get(RECEIPT_VALUE));
+                    BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
 
                     RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
@@ -148,8 +148,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
                             .routeTelegramNumbers(routeTelegram)
                             .childDocuments(extractChildDocuments(r, receiptInfo))
-                            .remains(remains)
-                            .deviation(deviation)
+                            .drainDeviation(drainDeviation)
+                            .drainDeviationPercent(drainDeviationPercent)
                             .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
                             .build();
                 });

@@ -192,7 +192,7 @@ public class CargoMovementManager implements Serializable {
     }
 
     public BigDecimal getSummaryRemainsBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getRemains);
+        return sum(getSelected(), CargoMovementReportDto::getDrainDeviation);
     }
 
     public TransshipmentActDto get(UUID id) {
@@ -440,7 +440,7 @@ public class CargoMovementManager implements Serializable {
         private void fillAmountFields(List<CargoMovementReportDto> items,
                                       CargoType cargoType) {
             summaryMass = sum(items.stream(), CargoMovementReportDto::getVolume);
-            summaryRemains = sum(items.stream(), CargoMovementReportDto::getRemains);
+            summaryRemains = sum(items.stream(), CargoMovementReportDto::getDrainDeviation);
             summaryMassGross = BigDecimal.ZERO;
             summaryMassGost = BigDecimal.ZERO;
             summaryBarrelVolume = BigDecimal.ZERO;

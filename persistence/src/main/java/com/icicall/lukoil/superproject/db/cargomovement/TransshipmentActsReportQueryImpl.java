@@ -75,8 +75,9 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildPreviousShoulderDeviation;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -91,6 +92,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
@@ -148,6 +150,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo(true);
+        val previousShoulderDeviation = buildPreviousShoulderDeviation();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
@@ -209,6 +212,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VOLUME_VALUE),
                         transshipmentInfo.field(CHILD_DOCUMENTS_DATA),
+                        previousShoulderDeviation.field(VALUE),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
                         positionsInfo.field(MIN_ROUTE_TELEGRAM_NUMBER),
@@ -253,6 +257,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(additionalVolumes)
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
+                .outerApply(previousShoulderDeviation)
                 .outerApply(tankerName)
                 .outerApply(loadingOrdersInfo)
                 .outerApply(stampDatesInfo)
@@ -277,8 +282,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .orElse(BigDecimal.ZERO);
                     BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VOLUME_VALUE)))
                             .orElse(BigDecimal.ZERO);
-                    BigDecimal remains = volume.subtract(transshipmentVolume);
-                    BigDecimal deviation = calculateDeviation(remains, volume);
+                    BigDecimal drainDeviation = volume.subtract(transshipmentVolume);
+                    BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
 
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
@@ -338,11 +343,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
                             .childDocuments(extractChildDocuments(r, transshipmentInfo))
-                            .remains(remains)
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))
-                            .deviation(deviation)
+                            .drainDeviation(drainDeviation)
+                            .drainDeviationPercent(drainDeviationPercent)
+                            .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
                             .loadingOrders(loadingOrders)
                             .stampDates(stampDates)
                             .contractNumber(r.get(positionsInfo.field(SHIPMENTS_CONTRACT)))

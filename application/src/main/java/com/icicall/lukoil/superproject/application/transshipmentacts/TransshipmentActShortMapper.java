@@ -20,11 +20,11 @@ import java.util.UUID;
         RouteNodeMapper.class,
         TankerMapper.class,
         AmountMapper.class,
-        TransshipmentActTypeMapper.class
+        TransshipmentActTypeMapper.class,
+        TransshipmentActPositionShortMapper.class
 })
 public abstract class TransshipmentActShortMapper
         extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID> {
-    @Mapping(target = "positions", ignore = true)
     @Mapping(target = "volumeWeightRecalculationParams", ignore = true)
     @Mapping(target = "additionalAmounts", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
