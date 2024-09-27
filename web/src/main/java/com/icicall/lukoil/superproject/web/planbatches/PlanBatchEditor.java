@@ -1884,6 +1884,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 planBatch.setConsignee(customer);
             } else {
                 planBatch.setCustomer(customer);
+                planBatch.setDestinationCountry(customer.getCountry());
             }
         }
 
@@ -1931,6 +1932,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
             planBatch.setSalesPlace(null);
+            planBatch.setDestinationCountry(extractField(planBatch.getCustomer(), CounterpartyDto::getCountry));
             fillSalesPlaces();
             fillSearchBySupplyDirection();
             updateSalesContractData();

@@ -77,6 +77,7 @@
                                      incoterms1
                                      incoterms2
                                      customerChooser
+                                     countryChooser
                                      consigneeChooser"
                              partialSubmit="true"/>
 
@@ -130,6 +131,7 @@
                                      incoterms1
                                      incoterms2
                                      customerChooser
+                                     countryChooser
                                      subConsigneeChooser
                                      consigneeChooser
                                      temporaryCustomCargoDeclarationChooser
@@ -203,7 +205,8 @@
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate"
+                                     fullCustomCargoDeclarationRegistrationDate
+                                     countryChooser"
                              partialSubmit="true"/>
 
             <super:contractDataChooser id="salesDataContract"
@@ -235,6 +238,7 @@
                                      incoterms1
                                      incoterms2
                                      customerChooser
+                                     countryChooser
                                      consigneeChooser
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
@@ -268,6 +272,7 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms1
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms2
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:countryChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:temporaryCustomCargoDeclarationChooser
@@ -407,12 +412,16 @@
                          disabled="true"
                          styleClass="col s12 m3"/>
 
-            <super:countryChooser value="#{planBatch.destinationCountry}"
+            <super:countryChooser id="countryChooser"
+                                  value="#{planBatch.destinationCountry}"
                                   label="#{applicationBundle['destinationCountry']}"
                                   rendered="#{(planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                 or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
                                                 or planBatchType eq PlanBatchType.AGENT_OIL)
                                               and planBatch.market eq Market.EXPORT}"
+                                  required="#{(planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                                or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
+                                                and planBatchEditor.complete}"
                                   styleClass="col s12 m3"/>
 
             <super:counterpartyChooser value="#{planBatch.consignor}"
@@ -468,7 +477,8 @@
                                     salesPlace
                                     incoterms1
                                     incoterms2
-                                    customerChooser"
+                                    customerChooser
+                                    countryChooser"
                              partialSubmit="true"/>
 
             <super:counterpartyChooser value="#{planBatch.exporter}"
