@@ -112,16 +112,20 @@ public class CounterpartiesImpl implements Counterparties {
             condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
         }
 
-        if (!CollectionUtils.isEmpty(searchCriteria.getRoles())) {
-            List<String> roles = searchCriteria.getRoles()
-                    .stream()
-                    .map(Enum::name)
-                    .collect(Collectors.toList());
-
-            condition = condition.and(exists(selectOne()
+        if (!CollectionUtils.isEmpty(searchCriteria.getRoles()) || searchCriteria.isOnlyUsedSign()) {
+            val existenceCheckQuery = selectOne()
                     .from(COUNTERPARTY_ROLES)
-                    .where(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID))
-                    .and(COUNTERPARTY_ROLES.ROLE.in(roles))));
+                    .where(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID));
+
+            if (!CollectionUtils.isEmpty(searchCriteria.getRoles())) {
+                List<String> roles = searchCriteria.getRoles()
+                        .stream()
+                        .map(Enum::name)
+                        .collect(Collectors.toList());
+                existenceCheckQuery.and(COUNTERPARTY_ROLES.ROLE.in(roles));
+            }
+
+            condition = condition.and(exists(existenceCheckQuery));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {

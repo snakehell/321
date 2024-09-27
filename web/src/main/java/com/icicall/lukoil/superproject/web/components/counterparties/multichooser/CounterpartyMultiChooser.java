@@ -5,7 +5,9 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
+import java.io.IOException;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -15,6 +17,12 @@ public class CounterpartyMultiChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.multichooser.CounterpartyMultiChooser";
 
+    @Override
+    public void encodeBegin(FacesContext context) throws IOException {
+        setOnlyUsedSign(true);
+        super.encodeBegin(context);
+    }
+
     public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(strip(getNameTemplate()))
@@ -22,6 +30,7 @@ public class CounterpartyMultiChooser extends UINamingContainer {
                 .roles(getRoleList())
                 .username(username)
                 .restricted(isRestricted())
+                .onlyUsedSign(getOnlyUsedSign())
                 .build();
     }
 
@@ -54,6 +63,14 @@ public class CounterpartyMultiChooser extends UINamingContainer {
         return (List<Role>) getStateHelper().eval(PropertyKeys.roleList);
     }
 
+    public boolean getOnlyUsedSign() {
+        return (boolean) getStateHelper().eval(PropertyKeys.onlyUsed, true);
+    }
+
+    public void setOnlyUsedSign(boolean onlyUsed) {
+        getStateHelper().put(PropertyKeys.onlyUsed, onlyUsed);
+    }
+
     private boolean isRestricted() {
         return (boolean) getAttributes().get("restricted");
     }
@@ -61,7 +78,8 @@ public class CounterpartyMultiChooser extends UINamingContainer {
     private enum PropertyKeys {
         nameTemplate,
         code,
-        roleList
+        roleList,
+        onlyUsed
     }
 }
 

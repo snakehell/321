@@ -17,4 +17,5 @@ public class CounterpartySearchCriteria {
     List<UUID> ids;
     String username;
     boolean restricted;
+    boolean onlyUsedSign;
 }

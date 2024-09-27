@@ -31,6 +31,7 @@
                        label="#{cc.attrs.label}"
                        searchAction="#{counterpartyChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
+                       beforePopupOpen="#{cc.init()}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{counterparty -> cc.attrs.englishEnable
@@ -55,7 +56,7 @@
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s12 m6">
+                    <div class="input-field col s12 m3">
                         <p:inputText id="nameTemplate"
                                      value="#{cc.nameTemplate}"
                                      placeholder="#{portalBundle['name']}"/>
@@ -78,6 +79,10 @@
                                        var="role"
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
                     </i:selectManyMenu>
+
+                    <i:selectBooleanCheckbox value="#{cc.onlyUsedSign}"
+                                             label="#{applicationBundle['onlyUsed']}"
+                                             styleClass="col s12 m3"/>
                 </div>
             </i:chooser>
         </div>

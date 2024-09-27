@@ -15,6 +15,10 @@ public class CounterpartyChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.CounterpartyChooser";
 
+    public void init() {
+        setOnlyUsedSign(true);
+    }
+
     public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(strip(getNameTemplate()))
@@ -22,6 +26,7 @@ public class CounterpartyChooser extends UINamingContainer {
                 .roles(getRoleList())
                 .username(username)
                 .restricted(isRestricted())
+                .onlyUsedSign(getOnlyUsedSign())
                 .build();
     }
 
@@ -54,6 +59,14 @@ public class CounterpartyChooser extends UINamingContainer {
         return (List<Role>) getStateHelper().eval(PropertyKeys.roleList);
     }
 
+    public boolean getOnlyUsedSign() {
+        return (boolean) getStateHelper().eval(PropertyKeys.onlyUsed, true);
+    }
+
+    public void setOnlyUsedSign(boolean onlyUsed) {
+        getStateHelper().put(PropertyKeys.onlyUsed, onlyUsed);
+    }
+
     private boolean isRestricted() {
         return (boolean) getAttributes().get("restricted");
     }
@@ -61,6 +74,7 @@ public class CounterpartyChooser extends UINamingContainer {
     private enum PropertyKeys {
         nameTemplate,
         code,
-        roleList
+        roleList,
+        onlyUsed
     }
 }
