@@ -10,8 +10,8 @@ import com.icicall.lukoil.superproject.db.converters.OilQualityTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
@@ -99,7 +99,7 @@ import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
-@AllArgsConstructor
+@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuery {
     private static final Field<String> ACTION_TYPE = field("action_type", String.class);
@@ -304,8 +304,8 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
                         .separator(PRINTED_FORM_NEXT_LINE.getPattern()).as(OIL_TYPE),
                 groupConcatDistinct(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
                         .separator(PRINTED_FORM_NEXT_LINE.getPattern()).as(ROUTE_TELEGRAM_NUMBER),
-                groupConcatDistinct(COUNTERPARTIES.NAME).separator(PRINTED_FORM_NEXT_LINE.getPattern())
-                        .as(PRODUCER)
+                groupConcatDistinct(COUNTERPARTIES.NAME)
+                        .separator(PRINTED_FORM_NEXT_LINE.getPattern()).as(PRODUCER)
         )
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(PLAN_BATCHES)

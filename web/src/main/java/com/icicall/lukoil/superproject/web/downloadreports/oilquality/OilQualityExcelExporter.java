@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.oilquality;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -16,6 +17,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,21 +72,12 @@ public class OilQualityExcelExporter {
 
     private void addPrintArea(@NonNull OilQualityPrintedForm printedForm,
                               ExcelProcessor excelProcessor) {
-        excelProcessor.addPrintArea(
-                BILL_OF_LADING.getSheetOrder(),
-                printedForm.getPrintAreaRowsCount(BILL_OF_LADING),
-                BILL_OF_LADING.getColumnsCount()
-        );
-        excelProcessor.addPrintArea(
-                ACT.getSheetOrder(),
-                printedForm.getPrintAreaRowsCount(ACT),
-                ACT.getColumnsCount()
-        );
-        excelProcessor.addPrintArea(
-                AGENT.getSheetOrder(),
-                printedForm.getPrintAreaRowsCount(AGENT),
-                AGENT.getColumnsCount()
-        );
+        Arrays.stream(OilQualityType.values())
+                .forEach(oilQualityType -> excelProcessor.addPrintArea(
+                        oilQualityType.getSheetOrder(),
+                        printedForm.getPrintAreaRowsCount(oilQualityType),
+                        oilQualityType.getColumnsCount()
+                ));
     }
 
     private String generateFileName(@NonNull YearMonth sinceDate, @NonNull YearMonth tillDate) {

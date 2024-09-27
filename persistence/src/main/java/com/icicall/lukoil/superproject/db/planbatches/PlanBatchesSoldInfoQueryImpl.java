@@ -53,6 +53,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrder;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.buildActInPreviousActNumber;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -64,7 +65,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
@@ -133,7 +133,7 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                         .and(buildDateCondition(searchCriteria, positionAct))
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
-                        .and(notExists(getActPrevInPosition(positionAct.ID)))
+                        .and(notExists(buildActInPreviousActNumber(positionAct.ID)))
                         .and(buildPositionsUserRestrictionCondition(searchCriteria,
                                 positionsPlanBatch,
                                 prevAct,
@@ -192,18 +192,6 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                                 INVENTORIES.TRANSSHIPMENT_POINT_ID),
                         positionAct.DESTINATION_POINT_ID
                 ));
-    }
-
-    private Select<? extends Record> getActPrevInPosition(Field<UUID> prevActId) {
-        return selectOne()
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(TRANSSHIPMENT_ACTS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(prevActId)));
     }
 
     private Select<? extends Record> getPositionsPlanBatch(Table<? extends Record> availableMtrClasses,
