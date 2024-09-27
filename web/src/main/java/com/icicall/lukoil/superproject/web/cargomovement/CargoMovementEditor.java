@@ -621,6 +621,37 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .multiply(UomUtils.getConversionRate(position.getAmount().getUom().getCode(), Uom.TON));
     }
 
+    public BigDecimal getPreviousShoulderDeviation(TransshipmentActPositionDto position) {
+        if (position.isDeleted()) {
+            return null;
+        }
+
+        var previousAct = position.getPreviousTransshipmentAct();
+        var shipment = position.getShipment();
+        var inventoryPosition = position.getInventoryPositionSurplus();
+
+        BigDecimal positionVolume = getPositionVolume(position);
+        BigDecimal previousVolume;
+        if (previousAct != null) {
+            previousVolume = previousAct.getPositions()
+                    .stream()
+                    .filter(p -> !p.isDeleted()
+                            && Objects.equals(p.getShipment(), shipment)
+                            && Objects.equals(p.getInventoryPositionSurplus(), inventoryPosition))
+                    .map(TransshipmentActPositionDto::getAmount)
+                    .map(AmountDto::getValue)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        } else if (shipment != null) {
+            previousVolume = shipment.getWeight();
+        } else if (inventoryPosition != null) {
+            previousVolume = inventoryPosition.getAmount().getValue();
+        } else {
+            previousVolume = positionVolume;
+        }
+
+        return previousVolume.subtract(positionVolume);
+    }
+
     private void fillVolumeWeightRecalculationParams() {
         fillVolumeWeightRecalculationParams(transshipmentAct.getVolumeWeightRecalculationParams(), true);
     }

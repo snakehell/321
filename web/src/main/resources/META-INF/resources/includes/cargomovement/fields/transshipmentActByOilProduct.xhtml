@@ -283,6 +283,13 @@
                         </h:outputText>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['previousShoulderDeviation']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{cargoMovementEditor.getPreviousShoulderDeviation(position)}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['ccd']}"
                               styleClass="short-text">
                         <h:outputText value="#{position.customsCargoDeclaration}"/>

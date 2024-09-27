@@ -355,7 +355,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}">
                                     <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                                            or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                                ? applicationBundle['deviation']
+                                                                ? applicationBundle['drainDeviation']
                                                                 : applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryRemains}"
@@ -368,7 +368,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}">
                                     <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                                            or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                                ? applicationBundle['deviation']
+                                                                ? applicationBundle['drainDeviation']
                                                                 : applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{cargoMovementManager.summaryRemainsBySelectedItems}"
@@ -680,7 +680,7 @@
                                      styleClass="#{filters.reportDataType == ReportDataType.SHIPMENT or filters.reportDataType == ReportDataType.TRANSSHIPMENT ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                                     label="#{applicationBundle['drainDeviationPresence']}"
+                                                     label="#{applicationBundle['drainDeviation']}"
                                                      value="#{filters.withDeviations}">
                                         <f:selectItem itemLabel=""/>
                                         <f:selectItem itemLabel="#{applicationBundle['withDeviations']}"
@@ -1001,7 +1001,7 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight reporting-table"
+                                 tableStyleClass="if-data-table highlight reporting-table cargo-movements-table"
                                  rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
@@ -1289,25 +1289,37 @@
                         <p:column id="remains"
                                   headerText="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                                 or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                    ? applicationBundle['deviation']
+                                                    ? applicationBundle['drainDeviation']
                                                     : applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.remains}">
-                            <h:outputText value="#{item.remains}">
+                                  sortBy="#{item.drainDeviation}">
+                            <h:outputText value="#{item.drainDeviation}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
-                        <p:column id="percentDeviation"
-                                  headerText="#{applicationBundle['deviation']}, #{applicationBundle['percent']}"
+                        <p:column id="drainDeviationPercent"
+                                  headerText="#{applicationBundle['drainDeviation']}, #{applicationBundle['percent']}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                               or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('percentDeviation')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('drainDeviationPercent')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.deviation}">
-                            <h:outputText value="#{item.deviation}">
+                                  sortBy="#{item.drainDeviationPercent}">
+                            <h:outputText value="#{item.drainDeviationPercent}">
                                 <f:converter converterId="super.percentConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="previousShoulderDeviation"
+                                  headerText="#{applicationBundle['previousShoulderDeviation']}, #{applicationBundle['tonnShort']}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT
+                                              and cargoMovementManager.filters.cargoType == CargoType.OIL_PRODUCT}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('previousShoulderDeviation')}"
+                                  styleClass="amount previous-shoulder-deviation #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.previousShoulderDeviation}">
+                            <h:outputText value="#{item.previousShoulderDeviation}">
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 

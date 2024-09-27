@@ -1,3 +1,10 @@
+.cargo-movements-table {
+  .amount.previous-shoulder-deviation {
+    min-width: 160px;
+    width: 200px;
+  }
+}
+
 .cargo-movement-editor {
   @media #{$medium-and-up} {
     .row .col.volume-component-equal-width {
