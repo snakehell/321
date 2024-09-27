@@ -319,6 +319,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Параметры баррелизации".
+     */
+    @Bean
+    public Workplace barrelParameters() {
+        return Workplace.builder()
+                .id("reports.barrelParameters")
+                .path("/reports/barrelparameters/barrelParameters.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Отгрузки в портах".
      */
     @Bean

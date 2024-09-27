@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.downloadreports;
 
+import com.icicall.lukoil.superproject.application.downloadreports.barrelparameters.BarrelParametersPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.exportsummary.ExportSummaryPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.fullregistershipmentsdata.FullRegisterShipmentsDataPrintedFormQuery;
@@ -10,6 +11,8 @@ import com.icicall.lukoil.superproject.application.downloadreports.portshipments
 import com.icicall.lukoil.superproject.application.downloadreports.productmovements.ProductMovementsPrintedFormBuilder;
 import com.icicall.lukoil.superproject.application.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.tankershipments.TankerShipmentsPrintedFormBuilder;
+import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparameters.BarrelParametersPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparameters.BarrelParametersSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummaryPrintedForm;
@@ -47,6 +50,7 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DownloadReportService {
 
+    BarrelParametersPrintedFormQuery barrelParametersPrintedFormQuery;
     PortShipmentsPrintedFormQuery portShipmentsPrintedFormQuery;
     MassTransferActPrintedFormQuery massTransferActPrintedFormQuery;
     OilQualityPrintedFormQuery oilQualityPrintedFormQuery;
@@ -68,6 +72,11 @@ public class DownloadReportService {
 
     public OilQualityPrintedForm getOilQualityReport(@NotNull OilQualitySearchCriteria searchCriteria) {
         return oilQualityPrintedFormQuery.perform(searchCriteria);
+    }
+
+    public BarrelParametersPrintedForm getBarrelParametersReport(
+            @NotNull BarrelParametersSearchCriteria searchCriteria) {
+        return barrelParametersPrintedFormQuery.perform(searchCriteria);
     }
 
     public TankerShipmentsPrintedForm getTankerShipmentsReport(@NotNull TankerShipmentsSearchCriteria searchCriteria) {
