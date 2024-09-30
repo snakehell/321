@@ -668,6 +668,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<PaymentOrderStatus> paymentOrderStatusFilter;
         final WorkplaceFilter<Boolean> showDeletedFilter;
         final WorkplaceFilter<String> executiveFilter;
+        final WorkplaceFilter<String> nominationPositionFilter;
 
         final User currentUser;
         String template;
@@ -697,6 +698,7 @@ public class PlanBatchesManager implements Serializable {
         PaymentOrderStatus paymentOrderStatus;
         boolean showDeleted;
         String executive;
+        String nominationPosition;
 
         AvailableCargoTypes availableCargoTypes;
 
@@ -748,6 +750,7 @@ public class PlanBatchesManager implements Serializable {
             paymentOrderStatusFilter = WorkplaceFilter.ofEnum("paymentOrderStatusFilter", PaymentOrderStatus.class);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             executiveFilter = WorkplaceFilter.ofString("executiveFilter");
+            nominationPositionFilter = WorkplaceFilter.ofString("nominationPositionFilter");
 
             setFiltersValues();
         }
@@ -806,6 +809,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(false);
             executive = workplaceSettings.getFilterValue(executiveFilter)
                     .orElse(null);
+            nominationPosition = workplaceSettings.getFilterValue(nominationPositionFilter)
+                    .orElse(null);
         }
 
         public void save() {
@@ -836,6 +841,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(paymentOrderStatusFilter, paymentOrderStatus);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(executiveFilter, executive);
+            workplaceSettings.setFilterValue(nominationPositionFilter, nominationPosition);
             workplaceSettings.save();
         }
 
@@ -869,6 +875,7 @@ public class PlanBatchesManager implements Serializable {
             paymentOrderStatus = null;
             showDeleted = false;
             executive = null;
+            nominationPosition = null;
         }
 
         public PlanBatchSearchCriteria toSearchCriteria() {
@@ -877,6 +884,7 @@ public class PlanBatchesManager implements Serializable {
                     .shippingPeriod(shippingPeriod)
                     .shippingMonthSince(shippingMonthSince)
                     .shippingMonthTill(shippingMonthTill)
+                    .nominationPosition(strip(nominationPosition))
                     .planBatchTypes(planBatchType == null
                             ? Collections.emptyList()
                             : List.of(planBatchType));
