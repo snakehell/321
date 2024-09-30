@@ -97,4 +97,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
                 .filter(pos -> !pos.isDeleted() && (excludedPosition == null || !pos.equals(excludedPosition)))
                 .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
     }
+
+    public boolean isNewlyCreated() {
+        return lastChangeTimestamp == null;
+    }
 }
