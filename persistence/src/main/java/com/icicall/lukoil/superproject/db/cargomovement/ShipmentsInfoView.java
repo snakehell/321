@@ -234,7 +234,7 @@ class ShipmentsInfoView {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
                 && searchCriteria.getShipmentStatuses().size() == 1) {
-            condition = condition.and(buildShipmentStatusesCondition(searchCriteria));
+            condition = condition.and(buildShipmentStatusesCondition(searchCriteria.getShipmentStatuses()));
         }
 
         if (searchCriteria.getWithDeviations() != null) {
@@ -255,9 +255,7 @@ class ShipmentsInfoView {
         return condition;
     }
 
-    private static Condition buildShipmentStatusesCondition(CargoMovementSearchCriteria searchCriteria) {
-        List<ShipmentStatus> shipmentStatuses = searchCriteria.getShipmentStatuses();
-
+    private static Condition buildShipmentStatusesCondition(List<ShipmentStatus> shipmentStatuses) {
         if (shipmentStatuses.contains(ShipmentStatus.ACCEPTED)) {
             return RECEIPT_VALUE.isNotNull();
         } else if (shipmentStatuses.contains(ShipmentStatus.ON_THE_WAY)) {

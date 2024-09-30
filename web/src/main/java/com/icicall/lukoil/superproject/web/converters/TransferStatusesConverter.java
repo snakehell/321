@@ -30,13 +30,12 @@ public class TransferStatusesConverter implements Converter<List<TransferStatus>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public String getAsString(FacesContext context, UIComponent component,
                               List<TransferStatus> transferStatuses) {
         return CollectionUtils.isEmpty(transferStatuses)
                 ? ""
                 : transferStatuses.stream()
-                .map(t -> getEnumDescriptionFromBundle(enumsBundle, t))
-                .collect(Collectors.joining(", "));
+                    .map(t -> getEnumDescriptionFromBundle(enumsBundle, t))
+                    .collect(Collectors.joining(", "));
     }
 }
