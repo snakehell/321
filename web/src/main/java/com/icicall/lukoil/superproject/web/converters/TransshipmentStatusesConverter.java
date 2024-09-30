@@ -30,13 +30,12 @@ public class TransshipmentStatusesConverter implements Converter<List<Transshipm
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public String getAsString(FacesContext context, UIComponent component,
                               List<TransshipmentStatus> transshipmentStatuses) {
         return CollectionUtils.isEmpty(transshipmentStatuses)
                 ? ""
                 : transshipmentStatuses.stream()
-                .map(t -> getEnumDescriptionFromBundle(enumsBundle, t))
-                .collect(Collectors.joining(", "));
+                    .map(t -> getEnumDescriptionFromBundle(enumsBundle, t))
+                    .collect(Collectors.joining(", "));
     }
 }

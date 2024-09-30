@@ -3,12 +3,10 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 import com.icicall.lukoil.superproject.application.cargomovement.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
@@ -289,10 +287,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
                     TransshipmentActTypeDto actType = buildTransshipmentActType(r, actionTypeConverter);
 
-                    ReportDataType dataType = actType.getActionType() == ActionType.RECEIPT
-                            ? ReportDataType.RECEIPT_TRANSSHIPMENT
-                            : ReportDataType.TRANSSHIPMENT;
-
                     RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
                             .fullNumber(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
                             .minNumber(r.get(MIN_ROUTE_TELEGRAM_NUMBER))
@@ -314,11 +308,11 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
-                            .actType(buildTransshipmentActType(r, actionTypeConverter))
+                            .actType(actType)
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .additionalDocumentsTransferStatus(
                                     r.get(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS, transferStatusConverter))
-                            .dataType(dataType)
+                            .dataType(searchCriteria.getReportDataType())
                             .shipmentCondition(buildShipmentCondition(r,
                                     transportationTypeConverter, shipmentConditionsRestriction))
                             .tankerId(r.get(TRANSSHIPMENT_ACTS.TANKER_ID))

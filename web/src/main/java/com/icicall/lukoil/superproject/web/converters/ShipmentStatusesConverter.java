@@ -30,12 +30,11 @@ public class ShipmentStatusesConverter implements Converter<List<ShipmentStatus>
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public String getAsString(FacesContext context, UIComponent component, List<ShipmentStatus> shipmentStatuses) {
         return CollectionUtils.isEmpty(shipmentStatuses)
                 ? ""
                 : shipmentStatuses.stream()
-                .map(s -> getEnumDescriptionFromBundle(enumsBundle, s))
-                .collect(Collectors.joining(", "));
+                    .map(s -> getEnumDescriptionFromBundle(enumsBundle, s))
+                    .collect(Collectors.joining(", "));
     }
 }
