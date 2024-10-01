@@ -294,8 +294,9 @@ public class TransportationOrder {
     /**
      * Владелец графика.
      */
-    @Column(name = "schedule_owner_name")
-    String scheduleOwnerName;
+    @ManyToOne
+    @JoinColumn(name = "schedule_owner_id")
+    Counterparty scheduleOwner;
 
     /**
      * Номер месячной заявки.

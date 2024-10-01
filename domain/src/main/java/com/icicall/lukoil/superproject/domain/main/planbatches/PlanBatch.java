@@ -457,11 +457,11 @@ public class PlanBatch {
     List<RelatedPlanBatch> childPlanBatches = new ArrayList<>();
 
     /**
-     * Владелец графика (для типов партий: Комиссионная нефть с транспортировкой
-     * и Комиссионная нефть без транспортировки).
+     * Владелец графика (для плановых партий: Тип груза = Нефть, Рынок = Экспорт, ХО с транспортировкой).
      */
-    @Column(name = "schedule_owner_name")
-    String scheduleOwnerName;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_owner_id")
+    Counterparty scheduleOwner;
 
     /**
      * Продавец (код справочника КССС «Контрагенты»).

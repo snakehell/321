@@ -525,13 +525,15 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, compoundType)}"/>
             </i:selectOneMenu>
 
-            <i:inputText id="scheduleOwnerName"
-                         label="#{applicationBundle['chartOwner']}"
-                         value="#{planBatch.scheduleOwnerName}"
-                         required="true"
-                         rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
-                         styleClass="col s12 m3"/>
+            <super:counterpartyChooser id="scheduleOwnerChooser"
+                                       label="#{applicationBundle['scheduleOwner']}"
+                                       value="#{planBatch.scheduleOwner}"
+                                       required="true"
+                                       rendered="#{planBatch.cargoType eq CargoType.OIL
+                                                       and planBatch.market eq Market.EXPORT
+                                                       and businessOperation.transportable}"
+                                       roles="#{[Role.SCHEDULE_OWNER]}"
+                                       styleClass="col s12 m3"/>
 
             <i:inputText label="#{applicationBundle['monthlyRequestNumber']}"
                          value="#{planBatch.monthlyRequestNumber}"

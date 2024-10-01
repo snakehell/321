@@ -42,5 +42,10 @@ public enum Role {
     /**
      * Инспектор.
      */
-    INSPECTOR
+    INSPECTOR,
+
+    /**
+     * Владелец графика.
+     */
+    SCHEDULE_OWNER
 }
