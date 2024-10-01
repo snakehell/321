@@ -138,7 +138,7 @@ public class TransportationOrderPlacementService {
                 .transportationOrderType(placementConfig.getOrderType())
                 .notes(planBatch.getNote())
                 .compoundType(planBatch.getCompoundType())
-                .scheduleOwnerName(planBatch.getScheduleOwnerName())
+                .scheduleOwner(planBatch.getScheduleOwner())
                 .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
                 .transportationOrderSignatoryName(transportationOrderSignatoryName)
                 .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
@@ -278,7 +278,7 @@ public class TransportationOrderPlacementService {
                 .compoundType(planBatch.getCompoundType())
                 .transportationOrderType(extractField(
                         placementConfig, TransportationOrderPlacementConfig::getOrderType))
-                .scheduleOwnerName(planBatch.getScheduleOwnerName())
+                .scheduleOwner(planBatch.getScheduleOwner())
                 .transportationOrderSignatoryName(transportationOrderSignatoryName)
                 .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
                 .transportationOrderSignatoryLastName(transportationOrderSignatoryLastName)

@@ -57,6 +57,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     CounterpartyDto subConsignee;
     CounterpartyDto tariffPayer;
     CounterpartyDto exporter;
+    CounterpartyDto scheduleOwner;
     String ccd;
     String ccdRecipient;
     String conditions;
@@ -69,7 +70,6 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     LocalDate shippingDateTill;
     TransportationOrderType transportationOrderType;
     CompoundType compoundType;
-    String scheduleOwnerName;
     TransportationOrderDto previousTransportationOrder;
     String monthlyRequestNumber;
     String transportationOrderSignatoryName;
