@@ -3,6 +3,8 @@ package com.icicall.lukoil.superproject.web.downloadreports;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
+import com.icicall.lukoil.superproject.common.web.utils.TankerloadNamingUtils;
 import com.icicall.lukoil.superproject.web.utils.UomLabelNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.function.Function;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -66,6 +69,8 @@ public class CargoMovementExcelExporter {
 
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
+        data.put("tankerloadNamingHelper", (Function<TankerloadData, String>) this::convertTankerloadDataToString);
+
         ExcelProcessor excelProcessor = new ExcelProcessor(CARGO_MOVEMENT_TEMPLATE_PATH);
         excelProcessor.addPrintArea(0, printedForm.getRowsCount(), printedForm.getColumnsCount());
 
@@ -107,5 +112,9 @@ public class CargoMovementExcelExporter {
         return date == null
                 ? null
                 : YearMonth.from(date);
+    }
+
+    private String convertTankerloadDataToString(TankerloadData tankerloadData) {
+        return TankerloadNamingUtils.buildTankerloadName(tankerloadData);
     }
 }

@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.Carg
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
@@ -49,6 +50,8 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -151,6 +154,13 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final Field<String> POSITION_INTEGRATION_STATUS = field("POSITION_INTEGRATION_STATUS", String.class);
     private static final Field<String> POSITION_INTEGRATION_MESSAGE =
             field("POSITION_INTEGRATION_MESSAGE", String.class);
+    private static final Field<UUID> TANKERLOAD_ID = field("TANKERLOAD_ID", UUID.class);
+    private static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_SINCE =
+            field("TANKERLOAD_SHIPPING_DATE_SINCE", LocalDate.class);
+    private static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_TILL =
+            field("TANKERLOAD_SHIPPING_DATE_TILL", LocalDate.class);
+    private static final Field<String> TANKERLOAD_LOADING_ORDER_POSITION =
+            field("TANKERLOAD_LOADING_ORDER_POSITION", String.class);
 
     Jooq jooq;
 
@@ -195,6 +205,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME).as(SHIPMENT_CONDITION),
                         SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
                         tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
+                        castNull(UUID.class).as(TANKERLOAD_ID),
+                        castNull(String.class).as(TANKERLOAD_SHIPPING_DATE_SINCE),
+                        castNull(String.class).as(TANKERLOAD_SHIPPING_DATE_TILL),
+                        castNull(String.class).as(TANKERLOAD_LOADING_ORDER_POSITION),
                         SHIPMENTS.CCD.as(CCD_NUMBER),
                         SHIPMENT_STATIONS.NAME.as(SHIPMENT_POINT),
                         SHIPMENT_STATIONS.NAME.as(OPERATION_POINT),
@@ -297,6 +311,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME).as(SHIPMENT_CONDITION),
                         tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
+                        TANKERLOADS.ID.as(TANKERLOAD_ID),
+                        TANKERLOADS.SHIPPING_DATE_SINCE.as(TANKERLOAD_SHIPPING_DATE_SINCE),
+                        TANKERLOADS.SHIPPING_DATE_TILL.as(TANKERLOAD_SHIPPING_DATE_TILL),
+                        TANKERLOADS.LOADING_ORDER_POSITION.as(TANKERLOAD_LOADING_ORDER_POSITION),
                         MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
                         TRANSSHIPMENT_ACT_POSITIONS.DELETED.as(DELETED),
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.as(CCD_NUMBER),
@@ -372,6 +390,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
                 .leftJoin(UOMS)
                     .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID)
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED))
+                .leftJoin(TANKERLOADS).on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .outerApply(additionalVolumes)
                 .outerApply(tankerName)
                 .outerApply(shipmentTankerName)
@@ -492,6 +514,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .shipmentCondition(row.get(SHIPMENT_CONDITION))
                 .vehicleNumber(row.get(VEHICLE_NUMBER))
                 .tankerName(row.get(TANKER_NAME))
+                .tankerloadData(buildTankerloadData(row))
                 .ccdNumber(row.get(CCD_NUMBER))
                 .shipmentPointName(row.get(SHIPMENT_POINT))
                 .operationPointName(row.get(OPERATION_POINT))
@@ -578,5 +601,18 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .as(ACT_INTEGRATION_STATUS))
                 .from(positionIntegrationStatuses)
                 .window(integrationEntityGroup);
+    }
+
+    private TankerloadData buildTankerloadData(Record row) {
+        UUID tankerloadId = row.get(TANKERLOAD_ID);
+
+        if (tankerloadId == null) {
+            return null;
+        }
+
+        return new TankerloadData(tankerloadId,
+                row.get(TANKERLOAD_SHIPPING_DATE_SINCE),
+                row.get(TANKERLOAD_SHIPPING_DATE_TILL),
+                row.get(TANKERLOAD_LOADING_ORDER_POSITION));
     }
 }

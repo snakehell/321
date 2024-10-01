@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.NominationPositionsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
@@ -86,6 +87,13 @@ public class CargoMovementSortHelper {
                 : compareByField(StampDatesReportDto::getMinStampDate, item1, item2);
     }
 
+    public int sortNominationPositions(NominationPositionsReportDto item1,
+                                       NominationPositionsReportDto item2) {
+        return resolveSortOrder(ColumnInfo.NOMINATION_POSITIONS.getColumnId()).isDescending()
+                ? compareByField(NominationPositionsReportDto::getMaxSinceDate, item1, item2)
+                : compareByField(NominationPositionsReportDto::getMinSinceDate, item1, item2);
+    }
+
     private <T, U extends Comparable<? super U>> int compareByField(Function<T, U> keyExtractor,
                                                                     T object1,
                                                                     T object2) {
@@ -112,7 +120,8 @@ public class CargoMovementSortHelper {
         LOADING_ORDER(DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":loadingOrder"),
         STAMP_DATE(DataTablePath.CARGO_MOVEMENT.getDataTableId()
-                + ":stampDate");
+                + ":stampDate"),
+        NOMINATION_POSITIONS(DataTablePath.CARGO_MOVEMENT.getDataTableId() + ":nominationPositions");
 
         String columnId;
     }

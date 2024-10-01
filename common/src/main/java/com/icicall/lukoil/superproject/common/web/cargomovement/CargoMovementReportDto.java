@@ -80,6 +80,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     LoadingOrdersReportDto loadingOrders;
     StampDatesReportDto stampDates;
     String contractNumber;
+    NominationPositionsReportDto nominationPositions;
 
     boolean selected;
 

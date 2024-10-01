@@ -1607,11 +1607,9 @@
                         <p:column id="nominationPosition"
                                   headerText="#{applicationBundle['nominationPosition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('nominationPosition')}"
-                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.initialTankerload.shippingDateSince}">
                             <h:outputText value="#{instructionPositionNamingHelper.getNominationPosition(item.initialTankerload)}"/>
-                            <br/>
-                            <h:outputText value="#{item.initialTankerload.tanker.englishName}"/>
                         </p:column>
 
                         <p:column id="resourceOwner"
