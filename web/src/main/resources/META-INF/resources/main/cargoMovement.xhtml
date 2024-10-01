@@ -1369,6 +1369,16 @@
                                   sortBy="#{item.contractNumber}">
                             <h:outputText value="#{item.contractNumber}"/>
                         </p:column>
+
+                        <p:column id="nominationPositions"
+                                  headerText="#{applicationBundle['nominationPosition']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('nominationPositions')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortNominationPositions}"
+                                  sortBy="#{item.nominationPositions}">
+                            <h:outputText value="#{item.nominationPositions.info}"/>
+                        </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import lombok.Builder;
 import lombok.Setter;
 import lombok.Value;
@@ -90,6 +91,11 @@ public class CargoMovementPrintedFormPosition {
      * Название танкера.
      */
     String tankerName;
+
+    /**
+     * Данные танкерной номинации.
+     */
+    TankerloadData tankerloadData;
 
     /**
      * Номер ГТД.

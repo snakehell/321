@@ -6,7 +6,9 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.NominationPositionsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
@@ -15,6 +17,8 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ActionTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
@@ -26,10 +30,12 @@ import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -37,10 +43,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -58,6 +66,8 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
@@ -77,6 +87,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -92,6 +103,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
+import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.countDistinct;
@@ -99,6 +111,8 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.jsonbObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
@@ -130,6 +144,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> SHIPMENTS_CONTRACT = field("shipments_contract", String.class);
     private static final Field<String> ADDITIONAL_DOCUMENTS_TRANSFER_STATUS
             = field("additional_documents_transfer_status", String.class);
+    public static final Field<JSONB[]> TANKERLOADS_DATA = field("tankerloads_data", JSONB[].class);
 
     Jooq jooq;
 
@@ -143,6 +158,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
                 DataFlow.ACTS);
         val defaultStatusValues = buildDefaultTransferStatusValues();
+        val actTankerloads = buildActTankerloads(searchCriteria.getReportDataType());
         val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus();
         val additionalDocumentsTransferStatusField =
                 getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
@@ -226,7 +242,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         loadingOrdersInfo.field(MAX_LOADING_ORDER_DATE),
                         stampDatesInfo.field(STAMP_DATES),
                         stampDatesInfo.field(MIN_STAMP_DATE),
-                        stampDatesInfo.field(MAX_STAMP_DATE))
+                        stampDatesInfo.field(MAX_STAMP_DATE),
+                        actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(shipmentConditionsRestriction)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
@@ -260,6 +277,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(loadingOrdersInfo)
                 .outerApply(stampDatesInfo)
                 .outerApply(currentRequestStatus)
+                .outerApply(actTankerloads)
                 .outerApply(additionalDocumentsRequestStatus)
                 .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
@@ -305,6 +323,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .maxStampDate(r.get(stampDatesInfo.field(MAX_STAMP_DATE)))
                             .build();
 
+                    NominationPositionsReportDto nominationPositions = buildNominationPositions(r);
+
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
@@ -345,6 +365,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
                             .loadingOrders(loadingOrders)
                             .stampDates(stampDates)
+                            .nominationPositions(nominationPositions)
                             .contractNumber(r.get(positionsInfo.field(SHIPMENTS_CONTRACT)))
                             .build();
                 });
@@ -402,6 +423,35 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+    }
+
+    private Select<? extends Record> buildActTankerloads(ReportDataType reportDataType) {
+        if (reportDataType == ReportDataType.TRANSSHIPMENT) {
+            val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
+                    getTankerloadDateForTankerName(TANKERLOADS));
+
+            return select(arrayAggDistinct(
+                            jsonbObject(key(TankerloadData.Fields.id).value(TANKERLOADS.ID),
+                                    key(TankerloadData.Fields.shippingDateSince)
+                                            .value(TANKERLOADS.SHIPPING_DATE_SINCE.cast(String.class)),
+                                    key(TankerloadData.Fields.shippingDateTill)
+                                            .value(TANKERLOADS.SHIPPING_DATE_TILL.cast(String.class)),
+                                    key(TankerloadData.Fields.loadingOrderPosition)
+                                            .value(TANKERLOADS.LOADING_ORDER_POSITION),
+                                    key(TankerloadData.Fields.tankerName)
+                                            .value(tankerName.field(TANKER_NAME_ENGLISH))))
+                            .as(TANKERLOADS_DATA))
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(TANKERLOAD_POSITIONS)
+                        .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                    .join(TANKERLOADS)
+                        .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                    .outerApply(tankerName)
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
+        } else {
+            return select(inline(null, TANKERLOADS_DATA).as(TANKERLOADS_DATA));
+        }
     }
 
     private Select<? extends Record> buildLoadingOrdersInfo() {
@@ -485,5 +535,45 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .build();
         }
         return null;
+    }
+
+    private NominationPositionsReportDto buildNominationPositions(Record row) {
+        TankerloadDataDto[] tankerloadsData = row.get(TANKERLOADS_DATA, TankerloadDataDto[].class);
+
+        if (tankerloadsData != null && tankerloadsData.length > 0) {
+            val tankerloads = Arrays.stream(tankerloadsData)
+                    .map(t -> new TankerloadData(t.getId(), t.getShippingDateSince(),
+                            t.getShippingDateTill(),
+                            t.getLoadingOrderPosition(),
+                            t.getTankerName()))
+                    .collect(Collectors.toList());
+
+            return NominationPositionsReportDto.of(tankerloads);
+        }
+
+        return NominationPositionsReportDto.of(List.of());
+    }
+
+    @Value
+    private static class TankerloadDataDto {
+        UUID id;
+        String shippingDateSince;
+        String shippingDateTill;
+        String loadingOrderPosition;
+        String tankerName;
+
+        LocalDate getShippingDateSince() {
+            if (StringUtils.isBlank(shippingDateSince)) {
+                return null;
+            }
+            return LocalDate.parse(shippingDateSince);
+        }
+
+        LocalDate getShippingDateTill() {
+            if (StringUtils.isBlank(shippingDateTill)) {
+                return null;
+            }
+            return LocalDate.parse(shippingDateTill);
+        }
     }
 }

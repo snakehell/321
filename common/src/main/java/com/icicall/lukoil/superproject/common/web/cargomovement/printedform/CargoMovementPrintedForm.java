@@ -53,7 +53,7 @@ public class CargoMovementPrintedForm {
      */
     public int getColumnsCount() {
         return isFullVersion()
-                ? 38
+                ? 39
                 : 14;
     }
 
