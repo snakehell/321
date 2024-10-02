@@ -62,5 +62,10 @@ public enum DataFlow {
     /**
      * Танкерные номинации.
      */
-    TANKERLOADS
+    TANKERLOADS,
+
+    /**
+     * Запрос на последующие документы.
+     */
+    ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST
 }

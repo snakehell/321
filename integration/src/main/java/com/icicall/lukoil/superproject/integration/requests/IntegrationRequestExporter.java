@@ -89,6 +89,10 @@ public class IntegrationRequestExporter {
         } else if (dataFlow == DataFlow.TANKERLOADS) {
             exportResult = exporter.export(integrationRequest,
                     configFactory.getTankerloadsExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getExternalLinkedDocumentsRequestExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

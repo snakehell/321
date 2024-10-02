@@ -64,6 +64,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,6 +95,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -680,6 +682,10 @@ public class TransshipmentActService {
                 .findFirst();
     }
 
+    public Collection<TransshipmentAct> getTransshipmentActRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedActsFindQuery.perform(integrationRequestId);
+    }
+
     public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> codes,
                                                                 @NonNull EntityCodeType entityCodeType) {
         return transshipmentActs.getActPositions(codes, entityCodeType);
@@ -731,6 +737,31 @@ public class TransshipmentActService {
 
     private void exportTransshipmentAct(@NotNull TransshipmentActDto transshipmentAct) {
         integrationRequestService.post(DataFlow.ACTS, transshipmentAct, TransshipmentActIntegrationRequestStatus::new);
+    }
+
+    @Transactional
+    public void requestExternalLinkedDocuments(@NotNull Collection<UUID> transshipmentActs) {
+        try {
+            val entities = transshipmentActs.stream()
+                    .map(entityId ->
+                            new ExportEntity() {
+                                @Override
+                                public String getEntityId() {
+                                    return String.valueOf(entityId);
+                                }
+
+                                @Override
+                                public Instant getEntityIntegrationVersion() {
+                                    return null;
+                                }
+                            }
+                    ).collect(Collectors.toList());
+            integrationRequestService.post(DataFlow.ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST,
+                    entities,
+                    TransshipmentActIntegrationRequestStatus::new);
+        } catch (Exception e) {
+            log.error("Failed to post integration request of transshipmentActs with ids = " + transshipmentActs, e);
+        }
     }
 
     public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,

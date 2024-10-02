@@ -47,6 +47,8 @@ public class RabbitConfig {
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE =
             "super.integration_transshipment_act_additional_info_queue";
+    public static final String EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE =
+            "super.integration_external_linked_documents_request_queue";
     public static final String TANKERS_QUEUE = "super.integration_tankers_queue";
     public static final String PLAN_BATCHES_QUEUE = "super.integration_plan_batches_queue";
     public static final String PLAN_BATCH_LINKS_QUEUE = "super.integration_plan_batch_links_queue";
@@ -304,6 +306,11 @@ public class RabbitConfig {
     @Bean
     public Queue reconcilationQueue() {
         return new Queue(RECONCILIATION_QUEUE);
+    }
+
+    @Bean
+    public Queue externalLinkedDocumentsRequestQueue() {
+        return new Queue(EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")
