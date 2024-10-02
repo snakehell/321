@@ -903,17 +903,6 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{accessLevels.canWrite()
-                                                        and filters.cargoType == CargoType.OIL_PRODUCT}">
-                            <i:popupHandle popup=":linkActsPopup"
-                                           listener="#{linkActsPopup.prepare(cargoMovementManager.filters.routeTelegram)}"
-                                           render=":linkActsPopup:content"
-                                           styleClass="btn-flat"
-                                           title="#{applicationBundle['linkTransneftActs']}">
-                                <i class="fa fa-link"/>
-                            </i:popupHandle>
-                        </i:toolbarItem>
-
                         <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                                    or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
                             <p:commandLink action="#{cargoMovementManager.approveSelectedDocuments()}"
@@ -948,6 +937,29 @@
                                            partialSubmit="true">
                                 <i class="fa fa-trash-o"/>
                             </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem rendered="#{accessLevels.canWrite()
+                                                    and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                    or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                            <p:commandLink action="#{cargoMovementManager.requestExternalLinkedDocuments()}"
+                                           process="@this"
+                                           title="#{applicationBundle['requestExternalLinkedDocumentsBySelectedPositions']}"
+                                           styleClass="btn-flat waves-effect"
+                                           partialSubmit="true">
+                                <i class="fa fa-clipboard"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem rendered="#{accessLevels.canWrite()
+                                                        and filters.cargoType == CargoType.OIL_PRODUCT}">
+                            <i:popupHandle popup=":linkActsPopup"
+                                           listener="#{linkActsPopup.prepare(cargoMovementManager.filters.routeTelegram)}"
+                                           render=":linkActsPopup:content"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['linkTransneftActs']}">
+                                <i class="fa fa-link"/>
+                            </i:popupHandle>
                         </i:toolbarItem>
 
                         <i:toolbarItem>
@@ -1104,6 +1116,13 @@
                                         <p:confirm header="#{portalBundle['deleteRecord']}"
                                                    message="#{portalBundle['deleteConfirmation']}"/>
                                         <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()}">
+                                    <p:commandLink action="#{cargoMovementManager.requestExternalLinkedDocuments(item)}"
+                                                   value="#{applicationBundle['requestExternalLinkedDocuments']}"
+                                                   process="@this">
+                                        <i class="fa fa-clipboard"/>
                                     </p:commandLink>
                                 </li>
                             </i:dropdown>

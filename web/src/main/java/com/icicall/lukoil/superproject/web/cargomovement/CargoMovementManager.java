@@ -305,6 +305,27 @@ public class CargoMovementManager implements Serializable {
         changeSelectedReportApprovalStatus(ApprovalStatus.DRAFT);
     }
 
+    public void requestExternalLinkedDocuments() {
+        var documents = getSelected()
+                .map(CargoMovementReportDto::getId)
+                .collect(Collectors.toList());
+
+        if (documents.isEmpty()) {
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        requestExternalLinkedDocuments(documents);
+    }
+
+    public void requestExternalLinkedDocuments(CargoMovementReportDto dto) {
+        requestExternalLinkedDocuments(List.of(dto.getId()));
+    }
+
+    private void requestExternalLinkedDocuments(Collection<UUID> dtos) {
+        transshipmentActService.requestExternalLinkedDocuments(dtos);
+    }
+
     public void markDeletedSelectedDocuments() {
         var documentIds = getSelected()
                 .map(CargoMovementReportDto::getId)

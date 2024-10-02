@@ -35,6 +35,7 @@ import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToReque
 import com.icicall.lukoil.superproject.integration.exporter.EntityValidationStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ResponseHandleStrategy;
+import com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequest.ExternalLinkedDocumentsRequestDto;
 import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
@@ -93,6 +94,8 @@ public class IntegrationRequestExporterConfigFactory {
     TankerloadService tankerloadService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<TransshipmentAct>, Collection<ExternalLinkedDocumentsRequestDto>>
+            convertTransshipmentActToExternalLinkedDocumentsRequestStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
     @Qualifier("shippingDocumentToPaymentAssignment")
     EntityValidationStrategy<ShippingDocument> asPaymentAssignmentValidationStrategy;
@@ -376,6 +379,25 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new TankerloadIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<TransshipmentAct>, IntegrationRequest,
+            TransferDto<Collection<ExternalLinkedDocumentsRequestDto>>, Boolean>
+            getExternalLinkedDocumentsRequestExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transshipmentActService.getTransshipmentActRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertTransshipmentActToExternalLinkedDocumentsRequestStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TransshipmentActIntegrationRequestStatus(integrationRequest, e)));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
