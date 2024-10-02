@@ -810,6 +810,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      * @param quantityConversionTable Номер таблицы конвертации из сбытового контракта плановой партии.
      */
     public void updateDataWithinOilDensityMassConversionTable(String quantityConversionTable) {
+        if (transshipmentAct.isNewlyCreated()
+                && transshipmentAct.getActType().getActionType() == ActionType.COMMISSION_ACCEPTANCE
+                && transshipmentAct.getCargoType() == CargoType.OIL) {
+
+            return;
+        }
+
         conversionTableNumber = quantityConversionTable;
 
         var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
