@@ -224,9 +224,25 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
         }
 
+        if (Boolean.TRUE.equals(searchCriteria.getEmptyDestinationPoint())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.isNull());
+        }
+
+        if (searchCriteria.getTankerId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        }
+
+        if (Boolean.TRUE.equals(searchCriteria.getEmptyTanker())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.isNull());
+        }
+
         if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().strip()));
+        }
+
+        if (Boolean.TRUE.equals(searchCriteria.getEmptyVehicleNumber())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.isNull());
         }
 
         if (searchCriteria.getMaterialId() != null) {

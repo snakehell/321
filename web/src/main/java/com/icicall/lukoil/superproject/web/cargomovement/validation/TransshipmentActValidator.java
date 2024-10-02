@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -43,6 +44,7 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.UUID;
@@ -117,10 +119,15 @@ public class TransshipmentActValidator {
             return TransshipmentActValidatorMessage.empty();
         }
 
-        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                && productOilPositionsHaveBothShipmentsAndSurplus(activePositions)) {
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            if (productOilPositionsHaveBothShipmentsAndSurplus(activePositions)) {
+                return buildErrorMessage("bothShipmentsAndSurplusAreFilled");
+            }
 
-            return buildErrorMessage("bothShipmentsAndSurplusAreFilled");
+            if (isExistsAct(transshipmentAct)) {
+                return buildErrorMessage("primaryDocumentAlreadyExist",
+                        List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate())));
+            }
         }
 
         if (transshipmentAct.isApproved()) {
@@ -229,6 +236,39 @@ public class TransshipmentActValidator {
 
     private boolean isAllPositionsDeleted(TransshipmentActDto transshipmentAct) {
         return isAllPositionsMatchPredicate(transshipmentAct.getPositions(), TransshipmentActPositionDto::isDeleted);
+    }
+
+    private boolean isExistsAct(TransshipmentActDto act) {
+        var searchCriteriaBuilder = TransshipmentActSearchCriteria.builder()
+                .excludedTransshipmentActId(act.getId())
+                .number(act.getNumber())
+                .actDate(act.getDate())
+                .cargoType(act.getCargoType())
+                .actTypeId(act.getActType().getId())
+                .shipmentConditionId(act.getShipmentCondition().getId())
+                .transshipmentPointId(act.getTransshipmentPoint().getId());
+
+        Optional.ofNullable(act.getDestinationPoint())
+                .map(RouteNodeDto::getId)
+                .map(List::of)
+                .ifPresentOrElse(
+                        searchCriteriaBuilder::destinationPointIds,
+                        () -> searchCriteriaBuilder.emptyDestinationPoint(true));
+
+        if (act.getTanker() != null) {
+            Optional.ofNullable(act.getTanker())
+                    .map(TankerDto::getId)
+                    .ifPresentOrElse(
+                            searchCriteriaBuilder::tankerId,
+                            () -> searchCriteriaBuilder.emptyTanker(true));
+        } else {
+            Optional.ofNullable(act.getVehicleNumber())
+                    .ifPresentOrElse(
+                            searchCriteriaBuilder::vehicleNumber,
+                            () -> searchCriteriaBuilder.emptyVehicleNumber(true));
+        }
+
+        return transshipmentActService.isExists(searchCriteriaBuilder.build());
     }
 
     private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {
