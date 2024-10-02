@@ -51,4 +51,8 @@ public class TransshipmentActSearchCriteria {
     String vehicleNumber;
     Boolean onlyActive;
     ApprovalStatus approvalStatus;
+    Boolean emptyVehicleNumber;
+    Boolean emptyDestinationPoint;
+    Integer tankerId;
+    Boolean emptyTanker;
 }
