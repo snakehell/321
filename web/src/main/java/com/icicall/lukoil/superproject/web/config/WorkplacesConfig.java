@@ -451,6 +451,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Связанные партии".
+     */
+    @Bean
+    public Workplace linkedPlanBatchesReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.linkedPlanBatches")
+                .path("/reports/linkedplanbatches/linkedPlanBatches.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean
