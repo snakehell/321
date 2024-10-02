@@ -1,0 +1,37 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <div id="operationSummaryContainer" class="container">
+            <h:form id="operationSummaryReportForm"
+                    styleClass="card">
+                <div class="card-content">
+                    <div>
+                        <h6 class="header-title">
+                            #{applicationBundle['chooseReportCriteria']}
+                        </h6>
+                    </div>
+                    <div class="row">
+                        <i:yearMonthChooser label="#{portalBundle['month']}"
+                                            value="#{operationSummaryReportManager.filters.month}"
+                                            styleClass="col s12 m6"/>
+                    </div>
+
+                    <div class="card-action">
+                        <p:commandLink action="#{operationSummaryReportManager.prepareReport()}"
+                                       value="#{applicationBundle['createReport']}"
+                                       class="btn waves-effect waves-light"/>
+                        <button id="hiddenDownloadButton"
+                                style="display: none"
+                                jsf:immediate="true"
+                                jsf:action="#{operationSummaryReportManager.downloadReport()}"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

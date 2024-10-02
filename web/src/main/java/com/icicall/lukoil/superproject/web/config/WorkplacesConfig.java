@@ -440,6 +440,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Оперативная сводка".
+     */
+    @Bean
+    public Workplace operationSummaryReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.operationSummary")
+                .path("/reports/operationsummary/operationSummary.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean
