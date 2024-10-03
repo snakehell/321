@@ -125,7 +125,7 @@ public class TransshipmentActValidator {
             }
 
             if (isExistsAct(transshipmentAct)) {
-                return buildErrorMessage("primaryDocumentAlreadyExist",
+                return buildInfoMessage("primaryDocumentAlreadyExist",
                         List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate())));
             }
         }
