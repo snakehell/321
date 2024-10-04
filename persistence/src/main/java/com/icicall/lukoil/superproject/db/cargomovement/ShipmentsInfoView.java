@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
-import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
@@ -104,20 +103,11 @@ class ShipmentsInfoView {
                                               Table<? extends Record> inspectorPermissions,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<BigDecimal> receiptValue) {
-        val moveCategoriesForSkip = List.of(Constants.MoveCategories.RESPONSIBLE_STORAGE,
-                Constants.MoveCategories.FOR_OWN_NEEDS,
-                Constants.MoveCategories.FOR_FURTHER_TRANSPORTATION);
-
-        val producerRestriction = buildUserRestrictionCondition(
+        Condition condition = buildUserRestrictionCondition(
                 searchCriteria.getUsername(),
                 SHIPMENTS.REFINERY_ID,
                 UUID.class,
                 UserRestrictionType.PRODUCER);
-
-        Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip)
-                .or(SHIPMENTS.MOVE_CATEGORY.isNull());
-
-        condition = condition.and(producerRestriction);
 
         condition = condition.and(permittedRouteNodeCondition(searchCriteria.getUsername(),
                 SHIPMENTS.DEPARTURE_STATION_ID, SHIPMENTS.DESTINATION_STATION_ID));
