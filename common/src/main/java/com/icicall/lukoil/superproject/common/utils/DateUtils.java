@@ -112,6 +112,7 @@ public final class DateUtils {
         DEFAULT("dd.MM.yyyy"),
         DATE_TIME_PATTERN("dd.MM.yyyy HH:mm"),
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
+        DEFAULT_WITHOUT_DOTS_REVERSED("yyyyMMdd"),
         DEFAULT_WITH_DASHES("dd-MM-yyyy"),
         DEFAULT_WITH_TIME_AND_ZONE("dd.MM.yyyy HH:mm:ss z"),
         MM("MM"),

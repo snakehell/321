@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS_REVERSED;
 
 @Component
 @Transactional
@@ -74,7 +74,7 @@ public class PaymentAssignmentStatusImporter {
     private String extractDocumentId(PaymentAssignmentStatusDto dto) {
         return String.format("%s_%s",
                 dto.getPaymentOrderNumber(),
-                DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(dto.getPaymentOrderDate()));
+                DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS_REVERSED).format(dto.getPaymentOrderDate()));
     }
 
     private String extractDocumentNumber(PaymentAssignmentStatusDto dto) {
