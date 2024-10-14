@@ -40,6 +40,7 @@ public class RabbitConfig {
             "super.integration_custom_cargo_declaration_queue";
     public static final String CUSTOM_CARGO_DECLARATION_PROCESSING_STATUSES_QUEUE =
             "super.integration_custom_cargo_declaration_processing_statuses_queue";
+    public static final String EXTERNAL_LINKED_DOCUMENTS_QUEUE = "super.integration_external_linked_documents_queue";
     public static final String TANKERLOADS_QUEUE =
             "super.integration_tankerloads_queue";
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
@@ -311,6 +312,11 @@ public class RabbitConfig {
     @Bean
     public Queue externalLinkedDocumentsRequestQueue() {
         return new Queue(EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE);
+    }
+
+    @Bean
+    public Queue externalLinkedDocumentsQueue() {
+        return new Queue(EXTERNAL_LINKED_DOCUMENTS_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")
