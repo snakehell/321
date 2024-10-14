@@ -17,7 +17,7 @@
     <properties>
         <joinfaces.version>4.6.2</joinfaces.version>
         <libsass.outputRoot>${project.build.directory}/generated-resources/libsass-maven-plugin</libsass.outputRoot>
-        <portal.starter.version>0.2.60.PRIMEFACES.10.SPRINGBOOT2.6.2</portal.starter.version>
+        <portal.starter.version>0.2.61.PRIMEFACES.10.SPRINGBOOT2.6.2</portal.starter.version>
     </properties>
 
     <!--Please, keep lexicographical (groupId, then artifactId) within each group-->
