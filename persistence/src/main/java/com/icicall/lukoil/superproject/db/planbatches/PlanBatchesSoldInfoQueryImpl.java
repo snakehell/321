@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesSoldInfoQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
@@ -33,6 +34,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_G
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
@@ -41,6 +43,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
@@ -56,12 +59,14 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.buildActInPreviousActNumber;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
@@ -200,6 +205,19 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
         val defaultStatusValues = getDefaultRequestStatus();
         val lastUnloadedOrders = getLastUnloadedOrder(PLAN_BATCHES.ID);
 
+        val currentPaymentAssignmentRequestStatus =
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.PAYMENT_ASSIGNMENTS)
+                        .asTable("payment_assignment_transfer_status");
+        val currentRouteTelegramRequestStatus =
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.ROUTE_TELEGRAMS)
+                        .asTable("route_telegram_transfer_status");
+
         return select(PLAN_BATCHES.ID,
                 PLAN_BATCHES.PRODUCER_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID)
@@ -229,10 +247,14 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(lastUnloadedOrders)
+                .outerApply(currentPaymentAssignmentRequestStatus)
+                .outerApply(currentRouteTelegramRequestStatus)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         lastUnloadedOrders,
                         defaultStatusValues.field(STATUS),
-                        currentRequestStatus.field(STATUS)));
+                        currentRequestStatus.field(STATUS),
+                        currentPaymentAssignmentRequestStatus.field(STATUS),
+                        currentRouteTelegramRequestStatus.field(STATUS)));
     }
 }

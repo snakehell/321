@@ -53,6 +53,7 @@ import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.values;
+import static org.jooq.impl.DSL.when;
 
 class PlanBatchesGeneralInfoView {
     protected static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
@@ -67,7 +68,9 @@ class PlanBatchesGeneralInfoView {
                                               Table<? extends Record> availableMtrClasses,
                                               Select<? extends Record> lastUnloadOrders,
                                               Field<String> defaultStatus,
-                                              Field<String> currentRequestStatus) {
+                                              Field<String> currentRequestStatus,
+                                              Field<String> currentPaymentAssignmentRequestStatus,
+                                              Field<String> currentRouteTelegramRequestStatus) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
@@ -221,7 +224,44 @@ class PlanBatchesGeneralInfoView {
                     .eq(searchCriteria.getPaymentOrderStatus().name()));
         }
 
+        List<TransferStatus> paymentAssignmentTransferStatuses = searchCriteria.getPaymentAssignmentTransferStatuses();
+        if (!CollectionUtils.isEmpty(paymentAssignmentTransferStatuses)) {
+            List<String> transferStatuses = convertTransferStatusesEnumsToStrings(paymentAssignmentTransferStatuses);
+
+            condition = condition.and(coalesce(currentPaymentAssignmentRequestStatus,
+                    resolveTransferDefaultStatus(paymentAssignmentNumberExists()))
+                    .in(transferStatuses));
+        }
+
+        List<TransferStatus> routeTelegramTransferStatuses = searchCriteria.getRouteTelegramTransferStatuses();
+        if (!CollectionUtils.isEmpty(routeTelegramTransferStatuses)) {
+            List<String> transferStatuses = convertTransferStatusesEnumsToStrings(routeTelegramTransferStatuses);
+
+            condition = condition.and(coalesce(currentRouteTelegramRequestStatus,
+                    resolveTransferDefaultStatus(routeTelegramNumberExists()))
+                    .in(transferStatuses));
+        }
+
         return condition;
+    }
+
+    private static Condition paymentAssignmentNumberExists() {
+        return SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.isNotNull();
+    }
+
+    private static Condition routeTelegramNumberExists() {
+        return SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull();
+    }
+
+    private static Field<String> resolveTransferDefaultStatus(Condition condition) {
+        return when(condition, TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                .otherwise(TransferStatus.UNAVAILABLE.name());
+    }
+
+    private static List<String> convertTransferStatusesEnumsToStrings(List<TransferStatus> transferStatuses) {
+        return transferStatuses.stream()
+                .map(Enum::name)
+                .collect(Collectors.toList());
     }
 
     protected static String buildCargoName(Record row, CargoType cargoType) {

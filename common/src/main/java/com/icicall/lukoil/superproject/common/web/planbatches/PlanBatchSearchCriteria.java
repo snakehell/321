@@ -62,4 +62,6 @@ public class PlanBatchSearchCriteria {
     boolean showDeleted;
     String executive;
     String nominationPosition;
+    List<TransferStatus> paymentAssignmentTransferStatuses;
+    List<TransferStatus> routeTelegramTransferStatuses;
 }

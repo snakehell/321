@@ -269,7 +269,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         availableMtrClasses,
                         lastUnloadedOrdersTable,
                         defaultStatusValues.field(STATUS),
-                        currentRequestStatus.field(STATUS)));
+                        currentRequestStatus.field(STATUS),
+                        currentPaymentAssignmentRequestStatus.field(STATUS),
+                        currentRouteTelegramRequestStatus.field(STATUS)));
 
         return query.fetch(r -> {
             val transferStatusConverter = new TransferStatusConverter();
