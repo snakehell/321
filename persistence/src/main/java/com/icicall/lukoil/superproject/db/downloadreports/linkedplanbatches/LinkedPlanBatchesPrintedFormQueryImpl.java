@@ -85,13 +85,6 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
     private static final Field<BigDecimal> EURO_TRANSPORTATION_COST = field("euro_transp_cost", BigDecimal.class);
     private static final Field<String> UNKNOWN_SERVICES = field("unknown_services", String.class);
 
-    private static final BusinessOperations AGENT_BUSINESS_OPERATIONS = BUSINESS_OPERATIONS.as(
-            "agent_business_operations");
-    private static final BusinessOperations COMMISSION_BUSINESS_OPERATIONS = BUSINESS_OPERATIONS.as(
-            "commission_business_operations");
-    private static final PlanBatches AGENT_PLAN_BATCHES = PLAN_BATCHES.as("agent_plan_batches");
-    private static final PlanBatches COMMISSION_PLAN_BATCHES = PLAN_BATCHES.as("commission_plan_batches");
-
     Jooq jooq;
 
     @Override
@@ -104,17 +97,21 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
 
     private List<LinkedPlanBatchesPrintedForm.PlanBatchData> getPlanBatchesData(
             @NonNull LinkedPlanBatchesSearchCriteria searchCriteria) {
+        val agentBusinessOperations = BUSINESS_OPERATIONS.as("agent_business_operations");
+        val commissionBusinessOperations = BUSINESS_OPERATIONS.as("commission_business_operations");
+        val agentPlanBatches = PLAN_BATCHES.as("agent_plan_batches");
+        val commissionPlanBatches = PLAN_BATCHES.as("commission_plan_batches");
         val agentSalesPlaces = SALES_PLACES.as("agent_sales_places");
         val commissionSalesPlaces = SALES_PLACES.as("commission_sales_places");
 
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
-        val commissionActData = getTransshipmentActData(COMMISSION_PLAN_BATCHES.ID);
-        val agentActData = getTransshipmentActData(AGENT_PLAN_BATCHES.ID);
+        val commissionActData = getTransshipmentActData(commissionPlanBatches.ID);
+        val agentActData = getTransshipmentActData(agentPlanBatches.ID);
         val costsData = getCostsData(SHIPPING_DOCUMENTS.ID);
 
         val query = jooq.create()
-                .select(AGENT_PLAN_BATCHES.ID,
-                        COMMISSION_PLAN_BATCHES.ID,
+                .select(agentPlanBatches.ID,
+                        commissionPlanBatches.ID,
                         agentSalesPlaces.NAME,
                         commissionSalesPlaces.NAME,
                         COUNTERPARTIES.NAME,
@@ -137,42 +134,47 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
                         CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE,
                         costsData.field(EURO_TRANSPORTATION_COST),
                         costsData.field(UNKNOWN_SERVICES))
-                .from(AGENT_PLAN_BATCHES)
+                .from(agentPlanBatches)
                 .join(availableCargoTypes)
-                    .on(AGENT_PLAN_BATCHES.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
-                .join(AGENT_BUSINESS_OPERATIONS)
-                    .on(AGENT_PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(AGENT_BUSINESS_OPERATIONS.ID))
+                    .on(agentPlanBatches.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
+                .join(agentBusinessOperations)
+                    .on(agentPlanBatches.BUSINESS_OPERATION_ID.eq(agentBusinessOperations.ID))
                 .join(RELATED_PLAN_BATCHES)
-                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID.eq(AGENT_PLAN_BATCHES.ID))
-                .join(COMMISSION_PLAN_BATCHES)
-                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(COMMISSION_PLAN_BATCHES.ID))
-                .join(COMMISSION_BUSINESS_OPERATIONS)
-                    .on(COMMISSION_PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(COMMISSION_BUSINESS_OPERATIONS.ID))
+                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID.eq(agentPlanBatches.ID))
+                .join(commissionPlanBatches)
+                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(commissionPlanBatches.ID))
+                .join(commissionBusinessOperations)
+                    .on(commissionPlanBatches.BUSINESS_OPERATION_ID.eq(commissionBusinessOperations.ID))
                 .join(COUNTERPARTIES)
-                    .on(COUNTERPARTIES.ID.eq(AGENT_PLAN_BATCHES.PRODUCER_ID))
+                    .on(COUNTERPARTIES.ID.eq(agentPlanBatches.PRODUCER_ID))
                 .leftJoin(agentSalesPlaces)
-                    .on(agentSalesPlaces.ID.eq(AGENT_PLAN_BATCHES.SALES_PLACE_ID))
+                    .on(agentSalesPlaces.ID.eq(agentPlanBatches.SALES_PLACE_ID))
                 .leftJoin(commissionSalesPlaces)
-                    .on(commissionSalesPlaces.ID.eq(COMMISSION_PLAN_BATCHES.SALES_PLACE_ID))
+                    .on(commissionSalesPlaces.ID.eq(commissionPlanBatches.SALES_PLACE_ID))
                 .leftJoin(SHIPPING_DOCUMENTS)
-                    .on(SHIPPING_DOCUMENTS.ID.eq(AGENT_PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
+                    .on(SHIPPING_DOCUMENTS.ID.eq(agentPlanBatches.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES)
                     .on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS)
-                    .on(CUSTOM_CARGO_DECLARATIONS.ID.eq(COMMISSION_PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID))
+                    .on(CUSTOM_CARGO_DECLARATIONS.ID.eq(commissionPlanBatches.TEMPORARY_CUSTOM_DECLARATION_ID))
                 .outerApply(commissionActData)
                 .outerApply(agentActData)
                 .outerApply(costsData)
-                .where(buildCondition(searchCriteria));
+                .where(buildCondition(searchCriteria,
+                        agentPlanBatches,
+                        commissionPlanBatches,
+                        agentBusinessOperations,
+                        commissionBusinessOperations));
 
         return query.fetch(r -> {
-            List<String> unknownServices = r.get(costsData.field(UNKNOWN_SERVICES), String[].class) != null
-                    ? List.of(r.get(costsData.field(UNKNOWN_SERVICES), String[].class))
+            val unknownServicesData = r.get(costsData.field(UNKNOWN_SERVICES), String[].class);
+            List<String> unknownServices = unknownServicesData != null
+                    ? List.of(unknownServicesData)
                     : Collections.emptyList();
 
             return LinkedPlanBatchesPrintedForm.PlanBatchData.builder()
-                    .agentNumber(r.get(AGENT_PLAN_BATCHES.ID))
-                    .commissionNumber(r.get(COMMISSION_PLAN_BATCHES.ID))
+                    .agentNumber(r.get(agentPlanBatches.ID))
+                    .commissionNumber(r.get(commissionPlanBatches.ID))
                     .agentSalesPlaceName(r.get(agentSalesPlaces.NAME))
                     .commissionSalesPlaceName(r.get(commissionSalesPlaces.NAME))
                     .producerName(r.get(COUNTERPARTIES.NAME))
@@ -245,19 +247,19 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
 
     private Select<? extends Record> getCostsData(Field<UUID> shippingDocumentId) {
         return select((sum(when(LINKED_PLAN_BATCHES_REPORT_SETTINGS.TYPE.eq(TRANSPORTATION.name()),
-                        SERVICE_PAYMENTS.TOTAL_SUM.cast(BigDecimal.class)))).as(TRANSPORTATION_COST),
+                        SERVICE_PAYMENTS.TOTAL_SUM))).as(TRANSPORTATION_COST),
                 (sum(when(LINKED_PLAN_BATCHES_REPORT_SETTINGS.TYPE.eq(DISPATCHING.name()),
-                        SERVICE_PAYMENTS.TOTAL_SUM.cast(BigDecimal.class)))).as(DISPATCHING_COST),
+                        SERVICE_PAYMENTS.TOTAL_SUM))).as(DISPATCHING_COST),
                 (sum(when(LINKED_PLAN_BATCHES_REPORT_SETTINGS.TYPE.eq(EURO_TRANSPORTATION.name()),
-                        SERVICE_PAYMENTS.TOTAL_SUM.cast(BigDecimal.class)))).as(EURO_TRANSPORTATION_COST),
+                        SERVICE_PAYMENTS.TOTAL_SUM))).as(EURO_TRANSPORTATION_COST),
                 (arrayAggDistinct(MATERIAL_TECHNICAL_RESOURCES.CODE).filterWhere(
                                 LINKED_PLAN_BATCHES_REPORT_SETTINGS.SERVICE_CODE.isNull())).as(UNKNOWN_SERVICES))
                 .from(ORDER_SERVICES)
-                .leftJoin(SERVICE_PAYMENTS)
+                .join(SERVICE_PAYMENTS)
                     .on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
-                .leftJoin(MATERIAL_TECHNICAL_RESOURCES)
+                .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(SERVICE_PAYMENTS.SERVICE_ID))
-                .leftJoin(CURRENCIES)
+                .join(CURRENCIES)
                     .on(SERVICE_PAYMENTS.CURRENCY_ID.eq(CURRENCIES.ID))
                 .leftJoin(LINKED_PLAN_BATCHES_REPORT_SETTINGS)
                     .on(LINKED_PLAN_BATCHES_REPORT_SETTINGS.SERVICE_CODE
@@ -267,22 +269,26 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
                         .andNot(SERVICE_PAYMENTS.DELETED));
     }
 
-    private Condition buildCondition(LinkedPlanBatchesSearchCriteria searchCriteria) {
-        Condition condition = AGENT_PLAN_BATCHES.MARKET.eq(Market.EXPORT.name())
-                .and(AGENT_PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL.name()))
-                .and(COMMISSION_PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL.name()))
-                .and(AGENT_PLAN_BATCHES.DELETED.isFalse())
-                .and(COMMISSION_PLAN_BATCHES.DELETED.isFalse())
-                .and(COMMISSION_PLAN_BATCHES.MARKET.eq(Market.EXPORT.name()))
-                .and(AGENT_BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(PlanBatchType.AGENT_OIL.name()))
-                .and(COMMISSION_BUSINESS_OPERATIONS.PLAN_BATCH_TYPE
+    private Condition buildCondition(LinkedPlanBatchesSearchCriteria searchCriteria,
+                                     PlanBatches agentPlanBatches,
+                                     PlanBatches commissionPlanBatches,
+                                     BusinessOperations agentBusinessOperations,
+                                     BusinessOperations commissionBusinessOperations) {
+        Condition condition = agentPlanBatches.MARKET.eq(Market.EXPORT.name())
+                .and(agentPlanBatches.CARGO_TYPE.eq(CargoType.OIL.name()))
+                .and(commissionPlanBatches.CARGO_TYPE.eq(CargoType.OIL.name()))
+                .and(agentPlanBatches.DELETED.isFalse())
+                .and(commissionPlanBatches.DELETED.isFalse())
+                .and(commissionPlanBatches.MARKET.eq(Market.EXPORT.name()))
+                .and(agentBusinessOperations.PLAN_BATCH_TYPE.eq(PlanBatchType.AGENT_OIL.name()))
+                .and(commissionBusinessOperations.PLAN_BATCH_TYPE
                         .eq(PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()))
-                .and(AGENT_PLAN_BATCHES.SHIPPING_PERIOD.between(
+                .and(agentPlanBatches.SHIPPING_PERIOD.between(
                         searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1)));
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
             val producerRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
-                    AGENT_PLAN_BATCHES.PRODUCER_ID,
+                    agentPlanBatches.PRODUCER_ID,
                     UUID.class,
                     UserRestrictionType.PRODUCER);
 
