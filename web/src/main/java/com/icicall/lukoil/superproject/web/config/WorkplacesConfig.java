@@ -462,6 +462,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Исполнение контрактов".
+     */
+    @Bean
+    public Workplace contractEnforcementReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.contractEnforcement")
+                .path("/reports/contractenforcement/contractEnforcement.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean

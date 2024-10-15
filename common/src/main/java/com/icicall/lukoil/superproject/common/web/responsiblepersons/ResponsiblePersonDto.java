@@ -15,6 +15,7 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.UUID;
 
 @Data
@@ -52,7 +53,14 @@ public class ResponsiblePersonDto implements Serializable, Identifiable<UUID> {
     }
 
     public String getFullName() {
-        return String.format("%s %s %s", lastName, name, middleName);
+        StringJoiner joiner = new StringJoiner(" ");
+        joiner.add(lastName);
+        joiner.add(name);
+        if (middleName != null) {
+            joiner.add(middleName);
+        }
+
+        return joiner.toString();
     }
 
     public boolean isNecessaryAuthoritiesExist(List<PrintedFormAuthority> printedFormAuthorities) {

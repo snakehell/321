@@ -41,6 +41,7 @@ public class KsssCodeConstants {
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Countries {
         public static final String RUSSIA = "179";
+        public static final String UNITED_ARAB_EMIRATES = "4";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

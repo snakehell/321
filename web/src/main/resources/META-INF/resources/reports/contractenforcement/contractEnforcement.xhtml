@@ -1,0 +1,65 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <div id="contractEnforcementContainer" class="container">
+
+            <h:form id="contractEnforcementReportForm"
+                    styleClass="card">
+                <div class="card-content">
+                    <c:set var="filters"
+                           value="#{contractEnforcementReportManager.filters}"/>
+
+                    <div>
+                        <h6 class="header-title">
+                            #{applicationBundle['chooseReportCriteria']}
+                        </h6>
+                    </div>
+
+                    <div jsf:id="reportParameters">
+                        <div class="row">
+                            <i:yearMonthChooser id="monthPicker"
+                                                label="#{portalBundle['month']}"
+                                                value="#{filters.period}"
+                                                styleClass="col s12 m3"/>
+                        </div>
+
+                        <div class="row">
+                            <i:selectOneMenu id="responsiblePerson"
+                                             value="#{contractEnforcementReportManager.responsiblePerson}"
+                                             label="#{applicationBundle['responsiblePerson']}"
+                                             required="true"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             hideNoSelectionOption="true"
+                                             styleClass="col s12 m6">
+                                <f:selectItem itemLabel="" noSelectionOption="true"/>
+                                <f:selectItems value="#{contractEnforcementReportManager.responsiblePersons}"
+                                               var="person"
+                                               itemLabel="#{person.formattedNameEndingWithInitials}"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <div class="card-action">
+                        <p:commandLink action="#{contractEnforcementReportManager.prepareReport()}"
+                                       value="#{applicationBundle['createReport']}"
+                                       update="@this reportParameters"
+                                       process="@this reportParameters"
+                                       class="btn waves-effect waves-light"
+                                       partialSubmit="true"/>
+                        <button id="hiddenDownloadButton"
+                                style="display: none"
+                                jsf:immediate="true"
+                                jsf:action="#{contractEnforcementReportManager.downloadReport()}"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
