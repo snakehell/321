@@ -36,6 +36,7 @@ public class LinkedPlanBatchesReportSettings {
 
     @javax.persistence.Id
     @Column(name = "service_code", nullable = false)
+    @NotBlank
     String serviceCode;
 
     @javax.persistence.Id

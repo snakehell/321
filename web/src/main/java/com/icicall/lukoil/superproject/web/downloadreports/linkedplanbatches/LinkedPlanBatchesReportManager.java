@@ -6,7 +6,6 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.linkedplanbatches.LinkedPlanBatchesPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.linkedplanbatches.LinkedPlanBatchesSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -45,9 +44,7 @@ public class LinkedPlanBatchesReportManager {
     public void prepareReport() {
         filters.save();
 
-        if (filters.getMonthSince().isAfter(filters.getMonthTill())) {
-            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            ToastAssistant.showError(message);
+        if (!isValid()) {
             return;
         }
 
@@ -59,19 +56,23 @@ public class LinkedPlanBatchesReportManager {
             return;
         }
 
-        boolean foundError = printedForm.getPlanBatches()
-                .stream()
-                .filter(p -> !CollectionUtils.isEmpty(p.getUnknownServices()))
-                .anyMatch(p -> p.getUnknownServices()
-                        .stream()
-                        .anyMatch(s -> !StringUtils.isBlank(s)));
-
-        if (foundError) {
-            val message = MessageFormat.format(messagesBundle.getString("ksssMappingNotFound"), formErrorDetails());
+        if (printedForm.unknownServicesFound()) {
+            val message = MessageFormat.format(
+                    messagesBundle.getString("servicePaymentsKsssMappingNotFound"), formErrorDetails());
             ToastAssistant.showInfo(message);
         }
 
         clickHiddenDownloadButton();
+    }
+
+    private boolean isValid() {
+        if (filters.getMonthSince().isAfter(filters.getMonthTill())) {
+            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
+            ToastAssistant.showError(message);
+            return false;
+        }
+
+        return true;
     }
 
     private void clickHiddenDownloadButton() {
@@ -80,7 +81,10 @@ public class LinkedPlanBatchesReportManager {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(printedForm);
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm);
+        }
+        printedForm = null;
     }
 
     private String formErrorDetails() {

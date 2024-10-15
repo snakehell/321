@@ -48,6 +48,11 @@ public class LinkedPlanBatchesPrintedForm {
         return dateTimeFormatter.format(till);
     }
 
+    public boolean unknownServicesFound() {
+        return planBatches.stream()
+                .anyMatch(p -> p.getUnknownServices() != null && !p.getUnknownServices().isEmpty());
+    }
+
     @Value
     @Builder
     public static class PlanBatchData {
