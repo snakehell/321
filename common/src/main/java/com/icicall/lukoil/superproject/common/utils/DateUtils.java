@@ -8,6 +8,7 @@ import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -99,10 +100,18 @@ public final class DateUtils {
             return null;
         }
 
-        String formattedMonth = yearMonth.getMonth().getDisplayName(TextStyle.FULL_STANDALONE, new Locale("ru"));
+        String formattedMonth = convertMonthToVerbal(yearMonth.getMonth());
         String formattedYear = String.valueOf(yearMonth.getYear());
 
         return String.format("%s%s%s", formattedMonth, joiner, formattedYear);
+    }
+
+    public static String convertMonthToVerbal(Month month) {
+        if (month == null) {
+            return null;
+        }
+
+        return month.getDisplayName(TextStyle.FULL_STANDALONE, new Locale("ru"));
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

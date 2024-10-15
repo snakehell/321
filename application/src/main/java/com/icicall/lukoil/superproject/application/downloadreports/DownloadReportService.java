@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.downloadreports;
 
 import com.icicall.lukoil.superproject.application.downloadreports.barrelparameters.BarrelParametersPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedFormQuery;
+import com.icicall.lukoil.superproject.application.downloadreports.contractenforcement.ContractEnforcementPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.exportsummary.ExportSummaryPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.fullregistershipmentsdata.FullRegisterShipmentsDataPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.linkedplanbatches.LinkedPlanBatchesPrintedFormQuery;
@@ -17,6 +18,8 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparamete
 import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparameters.BarrelParametersSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummaryPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.fullregistershipmentsdata.FullRegisterShipmentsDataSearchCriteria;
@@ -69,6 +72,7 @@ public class DownloadReportService {
     PipeOilSuppliesPrintedFormQuery pipeOilSuppliesPrintedFormQuery;
     LinkedPlanBatchesPrintedFormQuery linkedPlanBatchesPrintedFormQuery;
     OperationSummaryPrintedFormQuery operationSummaryPrintedFormQuery;
+    ContractEnforcementPrintedFormQuery contractEnforcementPrintedFormQuery;
 
     public List<PortShipmentsPrintedForm> getPortShipmentsReport(@NotNull PortShipmentsSearchCriteria searchCriteria) {
         return portShipmentsPrintedFormQuery.perform(searchCriteria);
@@ -131,5 +135,10 @@ public class DownloadReportService {
     public OperationSummaryPrintedForm getOperationSummaryReport(
             @NonNull OperationSummarySearchCriteria searchCriteria) {
         return operationSummaryPrintedFormQuery.perform(searchCriteria);
+    }
+
+    public ContractEnforcementPrintedForm getContractEnforcementReport(
+            @NonNull ContractEnforcementSearchCriteria searchCriteria) {
+        return contractEnforcementPrintedFormQuery.perform(searchCriteria);
     }
 }
