@@ -136,6 +136,9 @@ public class PlanBatchesManager implements Serializable {
 
     List<PlanBatchPrintedForm> report = Collections.emptyList();
 
+    @Getter
+    List<TransferStatus> actualTransferStatuses = Collections.emptyList();
+
     boolean viewIsCreated = false;
 
     @PostConstruct
@@ -151,6 +154,7 @@ public class PlanBatchesManager implements Serializable {
             sortItems();
         }
 
+        actualTransferStatuses = TransferStatus.getActualTransferStatuses();
         viewIsCreated = true;
     }
 
@@ -669,6 +673,8 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<Boolean> showDeletedFilter;
         final WorkplaceFilter<String> executiveFilter;
         final WorkplaceFilter<String> nominationPositionFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> paymentAssignmentTransferStatusesFilter;
+        final WorkplaceFilter<Collection<TransferStatus>> routeTelegramTransferStatusesFilter;
 
         final User currentUser;
         String template;
@@ -701,6 +707,9 @@ public class PlanBatchesManager implements Serializable {
         String nominationPosition;
 
         AvailableCargoTypes availableCargoTypes;
+        List<TransferStatus> paymentAssignmentTransferStatuses;
+        List<TransferStatus> routeTelegramTransferStatuses;
+
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -751,7 +760,10 @@ public class PlanBatchesManager implements Serializable {
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             executiveFilter = WorkplaceFilter.ofString("executiveFilter");
             nominationPositionFilter = WorkplaceFilter.ofString("nominationPositionFilter");
-
+            paymentAssignmentTransferStatusesFilter = WorkplaceFilter.ofEnumCollection(
+                    "paymentAssignmentTransferStatusesFilter", TransferStatus.class);
+            routeTelegramTransferStatusesFilter = WorkplaceFilter.ofEnumCollection(
+                    "routeTelegramTransferStatusesFilter", TransferStatus.class);
             setFiltersValues();
         }
 
@@ -811,6 +823,12 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             nominationPosition = workplaceSettings.getFilterValue(nominationPositionFilter)
                     .orElse(null);
+            paymentAssignmentTransferStatuses = new ArrayList<>(workplaceSettings
+                    .getFilterValue(paymentAssignmentTransferStatusesFilter)
+                    .orElse(new ArrayList<>()));
+            routeTelegramTransferStatuses = new ArrayList<>(workplaceSettings
+                    .getFilterValue(routeTelegramTransferStatusesFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         public void save() {
@@ -842,6 +860,9 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(executiveFilter, executive);
             workplaceSettings.setFilterValue(nominationPositionFilter, nominationPosition);
+            workplaceSettings.setFilterValue(paymentAssignmentTransferStatusesFilter,
+                    paymentAssignmentTransferStatuses);
+            workplaceSettings.setFilterValue(routeTelegramTransferStatusesFilter, routeTelegramTransferStatuses);
             workplaceSettings.save();
         }
 
@@ -936,7 +957,9 @@ public class PlanBatchesManager implements Serializable {
                     .market(market)
                     .paymentOrderStatus(paymentOrderStatus)
                     .showDeleted(showDeleted)
-                    .executive(strip(executive));
+                    .executive(strip(executive))
+                    .paymentAssignmentTransferStatuses(paymentAssignmentTransferStatuses)
+                    .routeTelegramTransferStatuses(routeTelegramTransferStatuses);
         }
 
         boolean isCargoTypeFilled() {

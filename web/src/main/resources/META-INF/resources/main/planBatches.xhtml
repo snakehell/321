@@ -179,6 +179,28 @@
                                     </h:outputText>
                                 </div>
 
+                                <div jsf:id="paymentAssignmentTransferStatuses" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('paymentAssignmentTransferStatuses')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.paymentAssignmentTransferStatuses}">
+                                    <h:outputText value="#{applicationBundle['paymentAssignmentTransferStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.paymentAssignmentTransferStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{transferStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="routeTelegramTransferStatuses" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('routeTelegramTransferStatuses')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.routeTelegramTransferStatuses}">
+                                    <h:outputText value="#{applicationBundle['routeTelegramTransferStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.routeTelegramTransferStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{transferStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
+
                                 <div jsf:id="mtrNodeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('mtrNodeSubtotalId')}"
                                      jsf:rendered="#{not empty planBatchesManager.filters.mtrNode.name}">
@@ -878,6 +900,36 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
+                            <p:panel id="paymentAssignmentTransferStatusesFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.paymentAssignmentTransferStatuses}"
+                                                      label="#{applicationBundle['paymentAssignmentTransferStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{planBatchesManager.actualTransferStatuses}"
+                                                       var="status"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="routeTelegramTransferStatusesFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.routeTelegramTransferStatuses}"
+                                                      label="#{applicationBundle['routeTelegramTransferStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{planBatchesManager.actualTransferStatuses}"
+                                                       var="status"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
                             <p:panel id="paymentAssignmentStatusFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
@@ -1216,9 +1268,13 @@
 
                         <p:column id="planBatchTransferStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('planBatchTransferStatus')}"
-                                  headerText="#{applicationBundle['planBatchShort']}"
-                                  styleClass="image"
-                                  toggleable="false">
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.transferStatus}">
+                            <f:facet name="header">
+                                <h:outputText value="#{applicationBundle['planBatchShort']}"
+                                              title="#{applicationBundle['transferStatus']} #{applicationBundle['planBatchShort']} #{applicationBundle['toLukoil']}">
+                                </h:outputText>
+                            </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
@@ -1231,9 +1287,13 @@
 
                         <p:column id="paymentAssignmentTransferStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentTransferStatus')}"
-                                  headerText="#{applicationBundle['paymentAssignmentShort']}"
-                                  styleClass="image"
-                                  toggleable="false">
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.paymentAssignmentTransferStatus}">
+                            <f:facet name="header">
+                                <h:outputText value="#{applicationBundle['paymentAssignmentShort']}"
+                                              title="#{applicationBundle['transferStatus']} #{applicationBundle['paymentAssignmentShort']} #{applicationBundle['toLukoil']}">
+                                </h:outputText>
+                            </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.paymentAssignmentTransferStatus)}"
                                            styleClass="btn-flat"
@@ -1246,9 +1306,12 @@
 
                         <p:column id="routeTelegramTransferStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramTransferStatus')}"
-                                  headerText="#{applicationBundle['routeTelegramShort']}"
-                                  styleClass="image"
-                                  toggleable="false">
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.routeTelegramTransferStatus}">
+                            <f:facet name="header">
+                                <h:outputText value="#{applicationBundle['routeTelegramShort']}"
+                                              title="#{applicationBundle['transferStatus']} #{applicationBundle['routeTelegramShort']} #{applicationBundle['toLukoil']}"/>
+                            </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.routeTelegramTransferStatus)}"
                                            styleClass="btn-flat"
