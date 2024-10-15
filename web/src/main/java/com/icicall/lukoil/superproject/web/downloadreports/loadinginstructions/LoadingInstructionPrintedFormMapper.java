@@ -58,6 +58,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -568,12 +569,16 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         String routeTelegramNumbers = groupedPositions.stream()
-                .map(TankerloadPositionDto::getPlanBatch)
-                .map(pb -> extractField(pb.getShippingDocument(),
-                        ShippingDocumentDto::getRouteTelegramNumber))
-                .filter(Objects::nonNull)
-                .map(number -> number.replaceAll("\\D+$", ""))
-                .sorted(String::compareTo)
+                .map(position ->
+                        Optional.ofNullable(extractField(position.getPlanBatch().getShippingDocument(),
+                                        ShippingDocumentDto::getRouteTelegramNumber))
+                        .map(number -> number.replaceAll("\\D+$", ""))
+                        .map(number -> Map.entry(position.isBalance(), number)))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .sorted(Comparator.comparing(Map.Entry<Boolean, String>::getKey)
+                        .thenComparing(Map.Entry::getValue))
+                .map(Map.Entry::getValue)
                 .collect(Collectors.joining(", "));
 
         String departurePoints = groupedPositions.stream()

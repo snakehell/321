@@ -20,12 +20,17 @@ public abstract class Result {
         return status == Status.SUCCESS;
     }
 
+    public boolean isWarning() {
+        return status == Status.WARNING;
+    }
+
     public boolean isFailure() {
         return status == Status.FAILURE;
     }
 
     protected enum Status {
         SUCCESS,
+        WARNING,
         FAILURE
     }
 }

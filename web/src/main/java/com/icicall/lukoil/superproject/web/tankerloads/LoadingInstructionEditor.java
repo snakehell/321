@@ -25,6 +25,7 @@ import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningCon
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
+import com.icicall.lukoil.superproject.web.validation.ValidationResultHandler;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,7 @@ import org.omnifaces.util.Ajax;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
@@ -45,6 +47,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -76,6 +79,7 @@ public class LoadingInstructionEditor {
     @Qualifier("loadingInstructionAddressees")
     final List<ResponsiblePersonDto> addressees;
     final AvailableCargoAcceptanceTypes availableCargoAcceptanceTypes;
+    final ValidationResultHandler validationResultHandler;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
@@ -227,6 +231,7 @@ public class LoadingInstructionEditor {
         }
 
         details.sort(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
+                .thenComparing(TankerloadPositionDto::isBalance)
                 .thenComparing(pos ->
                                 extractField(pos.getPlanBatch().getShippingDocument(),
                                         ShippingDocumentDto::getRouteTelegramNumber),
@@ -262,6 +267,35 @@ public class LoadingInstructionEditor {
     }
 
     private ValidationResult validate() {
+        List<String> warningMessages = new ArrayList<>();
+
+        if (!details.isEmpty()) {
+            List<TankerloadPositionDto> balanceDetails = details.stream()
+                    .filter(TankerloadPositionDto::isBalance)
+                    .collect(Collectors.toList());
+
+            if (balanceDetails.size() > 1) {
+                return ValidationResult.buildFailureValidationResult("onlyOneRouteTelegramMayBeBalance");
+            }
+
+            Optional<TankerloadPositionDto> balancedDetailOpt = balanceDetails.stream()
+                    .findFirst();
+
+            if (balancedDetailOpt.isPresent()) {
+                TankerloadPositionDto balanceDetail = balancedDetailOpt.get();
+                boolean hasInvalidBlNumber = details.stream()
+                        .filter(d -> !d.isBalance())
+                        .anyMatch(d -> d.getBillOfLadingPlanNumber() > balanceDetail.getBillOfLadingPlanNumber());
+
+                if (hasInvalidBlNumber) {
+                    return ValidationResult.buildFailureValidationResult(
+                            "balanceRouteTelegramCanOnlyBeInLastBillOfLading");
+                }
+            } else {
+                warningMessages.add("balanceRouteTelegramNotSpecified");
+            }
+        }
+
         if (unloadPointEditor.isOpened()) {
             return ValidationResult.buildFailureValidationResult("saveUnloadPointBeforeParent");
         }
@@ -307,6 +341,10 @@ public class LoadingInstructionEditor {
                     return ValidationResult.buildFailureValidationResult("billOfLadingForUnloadingPointWasNotFound");
                 }
             }
+        }
+
+        if (!CollectionUtils.isEmpty(warningMessages)) {
+            return ValidationResult.buildWarningValidationResult(warningMessages);
         }
 
         return ValidationResult.buildSuccessValidationResult();
@@ -361,14 +399,9 @@ public class LoadingInstructionEditor {
 
     public void save() {
         var validationResult = validate();
+        validationResultHandler.handle(validationResult);
 
         if (validationResult.isFailure()) {
-            validationResult.getMessages()
-                    .stream()
-                    .filter(StringUtils::hasText)
-                    .map(messagesBundle::getString)
-                    .forEach(ToastAssistant::showError);
-
             return;
         }
 

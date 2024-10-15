@@ -6,6 +6,29 @@
           background-color: #ffe0e0;
         }
       }
+
+      thead th, tbody td, tfoot td, tfoot th {
+        &.action {
+          min-width: 70px;
+          max-width: 70px;
+          width: 70px;
+        }
+
+        &.check-box {
+          min-width: 90px;
+          max-width: 90px;
+          width: 90px;
+          word-wrap: break-word;
+        }
+
+        &.long-text {
+          width: 250px;
+        }
+
+        &.total {
+          text-align: right;
+        }
+      }
     }
 
     table.unload-points-table {

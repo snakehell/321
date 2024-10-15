@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
+import com.icicall.lukoil.superproject.web.validation.ValidationResultHandler;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -30,6 +31,7 @@ public class LoadingInstructionUnloadPointEditor {
     final LoadingInstructionUnloadPointCopyStrategy copyStrategy;
     final UnloadPointService unloadPointService;
     final ResourceBundle messagesBundle;
+    final ValidationResultHandler validationResultHandler;
 
     LoadingInstructionDto loadingInstruction;
     @Getter
@@ -70,14 +72,9 @@ public class LoadingInstructionUnloadPointEditor {
 
     public void save() {
         var validationResult = validate();
+        validationResultHandler.handle(validationResult);
 
         if (validationResult.isFailure()) {
-            validationResult.getMessages()
-                    .stream()
-                    .filter(StringUtils::hasText)
-                    .map(messagesBundle::getString)
-                    .forEach(ToastAssistant::showError);
-
             return;
         }
 
