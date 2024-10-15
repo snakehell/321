@@ -1,8 +1,5 @@
 package com.icicall.lukoil.superproject.application.uoms;
 
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
@@ -41,11 +38,5 @@ public class UomService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
-    }
-
-    public UomDto getUomBy(ShipmentConditionDto shipmentCondition, CargoType cargoType) {
-        return shipmentCondition != null && shipmentCondition.isSea() && cargoType == CargoType.OIL
-                ? getByCode(KsssCodeConstants.Uom.TON_ASTM)
-                : getByCode(KsssCodeConstants.Uom.TON);
     }
 }

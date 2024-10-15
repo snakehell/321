@@ -75,7 +75,7 @@
                            itemLabel="#{uomLabelNamingHelper.getUomLabel(uom)}"/>
             <p:ajax event="change"
                     process="@this"
-                    listener="#{cargoMovementEditor.changePositionsVolumeTonWithUom()}"
+                    listener="#{cargoMovementEditor.onMeasurementSystemChange()}"
                     update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:transshipmentActPositions
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm"
                     partialSubmit="true"/>
