@@ -99,6 +99,13 @@ public class TankerloadPosition {
     boolean initial;
 
     /**
+     * Признак балансовой позиции.
+     * Указывает на связь с балансовым МП, которое необходимо отгрузить последним.
+     */
+    @Column(name = "balance", nullable = false)
+    boolean balance;
+
+    /**
      * Сбытовой контракт.
      */
     @ManyToOne

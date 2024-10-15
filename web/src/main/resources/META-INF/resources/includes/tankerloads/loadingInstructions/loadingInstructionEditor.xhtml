@@ -91,7 +91,12 @@
                                         </f:facet>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['ordinalNumberShort']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['balance']}"
+                                              styleClass="check-box">
+                                        <i:selectBooleanCheckbox value="#{detail.balance}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['blNumber']} #{applicationBundle['asterisk']}"
                                               styleClass="number">
                                         <i:inputText value="#{detail.billOfLadingPlanNumber}"
                                                      required="true">
@@ -100,7 +105,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['telegram']} #{applicationBundle['asterisk']}"
-                                              styleClass="short-text">
+                                              styleClass="long-text">
                                         <i:selectOneMenu id="telegram"
                                                          value="#{detail.planBatch}"
                                                          required="true"
@@ -172,7 +177,7 @@
 
                                     <p:columnGroup type="footer">
                                         <p:row>
-                                            <p:column styleClass="total" colspan="1">
+                                            <p:column styleClass="total" colspan="2">
                                                 <f:facet name="footer">
                                                     <h:outputText value="#{applicationBundle['total']}:"/>
                                                 </f:facet>

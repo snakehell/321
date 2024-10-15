@@ -35,6 +35,7 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
     BigDecimal netVolume;
     MaterialTechnicalResourceNodeDto material;
     boolean initial;
+    boolean balance;
     ContractDto salesContract;
     TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
 
