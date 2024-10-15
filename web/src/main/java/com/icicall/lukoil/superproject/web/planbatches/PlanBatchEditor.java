@@ -24,7 +24,6 @@ import com.icicall.lukoil.superproject.application.transportationorders.transpor
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
@@ -189,7 +188,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
-    final UomService uomService;
     final OilTypes oilTypes;
     final AvailablePlanningMaterialTechnicalResourcesNodes availableMtrNodes;
     final AvailableCargoTypes availableCargoTypes;
@@ -2542,7 +2540,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 ? extractField(shippingDocument, ShippingDocumentDto::getQuantityIn)
                 : extractField(shippingDocument, ShippingDocumentDto::getQuantityOut);
 
-        UomDto uom = uomService.getUomBy(planBatch.getShipmentCondition(), planBatch.getCargoType());
+        UomDto uom = uoms.getUomBy(planBatch.getShipmentCondition(), planBatch.getCargoType());
 
         AmountDto volume = volumeAmount == null
                 ? null

@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
@@ -40,10 +39,12 @@ import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.Transship
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.CargoMovementUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -91,7 +92,7 @@ import static java.util.Comparator.nullsLast;
 public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActValidator transshipmentActValidator;
-    final UomService uomService;
+    final Uoms uoms;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
     final TransshipmentActTypes transshipmentActTypes;
@@ -259,7 +260,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
 
         if (transshipmentAct.getCargoType() == CargoType.OIL) {
-            availableUoms = List.of(uomService.getByCode(Uom.TON), uomService.getByCode(Uom.TON_ASTM));
+            availableUoms = List.of(uoms.getByCode(Uom.TON), uoms.getByCode(Uom.TON_ASTM));
         }
     }
 
@@ -349,56 +350,37 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             volumeTonUom = transshipmentAct.getAmount().getUom();
             return;
         }
-        volumeTonUom = uomService.getUomBy(transshipmentAct.getShipmentCondition(), transshipmentAct.getCargoType());
+        volumeTonUom = uoms.getUomBy(transshipmentAct.getShipmentCondition(), transshipmentAct.getCargoType());
     }
 
-    public void changePositionsVolumeTonWithUom() {
-        if (!transshipmentAct.getPositions().isEmpty()) {
-            for (TransshipmentActPositionDto position : transshipmentAct.getPositions()) {
-                if (position.getAmount() != null && !position.isDeleted()) {
-
-                    updatePositionVolumeUom(position);
-                }
-            }
-            volumeTonGost = activePositionsStream()
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON, null))
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal::add)
-                    .orElse(null);
+    public void onMeasurementSystemChange() {
+        if (CollectionUtils.isEmpty(transshipmentAct.getPositions())) {
+            return;
         }
+
+        activePositionsStream().forEach(this::updatePositionAmounts);
+
+        volumeTonGost = sumActivePositionAdditionalAmountsByUom(Uom.TON);
     }
 
-    private void updatePositionVolumeUom(TransshipmentActPositionDto position) {
-        position.setAmount(
-                AmountDto.builder()
-                        .uom(volumeTonUom)
-                        .value(position.getAmount().getValue())
-                        .build());
+    private void updatePositionAmounts(TransshipmentActPositionDto position) {
+        if (position.getAmount() == null) {
+            return;
+        }
+
+        BigDecimal volume = position.getAmount().getValue();
+
+        AmountDto newAmount = buildAmount(volume, volumeTonUom);
+        position.setAmount(newAmount);
 
         if (Uom.TON.equals(volumeTonUom.getCode())) {
-            BigDecimal newAmount = position.getAmount().getValue();
-            updatePositionAdditionalTonAmount(position, newAmount);
+            List<AmountDto> existingAmounts = position.getAdditionalAmounts();
+
+            findAmount(existingAmounts, Uom.TON)
+                    .ifPresent(existingAmounts::remove);
+
+            existingAmounts.add(newAmount);
         }
-    }
-
-    private void updatePositionAdditionalTonAmount(TransshipmentActPositionDto position,
-                                                   BigDecimal newAmount) {
-        List<AmountDto> existingAmounts = position.getAdditionalAmounts();
-
-        findAmount(existingAmounts, Uom.TON).ifPresent(gostAmount ->
-                addNewGostAmountToAdditionalAmounts(existingAmounts, gostAmount, newAmount));
-    }
-
-    private void addNewGostAmountToAdditionalAmounts(List<AmountDto> existingAmounts,
-                                                     AmountDto oldGostAmount,
-                                                     BigDecimal newAmount) {
-        existingAmounts.remove(oldGostAmount);
-        AmountDto newGostAmount = AmountDto.builder()
-                .value(newAmount)
-                .uom(oldGostAmount.getUom())
-                .build();
-
-        existingAmounts.add(newGostAmount);
     }
 
     public boolean isMaterialFieldDisabled() {
@@ -432,23 +414,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     private void countVolumesFromPositions() {
         if (!transshipmentAct.getPositions().isEmpty()) {
-            volumeTon = activePositionsStream()
-                    .map(this::getPositionVolume)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal::add)
-                    .orElse(null);
-
-            volumeTonGross = activePositionsStream()
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, null))
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal::add)
-                    .orElse(null);
-
-            volumeTonGost = activePositionsStream()
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON, null))
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal::add)
-                    .orElse(null);
+            volumeTon = sumActivePositionAmounts();
+            volumeTonGross = sumActivePositionAdditionalAmountsByUom(Uom.TON_GROSS);
+            volumeTonGost = sumActivePositionAdditionalAmountsByUom(Uom.TON);
         }
     }
 
@@ -457,39 +425,24 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         if (volumeTon != null) {
             if (transshipmentAct.getCargoType() != CargoType.OIL) {
-                volumeTonUom = uomService.getByCode(Uom.TON);
+                volumeTonUom = uoms.getByCode(Uom.TON);
             }
-            transshipmentAct.setAmount(AmountDto.builder()
-                    .value(volumeTon)
-                    .uom(volumeTonUom)
-                    .build());
+            transshipmentAct.setAmount(buildAmount(volumeTon, volumeTonUom));
         }
 
         if (volumeTonGross != null) {
-            UomDto uom = uomService.getByCode(Uom.TON_GROSS);
-            transshipmentAct.getAdditionalAmounts()
-                    .add(AmountDto.builder()
-                            .value(volumeTonGross)
-                            .uom(uom)
-                            .build());
+            UomDto uom = uoms.getByCode(Uom.TON_GROSS);
+            transshipmentAct.getAdditionalAmounts().add(buildAmount(volumeTonGross, uom));
         }
 
         if (volumeTonGost != null) {
-            UomDto uom = uomService.getByCode(Uom.TON);
-            transshipmentAct.getAdditionalAmounts()
-                    .add(AmountDto.builder()
-                            .value(volumeTonGost)
-                            .uom(uom)
-                            .build());
+            UomDto uom = uoms.getByCode(Uom.TON);
+            transshipmentAct.getAdditionalAmounts().add(buildAmount(volumeTonGost, uom));
         }
 
         if (volumeBarrels != null) {
-            UomDto uom = uomService.getByCode(Uom.BARREL);
-            transshipmentAct.getAdditionalAmounts()
-                    .add(AmountDto.builder()
-                            .value(volumeBarrels)
-                            .uom(uom)
-                            .build());
+            UomDto uom = uoms.getByCode(Uom.BARREL);
+            transshipmentAct.getAdditionalAmounts().add(buildAmount(volumeBarrels, uom));
         }
     }
 
@@ -679,7 +632,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         massFractionChlorineSaltsMg = findRecalculationParamValue(recalculationParams,
                 OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
 
-        UomDto uom = uomService.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
+        UomDto uom = uoms.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
         density15Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_15, uom);
         density20Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_20, uom);
     }
@@ -876,10 +829,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .multiply(volumeBarrels)
                 .divide(volumeTon, 3, RoundingMode.DOWN);
 
-        position.getAdditionalAmounts().add(AmountDto.builder()
-                .value(barrelVolume)
-                .uom(uomService.getByCode(Uom.BARREL))
-                .build());
+        position.getAdditionalAmounts().add(buildAmount(barrelVolume, uoms.getByCode(Uom.BARREL)));
     }
 
     private void calculatePrimaryPositionBarrelAmount(TransshipmentActPositionDto primaryPosition) {
@@ -899,10 +849,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions)
                 .setScale(3, RoundingMode.HALF_UP);
 
-        primaryPosition.getAdditionalAmounts().add(AmountDto.builder()
-                .value(primaryPositionBarrelAmount)
-                .uom(uomService.getByCode(Uom.BARREL))
-                .build());
+        primaryPosition.getAdditionalAmounts()
+                .add(buildAmount(primaryPositionBarrelAmount, uoms.getByCode(Uom.BARREL)));
     }
 
     private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
@@ -1248,5 +1196,28 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         activePositionsStream()
                 .forEach(pos -> pos.getAdditionalAmounts()
                         .removeIf(additionalAmount -> additionalAmount.getUom().getCode().equals(Uom.BARREL)));
+    }
+
+    private BigDecimal sumActivePositionAmounts() {
+        return activePositionsStream()
+                .map(this::getPositionVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal::add)
+                .orElse(null);
+    }
+
+    private BigDecimal sumActivePositionAdditionalAmountsByUom(@NonNull String uom) {
+        return activePositionsStream()
+                .map(pos -> findAmount(pos.getAdditionalAmounts(), uom, null))
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal::add)
+                .orElse(null);
+    }
+
+    private AmountDto buildAmount(BigDecimal value, UomDto uom) {
+        return AmountDto.builder()
+                .value(value)
+                .uom(uom)
+                .build();
     }
 }
