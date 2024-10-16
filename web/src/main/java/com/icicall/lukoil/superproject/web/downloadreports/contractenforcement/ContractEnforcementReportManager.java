@@ -3,11 +3,9 @@ package com.icicall.lukoil.superproject.web.downloadreports.contractenforcement;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
-import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
@@ -31,8 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
-
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -40,7 +36,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterpa
 public class ContractEnforcementReportManager {
     final DownloadReportService downloadReportService;
     final ResponsiblePersonsService responsiblePersonsService;
-    final CounterpartyService counterpartyService;
     final ContractEnforcementExcelExporter excelExporter;
     final ResourceBundle messagesBundle;
     @Getter
@@ -52,8 +47,6 @@ public class ContractEnforcementReportManager {
     @Getter
     @Setter
     ResponsiblePersonDto responsiblePerson;
-
-    CounterpartyDto lukoilCounterparty;
 
     ContractEnforcementPrintedForm finalPrintedForm;
 
@@ -69,8 +62,6 @@ public class ContractEnforcementReportManager {
                         .anyMatch(AuthorityDto::getByDefault))
                 .findFirst()
                 .orElse(null);
-
-        lukoilCounterparty = counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE);
     }
 
     public void prepareReport() {
@@ -87,7 +78,6 @@ public class ContractEnforcementReportManager {
 
         finalPrintedForm = ContractEnforcementPrintedForm.builder()
                 .period(printedForm.getPeriod())
-                .lukoilCounterparty(lukoilCounterparty)
                 .responsiblePerson(responsiblePerson)
                 .contracts(printedForm.getContracts())
                 .transportTypes(printedForm.getTransportTypes())

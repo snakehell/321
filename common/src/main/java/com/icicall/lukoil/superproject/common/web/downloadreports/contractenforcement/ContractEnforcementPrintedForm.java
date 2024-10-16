@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement;
 
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import lombok.Builder;
 import lombok.Value;
@@ -22,11 +21,6 @@ public class ContractEnforcementPrintedForm {
      * Ответственное лицо в отчете с полномочием "Ответственное лицо в отчете "Исполнение контрактов"".
      */
     ResponsiblePersonDto responsiblePerson;
-
-    /**
-     * Контрагент ПАО "ЛУКОЙЛ" (КССС - 1071).
-     */
-    CounterpartyDto lukoilCounterparty;
 
     /**
      * Период, по которому формируется отчет.
