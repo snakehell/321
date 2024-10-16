@@ -20,7 +20,7 @@ public interface TransportationOrders {
 
     int getNextSerialNumber(@NonNull UUID transportationContractId);
 
-    int getNextOutgoingNumber(CargoType cargoType);
+    int getNextOutgoingNumber(CargoType cargoType, LocalDate shippingPeriod);
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 

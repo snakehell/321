@@ -18,7 +18,6 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -80,16 +79,17 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
-    public int getNextOutgoingNumber(CargoType cargoType) {
+    public int getNextOutgoingNumber(CargoType cargoType, LocalDate shippingPeriod) {
         val maxOutgoingNumberField = max(TRANSPORTATION_ORDERS.OUTGOING_NUMBER);
-        LocalDate currentYear = Year.now().atDay(1);
 
         var query = jooq.create()
                 .select(maxOutgoingNumberField)
                 .from(TRANSPORTATION_ORDERS)
-                .join(PLAN_BATCHES).on(PLAN_BATCHES.ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
-                .where(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR).eq(currentYear)
-                        .and(PLAN_BATCHES.CARGO_TYPE.eq(cargoType.name())));
+                .join(PLAN_BATCHES)
+                    .on(PLAN_BATCHES.ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
+                .where(PLAN_BATCHES.CARGO_TYPE.eq(cargoType.name())
+                        .and(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR)
+                                .eq(trunc(shippingPeriod, DatePart.YEAR))));
 
         return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
                 .map(maxOutgoingNumber -> ++maxOutgoingNumber)
