@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -96,7 +97,7 @@ public class TransportationOrderService {
 
                 Integer outgoingNumber = saved != null
                         ? saved.getOutgoingNumber()
-                        : getNextOutgoingNumber(planBatch.getCargoType());
+                        : getNextOutgoingNumber(planBatch.getCargoType(), planBatch.getShippingPeriod());
 
                 transportationOrder.setOutgoingNumber(outgoingNumber);
                 transportationOrder.setOutgoingNumberDate(outgoingDate);
@@ -151,8 +152,8 @@ public class TransportationOrderService {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
-    private int getNextOutgoingNumber(CargoType cargoType) {
-        return transportationOrders.getNextOutgoingNumber(cargoType);
+    private int getNextOutgoingNumber(CargoType cargoType, YearMonth shippingPeriod) {
+        return transportationOrders.getNextOutgoingNumber(cargoType, shippingPeriod.atDay(1));
     }
 
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
