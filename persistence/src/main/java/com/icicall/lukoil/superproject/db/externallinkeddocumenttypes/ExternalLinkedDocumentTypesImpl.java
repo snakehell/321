@@ -22,11 +22,11 @@ public class ExternalLinkedDocumentTypesImpl implements ExternalLinkedDocumentTy
     Jooq jooq;
 
     @Override
-    public Optional<String> findIntegrationCodeBy(@NonNull String operation) {
+    public Optional<String> findDocumentCode(@NonNull String searchKeyword) {
         val query = jooq.create()
                 .select(EXTERNAL_LINKED_DOCUMENT_TYPES.CODE)
                 .from(EXTERNAL_LINKED_DOCUMENT_TYPES)
-                .where(EXTERNAL_LINKED_DOCUMENT_TYPES.SEARCH_KEYWORD.eq(operation));
+                .where(EXTERNAL_LINKED_DOCUMENT_TYPES.SEARCH_KEYWORD.eq(searchKeyword));
 
         return query.fetchOptional(r -> r.get(EXTERNAL_LINKED_DOCUMENT_TYPES.CODE));
     }

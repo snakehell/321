@@ -16,7 +16,7 @@ import java.util.Optional;
 public class ExternalLinkedDocumentTypesService {
     ExternalLinkedDocumentTypes externalLinkedDocumentTypes;
 
-    public Optional<String> findIntegrationCodeBy(@NonNull String operationCode) {
-        return externalLinkedDocumentTypes.findIntegrationCodeBy(operationCode);
+    public Optional<String> findDocumentCode(@NonNull String searchKeyword) {
+        return externalLinkedDocumentTypes.findDocumentCode(searchKeyword);
     }
 }

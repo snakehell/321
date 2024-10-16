@@ -35,7 +35,7 @@ import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToReque
 import com.icicall.lukoil.superproject.integration.exporter.EntityValidationStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ResponseHandleStrategy;
-import com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequest.ExternalLinkedDocumentsRequestDto;
+import com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequests.ExternalLinkedDocumentsRequestDto;
 import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;

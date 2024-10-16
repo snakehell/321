@@ -65,7 +65,7 @@ public enum DataFlow {
     TANKERLOADS,
 
     /**
-     * Запрос на последующие документы.
+     * Запрос на последующие документы для актов слива, отгрузки и перевалки.
      */
     ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST
 }
