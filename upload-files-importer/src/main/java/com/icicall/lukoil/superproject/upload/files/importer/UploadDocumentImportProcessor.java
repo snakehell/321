@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.common.uploads.DataType;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
@@ -42,7 +43,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ResourceBundle;
@@ -63,17 +63,16 @@ public class UploadDocumentImportProcessor {
 
     @Transactional
     public <T extends UploadDocumentContentDto> Collection<UploadResult<?>> process(Collection<T> data,
-                                                  DataType dataType,
-                                                  String fileName,
-                                                  LocalDateTime uploadTimestamp,
+                                                  UploadDocumentEventDto uploadDocumentEvent,
                                                   UploadDocumentImportProcessingConfig importProcessingConfig) {
         Collection<UploadResult<?>> uploadResults = new ArrayList<>();
+        DataType dataType = uploadDocumentEvent.getDataType();
 
         UploadDocumentImportCompleteEventBuilder importCompleteEventBuilder =
                 UploadDocumentImportCompleteEvent.builder()
                         .dataType(dataType)
-                        .fileName(fileName)
-                        .uploadTimestamp(uploadTimestamp)
+                        .fileName(uploadDocumentEvent.getFileName())
+                        .uploadTimestamp(uploadDocumentEvent.getUploadTimestamp())
                         .sendNotification(importProcessingConfig.isSendNotification())
                         .checkSentNotification(importProcessingConfig.isCheckSentNotification())
                         .sendIntegrationRequest(importProcessingConfig.isSendIntegrationRequest());
@@ -87,13 +86,13 @@ public class UploadDocumentImportProcessor {
 
                 ProcessingStatusUtils.fillProcessingStatus(d, status);
 
-                if (status.getObject() != null) {
-                    importCompleteEventBuilder.uploadEntity(
-                            new UploadEntity(status.getStatus(),
-                                    null,
-                                    status.getObject(),
-                                    null));
-                }
+                importCompleteEventBuilder.uploadEntity(
+                        UploadEntity.builder()
+                                .uploadStatus(status.getStatus())
+                                .shippingDocument(status.getObject())
+                                .messages(status.getMessages())
+                                .build());
+                eventPublisher.publishEvent(importCompleteEventBuilder.build());
             });
         } else if (dataType == DataType.TN_TARIFF_SECTIONS) {
             Config<Collection<TariffSectionDto>, Route> config = importConfigFactory.routeSectionImportConfiguration();
@@ -110,6 +109,13 @@ public class UploadDocumentImportProcessor {
             uploadResults.add(status);
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
+
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_SERVICE_PAYMENTS) {
             Config<Collection<ServicePaymentDto>, ServicePaymentsData> config =
                     importConfigFactory.servicePaymentImportConfiguration();
@@ -119,6 +125,13 @@ public class UploadDocumentImportProcessor {
             uploadResults.add(status);
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
+
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
             Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
                     importConfigFactory.paymentDocumentImportConfiguration();
@@ -129,13 +142,14 @@ public class UploadDocumentImportProcessor {
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
 
-            if (status.getObject() != null) {
-                importCompleteEventBuilder.uploadEntity(
-                        new UploadEntity(status.getStatus(),
-                                status.getObject().getUploadDocuments(),
-                                status.getObject().getShippingDocument(),
-                                null));
-            }
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(status.getObject().getUploadDocuments())
+                            .shippingDocument(status.getObject().getShippingDocument())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_MPDOC) {
             Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> config =
                     importConfigFactory.routeTelegramDocumentImportConfiguration();
@@ -146,13 +160,14 @@ public class UploadDocumentImportProcessor {
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
 
-            if (status.getObject() != null) {
-                importCompleteEventBuilder.uploadEntity(
-                        new UploadEntity(status.getStatus(),
-                                status.getObject().getUploadDocuments(),
-                                status.getObject().getShippingDocument(),
-                                null));
-            }
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(status.getObject().getUploadDocuments())
+                            .shippingDocument(status.getObject().getShippingDocument())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_DOP_MP) {
             Config<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData> config =
                     importConfigFactory.routeTelegramCoerrectionDocumentImportConfiguration();
@@ -163,13 +178,14 @@ public class UploadDocumentImportProcessor {
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
 
-            if (status.getObject() != null) {
-                importCompleteEventBuilder.uploadEntity(
-                        new UploadEntity(status.getStatus(),
-                                status.getObject().getUploadDocuments(),
-                                status.getObject().getShippingDocument(),
-                                null));
-            }
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(status.getObject().getUploadDocuments())
+                            .shippingDocument(status.getObject().getShippingDocument())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_REMOV_ZP) {
             Config<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData> config =
                     importConfigFactory.paymentAssignmentRemovalDocumentImportConfiguration();
@@ -180,13 +196,15 @@ public class UploadDocumentImportProcessor {
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
 
-            if (status.getObject() != null) {
-                importCompleteEventBuilder.uploadEntity(
-                        new UploadEntity(status.getStatus(),
-                                status.getObject().getUploadDocuments(),
-                                status.getObject().getShippingDocument(),
-                                status.getObject().getDescription()));
-            }
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(status.getObject().getUploadDocuments())
+                            .shippingDocument(status.getObject().getShippingDocument())
+                            .description(status.getObject().getDescription())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_REMOV) {
             Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> config =
                     importConfigFactory.orderRemovalDocumentImportConfiguration();
@@ -197,13 +215,15 @@ public class UploadDocumentImportProcessor {
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
 
-            if (status.getObject() != null) {
-                importCompleteEventBuilder.uploadEntity(
-                        new UploadEntity(status.getStatus(),
-                                status.getObject().getUploadDocuments(),
-                                status.getObject().getShippingDocument(),
-                                status.getObject().getDescription()));
-            }
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(status.getObject().getUploadDocuments())
+                            .shippingDocument(status.getObject().getShippingDocument())
+                            .description(status.getObject().getDescription())
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_TARIFF_CATALOG) {
             uploadResults.addAll(tariffCatalogItemImporter.doImport((Collection<TariffCatalogItemDto>) data));
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECEIPTS) {
@@ -224,15 +244,22 @@ public class UploadDocumentImportProcessor {
                     transshipmentActMigrationImporter.doImport((Collection<TransshipmentActMigrationDto>) data));
         } else {
             UploadResult status = UploadResult.builder()
-                    .addError(filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"))
+                    .addError(UploadResult.Category.MISSING_PARSER,
+                            filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"))
                     .withStatus(SYS_ERROR)
                     .build();
             uploadResults.add(status);
 
             ProcessingStatusUtils.fillProcessingStatus(data, status);
-        }
 
-        eventPublisher.publishEvent(importCompleteEventBuilder.build());
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .messages(status.getMessages())
+                            .build());
+
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
+        }
 
         return uploadResults;
     }

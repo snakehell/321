@@ -25,6 +25,11 @@
                                    var="dataType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
                 </i:selectOneMenu>
+
+                <i:selectBooleanCheckbox value="#{documentUploaderPopupManager.sendNotification}"
+                                         rendered="#{accessLevels.canDo()}"
+                                         label="#{applicationBundle['sendNotification']}"
+                                         styleClass="col s12 m6"/>
             </div>
 
             <div class="file-field input-field">
