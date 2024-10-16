@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface ExternalLinkedDocumentTypes {
 
-    Optional<String> findIntegrationCodeBy(@NonNull String operationCode);
+    Optional<String> findDocumentCode(@NonNull String searchKeyword);
 }

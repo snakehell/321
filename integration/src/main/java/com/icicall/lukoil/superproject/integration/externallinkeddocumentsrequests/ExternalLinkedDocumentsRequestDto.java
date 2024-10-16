@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequest;
+package com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequests;
 
 import lombok.Data;
 

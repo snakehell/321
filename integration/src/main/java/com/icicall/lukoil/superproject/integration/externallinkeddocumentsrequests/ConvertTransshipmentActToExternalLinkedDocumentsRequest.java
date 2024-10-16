@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequest;
+package com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequests;
 
 import com.icicall.lukoil.superproject.application.externallinkeddocumenttypes.ExternalLinkedDocumentTypesService;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
@@ -45,7 +45,7 @@ public class ConvertTransshipmentActToExternalLinkedDocumentsRequest implements 
         return typesCodes.computeIfAbsent(operation, p -> {
             String operationName = operation.name();
 
-            return externalLinkedDocumentTypesService.findIntegrationCodeBy(operationName)
+            return externalLinkedDocumentTypesService.findDocumentCode(operationName)
                     .orElseThrow(() -> new NoSuchElementException("Code not found by operation: " + operationName));
         });
     }
