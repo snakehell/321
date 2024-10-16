@@ -3,10 +3,12 @@ package com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconc
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -21,14 +23,15 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils.THOUSAND;
@@ -43,21 +46,37 @@ public class RouteTelegramReconciliationImporter {
     ShippingDocumentService shippingDocumentService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void doImport(Collection<RouteTelegramReconciliationDto> dtos,
-                         UploadResult.CollectionBuilder<UUID> importResultBuilder) {
+    public Collection<UploadResult<ShippingDocument>> doImport(Collection<RouteTelegramReconciliationDto> dtos) {
         Collector<RouteTelegramReconciliationDto, RouteTelegramTotal, RouteTelegramTotal> totalCollector =
                 Collector.of(RouteTelegramTotal::new, RouteTelegramTotal::accumulate, RouteTelegramTotal::combine);
 
-        dtos.stream()
-                .filter(d -> StringUtils.hasText(d.getRouteTelegram()))
+        return dtos.stream()
+                .map(d -> {
+                    if (StringUtils.hasText(d.getRouteTelegram())) {
+                        return d;
+                    } else {
+                        d.setProcessingStatus(UploadDocumentContentDto.Status.PROCESSED);
+                        d.setProcessingTimestamp(LocalDateTime.now());
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
                 .collect(groupingBy(RouteTelegramData::new, totalCollector))
                 .values()
-                .forEach(p -> process(p, importResultBuilder));
+                .stream()
+                .map(v -> {
+                    UploadResult<ShippingDocument> status = process(v);
+                    ProcessingStatusUtils.fillProcessingStatus(v.getDtos(), status);
+
+                    return status;
+                })
+                .collect(Collectors.toList());
     }
 
     //TODO: refactor messages
-    private void process(RouteTelegramTotal routeTelegramTotal,
-                         UploadResult.CollectionBuilder<UUID> importResultBuilder) {
+    private UploadResult<ShippingDocument> process(RouteTelegramTotal routeTelegramTotal) {
+        UploadResult.Builder<ShippingDocument> status = UploadResult.builder();
+
         ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                 .routeTelegramDate(routeTelegramTotal.getRouteTelegramData().getDate())
                 .routeTelegramNumber(routeTelegramTotal.getRouteTelegramData().getNumber())
@@ -65,25 +84,21 @@ public class RouteTelegramReconciliationImporter {
                 .build();
 
         Optional<ShippingDocument> found = shippingDocumentService.find(searchCriteria);
-        UUID foundId = null;
+        ShippingDocument shippingDocument = null;
 
         if (found.isEmpty()) {
-            routeTelegramTotal.getDtos()
-                    .forEach(p -> importResultBuilder.addWarning("Route telegram "
-                                        + routeTelegramTotal.getRouteTelegramData().getNumber()
-                                        + " not found",
-                                    p.getId()));
+            status.addWarning("Route telegram "
+                    + routeTelegramTotal.getRouteTelegramData().getNumber()
+                    + " not found");
         } else {
-            ShippingDocument shippingDocument = found.get();
+            shippingDocument = found.get();
 
             if (shippingDocument.getReconciliationReportDate() != null
                     && shippingDocument.getReconciliationReportDate().isAfter(
                             routeTelegramTotal.getRouteTelegramData().getReportDate())) {
-                routeTelegramTotal.getDtos()
-                        .forEach(p -> importResultBuilder.addWarning("Route telegram "
-                                                + routeTelegramTotal.getRouteTelegramData().getNumber()
-                                                + " has later reconciliation report date",
-                                        p.getId()));
+                status.addWarning("Route telegram "
+                        + routeTelegramTotal.getRouteTelegramData().getNumber()
+                        + " has later reconciliation report date");
             } else {
                 shippingDocument.setReconciliationRouteTelegramMass(routeTelegramTotal.getAllocatedMass());
                 shippingDocument.setReconciliationActualMass(routeTelegramTotal.getActualMass());
@@ -91,16 +106,16 @@ public class RouteTelegramReconciliationImporter {
 
                 shippingDocumentService.save(shippingDocument);
 
-                routeTelegramTotal.getDtos()
-                        .forEach(p -> importResultBuilder.addInfo("Route telegram "
-                                        + routeTelegramTotal.getRouteTelegramData().getNumber()
-                                        + " updated",
-                                p.getId()));
-                foundId = shippingDocument.getId();
+                status.addInfo("Route telegram "
+                        + routeTelegramTotal.getRouteTelegramData().getNumber()
+                        + " updated");
             }
         }
 
-        importResultBuilder.withStatus(UploadStatus.SUCCESS, foundId);
+        status.withStatus(UploadStatus.SUCCESS);
+        status.withObject(shippingDocument);
+
+        return status.build();
     }
 
     @Value

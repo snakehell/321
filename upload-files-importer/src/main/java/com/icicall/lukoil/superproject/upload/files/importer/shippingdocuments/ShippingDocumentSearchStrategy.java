@@ -1,13 +1,14 @@
 package com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments;
 
-import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,8 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
     TransportationOrderService transportationOrderService;
 
     @Override
-    public ShippingDocument findCorrespondingEntity(OrderDto dto, Status.Builder<ShippingDocument> status) {
+    public Optional<ShippingDocument> findCorrespondingEntity(OrderDto dto,
+                                                              UploadResult.Builder<ShippingDocument> status) {
         Optional<ShippingDocument> found = Optionals.firstNonEmpty(
                 () -> Optional.of(dto.getOrderId())
                         .map(ConversionUtils::convertToExistInteger)
@@ -40,11 +42,14 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
                 () -> findByTransportationOrder(dto.getOrderNumber()));
 
         if (found.isPresent()) {
-            return found.get();
+            return found;
         }
-        status.addValidationError(OrderDto.Fields.orderNumber,
+
+        status.addError(Category.MISSING_ENTITY,
+                OrderDto.Fields.orderNumber,
+                dto.getOrderNumber(),
                 format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOrderNumber()));
-        return null;
+        return Optional.empty();
     }
 
     private Optional<ShippingDocument> findByTransportationOrder(String transportationOrderNumber) {

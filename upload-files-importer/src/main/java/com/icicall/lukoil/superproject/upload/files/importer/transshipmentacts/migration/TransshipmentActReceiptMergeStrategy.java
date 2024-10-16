@@ -1,7 +1,5 @@
 package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
@@ -13,6 +11,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -36,6 +35,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -85,21 +85,25 @@ public class TransshipmentActReceiptMergeStrategy
     @Override
     public void merge(Collection<TransshipmentActMigrationDto> dtos,
                       TransshipmentAct entity,
-                      Builder<TransshipmentAct> status) {
+                      UploadResult.Builder<TransshipmentAct> status) {
         TransshipmentActMigrationDto actDto = dtos.stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
 
         String number = actDto.getDrainActNumber();
         if (!StringUtils.hasText(number)) {
-            status.addValidationError("actNumber",
+            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                    TransshipmentActMigrationDto.Fields.drainActNumber,
+                    number,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), number));
             return;
         }
         entity.setNumber(number);
 
         if (!StringUtils.hasText(actDto.getDrainActDate())) {
-            status.addValidationError("actDate",
+            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                    TransshipmentActMigrationDto.Fields.drainActDate,
+                    actDto.getDrainActDate(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), actDto.getDrainActDate()));
             return;
         }
@@ -111,7 +115,9 @@ public class TransshipmentActReceiptMergeStrategy
         if (foundShipmentCondition.isPresent()) {
             entity.setShipmentCondition(foundShipmentCondition.get());
         } else {
-            status.addValidationError("shipmentCondition",
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TransshipmentActMigrationDto.Fields.shipmentConditionCode,
+                    actDto.getShipmentConditionCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                             actDto.getShipmentConditionCode()));
             return;
@@ -127,7 +133,9 @@ public class TransshipmentActReceiptMergeStrategy
         if (foundMaterial.isPresent()) {
             entity.setMaterial(foundMaterial.get());
         } else {
-            status.addValidationError("materialCode",
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TransshipmentActMigrationDto.Fields.materialCode,
+                    actDto.getMaterialCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), actDto.getMaterialCode()));
         }
 
@@ -143,7 +151,9 @@ public class TransshipmentActReceiptMergeStrategy
             entity.setTransshipmentPoint(routeNode);
             entity.setDestinationPoint(routeNode);
         } else {
-            status.addValidationError("transshipmentPointCode",
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TransshipmentActMigrationDto.Fields.transshipmentPointCode,
+                    actDto.getTransshipmentPointCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                             actDto.getTransshipmentPointCode()));
         }
@@ -153,7 +163,9 @@ public class TransshipmentActReceiptMergeStrategy
             if (foundTanker.isPresent()) {
                 entity.setTanker(foundTanker.get());
             } else {
-                status.addValidationError("vehicleNumber",
+                status.addError(UploadResult.Category.MISSING_ENTITY,
+                        TransshipmentActMigrationDto.Fields.vehicleNumber,
+                        actDto.getVehicleNumber(),
                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                                 actDto.getVehicleNumber()));
             }
@@ -163,7 +175,9 @@ public class TransshipmentActReceiptMergeStrategy
 
         Optional<Uom> foundUom = uomService.findByCode(actDto.getUomCode());
         if (foundUom.isEmpty()) {
-            status.addValidationError("uomCode",
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TransshipmentActMigrationDto.Fields.uomCode,
+                    actDto.getUomCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                             actDto.getUomCode()));
             return;
@@ -187,13 +201,15 @@ public class TransshipmentActReceiptMergeStrategy
                         if (StringUtils.hasText(p.getRouteTelegram())) {
                             Optional<ShippingDocument> foundShippingDocument =
                                     shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
-                                            .routeTelegramNumber(p.getRouteTelegram().trim())
+                                            .routeTelegramNumber(p.getRouteTelegram().strip())
                                             .routeTelegramPeriod(Year.from(entity.getDate()))
                                             .build());
                             if (foundShippingDocument.isPresent()) {
                                 position.setPlanBatch(foundShippingDocument.get().getPlanBatch());
                             } else {
-                                status.addValidationError("routeTelegram",
+                                status.addError(UploadResult.Category.MISSING_ENTITY,
+                                        TransshipmentActMigrationDto.Fields.routeTelegram,
+                                        p.getRouteTelegram(),
                                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                                                 p.getRouteTelegram()));
                             }
@@ -209,7 +225,7 @@ public class TransshipmentActReceiptMergeStrategy
 
                             Optional<TransshipmentAct> foundPreviousAct =
                                     transshipmentActService.find(TransshipmentActSearchCriteria.builder()
-                                            .number(p.getLoadingActNumber().trim())
+                                            .number(p.getLoadingActNumber().strip())
                                             .operation(mapOperation(entity.getOperation()).getNextOperation())
                                             .actDate(parsed)
                                             .cargoType(OIL_PRODUCT)
@@ -220,14 +236,18 @@ public class TransshipmentActReceiptMergeStrategy
                             if (foundPreviousAct.isPresent()) {
                                 position.setPreviousTransshipmentAct(foundPreviousAct.get());
                             } else {
-                                status.addValidationError("previousActNumber",
+                                status.addError(UploadResult.Category.MISSING_ENTITY,
+                                        "previousActNumber",
+                                        p.getLoadingActNumber(),
                                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                                                 p.getLoadingActNumber()));
                             }
                         }
                         return position;
                     }
-                    status.addValidationError("shipmentCode",
+                    status.addError(UploadResult.Category.MISSING_ENTITY,
+                            TransshipmentActMigrationDto.Fields.shipmentCode,
+                            p.getShipmentCode(),
                             format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), p.getShipmentCode()));
                     return null;
                 })
@@ -310,7 +330,7 @@ public class TransshipmentActReceiptMergeStrategy
         return null;
     }
 
-    private void checkExistedAct(TransshipmentAct transshipmentAct, Builder<TransshipmentAct> status) {
+    private void checkExistedAct(TransshipmentAct transshipmentAct, UploadResult.Builder<TransshipmentAct> status) {
         transshipmentActService.find(TransshipmentActSearchCriteria.builder()
                 .number(transshipmentAct.getNumber())
                 .operation(mapOperation(transshipmentAct.getOperation()))
@@ -328,7 +348,9 @@ public class TransshipmentActReceiptMergeStrategy
                 .ifPresent(existed -> {
                     if (existed.getApproval() != null
                             && existed.getApproval().getStatus() == Approval.Status.APPROVED) {
-                        status.addValidationError("actNumber",
+                        status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                                "actNumber",
+                                transshipmentAct.getNumber(),
                                 "Already existed approved act " + existed.getId());
                     } else {
                         transshipmentAct.setId(existed.getId());

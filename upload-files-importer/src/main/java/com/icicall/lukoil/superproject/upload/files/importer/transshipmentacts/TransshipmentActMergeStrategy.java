@@ -1,7 +1,5 @@
 package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
@@ -9,6 +7,8 @@ import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDoc
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Builder;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
@@ -28,9 +28,9 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.data.util.Optionals;
@@ -47,21 +47,42 @@ import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_EXTERNAL_CODE_MAPPING;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
 @Component
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTelegramReceiptDto, TransshipmentAct> {
     ResourceBundle filesImporterMessagesBundle;
-    ShipmentConditionService shipmentConditionService;
     ShippingDocumentService shippingDocumentService;
     MaterialTechnicalResourceService mtrService;
     RouteNodeService routeNodeService;
-    UomService uomService;
     TransshipmentActTypes transshipmentActTypes;
     ShippingDocumentFieldMapper shippingDocumentFieldMapper;
+    ShipmentCondition pipeShipmentCondition;
+    Uom tonUom;
+
+    public TransshipmentActMergeStrategy(ResourceBundle filesImporterMessagesBundle,
+                                         ShippingDocumentService shippingDocumentService,
+                                         MaterialTechnicalResourceService mtrService,
+                                         RouteNodeService routeNodeService,
+                                         TransshipmentActTypes transshipmentActTypes,
+                                         ShippingDocumentFieldMapper shippingDocumentFieldMapper,
+                                         ShipmentConditionService shipmentConditionService,
+                                         UomService uomService) {
+        this.filesImporterMessagesBundle = filesImporterMessagesBundle;
+        this.shippingDocumentService = shippingDocumentService;
+        this.mtrService = mtrService;
+        this.routeNodeService = routeNodeService;
+        this.transshipmentActTypes = transshipmentActTypes;
+        this.shippingDocumentFieldMapper = shippingDocumentFieldMapper;
+
+        pipeShipmentCondition = shipmentConditionService.findByCode(PIPE)
+                .orElseThrow(() -> new NoSuchElementException("No shipment condition found with code " + PIPE));
+        tonUom = uomService.findByCode(TON)
+                .orElseThrow(() -> new NoSuchElementException("No uom found with code " + TON));
+    }
 
     @Override
     public void merge(RouteTelegramReceiptDto dto, TransshipmentAct entity, Builder<TransshipmentAct> status) {
@@ -78,20 +99,18 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         entity.setOperation(Operation.RECEIPT);
         entity.setCargoType(CargoType.OIL_PRODUCT);
         entity.setApproval(new Approval());
-
-        ShipmentCondition shipmentCondition = shipmentConditionService.findByCode(PIPE)
-                .orElseThrow(() -> new NoSuchElementException("No shipment condition found with code " + PIPE));
-        entity.setShipmentCondition(shipmentCondition);
-
-        entity.setActType(resolveTransshipmentActType(shipmentCondition));
+        entity.setShipmentCondition(pipeShipmentCondition);
+        entity.setActType(resolveTransshipmentActType(pipeShipmentCondition));
 
         Optional<ShippingDocument> foundShippingDocument =
                 shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
-                        .routeTelegramNumber(dto.getRouteTelegram().trim())
+                        .routeTelegramNumber(dto.getRouteTelegram().strip())
                         .routeTelegramPeriod(Year.from(entity.getDate()))
                         .build());
         if (foundShippingDocument.isEmpty()) {
-            status.addValidationError(RouteTelegramReceiptDto.Fields.routeTelegram,
+            status.addError(Category.MISSING_ENTITY,
+                    RouteTelegramReceiptDto.Fields.routeTelegram,
+                    dto.getRouteTelegram(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getRouteTelegram()));
             return;
         }
@@ -107,8 +126,10 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         if (foundMaterial.isPresent()) {
             entity.setMaterial(foundMaterial.get());
         } else {
-            status.addValidationError(RouteTelegramReceiptDto.Fields.materialTechnicalResource,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
+            status.addError(Category.MISSING_MAPPING,
+                    RouteTelegramReceiptDto.Fields.materialTechnicalResource,
+                    dto.getMaterialTechnicalResource(),
+                    format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING),
                             dto.getMaterialTechnicalResource()));
         }
 
@@ -121,22 +142,24 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
             entity.setTransshipmentPoint(foundTransshipmentPoint.get());
             entity.setDestinationPoint(entity.getTransshipmentPoint());
         } else {
-            status.addValidationError(RouteTelegramReceiptDto.Fields.destinationPoint,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getDestinationPoint()));
+            status.addError(Category.MISSING_MAPPING,
+                    RouteTelegramReceiptDto.Fields.destinationPoint,
+                    dto.getDestinationPoint(),
+                    format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING),
+                            dto.getDestinationPoint()));
         }
 
-        Uom uom = uomService.findByCode(TON)
-                .orElseThrow(() -> new NoSuchElementException("No uom found with code " + TON));
+
         BigDecimal amount = ConversionUtils.convertToExistBigDecimal(dto.getValue())
                 .divide(ConversionUtils.THOUSAND, 3, RoundingMode.HALF_UP);
 
-        entity.setAmount(new Amount(amount, uom));
+        entity.setAmount(new Amount(amount, tonUom));
         entity.setDocumentValue(amount);
 
         TransshipmentActPosition position = new TransshipmentActPosition();
         position.setTransshipmentAct(entity);
         position.setPlanBatch(planBatch);
-        position.setAmount(new Amount(amount, uom));
+        position.setAmount(new Amount(amount, tonUom));
 
         entity.getPositions().add(position);
     }

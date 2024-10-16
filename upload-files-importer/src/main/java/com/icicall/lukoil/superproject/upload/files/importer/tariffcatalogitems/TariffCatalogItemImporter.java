@@ -1,11 +1,15 @@
 package com.icicall.lukoil.superproject.upload.files.importer.tariffcatalogitems;
 
-import com.icicall.ideal.integrator.importer.api.Config;
-import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.Config;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoValidationStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.UploadDocumentStagedImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -15,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Optional;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
@@ -27,18 +30,22 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TariffCatalogItemImporter {
     TariffSectionService tariffSectionService;
-    TariffCatalogItemValidationStrategy tariffCatalogItemValidationStrategy;
-    TariffCatalogItemSearchStrategy tariffCatalogItemSearchStrategy;
-    TariffCatalogItemMergeStrategy tariffCatalogItemMergeStrategy;
-    @com.icicall.ideal.integrator.importer.impl.Transactional
-    Importer importer;
+    DtoValidationStrategy<Collection<TariffCatalogItemDto>> tariffCatalogItemValidationStrategy;
+    EntitySearchStrategy<Collection<TariffCatalogItemDto>, TariffSection> tariffCatalogItemSearchStrategy;
+    DtoMergeStrategy<Collection<TariffCatalogItemDto>, TariffSection> tariffCatalogItemMergeStrategy;
+    UploadDocumentStagedImporter importer;
 
-    public Collection<Status<TariffSection>> doImport(Collection<TariffCatalogItemDto> dtos) {
-        Collection<Status<TariffSection>> statuses = new ArrayList<>();
+    public Collection<UploadResult<TariffSection>> doImport(Collection<TariffCatalogItemDto> dtos) {
+        Collection<UploadResult<TariffSection>> statuses = new ArrayList<>();
 
         dtos.stream()
                 .collect(groupingBy(TariffCatalogItemDto::getTariffId, toList()))
-                .forEach((key, value) -> statuses.add(importer.importData(value, getTariffCatalogItemConfig())));
+                .forEach((key, value) -> {
+                    UploadResult<TariffSection> status = importer.importData(value, getTariffCatalogItemConfig());
+                    statuses.add(status);
+
+                    ProcessingStatusUtils.fillProcessingStatus(value, status);
+                });
 
         return statuses;
     }
@@ -48,6 +55,6 @@ public class TariffCatalogItemImporter {
                 tariffCatalogItemSearchStrategy,
                 TariffSection::new,
                 tariffCatalogItemMergeStrategy,
-                (entity, status) -> Optional.of(tariffSectionService.save(entity)));
+                (entity, status) -> tariffSectionService.save(entity));
     }
 }

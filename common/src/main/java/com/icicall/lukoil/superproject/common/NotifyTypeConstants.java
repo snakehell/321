@@ -19,4 +19,9 @@ public class NotifyTypeConstants {
     public static final String PAYMENT_ASSIGNMENT_TARIFF_CHANGED_SUBJECT = "paymentAssignmentTariffChanged.subject";
     public static final String ROUTE_TELEGRAM_CORRECTION_RECEIVED = "routeTelegramCorrectionReceived";
     public static final String ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT = "routeTelegramCorrectionReceived.subject";
+    public static final String SHIPPING_DOCUMENT_DATA_REMOVAL = "shippingDocumentDataRemoval";
+    public static final String SHIPPING_DOCUMENT_DATA_REMOVAL_SUBJECT = "shippingDocumentDataRemoval.subject";
+    public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED = "shippingDocumentFileUploadFailed";
+    public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_SUBJECT =
+            "shippingDocumentFileUploadFailed.subject";
 }

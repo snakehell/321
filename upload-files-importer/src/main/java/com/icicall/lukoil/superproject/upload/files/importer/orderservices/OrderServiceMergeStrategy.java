@@ -1,29 +1,32 @@
 package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.servicetypes.ServiceTypeService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Builder;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto.Fields;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServiceType;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
-import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TN;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_EXTERNAL_CODE_MAPPING;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -34,7 +37,6 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
     ResourceBundle filesImporterMessagesBundle;
     CounterpartyService counterpartyService;
     ServiceTypeService serviceTypeService;
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
     public void merge(Collection<ServiceDto> dto, OrderServicesData entity, Builder<OrderServicesData> status) {
@@ -47,55 +49,84 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
     private void map(OrderService orderService,
                      ServiceDto dto,
                      Builder<OrderServicesData> status,
-                     BigDecimal cargoVolumeMultiplier) {
-        if (StringUtils.hasText(dto.getPeriod())) {
-            YearMonth shippingPeriod = YearMonth.from(
-                    ConversionUtils.convertToExistLocalDate(dto.getPeriod(), dateFormatter));
-            orderService.setShippingPeriod(shippingPeriod);
-        } else {
-            orderService.setShippingPeriod(null);
-        }
+                     @NonNull BigDecimal cargoVolumeMultiplier) {
+        YearMonth shippingPeriod = Optional.ofNullable(dto.getPeriod())
+                .map(ConversionUtils::convertUploadedToDate)
+                .map(YearMonth::from)
+                .orElse(null);
+        orderService.setShippingPeriod(shippingPeriod);
 
-        Optional<Counterparty> foundServiceProvider = ConversionUtils.convertToInteger(dto.getServiceProviderId())
-                .map(String::valueOf)
-                .flatMap(c -> counterpartyService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
+        Optional<String> serviceProviderCode = ConversionUtils.convertToInteger(dto.getServiceProviderId())
+                .map(String::valueOf);
+        Optional<Counterparty> foundServiceProvider =
+                serviceProviderCode.flatMap(c -> counterpartyService.findByCode(c, TN));
+
         if (foundServiceProvider.isPresent()) {
             orderService.setServiceProvider(foundServiceProvider.get());
+        } else if (serviceProviderCode.isPresent()) {
+            val code = serviceProviderCode.get();
+            status.addError(Category.MISSING_MAPPING,
+                    Fields.serviceProviderId,
+                    code,
+                    format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), code));
         } else {
-            status.addValidationError(ServiceDto.Fields.serviceProviderId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceProviderId()));
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.serviceProviderId,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.serviceProviderId));
         }
 
-        Optional<ServiceType> foundServiceType = ConversionUtils.convertToInteger(dto.getServiceTypeId())
-                .map(String::valueOf)
-                .flatMap(serviceTypeService::findByCode);
+        Optional<String> serviceTypeCode = ConversionUtils.convertToInteger(dto.getServiceTypeId())
+                .map(String::valueOf);
+        Optional<ServiceType> foundServiceType = serviceTypeCode.flatMap(serviceTypeService::findByCode);
+
         if (foundServiceType.isPresent()) {
             orderService.setServiceType(foundServiceType.get());
+        } else if (serviceTypeCode.isPresent()) {
+            val code = serviceTypeCode.get();
+            status.addError(Category.MISSING_ENTITY,
+                    Fields.serviceTypeId,
+                    code,
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), code));
         } else {
-            status.addValidationError(ServiceDto.Fields.serviceTypeId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceTypeId()));
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.serviceTypeId,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.serviceTypeId));
         }
 
-        orderService.setProviderSerialNumber(
-                ConversionUtils.convertToExistInteger(dto.getServiceProviderOrderNumber()));
-        orderService.setServiceSerialNumber(ConversionUtils.convertToExistInteger(dto.getServiceOrderNumber()));
-        orderService.setQuantityIn(convertToVolume(dto.getInput(), cargoVolumeMultiplier));
-        orderService.setQuantityOut(convertToVolume(dto.getOutput(), cargoVolumeMultiplier));
-
-        if (StringUtils.hasText(dto.getServiceLoss())) {
-            orderService.setLosses(convertToVolume(dto.getServiceLoss(), cargoVolumeMultiplier));
+        Optional<BigDecimal> quantityIn = ConversionUtils.convertToBigDecimal(dto.getInput());
+        if (quantityIn.isPresent()) {
+            orderService.setQuantityIn(quantityIn.get().multiply(cargoVolumeMultiplier));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.input,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.input));
         }
 
-        if (StringUtils.hasText(dto.getServiceLossRate())) {
-            orderService.setLossesRate(convertToVolume(dto.getServiceLossRate()));
+        Optional<BigDecimal> quantityOut = ConversionUtils.convertToBigDecimal(dto.getOutput());
+        if (quantityOut.isPresent()) {
+            orderService.setQuantityOut(quantityOut.get().multiply(cargoVolumeMultiplier));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.output,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.output));
         }
-    }
 
-    private BigDecimal convertToVolume(@NotBlank String text) {
-        return ConversionUtils.convertToExistBigDecimal(text);
-    }
+        Optional<BigDecimal> losses = ConversionUtils.convertToBigDecimal(dto.getServiceLoss());
+        if (losses.isPresent()) {
+            orderService.setLosses(losses.get().multiply(cargoVolumeMultiplier));
+        } else {
+            orderService.setLosses(null);
+        }
 
-    private BigDecimal convertToVolume(@NotBlank String text, BigDecimal multiplier) {
-        return convertToVolume(text).multiply(multiplier);
+        Optional<BigDecimal> lossesRate = ConversionUtils.convertToBigDecimal(dto.getServiceLossRate());
+        if (lossesRate.isPresent()) {
+            orderService.setLossesRate(lossesRate.get());
+        } else {
+            orderService.setLossesRate(null);
+        }
     }
 }

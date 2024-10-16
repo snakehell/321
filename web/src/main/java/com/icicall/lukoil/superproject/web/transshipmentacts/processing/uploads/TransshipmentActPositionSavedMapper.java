@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.inventories.InventoryPositionFullMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActShortMapper;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedActPosition;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.UploadAct.TransshipmentActPositionSaved;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public interface TransshipmentActPositionSavedMapper {
 
     default List<ProcessedActPosition> map(UploadAct source,
-                                           Function<Status.Message, String> messageConverter) {
+                                           Function<UploadResult.Message, String> messageConverter) {
         return source.getSaved()
                 .stream()
                 .flatMap(s -> {
@@ -36,7 +36,7 @@ public interface TransshipmentActPositionSavedMapper {
                     s.getImportStatus()
                             .getMessages()
                             .stream()
-                            .sorted(Comparator.comparing(Status.Message::getType).reversed())
+                            .sorted(Comparator.comparing(UploadResult.Message::getType).reversed())
                             .map(messageConverter)
                             .distinct()
                             .forEach(m -> processedAct.getMessages().add(m));

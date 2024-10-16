@@ -69,7 +69,9 @@ public class UploadDocumentParseProcessor {
                     String message = filesImporterMessagesBundle.getString("unknownObject")
                                     + " " + stripFilenameExtension(getFilename(uploadDocumentEventDto.getFileName()))
                                     + ".dbf";
-                    return parsingResultBuilder.addError(message).build();
+                    return parsingResultBuilder.addError(UploadResult.Category.MISSING_ENTITY, message)
+                            .withStatus(UploadStatus.PARSING_ERROR)
+                            .build();
                 }
             }
 
@@ -96,7 +98,8 @@ public class UploadDocumentParseProcessor {
             log.info("fileFormatFound");
             return parsingResultBuilder.withObject(parsingResult.getResult()).build();
         } else {
-            return parsingResultBuilder.addError(filesImporterMessagesBundle.getString("fileFormatUnknown"))
+            return parsingResultBuilder.addError(UploadResult.Category.MISSING_PARSER,
+                            filesImporterMessagesBundle.getString("fileFormatUnknown"))
                     .withStatus(UploadStatus.PARSING_ERROR)
                     .build();
         }

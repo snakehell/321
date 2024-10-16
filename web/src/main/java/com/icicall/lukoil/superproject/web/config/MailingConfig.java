@@ -9,6 +9,7 @@ import com.icicall.ideal.portal.spring.core.mailings.MailingConfigPropertyHolder
 import com.icicall.ideal.portal.spring.core.mailings.MailingNotificationProperties;
 import com.icicall.ideal.portal.spring.core.mailings.MailingService;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
+import com.icicall.lukoil.superproject.web.mailings.CustomSubjectMailingNotificationProcessor;
 import com.icicall.lukoil.superproject.web.mailings.ProducerMailingNotificationProcessor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +23,10 @@ import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_T
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_DATA_REMOVAL;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_DATA_REMOVAL_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACTS_FILE_UPLOAD;
@@ -99,6 +104,24 @@ public class MailingConfig {
     }
 
     @Bean
+    MailingConfigProperty shippingDocumentDataRemovalEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(SHIPPING_DOCUMENT_DATA_REMOVAL)
+                .subject(SHIPPING_DOCUMENT_DATA_REMOVAL_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/shippingDocumentDataRemoval.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty shippingDocumentFileUploadFailedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED)
+                .subject(SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/shippingDocumentFileUploadFailed.ftl")
+                .build();
+    }
+
+    @Bean
     public MailingNotificationProcessor defaultMailingNotificationProcessor(
             MailingService mailingService,
             TemplatingEngine templatingEngine,
@@ -129,5 +152,20 @@ public class MailingConfig {
                 mailingConfigPropertyHolder,
                 mailingNotificationPublisher,
                 userRepresentationService);
+    }
+
+    @Bean
+    public MailingNotificationProcessor customSubjectMailingNotificationProcessor(
+            MailingService mailingService,
+            TemplatingEngine templatingEngine,
+            MailingNotificationProperties mailingNotificationProperties,
+            MailingConfigPropertyHolder mailingConfigPropertyHolder,
+            MailingNotificationPublisher mailingNotificationPublisher) {
+        return new CustomSubjectMailingNotificationProcessor(
+                mailingService,
+                templatingEngine,
+                mailingNotificationProperties,
+                mailingConfigPropertyHolder,
+                mailingNotificationPublisher);
     }
 }

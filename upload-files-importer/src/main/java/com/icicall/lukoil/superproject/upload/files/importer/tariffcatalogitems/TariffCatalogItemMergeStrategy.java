@@ -1,10 +1,9 @@
 package com.icicall.lukoil.superproject.upload.files.importer.tariffcatalogitems;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.currencies.CurrencyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -14,6 +13,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Unit;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.tariffs.Tariff;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_TARIFF;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_EXTERNAL_CODE_MAPPING;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.comparing;
@@ -52,7 +53,7 @@ public class TariffCatalogItemMergeStrategy
     @Override
     public void merge(Collection<TariffCatalogItemDto> dtos,
                       TariffSection entity,
-                      Status.Builder<TariffSection> status) {
+                      UploadResult.Builder<TariffSection> status) {
         TariffCatalogItemDto tariffSectionInfo = dtos.stream()
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
@@ -75,7 +76,7 @@ public class TariffCatalogItemMergeStrategy
 
     private void mergeTariffSection(TariffSection tariffSection,
                                     TariffCatalogItemDto dto,
-                                    Status.Builder<TariffSection> status) {
+                                    UploadResult.Builder<TariffSection> status) {
         tariffSection.setName(buildTariffSectionName(dto));
         tariffSection.setCode(dto.getTariffId().strip());
 
@@ -85,8 +86,11 @@ public class TariffCatalogItemMergeStrategy
         if (foundServiceProvider.isPresent()) {
             tariffSection.setServiceProvider(foundServiceProvider.get());
         } else if (StringUtils.hasText(dto.getServiceProviderId())) {
-            status.addValidationError(TariffCatalogItemDto.Fields.serviceProviderId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceProviderId()));
+            status.addError(UploadResult.Category.MISSING_MAPPING,
+                    TariffCatalogItemDto.Fields.serviceProviderId,
+                    dto.getServiceProviderId(),
+                    format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING),
+                            dto.getServiceProviderId()));
         } else {
             tariffSection.setServiceProvider(null);
         }
@@ -114,7 +118,7 @@ public class TariffCatalogItemMergeStrategy
     private Optional<Tariff> mapTariff(TariffSection entity,
                                        boolean newTariffSection,
                                        TariffCatalogItemDto dto,
-                                       Status.Builder<TariffSection> status) {
+                                       UploadResult.Builder<TariffSection> status) {
         boolean changedTariff = TariffCatalogItemUtils.resolveChangeSign(dto.getChangeSign());
         if (!changedTariff && !newTariffSection) {
             return Optional.empty();
@@ -127,7 +131,9 @@ public class TariffCatalogItemMergeStrategy
         if (foundServiceType.isPresent()) {
             serviceType = foundServiceType.get();
         } else {
-            status.addValidationError(TariffCatalogItemDto.Fields.typeCode,
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TariffCatalogItemDto.Fields.typeCode,
+                    dto.getTypeCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getTypeCode()));
         }
 
@@ -136,7 +142,9 @@ public class TariffCatalogItemMergeStrategy
         if (foundUnit.isPresent()) {
             unit = foundUnit.get();
         } else {
-            status.addValidationError(TariffCatalogItemDto.Fields.unitCode,
+            status.addError(UploadResult.Category.MISSING_ENTITY,
+                    TariffCatalogItemDto.Fields.unitCode,
+                    dto.getUnitCode(),
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getUnitCode()));
         }
 
@@ -148,8 +156,10 @@ public class TariffCatalogItemMergeStrategy
         if (foundCurrency.isPresent()) {
             currency = foundCurrency.get();
         } else {
-            status.addValidationError(TariffCatalogItemDto.Fields.currency,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getCurrency()));
+            status.addError(UploadResult.Category.MISSING_MAPPING,
+                    TariffCatalogItemDto.Fields.currency,
+                    dto.getCurrency(),
+                    format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), dto.getCurrency()));
         }
 
         if (serviceType == null || unit == null || currency == null) {
@@ -165,7 +175,7 @@ public class TariffCatalogItemMergeStrategy
             Tariff previousTariff = foundPreviousTariff.get();
 
             if (tariffStartDate.equals(previousTariff.getStartDate())) {
-                status.addSystemError(format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_TARIFF),
+                status.addSysError(format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_TARIFF),
                         dto.getStartDate(),
                         dto.getTypeCode(),
                         dto.getTariffId()));

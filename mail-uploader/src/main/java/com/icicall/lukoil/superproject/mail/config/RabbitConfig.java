@@ -22,10 +22,17 @@ import java.time.Duration;
 public class RabbitConfig {
     public static final String SHIPPING_DOCUMENT_NOTIFICATION_EVENT_QUEUE =
             "super.shipping_document_notification_event_queue";
+    public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE =
+            "super.shipping_document_file_upload_failed_notification_event_queue";
 
     @Bean
     public Queue shippingDocumentNotificationEventQueue() {
         return new Queue(SHIPPING_DOCUMENT_NOTIFICATION_EVENT_QUEUE);
+    }
+
+    @Bean
+    public Queue shippingDocumentFileUploadFailedNotificationEventQueue() {
+        return new Queue(SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")

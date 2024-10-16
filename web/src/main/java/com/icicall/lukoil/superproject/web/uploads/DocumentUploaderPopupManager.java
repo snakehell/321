@@ -36,6 +36,7 @@ import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV_ZP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECONCILIATION;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE;
@@ -74,6 +75,7 @@ public class DocumentUploaderPopupManager {
                     TN_PAYMENT_DOCUMENT,
                     TN_MPDOC,
                     TN_DOP_MP,
+                    TN_REMOV_ZP,
                     TN_REMOV,
                     TN_TARIFF_CATALOG,
                     TN_ROUTE_TELEGRAM_RECEIPTS,

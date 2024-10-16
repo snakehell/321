@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,7 @@ import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -25,22 +25,20 @@ import java.util.regex.Pattern;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentMergeStrategy
         implements DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
     public void merge(Collection<PaymentAssignmentDocumentDto> dto,
                       PaymentDocumentsData entity,
-                      Builder<PaymentDocumentsData> status) {
+                      UploadResult.Builder<PaymentDocumentsData> status) {
         dto.forEach(paymentAssignmentDocumentDto -> {
             PaymentDocument paymentDocument = entity.find(paymentAssignmentDocumentDto);
-            map(paymentDocument, paymentAssignmentDocumentDto, entity, status);
+            map(paymentDocument, paymentAssignmentDocumentDto, entity);
         });
     }
 
     private void map(PaymentDocument paymentDocument,
                      PaymentAssignmentDocumentDto dto,
-                     PaymentDocumentsData entity,
-                     Builder<PaymentDocumentsData> status) {
+                     PaymentDocumentsData entity) {
         if (StringUtils.hasText(dto.getText())) {
             //TODO: refactor
             extractText("(РАСЧ.*СЧ[ЕЁ]Т:|ACCOUNT №)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setBankAccount);
@@ -60,11 +58,15 @@ public class PaymentDocumentMergeStrategy
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
-            ConversionUtils.convertToLocalDate(dto.getCreateDate(), dateFormatter)
-                    .ifPresent(paymentDocument::setCreateDate);
+            LocalDate createDate = ConversionUtils.convertUploadedToDate(dto.getCreateDate());
+            if (createDate != null) {
+                paymentDocument.setCreateDate(createDate);
+            }
 
-            ConversionUtils.convertToLocalDate(dto.getChangeDate(), dateFormatter)
-                    .ifPresent(paymentDocument::setModifiedDate);
+            LocalDate modifiedDate = ConversionUtils.convertUploadedToDate(dto.getChangeDate());
+            if (modifiedDate != null) {
+                paymentDocument.setModifiedDate(modifiedDate);
+            }
 
             if (StringUtils.hasText(dto.getPaymentAssignmentCode())) {
                 paymentDocument.setPaymentCode(dto.getPaymentAssignmentCode().strip());
@@ -99,7 +101,7 @@ public class PaymentDocumentMergeStrategy
     private void extractText(String pattern, int group, String text, Consumer<String> setter) {
         String found = Optional.ofNullable(pattern)
                 .map(p -> findInText(pattern, group, text))
-                .map(String::trim)
+                .map(String::strip)
                 .map(StringUtils::trimAllWhitespace)
                 .filter(StringUtils::hasText)
                 .orElse(null);

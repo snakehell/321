@@ -29,6 +29,10 @@ public class DocumentTextDto {
         /**
          * Удаление заказа.
          */
-        ORDER_REMOVAL
+        ORDER_REMOVAL,
+        /**
+         * Удаление задания на платеж.
+         */
+        PAYMENT_ASSIGNMENT_REMOVAL
     }
 }

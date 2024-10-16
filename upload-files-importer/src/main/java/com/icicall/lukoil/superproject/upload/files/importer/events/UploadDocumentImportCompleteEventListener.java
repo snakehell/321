@@ -49,11 +49,15 @@ public class UploadDocumentImportCompleteEventListener {
 
                     UploadDocumentSendNotificationEvent notificationEvent =
                             UploadDocumentSendNotificationEvent.builder()
+                                    .checkSentNotification(event.isCheckSentNotification())
                                     .dataType(event.getDataType())
                                     .fileName(event.getFileName())
                                     .uploadStatus(uploadEntity.getUploadStatus())
                                     .uploadDocumentHeaders(uploadDocumentHeaders)
                                     .shippingDocument(uploadEntity.getShippingDocument())
+                                    .description(uploadEntity.getDescription())
+                                    .uploadTimestamp(event.getUploadTimestamp())
+                                    .messages(uploadEntity.getMessages())
                                     .build();
 
                     eventPublisher.publishEvent(notificationEvent);

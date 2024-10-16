@@ -91,7 +91,8 @@ public class TariffSection {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tariffSection", orphanRemoval = true)
     List<Tariff> tariffs = new ArrayList<>();
 
-    public TariffSection(CargoType cargoType) {
+    public TariffSection(String code, CargoType cargoType) {
+        this.code = code;
         this.cargoType = cargoType;
     }
 

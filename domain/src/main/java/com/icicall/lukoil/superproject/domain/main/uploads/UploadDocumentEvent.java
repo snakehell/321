@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.uploads;
 
+import com.icicall.lukoil.superproject.domain.main.enums.UploadDocumentEventSource;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -88,7 +89,7 @@ public class UploadDocumentEvent {
     @Column(name = "source", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
-    Source source;
+    UploadDocumentEventSource source;
 
     /**
      * Источник загрузки (хост).
@@ -152,18 +153,4 @@ public class UploadDocumentEvent {
      */
     @Column(name = "suspended", nullable = false)
     boolean suspended = false;
-
-    /**
-     * Источник загрузки.
-     */
-    public enum Source {
-        /**
-         * Ручная загрузка.
-         */
-        MANUAL_LOAD,
-        /**
-         * Загрузка из стороннего ресурса.
-         */
-        OUTSIDE_LOAD
-    }
 }

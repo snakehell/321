@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
-import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.shippingdocuments.routetelegramcorrectiondocuments.RouteTelegramCorrectionDocumentService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Builder;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramCorrectionDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySaveStrategy;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -25,8 +24,8 @@ public class RouteTelegramCorrectionDocumentSaveStrategy
     RouteTelegramCorrectionDocumentService routeTelegramCorrectionDocumentService;
 
     @Override
-    public Optional<RouteTelegramCorrectionDocumentsData> save(RouteTelegramCorrectionDocumentsData entity,
-                                                     Status.Builder<RouteTelegramCorrectionDocumentsData> status) {
+    public RouteTelegramCorrectionDocumentsData save(RouteTelegramCorrectionDocumentsData entity,
+                                                     Builder<RouteTelegramCorrectionDocumentsData> status) {
         buildToDelete(entity).forEach(routeTelegramCorrectionDocumentService::remove);
 
         List<RouteTelegramCorrectionDocument> updated = entity.getUpdated()
@@ -38,8 +37,7 @@ public class RouteTelegramCorrectionDocumentSaveStrategy
         shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.ROUTE_TELEGRAM);
         shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(
-                new RouteTelegramCorrectionDocumentsData(shippingDocument, updated, entity.getUploadDocuments()));
+        return new RouteTelegramCorrectionDocumentsData(shippingDocument, updated, entity.getUploadDocuments());
     }
 
     private Collection<RouteTelegramCorrectionDocument> buildToDelete(RouteTelegramCorrectionDocumentsData entity) {

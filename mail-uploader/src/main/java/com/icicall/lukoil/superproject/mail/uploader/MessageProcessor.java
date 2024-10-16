@@ -20,7 +20,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,7 +43,7 @@ public class MessageProcessor {
         this.uploadDocumentParser = uploadDocumentParser;
 
         //TODO: save as properties?
-        this.dataTypesMapper = new HashMap<>() {{
+        this.dataTypesMapper = new LinkedHashMap<>() {{
                 put("order", DataType.TN_ORDERS);
                 put("tarifsec", DataType.TN_TARIFF_SECTIONS);
                 put("service", DataType.TN_SERVICE);
@@ -52,6 +52,7 @@ public class MessageProcessor {
                 put("dp_pay", DataType.TN_PAYMENT_DOCUMENT);
                 put("mpdoc", DataType.TN_MPDOC);
                 put("dop_mp", DataType.TN_DOP_MP);
+                put("remov_zp", DataType.TN_REMOV_ZP);
                 put("remov", DataType.TN_REMOV);
                 put("tariffcatalog", DataType.TN_TARIFF_CATALOG);
                 put("npgloutakt_lukoil", DataType.TN_ROUTE_TELEGRAM_RECEIPTS);

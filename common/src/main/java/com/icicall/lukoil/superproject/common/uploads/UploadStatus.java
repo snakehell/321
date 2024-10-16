@@ -8,5 +8,6 @@ public enum UploadStatus {
     PROCESSED,
     ERROR_ON_SAVE,
     SUCCESS,
-    SYS_ERROR
+    SYS_ERROR,
+    SKIPPED
 }

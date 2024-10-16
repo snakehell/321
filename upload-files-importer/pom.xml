@@ -16,12 +16,6 @@
     <dependencies>
         <!--Compile dependencies-->
         <dependency>
-            <groupId>com.icicall.ideal</groupId>
-            <artifactId>ideal-integrator-spring-boot-starter</artifactId>
-            <version>1.0.1</version>
-        </dependency>
-
-        <dependency>
             <groupId>com.icicall.lukoil</groupId>
             <artifactId>super-application</artifactId>
         </dependency>

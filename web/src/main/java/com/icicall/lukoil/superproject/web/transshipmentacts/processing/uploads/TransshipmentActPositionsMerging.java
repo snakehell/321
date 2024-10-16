@@ -1,13 +1,12 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
-import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.utils.Constants;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.Action;
@@ -146,7 +145,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     private void validateUploadData(UploadAct uploadAct) {
         final Set<ConvertedData> verifier = new HashSet<>();
-        Status.Builder<TransshipmentActDto> status = null;
+        UploadResult.Builder<TransshipmentActDto> status = null;
         Map<UniqueShipmentData, BigDecimal> uniqueShipmentData = new HashMap<>();
         Set<UniquePositionData> uniquePositionData = new HashSet<>();
 
@@ -210,7 +209,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                             extractField(dto, TransshipmentActUploadDto::getLineNumber),
                             waybillNumber, shipmentDate);
 
-                    status.addValidationError(Status.Message.Scope.GLOBAL,
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                             format(filesImporterMessagesBundle.getString(DUPLICATES_FOUND), messageDetails));
                 }
 
@@ -226,7 +225,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                 waybillNumber, shipmentDate);
                     }
 
-                    status.addValidationError(Fields.waybillNumber,
+                    status.addError(UploadResult.Category.MISSING_ENTITY,
+                            Fields.waybillNumber,
+                            waybillNumber,
                             format(filesImporterMessagesBundle.getString(UNKNOWN_VEHICLE_NUMBER), messageDetails));
                 }
 
@@ -242,7 +243,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                 waybillNumber, shipmentDate);
                     }
 
-                    status.addValidationError(Status.Message.Scope.GLOBAL,
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                             format(filesImporterMessagesBundle.getString(INCORRECT_ACT_POSITION_AMOUNT),
                                     messageDetails));
                 }
@@ -332,7 +333,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct, convertedData);
         saved.setAction(Action.CREATE);
         TransshipmentActDto entity = saved.getTransshipmentAct();
-        Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
 
         if (status.hasErrors()) {
             uploadAct.addSaved(saved);
@@ -363,9 +364,8 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 userCompanyId);
 
         if (!actMatchForPermissions) {
-            status.addValidationError(Status.Message.Scope.GLOBAL,
-                    format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
-                            userName));
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION), userName));
             uploadAct.markedInspectorPermissionViolation();
             uploadAct.addSaved(saved);
             saved.addPosition(TransshipmentActPositionSaved.empty());
@@ -388,7 +388,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
             ConvertedData.EntityField<MaterialTechnicalResourceNodeDto> material =
                     convertedData.getActMaterial(entity.getOperation());
             if (material.isEmpty()) {
-                status.addValidationError(material.getFieldName(),
+                status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                        material.getFieldName(),
+                        null,
                         filesImporterMessagesBundle.getString(REQUIRED_FIELD));
             } else {
                 entity.setMaterial(material.getValue());
@@ -493,7 +495,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         val positionAmountField = convertedData.getActPositionAmount(uploadAct.getOperation());
         if (positionAmountField.isEmpty()) {
             saved.getImportStatusBuilder()
-                    .addValidationError(positionAmountField.getFieldName(),
+                    .addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                            positionAmountField.getFieldName(),
+                            null,
                             filesImporterMessagesBundle.getString(REQUIRED_FIELD));
             uploadAct.failed(convertedData.getDto().getId());
 
@@ -584,10 +588,12 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                        boolean lastShipment,
                                                        BigDecimal previousActsAmount) {
         TransshipmentActDto entity = saved.getTransshipmentAct();
-        Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
 
         if (shipment.getShipmentDate().isAfter(entity.getDate())) {
-            status.addValidationError(Fields.waybillNumber,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.waybillNumber,
+                    shipment.getWaybillNumber(),
                     filesImporterMessagesBundle.getString(DATES_MISMATCHED));
             uploadAct.failed(convertedData.getDto().getId());
             saved.addPosition(TransshipmentActPositionSaved.empty());
@@ -668,7 +674,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     .size() > 1;
 
             if (foundActTransshipmentPointIsInvalid || !validActDate) {
-                status.addValidationError(Fields.drainActNumber,
+                status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                        Fields.drainActNumber,
+                        found.getNumber(),
                         format(filesImporterMessagesBundle.getString(SHIPMENT_ALREADY_RECEIVED),
                                 convertedData.getDto().getVehicleNumber(),
                                 found.getNumber(),
@@ -681,7 +689,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         processingPosition.getPositionAmount()));
                 return null;
             } else if (foundActApproved && operation == Operation.DISPATCH) {
-                status.addValidationError("actNumber",
+                status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                        "actNumber",
+                        found.getNumber(),
                         format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
                                 found.getNumber(),
                                 found.getDate(),
@@ -737,7 +747,10 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                             status.addInfo(message);
                             saved.setAction(null);
                         } else {
-                            status.addValidationError("actNumber", message);
+                            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                                    "actNumber",
+                                    found.getNumber(),
+                                    message);
                             uploadAct.failed(convertedData.getDto().getId());
                         }
                         uploadAct.addFoundAct(convertedData.getDto().getId(), found);
@@ -759,7 +772,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
                         if (nextActsAmount.compareTo(processingPosition.getPositionAmount()) > 0) {
                             if (remainsFailedActs.add(found.getId())) {
-                                status.addValidationError("actAmount",
+                                status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                                        "actAmount",
+                                        found.getNumber(),
                                         filesImporterMessagesBundle.getString(NOT_ENOUGH_ACT_VOLUME));
 
                                 uploadAct.getDtoIdsForAct(found)
@@ -789,8 +804,10 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     }
                 } else if (foundActApproved) {
                     String messageDetails = formMessageDetails(convertedData, shipment, true);
-                    status.addValidationError("actNumber", format(
-                            filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES), messageDetails));
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "actNumber",
+                            found.getNumber(),
+                            format(filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES), messageDetails));
                     uploadAct.failed(convertedData.getDto().getId());
                     saved.addPosition(new TransshipmentActPositionSaved(position,
                             processingPosition.getCustomsCargoDeclaration(),
@@ -799,7 +816,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                             processingPosition.getPositionAmount()));
                     return null;
                 } else if (!enabledUpdates) {
-                    status.addValidationError("actNumber",
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "actNumber",
+                            found.getNumber(),
                             filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED));
                     uploadAct.failed(convertedData.getDto().getId());
                     saved.addPosition(new TransshipmentActPositionSaved(position,
@@ -811,7 +830,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 }
             }
         } else if (foundExistedActs.size() > 1) {
-            status.addValidationError(Fields.vehicleNumber,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.vehicleNumber,
+                    shipment.getVehicleNumber(),
                     format(filesImporterMessagesBundle.getString(TOO_MANY_TRANSSHIPMENT_ACTS_FOR_CAR),
                             convertedData.getDto().getVehicleNumber(),
                             operation == Operation.DISPATCH
@@ -835,7 +856,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     processingPosition.setPreviousAct(previous.get());
                 } else {
                     String messageDetails = formMessageDetails(convertedData, shipment, false);
-                    status.addValidationError("previousActNumber",
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "previousActNumber",
+                            null,
                             format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
                     uploadAct.failed(convertedData.getDto().getId());
                 }
@@ -861,13 +884,17 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                 finalEntity.setMaterial(act.getMaterial());
                             });
                 } else if (foundPreviousActs.size() > 1) {
-                    status.addValidationError(Fields.vehicleNumber,
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            Fields.vehicleNumber,
+                            shipment.getVehicleNumber(),
                             format(filesImporterMessagesBundle.getString(TOO_MANY_TRANSSHIPMENT_ACTS_FOR_CAR),
                                     convertedData.getDto().getVehicleNumber(),
                                     filesImporterMessagesBundle.getString(OF_RECEIPT)));
                 } else {
                     String messageDetails = formMessageDetails(convertedData, shipment, false);
-                    status.addValidationError("previousActNumber",
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "previousActNumber",
+                            null,
                             format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
                 }
             }
@@ -903,7 +930,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         if (remainsFailedActs.add(entity.getId())) {
                             String messageDetails = formMessageDetails(convertedData, shipment, true);
 
-                            status.addValidationError("actAmount",
+                            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                                    "actAmount",
+                                    entity.getNumber(),
                                     format(filesImporterMessagesBundle.getString(
                                             AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
                                             extractField(convertedData.getDto(),
@@ -917,7 +946,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 }
 
                 if (previous.getDate().isAfter(entity.getDate())) {
-                    status.addValidationError("loadingActDate",
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "loadingActDate",
+                            String.valueOf(entity.getDate()),
                             format(filesImporterMessagesBundle.getString(RECEIPT_DATE_IS_AFTER_DISPATCH_ACT),
                                     previous.getDate(),
                                     position.getShipment().getVehicleNumber(),
@@ -938,7 +969,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
         if (operation == Operation.RECEIPT) {
             if (uploadAct.isProcessedShipment(shipment, saved.getTransshipmentAct().getId())) {
-                status.addValidationError(Fields.vehicleNumber,
+                status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                        Fields.vehicleNumber,
+                        shipment.getVehicleNumber(),
                         filesImporterMessagesBundle.getString(SPLIT_SHIPMENTS_IN_DIFFERENT_RECEIPTS));
 
                 uploadAct.getDtoIdsForAct(saved.getTransshipmentAct())
@@ -1015,13 +1048,14 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     private void fillTankerloadPosition(TransshipmentActDto entity,
                                         ModifyingAct modifyingAct,
-                                        Status.Builder<TransshipmentActDto> status,
+                                        UploadResult.Builder<TransshipmentActDto> status,
                                         String username) {
         if (entity.getOperation() == Operation.DISPATCH && SEA.equals(entity.getShipmentCondition().getCode())) {
             tankerloadService.findTankerloadPosition(entity)
-                    .ifPresentOrElse(p -> modifyingAct.setTankerloadPosition(p),
-                            () -> status.addWarning(Status.Message.Scope.GLOBAL, format(
-                               filesImporterMessagesBundle.getString(THERE_IS_NO_NOMINATION_FOR_TANKER), username)));
+                    .ifPresentOrElse(modifyingAct::setTankerloadPosition,
+                            () -> status.addWarning(
+                                    format(filesImporterMessagesBundle.getString(THERE_IS_NO_NOMINATION_FOR_TANKER),
+                                            username)));
         }
     }
 
@@ -1083,7 +1117,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                    TransshipmentActUploadDto dto,
                                    BigDecimal conversionRate,
                                    ModifyingAct modifyingAct,
-                                   Status.Builder<TransshipmentActDto> status) {
+                                   UploadResult.Builder<TransshipmentActDto> status) {
         if (entity.getOperation() == Operation.DISPATCH && StringUtils.hasText(dto.getLoadingAmountTotal())) {
             BigDecimal documentValue = ConversionUtils.convertToExistBigDecimal(
                     dto.getLoadingAmountTotal()).multiply(conversionRate);
@@ -1098,8 +1132,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         entity.getNumber(),
                         entity.getDate());
 
-                status.addWarning(Status.Message.Scope.GLOBAL,
-                        format(filesImporterMessagesBundle.getString(FOUND_LEFTOVER), messageDetails));
+                status.addWarning(format(filesImporterMessagesBundle.getString(FOUND_LEFTOVER), messageDetails));
             }
             modifyingAct.setDocumentValue(documentValue);
         }
@@ -1238,7 +1271,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     private void checkExistedAct(Collection<TransshipmentActDto> existedActs,
                                  TransshipmentActDto transshipmentAct,
-                                 Builder<TransshipmentActDto> status,
+                                 UploadResult.Builder<TransshipmentActDto> status,
                                  TransshipmentActSaved actSaved) {
         if (existedActs.size() == 1) {
             TransshipmentActDto existed = existedActs.stream()

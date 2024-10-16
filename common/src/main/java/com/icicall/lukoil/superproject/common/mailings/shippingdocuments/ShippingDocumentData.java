@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.mailings.shippingdocuments;
 
+import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
 
@@ -10,6 +11,7 @@ import java.util.UUID;
  * Данные документа на транспортировку.
  */
 @Value
+@Builder
 public class ShippingDocumentData {
     /**
      * Производитель, указанный в плановой партии.
@@ -34,9 +36,15 @@ public class ShippingDocumentData {
     String date;
 
     /**
+     * Описание (для удаления).
+     */
+    //TODO: refactor
+    String description;
+
+    /**
      * Загруженные тексты.
      */
-    Collection<DocumentText> texts;
+    Collection<DocumentText> files;
 
     /**
      * Тексты загруженных документов.
