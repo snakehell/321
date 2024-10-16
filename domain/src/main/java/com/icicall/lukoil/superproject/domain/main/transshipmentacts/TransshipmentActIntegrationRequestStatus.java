@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import java.util.UUID;
 
 @Entity
 @Table(name = "transshipment_act_integration_request_statuses")
@@ -25,8 +26,11 @@ public class TransshipmentActIntegrationRequestStatus extends IntegrationRequest
         super(integrationRequest, entityId);
     }
 
-    public TransshipmentActIntegrationRequestStatus(IntegrationRequest integrationRequest,
-                                                    TransshipmentAct entity) {
-        this(integrationRequest, String.valueOf(entity.getId()));
+    public TransshipmentActIntegrationRequestStatus(IntegrationRequest integrationRequest, UUID entityId) {
+        this(integrationRequest, String.valueOf(entityId));
+    }
+
+    public TransshipmentActIntegrationRequestStatus(IntegrationRequest integrationRequest, TransshipmentAct entity) {
+        this(integrationRequest, entity.getId());
     }
 }

@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.NonNull;
@@ -32,13 +33,14 @@ public interface TransshipmentActs {
 
     TransshipmentActPosition add(TransshipmentActPosition transshipmentActPosition);
 
+    TransshipmentActPositionCode add(TransshipmentActPositionCode transshipmentActPositionCode);
+
     Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria);
 
     Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> externalCodes,
                                                          @NonNull EntityCodeType entityCodeType);
 
-    Optional<TransshipmentAct> findTransshipmentActBy(@NonNull String positionCode,
-                                                      @NonNull EntityCodeType entityCodeType);
+    Optional<UUID> findTransshipmentActIdBy(@NonNull String positionCode, @NonNull EntityCodeType entityCodeType);
 
     List<TransshipmentAct> getActsByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
 
@@ -69,4 +71,6 @@ public interface TransshipmentActs {
     BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId);
 
     Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids);
+
+    void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode);
 }
