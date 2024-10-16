@@ -63,6 +63,9 @@ public class DocumentUploaderPopupManager {
     @Setter
     UploadedFiles files;
     @Getter
+    @Setter
+    boolean sendNotification;
+    @Getter
     List<FileUploadResult> uploadResults;
     List<DataType> availableDataTypes;
 
@@ -114,7 +117,7 @@ public class DocumentUploaderPopupManager {
                 List<UploadResult.Message> processingMessages = new ArrayList<>(
                         uploadDocumentImporter.importData(event,
                                 file.getInputStream().readAllBytes(),
-                                UploadDocumentImportProcessingConfig.importQuietly()));
+                                UploadDocumentImportProcessingConfig.build(sendNotification)));
                 uploadResults.add(new FileUploadResult(file.getFileName(), processingMessages));
             } catch (IOException ex) {
                 ToastAssistant.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());
@@ -124,6 +127,7 @@ public class DocumentUploaderPopupManager {
         String script = "M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();";
 
         filesLoadingManager.update();
+        sendNotification = false;
 
         script += "M.Modal.getInstance(document.getElementById('documentUploaderResultPopup')).open();";
         Ajax.oncomplete(script);

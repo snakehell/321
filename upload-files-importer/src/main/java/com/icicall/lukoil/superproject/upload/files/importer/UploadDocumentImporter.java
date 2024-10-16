@@ -143,9 +143,7 @@ public class UploadDocumentImporter {
                             .startTimestamp(LocalDateTime.now());
 
             Collection<UploadResult<?>> importResults = importer.process(uploadData,
-                    uploadDocumentEventDto.getDataType(),
-                    uploadDocumentEventDto.getFileName(),
-                    uploadDocumentEventDto.getUploadTimestamp(),
+                    uploadDocumentEventDto,
                     importProcessingConfig);
 
             uploadDocumentEventDto.setStatus(resolveProcessingStatus(importResults));
@@ -187,9 +185,7 @@ public class UploadDocumentImporter {
                         .startTimestamp(LocalDateTime.now());
 
         Collection<UploadResult<?>> importResults = importer.process(data,
-                uploadDocumentEventDto.getDataType(),
-                uploadDocumentEventDto.getFileName(),
-                uploadDocumentEventDto.getUploadTimestamp(),
+                uploadDocumentEventDto,
                 importProcessingConfig);
 
         uploadDocumentEventDto.setStatus(resolveProcessingStatus(importResults));

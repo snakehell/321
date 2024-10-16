@@ -13,24 +13,25 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
-@Transactional(readOnly = true)
+@Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShippingDocumentEventService {
 
     ShippingDocumentEvents shippingDocumentEvents;
 
-    @Transactional
     public ShippingDocumentEvent save(ShippingDocumentEvent shippingDocumentEvent) {
         return shippingDocumentEvents.add(shippingDocumentEvent);
     }
 
+    @Transactional(readOnly = true)
     public boolean isExists(@NonNull String shippingDocumentExternalCode,
                             @NonNull DataType dataType,
                             @NonNull ShippingDocumentEventType eventType) {
         return shippingDocumentEvents.isExists(shippingDocumentExternalCode, dataType, eventType);
     }
 
+    @Transactional(readOnly = true)
     public Optional<ShippingDocumentEvent> find(@NonNull String shippingDocumentExternalCode,
                                                 @NonNull DataType dataType,
                                                 @NonNull ShippingDocumentEventType eventType) {
