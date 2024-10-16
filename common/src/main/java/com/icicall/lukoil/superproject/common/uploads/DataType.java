@@ -155,6 +155,22 @@ public enum DataType {
     },
 
     /**
+     * Удаление задания на платеж.
+     * Содержит текст документа «Удаление задания на платеж».
+     */
+    TN_REMOV_ZP {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) OrderRemovalDocumentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new OrderRemovalDocumentDto();
+        }
+    },
+
+    /**
      * Полный перечень всех участков маршрута с тарифами транспортировки нефти.
      */
     TN_TARIFF_CATALOG {

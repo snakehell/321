@@ -63,16 +63,17 @@ public class ShippingDocumentNotificationEventListener {
                 parameters.put("producerCode", shippingDocumentData.getPlanBatchProducer());
                 parameters.put("shippingDocumentNumber", shippingDocumentData.getNumber());
                 parameters.put("shippingDocumentDate", shippingDocumentData.getDate());
+                parameters.put("description", shippingDocumentData.getDescription());
 
                 return parameters;
             }
 
             @Override
             public Map<String, byte[]> getAttachments() {
-                if (CollectionUtils.isEmpty(shippingDocumentData.getTexts())) {
+                if (CollectionUtils.isEmpty(shippingDocumentData.getFiles())) {
                     return null;
                 } else {
-                    return shippingDocumentData.getTexts()
+                    return shippingDocumentData.getFiles()
                             .stream()
                             .collect(Collectors.toMap(ShippingDocumentData.DocumentText::getName,
                                     d -> uploadDocumentService.getDocumentDtoByHeaderId(d.getDocumentHeaderId())

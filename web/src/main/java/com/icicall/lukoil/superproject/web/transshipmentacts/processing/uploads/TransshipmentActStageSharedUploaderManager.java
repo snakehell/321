@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
@@ -57,7 +56,6 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -264,7 +262,7 @@ public class TransshipmentActStageSharedUploaderManager {
     }
 
     public void save() {
-        UploadDocumentStageDtoBuilder<Object> stageBuilder = UploadDocumentStageDto.builder()
+        UploadDocumentStageDtoBuilder stageBuilder = UploadDocumentStageDto.builder()
                 .type(SAVING)
                 .startTimestamp(LocalDateTime.now());
 
@@ -283,7 +281,7 @@ public class TransshipmentActStageSharedUploaderManager {
 
         event.setProcessedTimestamp(processedTimestamp);
         event.setStatus(savingStatus);
-        addProcessingTimestamp(dtos, processedTimestamp);
+        updateProcessingStatus(dtos, processedTimestamp);
 
         uploadDocumentEventService.save(event, stageBuilder.build(), dtos);
 
@@ -360,10 +358,7 @@ public class TransshipmentActStageSharedUploaderManager {
         parsingStatus = parsingResult.getStatus();
         parsingMessages = new ArrayList<>(parsingResult.getMessages());
 
-        Collection<TransshipmentActUploadDto> dtos = parsingResult.getObject();
-        addParsingStatus(dtos, parsingResult.hasErrors(), parsingResult.getMessagesText());
-
-        return dtos;
+        return parsingResult.getObject();
     }
 
     public void processingWithFilters() {
@@ -374,11 +369,12 @@ public class TransshipmentActStageSharedUploaderManager {
     }
 
     private void processing(Collection<ConvertedData> transshipmentActsData, boolean enabledFifo) {
-        final UploadDocumentStageDtoBuilder<Object> stageBuilder = UploadDocumentStageDto.builder()
-                .type(PROCESSING)
-                .startTimestamp(LocalDateTime.now());
+        final UploadDocumentStageDtoBuilder<ProcessingResult> stageBuilder =
+                UploadDocumentStageDto.<ProcessingResult>builder()
+                        .type(PROCESSING)
+                        .startTimestamp(LocalDateTime.now());
 
-        Collection<Status<TransshipmentActDto>> statuses = new ArrayList<>();
+        Collection<UploadResult<TransshipmentActDto>> importResults = new ArrayList<>();
 
         final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
 
@@ -435,7 +431,7 @@ public class TransshipmentActStageSharedUploaderManager {
                             Collections.emptyList(),
                             currentUser.getEnclosedInformation().getCompanyId(),
                             currentUser.getUsername());
-                    data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
+                    data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
                 })
                 .collect(toList());
 
@@ -458,7 +454,7 @@ public class TransshipmentActStageSharedUploaderManager {
                                 preprocessedPositions,
                                 currentUser.getEnclosedInformation().getCompanyId(),
                                 currentUser.getUsername());
-                        data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
+                        data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
                     })
                     .collect(toList());
 
@@ -467,22 +463,6 @@ public class TransshipmentActStageSharedUploaderManager {
                 receiptActs.cleanActs();
             }
         }
-
-        UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
-
-        statuses.forEach(status -> {
-            UUID id = status.getResult()
-                    .map(TransshipmentActDto::getId)
-                    .orElse(null);
-            status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadStatus.PROCESSING_ERROR, id);
-            } else {
-                importResultBuilder.withStatus(UploadStatus.SUCCESS, id);
-            }
-        });
-
-        Collection<UploadResult<UUID>> importResults = importResultBuilder.build();
 
         processingStatus = resolveProcessingStatus(importResults);
         this.receipts = buildProcessedActPositions(receipts);
@@ -503,7 +483,7 @@ public class TransshipmentActStageSharedUploaderManager {
         event.setProcessedTimestamp(processedTimestamp);
         event.setStatus(processingStatus);
         event.setDescription(description);
-        addProcessingStatus(dtos, importResults, processedTimestamp);
+        updateProcessingStatus(dtos, processedTimestamp);
 
         uploadDocumentEventService.save(event, stageBuilder.build(), dtos);
 
@@ -593,32 +573,14 @@ public class TransshipmentActStageSharedUploaderManager {
                 .collect(toList());
     }
 
-    private void addImportMessage(Status.Message message,
-                                  UUID id,
-                                  UploadResult.CollectionBuilder<UUID> importResultBuilder) {
-        switch (message.getType()) {
-            case INFO:
-                importResultBuilder.addInfo(buildImportResultMessage(message), id);
-                break;
-            case WARNING:
-                importResultBuilder.addWarning(buildImportResultMessage(message), id);
-                break;
-            case ERROR:
-                importResultBuilder.addError(buildImportResultMessage(message), id);
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown message type: " + message.getType());
-        }
-    }
-
-    private String buildImportResultMessage(Status.Message message) {
-        if (StringUtils.hasText(message.getMarker())) {
-            return message.getMarker() + ": " + message.getMessage();
+    private String buildImportResultMessage(UploadResult.Message message) {
+        if (StringUtils.hasText(message.getField())) {
+            return message.getField() + ": " + message.getMessage();
         }
         return message.getMessage();
     }
 
-    private UploadStatus resolveProcessingStatus(Collection<UploadResult<UUID>> importResults) {
+    private UploadStatus resolveProcessingStatus(Collection<UploadResult<TransshipmentActDto>> importResults) {
         if (isSysErrors(importResults)) {
             return UploadStatus.SYS_ERROR;
         } else if (allErrors(importResults)) {
@@ -648,7 +610,7 @@ public class TransshipmentActStageSharedUploaderManager {
                 .anyMatch(UploadResult::hasErrors);
     }
 
-    private String buildDescription(Collection<UploadResult<UUID>> importResult) {
+    private String buildDescription(Collection<UploadResult<TransshipmentActDto>> importResult) {
         StringJoiner descriptionBuilder = new StringJoiner(System.lineSeparator());
 
         if (!CollectionUtils.isEmpty(parsingMessages)) {
@@ -665,59 +627,12 @@ public class TransshipmentActStageSharedUploaderManager {
                 .collect(Collectors.joining(System.lineSeparator()));
     }
 
-    private void addParsingStatus(Collection<TransshipmentActUploadDto> uploadData,
-                                  boolean parsingFailed,
-                                  String parsingMessage) {
-        if (CollectionUtils.isEmpty(uploadData)) {
-            return;
-        }
-
-        UploadDocumentContentDto.Status status;
-
-        if (parsingFailed) {
-            status = UploadDocumentContentDto.Status.UPLOAD_FAILED;
-        } else {
-            status = UploadDocumentContentDto.Status.UPLOADED;
-        }
-
-        uploadData.forEach(f -> {
-            f.setProcessingStatus(status);
-            f.setProcessingDescription(parsingMessage);
-        });
-    }
-
-    private void addProcessingStatus(Collection<TransshipmentActUploadDto> uploadData,
-                                     Collection<UploadResult<UUID>> importResults,
-                                     LocalDateTime processingTimestamp) {
-        uploadData.forEach(f -> {
-            UploadDocumentContentDto.Status status;
-            String description = f.getProcessingDescription();
-
-            Optional<UploadResult<UUID>> dtoImportResult = importResults.stream()
-                    .filter(r -> Objects.equals(r.getObject(), f.getId()))
-                    .findFirst()
-                    .or(() -> importResults.stream().findFirst());
-            if (dtoImportResult.isEmpty()) {
-                status = UploadDocumentContentDto.Status.FAILED;
-            } else {
-                status = dtoImportResult.get().getStatus() == UploadStatus.PROCESSING_ERROR
-                        ? UploadDocumentContentDto.Status.FAILED
-                        : UploadDocumentContentDto.Status.PROCESSED;
-                if (StringUtils.hasText(description)) {
-                    description += System.lineSeparator();
-                }
-                description += dtoImportResult.get().getMessagesText();
-            }
-
-            f.setProcessingStatus(status);
-            f.setProcessingTimestamp(processingTimestamp);
-            f.setProcessingDescription(description);
-        });
-    }
-
-    private void addProcessingTimestamp(Collection<TransshipmentActUploadDto> uploadData,
+    private void updateProcessingStatus(Collection<TransshipmentActUploadDto> uploadData,
                                         LocalDateTime processingTimestamp) {
-        uploadData.forEach(f -> f.setProcessingTimestamp(processingTimestamp));
+        uploadData.forEach(f -> {
+            f.setProcessingStatus(UploadDocumentContentDto.Status.PROCESSED);
+            f.setProcessingTimestamp(processingTimestamp);
+        });
     }
 
     private enum Mode {

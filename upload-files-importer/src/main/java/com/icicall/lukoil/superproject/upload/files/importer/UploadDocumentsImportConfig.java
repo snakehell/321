@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
-import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
@@ -15,37 +14,18 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSect
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.Config;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoValidationStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
-import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentassignmentremovaldocuments.PaymentAssignmentRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSaveStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments.ShippingDocumentMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments.ShippingDocumentSearchStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActValidationStrategy;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -62,32 +42,42 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class UploadDocumentsImportConfig {
-    ShippingDocumentSearchStrategy shippingDocumentSearchStrategy;
-    ShippingDocumentMergeStrategy shippingDocumentMergeStrategy;
+    EntitySearchStrategy<OrderDto, ShippingDocument> shippingDocumentSearchStrategy;
+    DtoMergeStrategy<OrderDto, ShippingDocument> shippingDocumentMergeStrategy;
     ShippingDocumentService shippingDocumentService;
-    RouteSearchStrategy routeSearchStrategy;
-    RouteMergeStrategy routeMergeStrategy;
-    RouteSaveStrategy routeSaveStrategy;
-    OrderServicesSearchStrategy orderServicesSearchStrategy;
-    OrderServiceMergeStrategy orderServiceMergeStrategy;
-    OrderServiceSaveStrategy orderServiceSaveStrategy;
-    ServicePaymentSearchStrategy servicePaymentSearchStrategy;
-    ServicePaymentMergeStrategy servicePaymentMergeStrategy;
-    ServicePaymentSaveStrategy servicePaymentSaveStrategy;
-    PaymentDocumentSearchStrategy paymentDocumentSearchStrategy;
-    PaymentDocumentMergeStrategy paymentDocumentMergeStrategy;
-    PaymentDocumentSaveStrategy paymentDocumentSaveStrategy;
-    RouteTelegramDocumentSearchStrategy routeTelegramDocumentSearchStrategy;
-    RouteTelegramDocumentMergeStrategy routeTelegramDocumentMergeStrategy;
-    RouteTelegramDocumentSaveStrategy routeTelegramDocumentSaveStrategy;
-    RouteTelegramCorrectionDocumentSearchStrategy routeTelegramCorrectionDocumentSearchStrategy;
-    RouteTelegramCorrectionDocumentMergeStrategy routeTelegramCorrectionDocumentMergeStrategy;
-    RouteTelegramCorrectionDocumentSaveStrategy routeTelegramCorrectionDocumentSaveStrategy;
-    OrderRemovalDocumentSearchStrategy orderRemovalDocumentSearchStrategy;
-    OrderRemovalDocumentMergeStrategy orderRemovalDocumentMergeStrategy;
-    OrderRemovalDocumentSaveStrategy orderRemovalDocumentSaveStrategy;
-    TransshipmentActValidationStrategy transshipmentActValidationStrategy;
-    TransshipmentActMergeStrategy transshipmentActMergeStrategy;
+    EntitySearchStrategy<Collection<TariffSectionDto>, Route> routeSearchStrategy;
+    DtoMergeStrategy<Collection<TariffSectionDto>, Route> routeMergeStrategy;
+    EntitySaveStrategy<Route> routeSaveStrategy;
+    EntitySearchStrategy<Collection<ServiceDto>, OrderServicesData> orderServicesSearchStrategy;
+    DtoMergeStrategy<Collection<ServiceDto>, OrderServicesData> orderServiceMergeStrategy;
+    EntitySaveStrategy<OrderServicesData> orderServiceSaveStrategy;
+    EntitySearchStrategy<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentSearchStrategy;
+    DtoMergeStrategy<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentMergeStrategy;
+    EntitySaveStrategy<ServicePaymentsData> servicePaymentSaveStrategy;
+    EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentMergeStrategy;
+    EntitySaveStrategy<PaymentDocumentsData> paymentDocumentSaveStrategy;
+    EntitySearchStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
+            routeTelegramDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
+            routeTelegramDocumentMergeStrategy;
+    EntitySaveStrategy<RouteTelegramDocumentsData> routeTelegramDocumentSaveStrategy;
+    EntitySearchStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData>
+            routeTelegramCorrectionDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData>
+            routeTelegramCorrectionDocumentMergeStrategy;
+    EntitySaveStrategy<RouteTelegramCorrectionDocumentsData> routeTelegramCorrectionDocumentSaveStrategy;
+    EntitySearchStrategy<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
+            paymentAssignmentRemovalDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
+            paymentAssignmentRemovalDocumentMergeStrategy;
+    EntitySaveStrategy<PaymentAssignmentRemovalDocumentsData> paymentAssignmentRemovalDocumentSaveStrategy;
+    EntitySearchStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData>
+            orderRemovalDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> orderRemovalDocumentMergeStrategy;
+    EntitySaveStrategy<OrderRemovalDocumentsData> orderRemovalDocumentSaveStrategy;
+    DtoValidationStrategy<RouteTelegramReceiptDto> transshipmentActValidationStrategy;
+    DtoMergeStrategy<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
     public Config<OrderDto, ShippingDocument> shippingDocumentImportConfiguration() {
@@ -95,7 +85,7 @@ public class UploadDocumentsImportConfig {
                 shippingDocumentSearchStrategy,
                 () -> null,
                 shippingDocumentMergeStrategy,
-                (entity, status) -> Optional.of(shippingDocumentService.save(entity)));
+                (entity, status) -> shippingDocumentService.save(entity));
     }
 
     public Config<Collection<TariffSectionDto>, Route> routeSectionImportConfiguration() {
@@ -148,6 +138,15 @@ public class UploadDocumentsImportConfig {
                 routeTelegramCorrectionDocumentSaveStrategy);
     }
 
+    public Config<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
+            paymentAssignmentRemovalDocumentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                paymentAssignmentRemovalDocumentSearchStrategy,
+                () -> null,
+                paymentAssignmentRemovalDocumentMergeStrategy,
+                paymentAssignmentRemovalDocumentSaveStrategy);
+    }
+
     public Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData>
             orderRemovalDocumentImportConfiguration() {
         return new Config<>((dto, status) -> {},
@@ -159,9 +158,9 @@ public class UploadDocumentsImportConfig {
 
     public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {
         return new Config<>(transshipmentActValidationStrategy,
-                (dto, status) -> null,
+                (dto, status) -> Optional.<TransshipmentAct>empty(),
                 TransshipmentAct::new,
                 transshipmentActMergeStrategy,
-                (entity, status) -> Optional.of(transshipmentActService.save(entity)));
+                (entity, status) -> transshipmentActService.save(entity));
     }
 }

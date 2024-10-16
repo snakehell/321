@@ -1,11 +1,12 @@
 package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration;
 
-import com.icicall.ideal.integrator.importer.api.Config;
-import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.Config;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.UploadDocumentStagedImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
+@Deprecated
 @Slf4j
 @Component
 @Transactional
@@ -30,15 +32,19 @@ public class TransshipmentActMigrationImporter {
     TransshipmentActService transshipmentActService;
     TransshipmentActReceiptMergeStrategy transshipmentActReceiptMergeStrategy;
     TransshipmentActDispatchMergeStrategy transshipmentActDispatchMergeStrategy;
-    @com.icicall.ideal.integrator.importer.impl.Transactional
-    Importer importer;
+    UploadDocumentStagedImporter importer;
 
-    public Collection<Status<TransshipmentAct>> doImport(Collection<TransshipmentActMigrationDto> dtos) {
-        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
+    public Collection<UploadResult<TransshipmentAct>> doImport(Collection<TransshipmentActMigrationDto> dtos) {
+        Collection<UploadResult<TransshipmentAct>> statuses = new ArrayList<>();
 
         dtos.stream()
-                .collect(groupingBy(d -> new ActGroupKey(d), toList()))
-                .forEach((key, value) -> statuses.add(importer.importData(value, getConfig(key.getOperation()))));
+                .collect(groupingBy(ActGroupKey::new, toList()))
+                .forEach((key, value) -> {
+                    UploadResult<TransshipmentAct> status = importer.importData(value, getConfig(key.getOperation()));
+                    statuses.add(status);
+
+                    ProcessingStatusUtils.fillProcessingStatus(value, status);
+                });
 
         return statuses;
     }
@@ -53,18 +59,18 @@ public class TransshipmentActMigrationImporter {
 
     private Config<Collection<TransshipmentActMigrationDto>, TransshipmentAct> receiptImportConfiguration() {
         return new Config<>((dto, status) -> {},
-                (dto, status) -> null,
+                (dto, status) -> Optional.empty(),
                 TransshipmentAct::new,
                 transshipmentActReceiptMergeStrategy,
-                (entity, status) -> Optional.of(transshipmentActService.save(entity)));
+                (entity, status) -> transshipmentActService.save(entity));
     }
 
     private Config<Collection<TransshipmentActMigrationDto>, TransshipmentAct> dispatchImportConfiguration() {
         return new Config<>((dto, status) -> {},
-                (dto, status) -> null,
+                (dto, status) -> Optional.empty(),
                 TransshipmentAct::new,
                 transshipmentActDispatchMergeStrategy,
-                (entity, status) -> Optional.of(transshipmentActService.save(entity)));
+                (entity, status) -> transshipmentActService.save(entity));
     }
 
     private enum Operation {

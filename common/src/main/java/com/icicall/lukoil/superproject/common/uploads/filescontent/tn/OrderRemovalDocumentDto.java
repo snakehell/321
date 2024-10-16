@@ -10,8 +10,8 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
 /**
- * Удаление заказа.
- * Содержит текст документа «Удаление заказа».
+ * Удаление заказа, задания на платеж.
+ * Содержит тексты документов «Удаление заказа», «Удаление задания на платеж».
  */
 @Data
 @NoArgsConstructor

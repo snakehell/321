@@ -35,5 +35,9 @@ public enum UploadStatus {
     /**
      * Системная ошибка.
      */
-    SYS_ERROR
+    SYS_ERROR,
+    /**
+     * Загружено (без обработки).
+     */
+    SKIPPED
 }

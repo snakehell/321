@@ -1,23 +1,26 @@
 package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 
-import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
-import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto.Fields;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.SHIPPING_DOCUMENT_NOT_IN_VALID_STATUS;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -30,31 +33,44 @@ public class ServicePaymentSearchStrategy implements
     ShippingDocumentService shippingDocumentService;
 
     @Override
-    public ServicePaymentsData findCorrespondingEntity(Collection<ServicePaymentDto> dto,
-                                                       Status.Builder<ServicePaymentsData> status) {
+    public Optional<ServicePaymentsData> findCorrespondingEntity(Collection<ServicePaymentDto> dto,
+                                                                 UploadResult.Builder<ServicePaymentsData> status) {
         Optional<String> orderId = dto.stream()
                 .findFirst()
                 .map(ServicePaymentDto::getOrderId)
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf);
 
-        Optional<ShippingDocument> shippingDocument = orderId.flatMap(shippingDocumentService::findByCode);
+        Optional<ShippingDocument> found = orderId.flatMap(shippingDocumentService::findByCode);
 
-        Collection<OrderService> orderServices = shippingDocument.map(ShippingDocument::getServices)
-                .filter(c -> !c.isEmpty())
-                .orElseGet(Collections::emptyList);
-
-        if (orderServices.isEmpty()) {
-            if (shippingDocument.isEmpty()) {
-                status.addValidationError(ServicePaymentDto.Fields.orderId,
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.orElse(null)));
-                return null;
+        if (found.isEmpty()) {
+            if (orderId.isEmpty()) {
+                status.addError(Category.MISSING_REQUIRED_FIELDS,
+                        Fields.orderId,
+                        null,
+                        format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.orderId));
+            } else {
+                status.addError(Category.MISSING_ENTITY,
+                        Fields.orderId,
+                        orderId.get(),
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()));
             }
-            status.addValidationError(Status.Message.Scope.GLOBAL,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT)));
-            return null;
+            return Optional.empty();
         }
 
-        return new ServicePaymentsData(orderServices);
+        ShippingDocument shippingDocument = found.get();
+
+        if (CollectionUtils.isEmpty(shippingDocument.getServices())
+                || StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
+                || shippingDocument.getPaymentAssignmentDate() == null) {
+            status.addError(Category.ENTITY_MISMATCH_STATE,
+                    Fields.orderId,
+                    shippingDocument.getOrderNumber(),
+                    format(filesImporterMessagesBundle.getString(SHIPPING_DOCUMENT_NOT_IN_VALID_STATUS),
+                            shippingDocument.getOrderNumber()));
+            return Optional.empty();
+        }
+
+        return Optional.of(new ServicePaymentsData(shippingDocument.getServices()));
     }
 }

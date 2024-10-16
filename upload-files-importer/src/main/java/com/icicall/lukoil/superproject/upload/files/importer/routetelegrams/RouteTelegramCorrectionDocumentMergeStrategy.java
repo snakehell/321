@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramCorrectionDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,17 +24,16 @@ public class RouteTelegramCorrectionDocumentMergeStrategy implements
     @Override
     public void merge(Collection<RouteTelegramCorrectionDocumentDto> dto,
                       RouteTelegramCorrectionDocumentsData entity,
-                      Builder<RouteTelegramCorrectionDocumentsData> status) {
+                      UploadResult.Builder<RouteTelegramCorrectionDocumentsData> status) {
         dto.forEach(documentDto -> {
             RouteTelegramCorrectionDocument routeTelegramDocument = entity.find(documentDto);
-            map(routeTelegramDocument, documentDto, entity, status);
+            map(routeTelegramDocument, documentDto, entity);
         });
     }
 
     private void map(RouteTelegramCorrectionDocument routeTelegramCorrectionDocument,
                      RouteTelegramCorrectionDocumentDto dto,
-                     RouteTelegramCorrectionDocumentsData entity,
-                     Builder<RouteTelegramCorrectionDocumentsData> status) {
+                     RouteTelegramCorrectionDocumentsData entity) {
         if (StringUtils.hasText(dto.getText())) {
             UploadDocumentDto document = buildUploadDocument(dto.getText(), dto.getFileName());
             entity.addUploadDocument(document);

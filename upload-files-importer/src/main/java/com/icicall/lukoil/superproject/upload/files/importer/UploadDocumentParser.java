@@ -9,16 +9,14 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageDto;
-import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
-import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
@@ -72,9 +70,10 @@ public class UploadDocumentParser {
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
             byte[] content) {
-        UploadDocumentStageDto.UploadDocumentStageDtoBuilder<Object> stageBuilder = UploadDocumentStageDto.builder()
-                .type(PARSING)
-                .startTimestamp(LocalDateTime.now());
+        UploadDocumentStageDto.UploadDocumentStageDtoBuilder<List<UploadResult.Message>> stageBuilder =
+                UploadDocumentStageDto.<List<UploadResult.Message>>builder()
+                        .type(PARSING)
+                        .startTimestamp(LocalDateTime.now());
 
         UploadResult<Collection<T>> parsingResult =
                 parseProcessor.process(uploadDocumentEventDto, uploadConfigurations, content);
@@ -95,15 +94,11 @@ public class UploadDocumentParser {
                 .status(uploadDocumentEventDto.getStatus())
                 .details(parsingResult.getMessages());
 
-        UploadDocumentEvent savedUploadDocumentEvent =
-                uploadDocumentEventService.save(uploadDocumentEventDto, stageBuilder.build());
-
         addProcessingStatus(Objects.requireNonNullElse(parsingResult.getObject(), Collections.emptyList()),
                 parsingResult.hasErrors(),
-                parsingResult.getMessagesText(),
-                savedUploadDocumentEvent,
-                Instant.now());
+                parsingResult.getMessagesText());
 
+        uploadDocumentEventService.save(uploadDocumentEventDto, stageBuilder.build(), parsingResult.getObject());
         uploadDocumentEventService.saveUploadedFile(uploadDocumentEventDto, content);
 
         return parsingResult;
@@ -111,27 +106,15 @@ public class UploadDocumentParser {
 
     private <T extends UploadDocumentContentDto> void addProcessingStatus(Collection<T> uploadData,
                                                                           boolean parsingFailed,
-                                                                          String parsingMessage,
-                                                                          UploadDocumentEvent uploadDocumentEvent,
-                                                                          Instant processedTimestamp) {
-        ProcessingStatus.Status status;
+                                                                          String parsingMessage) {
+        UploadDocumentContentDto.Status status;
 
         if (parsingFailed) {
-            status = ProcessingStatus.Status.UPLOAD_FAILED;
+            status = UploadDocumentContentDto.Status.UPLOAD_FAILED;
         } else {
-            status = ProcessingStatus.Status.UPLOADED;
+            status = UploadDocumentContentDto.Status.UPLOADED;
         }
-        ProcessingStatus processingStatus = new ProcessingStatus(
-                status,
-                processedTimestamp,
-                parsingMessage);
 
-        uploadData.stream()
-                .map(uploadDocumentContentMapper::mapToEntity)
-                .forEach(f -> {
-                    f.setUploadDocumentEvent(uploadDocumentEvent);
-                    f.setProcessingStatus(processingStatus);
-                    uploadDocumentContents.add(f);
-                });
+        ProcessingStatusUtils.fillProcessingStatus(uploadData, status, parsingMessage);
     }
 }

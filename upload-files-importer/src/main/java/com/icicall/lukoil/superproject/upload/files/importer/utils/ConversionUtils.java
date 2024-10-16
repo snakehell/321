@@ -20,7 +20,6 @@ import java.util.UUID;
 public class ConversionUtils {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MM/dd/yyyy");
     public static BigDecimal THOUSAND = new BigDecimal(1000);
-    public static BigDecimal HUNDRED = new BigDecimal(100);
 
     public Optional<Integer> convertToInteger(String code) {
         return convertToBigDecimal(code)

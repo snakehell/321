@@ -1,14 +1,13 @@
 package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 
-import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.currencies.CurrencyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.servicetypes.ServiceTypeService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto.Fields;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
 import com.icicall.lukoil.superproject.domain.main.enums.Unit;
@@ -16,21 +15,26 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServiceType;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
+import static com.icicall.lukoil.superproject.common.uploads.UploadResult.Category.MISSING_MAPPING;
+import static com.icicall.lukoil.superproject.common.uploads.UploadResult.Category.MISSING_REQUIRED_FIELDS;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TN;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_EXTERNAL_CODE_MAPPING;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
@@ -45,43 +49,72 @@ public class ServicePaymentMergeStrategy
     MaterialTechnicalResourceService mtrService;
     ServiceTypeService serviceTypeService;
     CurrencyService currencyService;
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
     public void merge(Collection<ServicePaymentDto> dto,
                       ServicePaymentsData entity,
-                      Builder<ServicePaymentsData> status) {
+                      UploadResult.Builder<ServicePaymentsData> status) {
         dto.forEach(servicePaymentDto -> merge(entity, servicePaymentDto, status));
     }
 
-    private void merge(ServicePaymentsData entity, ServicePaymentDto dto, Builder<ServicePaymentsData> status) {
-        Optional<Counterparty> serviceProvider = ConversionUtils.convertToInteger(dto.getServiceProviderId())
-                .map(String::valueOf)
-                .flatMap(c -> counterpartyService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
+    private void merge(ServicePaymentsData entity,
+                       ServicePaymentDto dto,
+                       UploadResult.Builder<ServicePaymentsData> status) {
+        Optional<String> serviceProviderCode = ConversionUtils.convertToInteger(dto.getServiceProviderId())
+                .map(String::valueOf);
+        Optional<Counterparty> serviceProvider =
+                serviceProviderCode.flatMap(c -> counterpartyService.findByCode(c, TN));
+
         if (serviceProvider.isEmpty()) {
-            status.addValidationError(ServicePaymentDto.Fields.serviceProviderId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceProviderId()));
+            if (serviceProviderCode.isPresent()) {
+                val code = serviceProviderCode.get();
+                status.addError(Category.MISSING_MAPPING,
+                        Fields.serviceProviderId,
+                        code,
+                        format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), code));
+            } else {
+                status.addError(MISSING_REQUIRED_FIELDS,
+                        Fields.serviceProviderId,
+                        null,
+                        format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
+                                Fields.serviceProviderId));
+            }
         }
 
         Optional<Integer> serviceProviderOrderNumber =
                 ConversionUtils.convertToInteger(dto.getServiceProviderOrderNumber());
         if (serviceProviderOrderNumber.isEmpty()) {
-            status.addValidationError(ServicePaymentDto.Fields.serviceProviderOrderNumber,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.serviceProviderOrderNumber,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
+                            Fields.serviceProviderOrderNumber));
         }
 
         Optional<Integer> serviceOrderNumber = ConversionUtils.convertToInteger(dto.getServiceOrderNumber());
         if (serviceOrderNumber.isEmpty()) {
-            status.addValidationError(ServicePaymentDto.Fields.serviceOrderNumber,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.serviceOrderNumber,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.serviceOrderNumber));
         }
 
-        Optional<ServiceType> serviceType = ConversionUtils.convertToInteger(dto.getServiceId())
-                .map(String::valueOf)
-                .flatMap(serviceTypeService::findByCode);
+        Optional<String> serviceTypeCode = ConversionUtils.convertToInteger(dto.getServiceId())
+                .map(String::valueOf);
+        Optional<ServiceType> serviceType = serviceTypeCode.flatMap(serviceTypeService::findByCode);
         if (serviceType.isEmpty()) {
-            status.addValidationError(ServicePaymentDto.Fields.serviceId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceId()));
+            if (serviceTypeCode.isPresent()) {
+                val code = serviceTypeCode.get();
+                status.addError(Category.MISSING_ENTITY,
+                        Fields.serviceId,
+                        code,
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), code));
+            } else {
+                status.addError(Category.MISSING_REQUIRED_FIELDS,
+                        Fields.serviceId,
+                        null,
+                        format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.serviceId));
+            }
         }
 
         if (status.hasErrors()) {
@@ -94,8 +127,7 @@ public class ServicePaymentMergeStrategy
                 serviceType.get());
 
         if (foundOrderService.isEmpty()) {
-            status.addValidationError(Status.Message.Scope.GLOBAL,
-                    filesImporterMessagesBundle.getString(UNKNOWN_OBJECT));
+            status.addError(Category.MISSING_ENTITY, format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT)));
             return;
         }
 
@@ -103,11 +135,21 @@ public class ServicePaymentMergeStrategy
 
         Optional<String> sourceServiceCode = ConversionUtils.convertToInteger(dto.getFinancialServiceId())
                 .map(String::valueOf);
-        Optional<MaterialTechnicalResource> service =
-                sourceServiceCode.flatMap(c -> mtrService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
+        Optional<MaterialTechnicalResource> service = sourceServiceCode.flatMap(c -> mtrService.findByCode(c, TN));
         if (service.isEmpty()) {
-            status.addValidationError(ServicePaymentDto.Fields.financialServiceId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getFinancialServiceId()));
+            if (sourceServiceCode.isPresent()) {
+                val code = sourceServiceCode.get();
+                status.addError(Category.MISSING_MAPPING,
+                        Fields.financialServiceId,
+                        code,
+                        format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), code));
+            } else {
+                status.addError(Category.MISSING_REQUIRED_FIELDS,
+                        Fields.financialServiceId,
+                        null,
+                        format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
+                                Fields.financialServiceId));
+            }
             return;
         }
 
@@ -126,71 +168,148 @@ public class ServicePaymentMergeStrategy
     private void fillServicePayment(ServicePayment servicePayment,
                                     ServicePaymentDto dto,
                                     BigDecimal cargoVolumeMultiplier,
-                                    Builder<ServicePaymentsData> status,
+                                    UploadResult.Builder<ServicePaymentsData> status,
                                     boolean fixErrors) {
-        servicePayment.setQuantityIn(convertToVolume(dto.getInput(), cargoVolumeMultiplier));
-        servicePayment.setQuantityOut(convertToVolume(dto.getOutput(), cargoVolumeMultiplier));
-        servicePayment.setPaymentSum(convertToVolume(dto.getPaymentSum()));
-        servicePayment.setTaxSum(convertToVolume(dto.getTax()));
+        Optional<BigDecimal> quantityIn = ConversionUtils.convertToBigDecimal(dto.getInput());
+        if (quantityIn.isPresent()) {
+            servicePayment.setQuantityIn(quantityIn.get().multiply(cargoVolumeMultiplier));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.input,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.input));
+        }
+
+        Optional<BigDecimal> quantityOut = ConversionUtils.convertToBigDecimal(dto.getOutput());
+        if (quantityOut.isPresent()) {
+            servicePayment.setQuantityOut(quantityOut.get().multiply(cargoVolumeMultiplier));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.output,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.output));
+        }
+
+        Optional<BigDecimal> paymentSum = ConversionUtils.convertToBigDecimal(dto.getPaymentSum());
+        if (paymentSum.isPresent()) {
+            servicePayment.setPaymentSum(paymentSum.get());
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.paymentSum,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.paymentSum));
+        }
+
+        Optional<BigDecimal> taxSum = ConversionUtils.convertToBigDecimal(dto.getTax());
+        if (taxSum.isPresent()) {
+            servicePayment.setTaxSum(taxSum.get());
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.tax,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.tax));
+        }
+
         servicePayment.setTaxRate(ConversionUtils.convertToBigDecimal(dto.getTaxRate())
                 .map(p -> p.movePointRight(2))
                 .orElse(BigDecimal.ZERO));
-        servicePayment.setTotalSum(convertToVolume(dto.getTotalSum()));
-        servicePayment.setTariffRate(convertToVolume(dto.getTariffRate()));
 
-        Optional<Currency> foundCurrency = Optional.ofNullable(dto.getTariffCurrency())
-                .map(String::trim)
-                .flatMap(c -> currencyService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
+        Optional<BigDecimal> totalSum = ConversionUtils.convertToBigDecimal(dto.getTotalSum());
+        if (totalSum.isPresent()) {
+            servicePayment.setTotalSum(totalSum.get());
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.totalSum,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.totalSum));
+        }
+
+        Optional<BigDecimal> tariffRate = ConversionUtils.convertToBigDecimal(dto.getTariffRate());
+        if (tariffRate.isPresent()) {
+            servicePayment.setTariffRate(tariffRate.map(p -> p.movePointRight(2))
+                    .get());
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.tariffRate,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.tariffRate));
+        }
+
+        Optional<String> currencyCode = Optional.ofNullable(dto.getTariffCurrency())
+                .map(String::trim);
+        Optional<Currency> foundCurrency = currencyCode.flatMap(c -> currencyService.findByCode(c, TN));
+
         if (foundCurrency.isPresent()) {
             servicePayment.setCurrency(foundCurrency.get());
         } else {
             if (fixErrors) {
-                status.addValidationError(ServicePaymentDto.Fields.tariffCurrency,
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getTariffCurrency()));
+                if (currencyCode.isPresent()) {
+                    val code = currencyCode.get();
+                    status.addError(Category.MISSING_MAPPING,
+                            Fields.tariffCurrency,
+                            code,
+                            format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), code));
+                } else {
+                    status.addError(Category.MISSING_REQUIRED_FIELDS,
+                            Fields.tariffCurrency,
+                            null,
+                            format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
+                                    Fields.tariffCurrency));
+                }
             }
         }
 
-        servicePayment.setTariffRate(convertToVolume(dto.getTariffRate(), ConversionUtils.HUNDRED));
-
-        Optional<Unit> foundUnit = Optional.ofNullable(dto.getUnitCode())
-                .map(String::trim)
-                .map(Unit::valueOf);
+        Optional<String> unitCode = Optional.ofNullable(dto.getUnitCode())
+                .map(String::trim);
+        Optional<Unit> foundUnit = unitCode.flatMap(Unit::find);
         if (foundUnit.isPresent()) {
             servicePayment.setUnit(foundUnit.get());
         } else {
             if (fixErrors) {
-                status.addValidationError(ServicePaymentDto.Fields.unitCode,
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getUnitCode()));
+                if (unitCode.isPresent()) {
+                    val code = unitCode.get();
+                    status.addError(MISSING_MAPPING,
+                            Fields.unitCode,
+                            code,
+                            format(filesImporterMessagesBundle.getString(MISSING_EXTERNAL_CODE_MAPPING), code));
+                } else {
+                    status.addError(MISSING_REQUIRED_FIELDS,
+                            Fields.unitCode,
+                            null,
+                            format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.unitCode));
+                }
             }
         }
 
-        Optional<BigDecimal> length = ConversionUtils.convertToBigDecimal(dto.getServiceLength());
-        if (length.isPresent()) {
-            servicePayment.setServiceLength(length.get());
-        } else {
-            servicePayment.setServiceLength(null);
-        }
+        servicePayment.setServiceLength(ConversionUtils.convertToBigDecimal(dto.getServiceLength())
+                .orElse(null));
 
         if (StringUtils.hasText(dto.getCalcHead())) {
-            servicePayment.setHeadLossCalculated("Y".equalsIgnoreCase(dto.getCalcHead().trim()));
+            servicePayment.setHeadLossCalculated("Y".equalsIgnoreCase(dto.getCalcHead().strip()));
+        } else {
+            status.addError(MISSING_REQUIRED_FIELDS,
+                    Fields.calcHead,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.calcHead));
         }
 
-        servicePayment.setStartDate(ConversionUtils.convertToExistLocalDate(dto.getStartDate(), dateFormatter));
+        LocalDate date = ConversionUtils.convertUploadedToDate(dto.getStartDate());
+        if (date != null) {
+            servicePayment.setStartDate(date);
+        } else {
+            status.addError(MISSING_REQUIRED_FIELDS,
+                    Fields.startDate,
+                    dto.getStartDate(),
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.startDate));
+        }
 
-        ConversionUtils.convertToInteger(dto.getDocumentTypeId())
-                .ifPresent(servicePayment::setDocumentTypeId);
+        servicePayment.setDocumentTypeId(ConversionUtils.convertToInteger(dto.getDocumentTypeId())
+                .orElse(null));
 
-        ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
-                .ifPresent(servicePayment::setPaymentAssignmentOrderNumber);
+        servicePayment.setPaymentAssignmentOrderNumber(
+                ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
+                        .orElse(null));
 
         servicePayment.setDeleted(false);
-    }
-
-    private BigDecimal convertToVolume(@NotBlank String text) {
-        return ConversionUtils.convertToExistBigDecimal(text);
-    }
-
-    private BigDecimal convertToVolume(@NotBlank String text, BigDecimal multiplier) {
-        return convertToVolume(text).multiply(multiplier);
     }
 }

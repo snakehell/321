@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
-import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.Action;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -207,14 +208,21 @@ public class UploadAct {
         UUID id;
         TransshipmentActDto transshipmentAct;
         List<TransshipmentActPositionSaved> positions = new ArrayList<>();
-        Status.Builder<TransshipmentActDto> importStatusBuilder = Status.builder();
+        UploadResult.Builder<TransshipmentActDto> importStatusBuilder = UploadResult.builder();
 
         TransshipmentActSaved(TransshipmentActDto act) {
             id = act.getId();
             transshipmentAct = act;
         }
 
-        Status<TransshipmentActDto> getImportStatus() {
+        UploadResult<TransshipmentActDto> getImportStatus() {
+            if (importStatusBuilder.hasErrors()) {
+                importStatusBuilder.withStatus(UploadStatus.PROCESSING_ERROR);
+            } else {
+                importStatusBuilder.withStatus(UploadStatus.PROCESSED);
+            }
+            importStatusBuilder.withObject(transshipmentAct);
+
             return importStatusBuilder.build();
         }
 

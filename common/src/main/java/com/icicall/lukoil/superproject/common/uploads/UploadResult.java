@@ -9,14 +9,14 @@ import lombok.Value;
 import lombok.experimental.FieldDefaults;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Value
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class UploadResult<T> {
     T object;
+    String source;
     UploadConfigurationDto uploadConfiguration;
     UploadStatus status;
     List<Message> messages;
@@ -28,49 +28,83 @@ public class UploadResult<T> {
     }
 
     public boolean hasErrors() {
-        return hasErrors(messages);
+        return has(messages, Type.ERROR, Type.SYS_ERROR);
     }
 
-    private static boolean hasErrors(List<Message> messages) {
-        return messages.stream().anyMatch(m -> m.getType() == Type.ERROR);
+    private static boolean has(List<Message> messages, Type... types) {
+        List<Type> typesFilter = List.of(types);
+        return messages.stream()
+                .anyMatch(m -> typesFilter.contains(m.getType()));
+    }
+
+    public boolean isSkipped() {
+        return isSkipped(status);
+    }
+
+    private static boolean isSkipped(UploadStatus status) {
+        return status == UploadStatus.SKIPPED;
     }
 
     public static <T> Builder<T> builder() {
         return new Builder<>();
     }
 
-    public static <T> CollectionBuilder<T> collectionBuilder() {
-        return new CollectionBuilder<>();
-    }
-
     @Value
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Message {
         Type type;
+        Category category;
         String message;
+        String field;
+        String object;
 
-        static Message info(String message) {
-            return new Message(Type.INFO, message);
+        private static Message info(String message) {
+            return new Message(Type.INFO, Category.OTHER, message, null, null);
         }
 
-        static Message warning(String message) {
-            return new Message(Type.WARNING, message);
+        private static Message warning(String message) {
+            return new Message(Type.WARNING, Category.OTHER, message, null, null);
         }
 
-        static Message error(String message) {
-            return new Message(Type.ERROR, message);
+        private static Message error(String message, Category category) {
+            return new Message(Type.ERROR, category, message, null, null);
+        }
+
+        private static Message error(Category category, String field, String object, String message) {
+            return new Message(Type.ERROR, category, message, field, object);
+        }
+
+        private static Message sysError(String message) {
+            return new Message(Type.SYS_ERROR, Category.OTHER, message, null, null);
         }
     }
 
     public enum Type {
         INFO,
         WARNING,
-        ERROR
+        ERROR,
+        SYS_ERROR
+    }
+
+    @Getter
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    public enum Category {
+        EXCEPTION_WHILE_PARSING(true),
+        MISSING_PARSER(true),
+        MISSING_REQUIRED_FIELDS(true),
+        MISSING_MAPPING(true),
+        MISSING_ENTITY(true),
+        ENTITY_MISMATCH_STATE(true),
+        OTHER(false);
+
+        boolean tracked;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Builder<T> {
+        String source;
         UploadConfigurationDto uploadConfiguration;
         final List<Message> messages = new ArrayList<>();
         UploadStatus status;
@@ -97,7 +131,40 @@ public class UploadResult<T> {
 
         public Builder<T> addError(String msg) {
             if (!StringUtils.isBlank(msg)) {
-                messages.add(Message.error(msg));
+                messages.add(Message.error(msg, Category.OTHER));
+            }
+            return this;
+        }
+
+        public Builder<T> addError(Category category, String msg) {
+            if (category != null) {
+                messages.add(Message.error(msg, category));
+            }
+            return this;
+        }
+
+        public Builder<T> addError(Category category, String field, String object, String msg) {
+            if (category != null) {
+                messages.add(Message.error(category, field, object, msg));
+            }
+            return this;
+        }
+
+        public Builder<T> addSysError(String msg) {
+            if (!StringUtils.isBlank(msg)) {
+                messages.add(Message.sysError(msg));
+            }
+            return this;
+        }
+
+        public Builder<T> skip() {
+            this.status = UploadStatus.SKIPPED;
+            return this;
+        }
+
+        public Builder<T> withSource(String source) {
+            if (!StringUtils.isBlank(source)) {
+                this.source = source;
             }
             return this;
         }
@@ -113,70 +180,19 @@ public class UploadResult<T> {
         }
 
         public UploadResult<T> build() {
-            return new UploadResult<>(object, uploadConfiguration, status, messages);
-        }
-    }
-
-    @NoArgsConstructor(access = AccessLevel.PRIVATE)
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class CollectionBuilder<T> {
-        final HashMap<T, ResultHolder> results = new HashMap<>();
-        UploadConfigurationDto uploadConfiguration;
-
-        private ResultHolder find(T id) {
-            return results.computeIfAbsent(id, (k) -> new ResultHolder());
+            return new UploadResult<>(object, source, uploadConfiguration, status, messages);
         }
 
-        public CollectionBuilder<T> addInfo(String msg, T id) {
-            if (!StringUtils.isBlank(msg)) {
-                find(id).getMessages().add(Message.info(msg));
-            }
-            return this;
+        public boolean hasErrors() {
+            return UploadResult.has(messages, Type.ERROR, Type.SYS_ERROR);
         }
 
-        public CollectionBuilder<T> addWarning(String msg, T id) {
-            if (!StringUtils.isBlank(msg)) {
-                find(id).getMessages().add(Message.warning(msg));
-            }
-            return this;
+        public boolean hasSysErrors() {
+            return UploadResult.has(messages, Type.SYS_ERROR);
         }
 
-        public CollectionBuilder<T> addError(String msg, T id) {
-            if (!StringUtils.isBlank(msg)) {
-                find(id).getMessages().add(Message.error(msg));
-            }
-            return this;
-        }
-
-        public CollectionBuilder<T> addUploadConfiguration(UploadConfigurationDto uploadConfiguration) {
-            this.uploadConfiguration = uploadConfiguration;
-            return this;
-        }
-
-        public CollectionBuilder<T> withStatus(UploadStatus status, T id) {
-            find(id).status = status;
-            return this;
-        }
-
-        public Collection<UploadResult<T>> build() {
-            return results.entrySet()
-                    .stream()
-                    .map(e -> {
-                        ResultHolder resultHolder = e.getValue();
-                        return new UploadResult<>(e.getKey(),
-                                uploadConfiguration,
-                                resultHolder.getStatus(),
-                                resultHolder.getMessages());
-                    })
-                    .collect(Collectors.toList());
-        }
-
-        @NoArgsConstructor(access = AccessLevel.PRIVATE)
-        @FieldDefaults(level = AccessLevel.PRIVATE)
-        @Getter
-        private static class ResultHolder {
-            final List<Message> messages = new ArrayList<>();
-            UploadStatus status;
+        public boolean isSkipped() {
+            return UploadResult.isSkipped(status);
         }
     }
 }

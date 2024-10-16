@@ -14,8 +14,8 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 
 /**
- * Удаление заказа.
- * Содержит текст документа «Удаление заказа».
+ * Удаление заказа, задания на платеж.
+ * Содержит тексты документов «Удаление заказа», «Удаление задания на платеж».
  */
 @Entity
 @Table(name = "tn_order_removal_documents")
@@ -26,7 +26,7 @@ import javax.persistence.Table;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @ToString
 public class TnOrderRemovalDocument extends UploadDocumentContent {
-
+    //TODO: refactor type
     static final String TYPE = "TN_REMOV";
 
     /**

@@ -6,6 +6,7 @@ import lombok.NonNull;
 import lombok.Singular;
 import lombok.Value;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 
 @Value
@@ -15,7 +16,10 @@ public class UploadDocumentImportCompleteEvent {
     DataType dataType;
     @NonNull
     String fileName;
+    @NonNull
+    LocalDateTime uploadTimestamp;
     boolean sendNotification;
+    boolean checkSentNotification;
     boolean sendIntegrationRequest;
     @Singular
     Collection<UploadEntity> uploadEntities;

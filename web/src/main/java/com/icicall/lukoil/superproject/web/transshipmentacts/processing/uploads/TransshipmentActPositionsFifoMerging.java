@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.Action;
@@ -108,15 +108,17 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
-        Status.Builder<TransshipmentActDto> status = Status.builder();
+        UploadResult.Builder<TransshipmentActDto> status = UploadResult.builder();
 
         val loadingAmountField = convertedData.getActPositionAmount(uploadAct.getOperation());
         if (loadingAmountField.isEmpty()) {
 
             TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct, convertedData);
             saved.getImportStatusBuilder()
-                    .addValidationError(
-                            loadingAmountField.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    .addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                            loadingAmountField.getFieldName(),
+                            null,
+                            filesImporterMessagesBundle.getString(REQUIRED_FIELD));
             uploadAct.failed(convertedData.getDto().getId());
             return;
         }
@@ -142,7 +144,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                     extractField(convertedData.getDto(), TransshipmentActUploadDto::getLoadingActDate),
                     extractField(convertedData.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration));
 
-            status.addValidationError(Fields.customsCargoDeclaration,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.customsCargoDeclaration,
+                    extractField(convertedData.getDto(), TransshipmentActUploadDto::getCustomsCargoDeclaration),
                     format(filesImporterMessagesBundle.getString(AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
                             convertedData.getDto().getVehicleNumber(), messageDetails));
             uploadAct.allFailed();
@@ -162,7 +166,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
 
     private void validateUploadData(UploadAct uploadAct) {
         final Set<ConvertedData> verifier = new HashSet<>();
-        Status.Builder<TransshipmentActDto> status = null;
+        UploadResult.Builder<TransshipmentActDto> status = null;
 
         for (ConvertedData convertedData : uploadAct.getSource()) {
             if (isDuplicate(convertedData, verifier)) {
@@ -182,7 +186,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                         extractField(dto, TransshipmentActUploadDto::getLoadingActDate),
                         extractField(dto, TransshipmentActUploadDto::getCustomsCargoDeclaration));
 
-                status.addValidationError(Status.Message.Scope.GLOBAL,
+                status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                         format(filesImporterMessagesBundle.getString(DUPLICATES_FOUND), messageDetails));
             }
         }
@@ -277,7 +281,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                                   String userCompanyId) {
         TransshipmentActSaved saved = new TransshipmentActSaved(entity);
         saved.setAction(Action.UPDATE);
-        Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
         final boolean enabledUpdates = convertedData.isEnabledUpdates(Operation.DISPATCH);
 
         BigDecimal loadingAmount = remainAmount.getValue();
@@ -286,7 +290,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 && entity.getApprovalStatus() == ApprovalStatus.APPROVED;
 
         if (actApproved) {
-            status.addValidationError(Fields.loadingActNumber,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.loadingActNumber,
+                    entity.getNumber(),
                     format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
                             entity.getNumber(),
                             entity.getDate(),
@@ -295,7 +301,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             saved.addPosition(TransshipmentActPositionSaved.empty());
             remainAmount.setContinueSelection(false);
         } else if (!enabledUpdates) {
-            status.addValidationError(Fields.loadingActNumber,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.loadingActNumber,
+                    entity.getNumber(),
                     filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED));
             uploadAct.failed(convertedData.getDto().getId());
             saved.addPosition(TransshipmentActPositionSaved.empty());
@@ -487,7 +495,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                         && !presentedValidActPositions
                         && !presentedValidSurplusPositions) {
 
-                    status.addValidationError(Fields.customsCargoDeclaration,
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            Fields.customsCargoDeclaration,
+                            customsCargoDeclaration,
                             format(filesImporterMessagesBundle.getString(NOT_ENOUGH_VOLUME_BY_CCD),
                                     customsCargoDeclaration,
                                     extractVehicleNumbers(updatedPositions)));
@@ -531,7 +541,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         }
 
         if (!checkActMatchForPermissions(entity, userCompanyId)) {
-            status.addValidationError(Fields.loadingActNumber,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.loadingActNumber,
+                    entity.getNumber(),
                     format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
                             userName));
             uploadAct.markedInspectorPermissionViolation();
@@ -556,7 +568,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                            MaterialTechnicalResourceNodeDto materialForPermissionCheck) {
         TransshipmentActDto entity = saved.getTransshipmentAct();
         saved.setAction(Action.CREATE);
-        Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
         BigDecimal loadingAmount = remainAmount.getValue();
         List<PreprocessedPositionWrapper> updatedPositions = new ArrayList<>();
 
@@ -616,7 +628,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 && !presentedValidActPositions
                 && !presentedValidSurplusPositions) {
 
-            status.addValidationError(Fields.customsCargoDeclaration,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    Fields.customsCargoDeclaration,
+                    customsCargoDeclaration,
                     format(filesImporterMessagesBundle.getString(NOT_ENOUGH_VOLUME_BY_CCD),
                             customsCargoDeclaration,
                             extractVehicleNumbers(updatedPositions)));
@@ -661,7 +675,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 materialForPermissionCheck);
 
         if (!actMatchForPermission) {
-            status.addValidationError(Status.Message.Scope.GLOBAL,
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                     format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
                             userName));
             uploadAct.markedInspectorPermissionViolation();

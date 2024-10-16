@@ -1,10 +1,11 @@
 package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
-import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -15,20 +16,20 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class OrderServicesSearchStrategy implements
-        EntitySearchStrategy<Collection<ServiceDto>, OrderServicesData> {
+public class OrderServicesSearchStrategy implements EntitySearchStrategy<Collection<ServiceDto>, OrderServicesData> {
     ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
 
     @Override
-    public OrderServicesData findCorrespondingEntity(Collection<ServiceDto> dto,
-                                                     Status.Builder<OrderServicesData> status) {
+    public Optional<OrderServicesData> findCorrespondingEntity(Collection<ServiceDto> dto,
+                                                     UploadResult.Builder<OrderServicesData> status) {
         Optional<String> orderId = dto.stream()
                 .findFirst()
                 .map(ServiceDto::getOrderId)
@@ -38,11 +39,21 @@ public class OrderServicesSearchStrategy implements
         Optional<ShippingDocument> found = orderId.flatMap(shippingDocumentService::findByCode);
 
         if (found.isPresent()) {
-            return new OrderServicesData(found.get());
+            return Optional.of(new OrderServicesData(found.get()));
         }
 
-        status.addValidationError(ServiceDto.Fields.orderId,
-                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.orElse(null)));
-        return null;
+        if (orderId.isPresent()) {
+            status.addError(Category.MISSING_ENTITY,
+                    ServiceDto.Fields.orderId,
+                    orderId.get(),
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    ServiceDto.Fields.orderId,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), ServiceDto.Fields.orderId));
+        }
+
+        return Optional.empty();
     }
 }

@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routes;
 
-import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
-import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto.Fields;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -26,25 +29,31 @@ public class RouteSearchStrategy implements EntitySearchStrategy<Collection<Tari
     RouteService routeService;
 
     @Override
-    public Route findCorrespondingEntity(Collection<TariffSectionDto> dto, Status.Builder<Route> status) {
-        Optional<Route> found = dto.stream()
+    public Optional<Route> findCorrespondingEntity(Collection<TariffSectionDto> dto,
+                                                   UploadResult.Builder<Route> status) {
+        Optional<String> routeCode = dto.stream()
                 .findFirst()
                 .map(TariffSectionDto::getRouteId)
                 .map(ConversionUtils::convertToExistInteger)
-                .map(String::valueOf)
-                .flatMap(routeService::findByCode);
+                .map(String::valueOf);
+        Optional<Route> found = routeCode.flatMap(routeService::findByCode);
 
         if (found.isPresent()) {
-            return found.get();
+            return found;
         }
 
-        String routeId = dto.stream()
-                .findFirst()
-                .map(TariffSectionDto::getRouteId)
-                .orElse(null);
+        if (routeCode.isPresent()) {
+            status.addError(Category.MISSING_ENTITY,
+                    Fields.routeId,
+                    routeCode.get(),
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), routeCode.get()));
+        } else {
+            status.addError(Category.MISSING_REQUIRED_FIELDS,
+                    Fields.routeId,
+                    null,
+                    format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.routeId));
+        }
 
-        status.addValidationError(TariffSectionDto.Fields.routeId,
-                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), routeId));
-        return null;
+        return Optional.empty();
     }
 }
