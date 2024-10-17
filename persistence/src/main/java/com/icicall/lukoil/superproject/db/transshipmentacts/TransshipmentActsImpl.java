@@ -13,8 +13,6 @@ import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +29,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -45,8 +42,6 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
@@ -67,7 +62,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
 
@@ -80,41 +74,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     EntityManager entityManager;
 
     @Override
-    public Collection<StTransshipmentAct> get(@NotEmpty Collection<UUID> ids) {
-        val query = jooq.create()
-                .select()
-                .from(ST_TRANSSHIPMENT_ACTS)
-                .where(ST_TRANSSHIPMENT_ACTS.ID.in(ids));
-        return jooq.fetch(query, StTransshipmentAct.class);
-    }
-
-    @Override
     public TransshipmentAct get(UUID id) {
         return entityManager.find(TransshipmentAct.class, id);
-    }
-
-    @Override
-    public Collection<StTransshipmentActPosition> getPositions(Collection<UUID> ids) {
-        val query = jooq.create()
-                .select()
-                .from(ST_TRANSSHIPMENT_ACT_POSITIONS)
-                .where(ST_TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE.in(
-                        selectDistinct(ST_TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE)
-                                .from(ST_TRANSSHIPMENT_ACT_POSITIONS)
-                                .where(ST_TRANSSHIPMENT_ACT_POSITIONS.ID.in(ids))
-                ));
-        return jooq.fetch(query, StTransshipmentActPosition.class);
-    }
-
-    @Override
-    public StTransshipmentActPosition getPosition(UUID id) {
-        return entityManager.find(StTransshipmentActPosition.class, id);
-    }
-
-    @Override
-    @Transactional
-    public StTransshipmentActPosition add(StTransshipmentActPosition position) {
-        return entityManager.merge(position);
     }
 
     @Override
