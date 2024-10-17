@@ -768,7 +768,6 @@ public class TransshipmentActService {
     }
 
     public UUID getTransshipmentActIdFor(@NonNull String positionCode) {
-        log.info("getTransshipmentActFor start");
         return transshipmentActs.findTransshipmentActIdBy(positionCode, EntityCodeType.OUTBOUND)
                 .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
