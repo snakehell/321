@@ -14,7 +14,6 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
@@ -86,7 +85,6 @@ public class IntegrationRequest extends Message {
     Type type;
 
     @OneToMany(cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER,
             mappedBy = "integrationRequest",
             orphanRemoval = true)
     List<IntegrationRequestEntity> entities = new ArrayList<>();
