@@ -66,17 +66,6 @@ public class WorkplacesConfig {
     }
 
     /**
-     * "Акты слива, отгрузки и перевалки".
-     */
-    @Bean
-    public Workplace transshipmentActsIntegrationWorkplace() {
-        return Workplace.builder()
-                .id("monitoring.transshipmentActsIntegration")
-                .path("/monitoring/transshipmentActsIntegration.xhtml")
-                .build();
-    }
-
-    /**
      * Загрузчик файлов.
      */
     @Bean
