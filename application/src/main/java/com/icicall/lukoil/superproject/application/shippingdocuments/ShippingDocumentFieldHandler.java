@@ -19,7 +19,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 
 @Component
 @RequiredArgsConstructor
-public class ShippingDocumentFieldMapper {
+public class ShippingDocumentFieldHandler {
     final TransportHubService transportHubService;
 
     public Optional<BigDecimal> defineQuantityIn(ShippingDocument shippingDocument) {

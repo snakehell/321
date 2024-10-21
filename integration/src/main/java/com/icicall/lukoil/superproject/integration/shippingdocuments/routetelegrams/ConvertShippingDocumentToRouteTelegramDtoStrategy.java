@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.shippingdocuments.routeteleg
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ConvertShippingDocumentToRouteTelegramDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<RouteTelegramDto>> {
-    ShippingDocumentFieldMapper fieldMapper;
+    ShippingDocumentFieldHandler fieldHandler;
 
     @Override
     public Collection<RouteTelegramDto> convert(
@@ -43,11 +43,11 @@ public class ConvertShippingDocumentToRouteTelegramDtoStrategy implements
                     dto.setPaymentAssignmentDate(t.getPaymentAssignmentDate());
                     dto.setPlanBatchNumber(t.getPlanBatch().getId().toString());
                     dto.setMaterialCode(t.getPlanBatch().getMaterial().getCode());
-                    dto.setQuantityIn(fieldMapper.defineQuantityIn(t).get());
-                    dto.setQuantityOut(fieldMapper.defineQuantityOut(t).get());
+                    dto.setQuantityIn(fieldHandler.defineQuantityIn(t).get());
+                    dto.setQuantityOut(fieldHandler.defineQuantityOut(t).get());
                     dto.setUomCode(KsssCodeConstants.Uom.TON);
                     dto.setDeparturePointCode(t.getDeparturePoint().getCode());
-                    dto.setDestinationPointCode(fieldMapper.defineDestinationPoint(t).get().getCode());
+                    dto.setDestinationPointCode(fieldHandler.defineDestinationPoint(t).get().getCode());
                     dto.setShippingPeriod(t.getShippingPeriod().atEndOfMonth());
                     dto.setDeleted(EntityUtils.resolveDeletedSign(t.isDeleted()));
                     dto.setInnerNominationNumber(t.getRouteTelegramExternalCode());

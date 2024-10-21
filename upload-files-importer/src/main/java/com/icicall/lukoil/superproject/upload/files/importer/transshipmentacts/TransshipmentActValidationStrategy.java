@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
@@ -48,7 +48,7 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
     ShipmentConditionService shipmentConditionService;
     RouteNodeService routeNodeService;
     ShippingDocumentService shippingDocumentService;
-    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
+    ShippingDocumentFieldHandler shippingDocumentFieldHandler;
 
     @Override
     public void validate(RouteTelegramReceiptDto dto, UploadResult.Builder status) {
@@ -100,7 +100,7 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
         }
 
         Optional<RouteNode> transshipmentPoint = Optionals.firstNonEmpty(
-                () -> shippingDocumentFieldMapper.defineDestinationPoint(foundShippingDocument.get()),
+                () -> shippingDocumentFieldHandler.defineDestinationPoint(foundShippingDocument.get()),
                 () -> Optional.ofNullable(dto.getDestinationPoint())
                         .map(String::trim)
                         .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN)));

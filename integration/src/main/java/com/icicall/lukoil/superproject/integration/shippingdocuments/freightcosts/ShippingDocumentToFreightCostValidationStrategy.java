@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts;
 
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
@@ -19,8 +19,8 @@ import static java.lang.String.format;
 @Qualifier("shippingDocumentToFreightCost")
 public class ShippingDocumentToFreightCostValidationStrategy extends ShippingDocumentValidationStrategy {
 
-    public ShippingDocumentToFreightCostValidationStrategy(ShippingDocumentFieldMapper fieldMapper) {
-        super(fieldMapper);
+    public ShippingDocumentToFreightCostValidationStrategy(ShippingDocumentFieldHandler fieldHandler) {
+        super(fieldHandler);
     }
 
     @Override
@@ -31,14 +31,14 @@ public class ShippingDocumentToFreightCostValidationStrategy extends ShippingDoc
         if (!StringUtils.hasText(entity.getRouteTelegramNumber())) {
             exportResult.addError(format("У заказа %s отсутствует номер МП", entity.getId()));
         }
-        if (fieldMapper.defineQuantityIn(entity).isEmpty()) {
+        if (fieldHandler.defineQuantityIn(entity).isEmpty()) {
             exportResult.addError(format("У заказа %s отсутствует объем на голове", entity.getId()));
         }
-        if (fieldMapper.defineQuantityOut(entity).isEmpty()) {
+        if (fieldHandler.defineQuantityOut(entity).isEmpty()) {
             exportResult.addError(format("У заказа %s отсутствует объем на конце", entity.getId()));
         }
         if (entity.getClosureQuantity() == null && entity.getClosureQuantity().signum() != 0) {
-            if (fieldMapper.defineQuantityOut(entity).isEmpty()) {
+            if (fieldHandler.defineQuantityOut(entity).isEmpty()) {
                 exportResult.addError(format("У заказа %s отсутствует объем при закрытии", entity.getId()));
             }
         }

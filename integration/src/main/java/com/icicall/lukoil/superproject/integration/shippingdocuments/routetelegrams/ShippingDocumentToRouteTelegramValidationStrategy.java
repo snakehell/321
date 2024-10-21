@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.routetelegrams;
 
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.ShippingDocumentValidationStrategy;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Qualifier("shippingDocumentToRouteTelegram")
 public class ShippingDocumentToRouteTelegramValidationStrategy extends ShippingDocumentValidationStrategy {
 
-    public ShippingDocumentToRouteTelegramValidationStrategy(ShippingDocumentFieldMapper fieldMapper) {
+    public ShippingDocumentToRouteTelegramValidationStrategy(ShippingDocumentFieldHandler fieldMapper) {
         super(fieldMapper);
     }
 

@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts;
 
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
 import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.ShippingDocumentsToExportFreightCostsQuery;
@@ -25,7 +25,7 @@ import java.util.Optional;
 public class FreightExportService {
     ShippingDocumentsToExportFreightCostsQuery shippingDocumentsToExportFreightCostsQuery;
     ShippingDocumentIntegrationService integrationService;
-    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
+    ShippingDocumentFieldHandler shippingDocumentFieldHandler;
     ShippingDocuments shippingDocuments;
 
     @Transactional
@@ -40,7 +40,7 @@ public class FreightExportService {
     }
 
     private void exportFreightCosts(ShippingDocument shippingDocument) {
-        Optional<BigDecimal> quantityOut = shippingDocumentFieldMapper.defineQuantityOut(shippingDocument);
+        Optional<BigDecimal> quantityOut = shippingDocumentFieldHandler.defineQuantityOut(shippingDocument);
 
         if (quantityOut.isEmpty()) {
             log.error("Shipping document {} (plan batch {}) have no service quantities",

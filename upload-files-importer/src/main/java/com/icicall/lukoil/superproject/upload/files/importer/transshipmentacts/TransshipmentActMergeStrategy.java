@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -59,7 +59,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
     MaterialTechnicalResourceService mtrService;
     RouteNodeService routeNodeService;
     TransshipmentActTypes transshipmentActTypes;
-    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
+    ShippingDocumentFieldHandler shippingDocumentFieldHandler;
     ShipmentCondition pipeShipmentCondition;
     Uom tonUom;
 
@@ -68,7 +68,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                                          MaterialTechnicalResourceService mtrService,
                                          RouteNodeService routeNodeService,
                                          TransshipmentActTypes transshipmentActTypes,
-                                         ShippingDocumentFieldMapper shippingDocumentFieldMapper,
+                                         ShippingDocumentFieldHandler shippingDocumentFieldHandler,
                                          ShipmentConditionService shipmentConditionService,
                                          UomService uomService) {
         this.filesImporterMessagesBundle = filesImporterMessagesBundle;
@@ -76,7 +76,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         this.mtrService = mtrService;
         this.routeNodeService = routeNodeService;
         this.transshipmentActTypes = transshipmentActTypes;
-        this.shippingDocumentFieldMapper = shippingDocumentFieldMapper;
+        this.shippingDocumentFieldHandler = shippingDocumentFieldHandler;
 
         pipeShipmentCondition = shipmentConditionService.findByCode(PIPE)
                 .orElseThrow(() -> new NoSuchElementException("No shipment condition found with code " + PIPE));
@@ -134,7 +134,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         }
 
         Optional<RouteNode> foundTransshipmentPoint = Optionals.firstNonEmpty(
-                () -> shippingDocumentFieldMapper.defineDestinationPoint(foundShippingDocument.get()),
+                () -> shippingDocumentFieldHandler.defineDestinationPoint(foundShippingDocument.get()),
                 () -> Optional.ofNullable(dto.getDestinationPoint())
                         .map(String::trim)
                         .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN)));
