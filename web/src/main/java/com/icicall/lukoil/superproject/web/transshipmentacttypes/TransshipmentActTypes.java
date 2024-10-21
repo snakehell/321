@@ -42,11 +42,11 @@ public class TransshipmentActTypes {
     }
 
     /**
-     * Метод для выбора доступных типов актов предудщего плеча. <br/>
+     * Метод для выбора доступных типов актов предыдущего плеча. <br/>
      * Возвращает значение "Акт приема", если в типе базового документа
      * проставлено значение отличное от "Акт приема". <br/>
-     * Если в документе указано значение "Акт приема", то возвращаются
-     * все значения c типом "Отгрузка" с соответствующими условиями отгрузки.
+     * Если в документе указано значение "Акт приема", то возвращаются все не сторонние значения
+     * с типом "Отгрузка" с соответствующими условиями отгрузки.
      * @return список доступных типов.
      */
     public List<TransshipmentActTypeDto> getAvailableActTypes(ActionType prevActionType,
@@ -55,6 +55,7 @@ public class TransshipmentActTypes {
             return getValues()
                     .stream()
                     .filter(t -> t.getActionType() == ActionType.DISPATCH)
+                    .filter(t -> !t.isOutside())
                     .filter(t -> t.getShipmentConditions().contains(prevShipmentCondition))
                     .collect(Collectors.toList());
         }
