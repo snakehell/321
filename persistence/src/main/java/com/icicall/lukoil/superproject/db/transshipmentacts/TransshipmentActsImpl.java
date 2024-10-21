@@ -19,9 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
-import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Select;
 import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +27,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
@@ -50,18 +47,15 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
-import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
 
@@ -97,21 +91,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
     @Override
     public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
-        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
-
-        Condition condition = buildCondition(searchCriteria);
-
-        if (Boolean.TRUE.equals(searchCriteria.getOnlyActive())) {
-            condition = condition.and(deletionInfo.field(DELETED).isFalse());
-        }
-
         val query = jooq.create()
                 .select()
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .crossApply(deletionInfo)
-                .where(condition);
+                .where(buildCondition(searchCriteria));
         return jooq.fetch(query, TransshipmentAct.class);
     }
 
@@ -231,19 +216,24 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     private boolean needToAddPositionCondition(TransshipmentActSearchCriteria searchCriteria) {
-        return searchCriteria.getPlanBatchId() != null
+        return searchCriteria.isOnlyActive()
+                || searchCriteria.getPlanBatchId() != null
                 || searchCriteria.getTankerloadPositionId() != null
                 || searchCriteria.getTankerloadId() != null
                 || searchCriteria.getLoadingInstructionId() != null
                 || searchCriteria.getBillOfLadingPlanNumber() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentIds())
-                || StringUtils.hasText(searchCriteria.getShipmentCode())
+                || searchCriteria.getShipmentFilter() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())
                 || searchCriteria.getProducerId() != null;
     }
 
     private Condition buildActPositionsCondition(TransshipmentActSearchCriteria searchCriteria) {
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse());
+        }
 
         if (searchCriteria.getPlanBatchId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
@@ -269,16 +259,16 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentIds())) {
-            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds())
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)));
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getShipmentCode())) {
-            val shipmentCondition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
-                    .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
+        if (searchCriteria.getShipmentFilter() != null) {
+            val shipmentFilter = searchCriteria.getShipmentFilter();
 
-            if (Boolean.TRUE.equals(searchCriteria.getOnlyFirstTransportLeg())) {
+            val shipmentCondition = TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull()
+                    .and(SHIPMENTS.CODE.equalIgnoreCase(shipmentFilter.getShipmentCode()));
+
+            if (Boolean.TRUE.equals(shipmentFilter.getOnlyFirstTransportLeg())) {
                 shipmentCondition.and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull());
             }
 
@@ -287,8 +277,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())) {
             condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.in(
-                        searchCriteria.getCustomsCargoDeclarations())
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)));
+                    searchCriteria.getCustomsCargoDeclarations()));
         }
 
         if (searchCriteria.getProducerId() != null) {
@@ -308,13 +297,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                 .where(condition));
-    }
-
-    //TODO: move to common
-    private Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
-        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
     }
 
     @Override

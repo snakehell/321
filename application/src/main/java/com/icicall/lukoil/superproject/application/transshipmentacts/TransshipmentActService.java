@@ -419,6 +419,7 @@ public class TransshipmentActService {
                 .actionType(ActionType.RECEIPT)
                 .cargoType(CargoType.OIL_PRODUCT)
                 .shipmentIds(shipmentIds)
+                .onlyActive(true)
                 .excludedTransshipmentActId(transshipmentAct.getId())
                 .build();
 
