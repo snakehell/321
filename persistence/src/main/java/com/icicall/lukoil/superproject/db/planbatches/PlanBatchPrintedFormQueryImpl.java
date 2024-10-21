@@ -9,7 +9,10 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.MarketConverter;
+import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarationPositions;
@@ -275,6 +278,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
 
         return query.fetch(r -> {
             val transferStatusConverter = new TransferStatusConverter();
+            val planBatchTypeConverter = new PlanBatchTypeConverter();
+            val marketConverter = new MarketConverter();
 
             LocalDate actualLoadingDate = r.get(actualLoadingData.field(LOADING_DATE));
             BigDecimal netGost = r.get(sumVolumeNetGost.field(VALUE)) == null
@@ -284,6 +289,13 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     ? LoadingStatus.AWAITING
                     : LoadingStatus.LOADED;
 
+            TankerloadDto tankerload = TankerloadDto.builder()
+                    .id(r.get(TANKERLOADS.ID))
+                    .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
+                    .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
+                    .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
+                    .build();
+
             return PlanBatchPrintedForm.builder()
                     .id(r.get(PLAN_BATCHES.ID))
                     .creationDate(r.get(PLAN_BATCHES.CREATION_DATE))
@@ -291,10 +303,10 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .status(r.get(STATUS, transferStatusConverter))
                     .number(r.get(PLAN_BATCHES.EXTERNAL_CODE))
                     .deleted(r.get(PLAN_BATCHES.DELETED))
-                    .planBatchType(r.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE))
+                    .planBatchType(r.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter))
                     .planBatch(r.get(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID))
                     .businessOperationCode(r.get(BUSINESS_OPERATIONS.CODE))
-                    .market(r.get(PLAN_BATCHES.MARKET))
+                    .market(r.get(PLAN_BATCHES.MARKET, marketConverter))
                     .cargoType(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                     .cargoName(r.get(OIL_TYPES.NAME))
                     .producerName(r.get(PRODUCER.NAME))
@@ -314,10 +326,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .volumeTon(r.get(PLAN_BATCHES.QUANTITY_NET))
                     .sumTail(r.get(sumAgentOut.field(SUM_AGENT_OUT)))
                     .departurePointName(r.get(DEPARTURE_POINT.NAME))
-                    .tankerloadId(r.get(TANKERLOADS.ID))
-                    .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
-                    .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
-                    .shippingDateTill((r.get(TANKERLOADS.SHIPPING_DATE_TILL)))
+                    .tankerload(tankerload)
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .unloadPointName(r.get(UNLOAD_POINTS.DESTINATION))
                     .route(r.get(ROUTES.NAME))
@@ -344,7 +353,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .licenseAreaNames(r.get(licenseAreaNames.field(NAME)))
                     .note(r.get(PLAN_BATCHES.NOTE))
                     .actsNumbers((r.get(actsNumbers.field(ACTS_NUMBERS))))
-                    .loadingStatus(loadingStatus.name())
+                    .loadingStatus(loadingStatus)
                     .actualLoadingDate(actualLoadingDate)
                     .sumBruto(r.get(sumVolumeGross.field(VALUE)))
                     .sumNetGost(netGost)

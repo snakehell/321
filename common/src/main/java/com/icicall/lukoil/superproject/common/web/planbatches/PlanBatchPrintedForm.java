@@ -1,21 +1,19 @@
 package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
-import lombok.experimental.FieldDefaults;
+import lombok.Value;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 
-@Data
+@Value
 @Builder
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchPrintedForm {
 
     Integer id;
@@ -24,10 +22,10 @@ public class PlanBatchPrintedForm {
     TransferStatus status;
     String number;
     boolean deleted;
-    String planBatchType;
+    PlanBatchType planBatchType;
     Integer planBatch;
     String businessOperationCode;
-    String market;
+    Market market;
     String cargoType;
     String cargoName;
     String producerName;
@@ -47,10 +45,7 @@ public class PlanBatchPrintedForm {
     BigDecimal volumeTon;
     BigDecimal sumTail;
     String departurePointName;
-    UUID tankerloadId;
-    String loadingOrderPosition;
-    LocalDate shippingDateSince;
-    LocalDate shippingDateTill;
+    TankerloadDto tankerload;
     String tankerName;
     String unloadPointName;
     String route;
@@ -72,27 +67,12 @@ public class PlanBatchPrintedForm {
     String licenseAreaNames;
     String note;
     String actsNumbers;
-    String loadingStatus;
+    LoadingStatus loadingStatus;
     LocalDate actualLoadingDate;
     BigDecimal sumBruto;
     BigDecimal sumNetGost;
     BigDecimal astm;
     BigDecimal valueBar;
-
-    @SuppressWarnings("unused")
-    public String getNominationPositionName() {
-        if (tankerloadId == null) {
-            return "";
-        }
-
-        String dateInterval = DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
-
-        if (StringUtils.isBlank(loadingOrderPosition)) {
-            return dateInterval;
-        } else {
-            return String.format("%s, %s", loadingOrderPosition, dateInterval);
-        }
-    }
 
     @SuppressWarnings("unused")
     public String dateFormat(LocalDate date) {

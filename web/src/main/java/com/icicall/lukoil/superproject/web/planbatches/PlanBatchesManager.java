@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
-import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -38,7 +37,6 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -521,28 +519,7 @@ public class PlanBatchesManager implements Serializable {
             return;
         }
 
-        mapPrintedFormValuesToLocale();
-
         clickHiddenDownloadButton();
-    }
-
-    private void mapPrintedFormValuesToLocale() {
-        for (PlanBatchPrintedForm form : report) {
-            if (!form.getPlanBatchType().isEmpty()) {
-                PlanBatchType planBatchType = PlanBatchType.valueOf(form.getPlanBatchType());
-                form.setPlanBatchType(Functions.getEnumDescriptionFromBundle(enumsBundle, planBatchType));
-            }
-
-            if (!form.getMarket().isEmpty()) {
-                Market market = Market.valueOf(form.getMarket());
-                form.setMarket(Functions.getEnumDescriptionFromBundle(enumsBundle, market));
-            }
-
-            if (!form.getLoadingStatus().isEmpty()) {
-                LoadingStatus loadingStatus = LoadingStatus.valueOf(form.getLoadingStatus());
-                form.setLoadingStatus(Functions.getEnumDescriptionFromBundle(enumsBundle, loadingStatus));
-            }
-        }
     }
 
     private void clickHiddenDownloadButton() {

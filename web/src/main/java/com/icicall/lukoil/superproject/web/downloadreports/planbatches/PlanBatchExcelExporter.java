@@ -2,7 +2,9 @@ package com.icicall.lukoil.superproject.web.downloadreports.planbatches;
 
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import com.icicall.lukoil.superproject.web.utils.InstructionPositionNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,22 +21,28 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedIntervalYearMonth;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchExcelExporter {
     private static final String PLAN_BATCH_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/planBatchesTemplate.xlsx";
 
     private static final String FILE_NAME_BUNDLE = "planBatchReport";
 
-    final PrintedFormHelper printedFormHelper;
+    PrintedFormHelper printedFormHelper;
+    EnumsNamingHelper enumsNamingHelper;
+    InstructionPositionNamingHelper instructionPositionNamingHelper;
 
     public void downloadReport(List<PlanBatchPrintedForm> report, List<YearMonth> shippingPeriod) throws IOException {
         Map<String, Object> data = new HashMap<>();
 
         data.put("report", report);
+        data.put("enumsNamingHelper", enumsNamingHelper);
+        data.put("instructionPositionNamingHelper", instructionPositionNamingHelper);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(PLAN_BATCH_TEMPLATE_PATH);
 
@@ -52,10 +60,8 @@ public class PlanBatchExcelExporter {
         if (shippingPeriod.size() < 2) {
             shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod.get(0), locale);
         } else {
-            shippingDate =
-                    FormatUtils.getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1), locale);
+            shippingDate = getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1), locale);
         }
-
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, currentDate));
     }
