@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.integration.shippingdocuments.paymentass
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentcodes.ShippingDocumentCodeService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -51,7 +51,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<PaymentAssignmentDto>> {
     ShippingDocumentCodeService shippingDocumentCodeService;
     UploadDocumentService uploadDocumentService;
-    ShippingDocumentFieldMapper fieldMapper;
+    ShippingDocumentFieldHandler fieldHandler;
     ResourceBundle messagesBundle;
 
     @Override
@@ -123,8 +123,8 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setDate(shippingDocument.getPaymentAssignmentDate());
         paymentAssignment.setPlanBatchCode(shippingDocument.getPlanBatch().getId().toString());
         paymentAssignment.setMaterialCode(shippingDocument.getPlanBatch().getMaterial().getCode());
-        paymentAssignment.setQuantityIn(fieldMapper.defineQuantityIn(shippingDocument).get());
-        paymentAssignment.setQuantityOut(fieldMapper.defineQuantityOut(shippingDocument).get());
+        paymentAssignment.setQuantityIn(fieldHandler.defineQuantityIn(shippingDocument).get());
+        paymentAssignment.setQuantityOut(fieldHandler.defineQuantityOut(shippingDocument).get());
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
         paymentAssignment.setShippingPeriod(shippingDocument.getShippingPeriod().atEndOfMonth());
         paymentAssignment.setPurchaseContractRegistryNumber(
@@ -132,7 +132,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setTransportationOrderExternalCode(shippingDocument.getOrderNumber());
         paymentAssignment.setDeparturePointCode(shippingDocument.getDeparturePoint().getCode());
         paymentAssignment.setDestinationPointCode(
-                fieldMapper.defineDestinationPoint(shippingDocument).get().getCode());
+                fieldHandler.defineDestinationPoint(shippingDocument).get().getCode());
 
         paymentAssignment.setPaymentDocuments(buildPaymentDocuments(paymentDocuments, exportResult));
 
@@ -209,7 +209,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         dto.setCurrencyCode(servicePayment.getCurrency().getCode());
         dto.setQuantityIn(servicePayment.getQuantityIn());
         dto.setQuantityOut(servicePayment.getQuantityOut());
-        dto.setTariff(fieldMapper.calcTariff(servicePayment));
+        dto.setTariff(fieldHandler.calcTariff(servicePayment));
         dto.setPaymentSum(servicePayment.getPaymentSum());
         dto.setVat(servicePayment.getTaxSum());
 

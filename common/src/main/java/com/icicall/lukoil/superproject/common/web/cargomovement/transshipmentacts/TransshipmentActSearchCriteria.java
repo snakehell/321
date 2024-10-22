@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import lombok.Builder;
+import lombok.Singular;
 import lombok.Value;
 
 import java.time.LocalDate;
@@ -35,9 +36,10 @@ public class TransshipmentActSearchCriteria {
     LocalDate actDate;
     UUID transshipmentPointId;
     List<ActionType> actionTypes;
-    //TODO: combine into one condition shipmentCode + onlyFirstTransportLeg
-    String shipmentCode;
-    Boolean onlyFirstTransportLeg;
+    /**
+     * Фильтр по отгрузке.
+     */
+    ShipmentFilter shipmentFilter;
     Collection<UUID> destinationPointIds;
     UUID materialId;
     /**
@@ -47,9 +49,11 @@ public class TransshipmentActSearchCriteria {
     Boolean transshipmentFromShipment;
     String username;
     Collection<UUID> previousActIds;
+    @Singular
     Collection<String> customsCargoDeclarations;
     String vehicleNumber;
-    Boolean onlyActive;
+    @Builder.Default
+    boolean onlyActive = false;
     ApprovalStatus approvalStatus;
     Boolean emptyVehicleNumber;
     Boolean emptyDestinationPoint;

@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.shippingdocuments.freightcos
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<FreightCostDto>> {
-    ShippingDocumentFieldMapper fieldMapper;
+    ShippingDocumentFieldHandler fieldHandler;
 
     @Override
     public Collection<FreightCostDto> convert(
@@ -71,7 +71,7 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
 
     private FreightCostDto buildFreightCost(ShippingDocument shippingDocument) {
         BigDecimal completionRate = shippingDocument.getClosureQuantity()
-                .divide(fieldMapper.defineQuantityOut(shippingDocument).get(), 100, RoundingMode.HALF_UP);
+                .divide(fieldHandler.defineQuantityOut(shippingDocument).get(), 100, RoundingMode.HALF_UP);
 
         FreightCostDto freightCost = new FreightCostDto();
 
@@ -79,10 +79,10 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         freightCost.setPaymentAssignmentNumber(shippingDocument.getPaymentAssignmentNumber());
         freightCost.setPaymentAssignmentDate(shippingDocument.getPaymentAssignmentDate());
         freightCost.setMaterialCode(shippingDocument.getPlanBatch().getMaterial().getCode());
-        freightCost.setQuantityOut(fieldMapper.defineQuantityOut(shippingDocument).get()
+        freightCost.setQuantityOut(fieldHandler.defineQuantityOut(shippingDocument).get()
                 .multiply(completionRate)
                 .setScale(3, RoundingMode.HALF_UP));
-        freightCost.setQuantityIn(fieldMapper.defineQuantityIn(shippingDocument).get()
+        freightCost.setQuantityIn(fieldHandler.defineQuantityIn(shippingDocument).get()
                 .multiply(completionRate)
                 .setScale(3, RoundingMode.HALF_UP));
         freightCost.setUomCode(KsssCodeConstants.Uom.TON);
@@ -111,7 +111,7 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         position.setQuantityOut(servicePayment.getQuantityOut()
                 .multiply(completionRate)
                 .setScale(3, RoundingMode.HALF_UP));
-        position.setTariff(fieldMapper.calcTariff(servicePayment));
+        position.setTariff(fieldHandler.calcTariff(servicePayment));
         position.setPaymentSum(servicePayment.getPaymentSum());
         position.setVat(servicePayment.getTaxSum());
         if (servicePayment.getTaxRate() != null) {

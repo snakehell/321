@@ -34,7 +34,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
-import java.util.Optional;
 
 @Component
 @Transactional
@@ -77,6 +76,7 @@ public class UploadDocumentsImportConfig {
     DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> orderRemovalDocumentMergeStrategy;
     EntitySaveStrategy<OrderRemovalDocumentsData> orderRemovalDocumentSaveStrategy;
     DtoValidationStrategy<RouteTelegramReceiptDto> transshipmentActValidationStrategy;
+    EntitySearchStrategy<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActSearchStrategy;
     DtoMergeStrategy<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
@@ -158,7 +158,7 @@ public class UploadDocumentsImportConfig {
 
     public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {
         return new Config<>(transshipmentActValidationStrategy,
-                (dto, status) -> Optional.<TransshipmentAct>empty(),
+                transshipmentActSearchStrategy,
                 TransshipmentAct::new,
                 transshipmentActMergeStrategy,
                 (entity, status) -> transshipmentActService.save(entity));

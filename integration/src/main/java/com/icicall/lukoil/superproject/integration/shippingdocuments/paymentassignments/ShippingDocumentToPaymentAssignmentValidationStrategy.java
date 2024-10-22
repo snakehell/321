@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments;
 
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.ShippingDocumentValidationStrategy;
@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 @Qualifier("shippingDocumentToPaymentAssignment")
 public class ShippingDocumentToPaymentAssignmentValidationStrategy extends ShippingDocumentValidationStrategy {
 
-    public ShippingDocumentToPaymentAssignmentValidationStrategy(ShippingDocumentFieldMapper fieldMapper) {
-        super(fieldMapper);
+    public ShippingDocumentToPaymentAssignmentValidationStrategy(ShippingDocumentFieldHandler fieldHandler) {
+        super(fieldHandler);
     }
 
     @Override

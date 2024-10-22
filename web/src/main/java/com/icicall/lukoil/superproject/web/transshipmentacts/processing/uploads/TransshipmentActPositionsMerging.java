@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.ShipmentFilter;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -1167,7 +1168,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                             TransshipmentActTypeDto actType,
                                                             RouteNodeDto transshipmentPoint,
                                                             LocalDate dateTill,
-                                                            Boolean onlyFirstTransportLeg) {
+                                                            boolean onlyFirstTransportLeg) {
         return findExistedActs(operation,
                 shipmentCode,
                 shipmentCondition,
@@ -1186,7 +1187,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                             TransshipmentActTypeDto actType,
                                                             RouteNodeDto transshipmentPoint,
                                                             LocalDate dateTill,
-                                                            Boolean onlyFirstTransportLeg,
+                                                            boolean onlyFirstTransportLeg,
                                                             String vehicleNumber,
                                                             LocalDate actDate,
                                                             String number) {
@@ -1206,8 +1207,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         .shipmentConditionId(shipmentCondition == null
                                 ? null
                                 : shipmentCondition.getId())
-                        .shipmentCode(shipmentCode)
-                        .onlyFirstTransportLeg(onlyFirstTransportLeg)
+                        .shipmentFilter(ShipmentFilter.with(shipmentCode, onlyFirstTransportLeg))
                         .vehicleNumber(vehicleNumber)
                         .onlyActive(true)
                         .build());

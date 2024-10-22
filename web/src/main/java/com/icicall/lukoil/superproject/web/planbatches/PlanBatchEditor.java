@@ -1169,6 +1169,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .planBatchId(planBatch.getId())
                 .actionType(ActionType.RECEIPT)
+                .onlyActive(true)
                 .build();
 
         acceptanceActs = transshipmentActService.getActs(searchCriteria)
@@ -1272,6 +1273,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .planBatchId(planBatch.getId())
                 .actionType(ActionType.DISPATCH)
+                .onlyActive(true)
                 .build();
 
         shipmentActs = transshipmentActService.getActs(searchCriteria)
@@ -1339,6 +1341,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                     .planBatchId(planBatch.getId())
                     .actionType(ActionType.COMMISSION_ACCEPTANCE)
+                    .onlyActive(true)
                     .build();
 
             acceptanceToCommissionActs = transshipmentActService.getActs(searchCriteria)

@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.ShipmentFilter;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -258,8 +259,9 @@ public class TransshipmentActDispatchMergeStrategy
                                             .operation(mapOperation(entity.getOperation()).getNextOperation())
                                             .actDate(parsed)
                                             .cargoType(OIL_PRODUCT)
-                                            .shipmentCode(p.getShipmentCode())
+                                            .shipmentFilter(ShipmentFilter.with(p.getShipmentCode()))
                                             .destinationPointIds(resolvePreviousActDestinationPointFilter(entity))
+                                            .onlyActive(true)
                                             .build());
                             if (foundPreviousAct.isPresent()) {
                                 position.setPreviousTransshipmentAct(foundPreviousAct.get());
@@ -365,6 +367,7 @@ public class TransshipmentActDispatchMergeStrategy
                                 : null)
                         .cargoType(OIL_PRODUCT)
                         .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
+                        .onlyActive(true)
                         .build())
                 .ifPresent(existed -> {
                     if (existed.getApproval() != null

@@ -981,7 +981,6 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                         .shipmentConditionId(shipmentCondition == null
                                 ? null
                                 : shipmentCondition.getId())
-                        .onlyFirstTransportLeg(false)
                         .vehicleNumber(vehicleNumber)
                         .onlyActive(true)
                         .build());
