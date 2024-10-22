@@ -141,7 +141,7 @@ public class RouteTelegramReconciliationImporter {
             }
 
             if (StringUtils.hasText(dto.getReceiptActDate())) {
-                LocalDate receiptActDate = ConversionUtils.convertUploadedToDate(dto.getRouteTelegramDate());
+                LocalDate receiptActDate = ConversionUtils.convertUploadedToDate(dto.getReceiptActDate());
                 this.shippingYear = receiptActDate != null
                         ? Year.from(receiptActDate)
                         : null;
