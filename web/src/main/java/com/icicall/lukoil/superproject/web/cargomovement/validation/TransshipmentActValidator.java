@@ -246,7 +246,8 @@ public class TransshipmentActValidator {
                 .cargoType(act.getCargoType())
                 .actTypeId(act.getActType().getId())
                 .shipmentConditionId(act.getShipmentCondition().getId())
-                .transshipmentPointId(act.getTransshipmentPoint().getId());
+                .transshipmentPointId(act.getTransshipmentPoint().getId())
+                .onlyActive(true);
 
         Optional.ofNullable(act.getDestinationPoint())
                 .map(RouteNodeDto::getId)
