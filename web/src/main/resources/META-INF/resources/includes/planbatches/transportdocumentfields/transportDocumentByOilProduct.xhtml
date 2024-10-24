@@ -75,19 +75,13 @@
                      value="#{planBatchEditor.formattedPositionNumberWithShipmentDates}"
                      rendered="#{planBatchEditor.renderedTankerloadInfo}"
                      disabled="true"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
         <i:inputText label="#{applicationBundle['declarationOfGoods']}"
                      value="#{planBatchEditor.ccdInfo}"
                      disabled="true"
                      rendered="#{selectedOrder.market == Market.EXPORT}"
-                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm3'}"/>
-
-        <i:inputText value="#{selectedOrder.ccdRecipient}"
-                     label="#{applicationBundle['customCargoDeclarationRecipientFull']}"
-                     disabled="true"
-                     rendered="#{selectedOrder.market == Market.EXPORT}"
-                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm3'}"/>
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
         <i:inputText label="#{applicationBundle['notes']}"
                      value="#{selectedOrder.notes}"

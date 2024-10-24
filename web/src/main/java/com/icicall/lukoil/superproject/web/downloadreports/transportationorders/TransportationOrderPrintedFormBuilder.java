@@ -142,7 +142,6 @@ public class TransportationOrderPrintedFormBuilder {
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
                 .ccd(transportationOrder.getCcd())
-                .ccdRecipient(transportationOrder.getCcdRecipient())
                 .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
                 .shippingDateSince(extractField(transportationOrder.getShippingDateSince(),

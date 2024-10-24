@@ -236,12 +236,6 @@ public class TransportationOrderPrintedForm {
         String ccd = DEFAULT_VALUE;
 
         /**
-         * Получатель по декларации на товары.
-         */
-        @Builder.Default
-        String ccdRecipient = DEFAULT_VALUE;
-
-        /**
          * Прочие условия (пока остаются пустыми).
          */
         @Builder.Default
