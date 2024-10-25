@@ -40,6 +40,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -465,13 +466,14 @@ class TransshipmentActsInfoView {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
             if (routeTelegramsFilter.size() == 1) {
                 val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
-                condition = condition.and(PB_ROUTE_TELEGRAM_NUMBERS.likeIgnoreCase(routeTelegramTemplate));
+                condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER
+                        .likeIgnoreCase(routeTelegramTemplate));
             } else {
                 val routeTelegrams = routeTelegramsFilter.stream()
                         .map(s -> s.trim().toLowerCase())
                         .distinct()
                         .collect(Collectors.toList());
-                condition = condition.and(lower(PB_ROUTE_TELEGRAM_NUMBERS).in(routeTelegrams));
+                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
             }
         }
 
@@ -550,6 +552,8 @@ class TransshipmentActsInfoView {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                 .leftJoin(INVENTORIES)
                     .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .where(condition));
     }
 
