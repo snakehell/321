@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
+import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -126,6 +127,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final RouteNodes OPERATION_STATIONS = ROUTE_NODES.as("OPERATION_STATIONS");
     private static final RouteNodes DESTINATION_STATIONS = ROUTE_NODES.as("DESTINATION_STATIONS");
     private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("PREVIOUS_ACTS");
+
+    private static final Contracts SALES_CONTRACTS = CONTRACTS.as("SALES_CONTRACTS");
 
     private static final Field<String> APPROVAL_STATUS = field("APPROVAL_STATUS", String.class);
     private static final Field<String> DOCUMENT_TYPE = field("DOCUMENT_TYPE", String.class);
@@ -337,7 +340,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         PLAN_BATCHES.ID.as(PLAN_BATCH_NUMBER),
                         PLAN_BATCHES.SHIPPING_PERIOD.as(PLAN_BATCH_DATE),
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
-                        CONTRACTS.QUANTITY_CONVERSION_TABLE.as(CONVERSION_TABLE_NUMBER),
+                        SALES_CONTRACTS.QUANTITY_CONVERSION_TABLE.as(CONVERSION_TABLE_NUMBER),
                         getOilDensityAt15Degrees().as(OIL_DENSITY_AT_15_DEGREES),
                         getOilDensityAt20Degrees().as(OIL_DENSITY_AT_20_DEGREES),
                         getWaterMassPercentage().as(WATER_MASS_PERCENTAGE),
@@ -386,8 +389,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
                 .leftJoin(OPERATION_STATIONS)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(OPERATION_STATIONS.ID))
+                .leftJoin(SALES_CONTRACTS)
+                    .on(SALES_CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
                 .leftJoin(CONTRACTS)
-                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
+                    .on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
                 .leftJoin(UOMS)
                     .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
                 .leftJoin(TANKERLOAD_POSITIONS)
