@@ -58,6 +58,7 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_LINKED_DOCUMENT_HEADERS;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -145,6 +146,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> ADDITIONAL_DOCUMENTS_TRANSFER_STATUS
             = field("additional_documents_transfer_status", String.class);
     public static final Field<JSONB[]> TANKERLOADS_DATA = field("tankerloads_data", JSONB[].class);
+
+    private static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
+            = field("has_external_linked_documents", Boolean.class);
 
     Jooq jooq;
 
@@ -243,7 +247,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         stampDatesInfo.field(STAMP_DATES),
                         stampDatesInfo.field(MIN_STAMP_DATE),
                         stampDatesInfo.field(MAX_STAMP_DATE),
-                        actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA))
+                        actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA),
+                        field(exists(checkExternalLinkedDocumentsExists())).as(HAS_EXTERNAL_LINKED_DOCUMENTS))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(shipmentConditionsRestriction)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
@@ -367,6 +372,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .stampDates(stampDates)
                             .nominationPositions(nominationPositions)
                             .contractNumber(r.get(positionsInfo.field(SHIPMENTS_CONTRACT)))
+                            .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
                             .build();
                 });
     }
@@ -485,6 +491,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return selectOne()
                 .from(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS)
                 .where(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
+    }
+
+    private Select<? extends Record> checkExternalLinkedDocumentsExists() {
+        return selectOne()
+                .from(EXTERNAL_LINKED_DOCUMENT_HEADERS)
+                .where(EXTERNAL_LINKED_DOCUMENT_HEADERS.PREVIOUS_DOCUMENT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
     private Select<? extends Record> buildAdditionalVolume() {

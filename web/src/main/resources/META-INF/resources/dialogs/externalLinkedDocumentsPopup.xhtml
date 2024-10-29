@@ -1,0 +1,44 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:of="http://omnifaces.org/functions">
+
+    <i:popup id="externalLinkedDocumentsPopup"
+             title="#{applicationBundle['lukoilExternalLinkedDocumentsToPreviousDocument']} #{externalLinkedDocumentsPopup.documentNumber} #{applicationBundle['sinceDate']} #{if:formatDateTime(externalLinkedDocumentsPopup.documentDate, 'dd.MM.yyyy')}"
+             styleClass="block-content-popup">
+
+        <h:form id="externalLinkedDocumentsPopupForm">
+            <div class="card-content">
+                    <p:dataTable id="externalLinkedDocumentsTable"
+                                 value="#{externalLinkedDocumentsPopup.items}"
+                                 var="item"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column headerText="#{applicationBundle['documentCode']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.documentNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['documentPositionCode']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.documentPositionNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['documentType']}"
+                                  styleClass="text">
+                            <h:outputText value="#{of:coalesce(item.documentType, applicationBundle['unknownType'])}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['author']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.documentAuthor}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+        </h:form>
+    </i:popup>
+</ui:composition>
