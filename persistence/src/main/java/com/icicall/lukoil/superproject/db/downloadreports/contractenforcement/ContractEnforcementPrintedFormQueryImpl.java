@@ -22,7 +22,6 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Countries.UNITED_ARAB_EMIRATES;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -48,6 +47,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.tables.ContractEnforcementReportSettings.CONTRACT_ENFORCEMENT_REPORT_SETTINGS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.buildActInPreviousActNumber;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -55,6 +55,9 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_DESCRIPTION;
+import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_EXTERNAL_CODE;
+import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.OUTSIDE_BILL_OF_LADING_COUNTRY_CODE;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.not;
@@ -95,10 +98,6 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
 
     private static final Field<Boolean> IS_OUTSIDE = field("is_outside", Boolean.class);
 
-    private static final String OTHER_PORT_DESCRIPTION = "Иной порт";
-
-    private static final String OTHER_PORT_EXTERNAL_CODE = "ХХХХ";
-
     private static final int SCALE = 9;
 
     private static final BigDecimal DIVISOR = BigDecimal.valueOf(1000);
@@ -112,6 +111,12 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
 
         val externalEncodingDictionariesForRouteNode =
                 EXTERNAL_ENCODING_DICTIONARIES.as("external_encoding_dictionaries_for_route_node");
+
+        val otherPortExternalCode = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("other_port_external_code");
+
+        val otherPortDescription = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("other_port_description");
+
+        val unitedArabEmirates = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("united_arab_emirates");
 
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val convertedNetAmount =
@@ -127,9 +132,9 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                         COUNTRIES.NAME.as(COUNTRY_NAME),
                         COUNTRIES.ISO_ALPHA_3_CODE.as(COUNTRY_CODE),
                         COUNTERPARTIES.ENGLISH_NAME.as(COUNTERPARTY_NAME),
-                        coalesce(externalEncodingDictionariesForRouteNode.DESCRIPTION, OTHER_PORT_DESCRIPTION)
+                        coalesce(externalEncodingDictionariesForRouteNode.DESCRIPTION, otherPortDescription.VALUE)
                                 .as(ROUTE_NODE_DESCRIPTION),
-                        coalesce(externalEncodingDictionariesForRouteNode.EXTERNAL_CODE, OTHER_PORT_EXTERNAL_CODE)
+                        coalesce(externalEncodingDictionariesForRouteNode.EXTERNAL_CODE, otherPortExternalCode.VALUE)
                                 .as(ROUTE_NODE_EXTERNAL_CODE),
                         TRANSSHIPMENT_ACT_TYPES.OUTSIDE.as(IS_OUTSIDE),
                         TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.as(ACTION_TYPE),
@@ -148,6 +153,12 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
                 .join(availableCargoTypes)
                     .on(availableCargoTypes.field(CARGO_TYPE).eq(OIL.name()))
+                .join(otherPortExternalCode)
+                    .on(otherPortExternalCode.TYPE.eq(MISSING_MINENERGO_PORT_EXTERNAL_CODE.name()))
+                .join(otherPortDescription)
+                    .on(otherPortDescription.TYPE.eq(MISSING_MINENERGO_PORT_DESCRIPTION.name()))
+                .join(unitedArabEmirates)
+                    .on(unitedArabEmirates.TYPE.eq(OUTSIDE_BILL_OF_LADING_COUNTRY_CODE.name()))
                 .leftJoin(PLAN_BATCHES)
                     .on(PLAN_BATCHES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID))
                 .leftJoin(BUSINESS_OPERATIONS)
@@ -162,7 +173,7 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                             .and(externalEncodingDictionariesForShipmentCondition.BELONGING.eq(MINENERGO.name())))
                 .leftJoin(COUNTRIES)
                     .on(COUNTRIES.ID.eq(PLAN_BATCHES.DESTINATION_COUNTRY_ID)
-                            .or((COUNTRIES.CODE.eq(UNITED_ARAB_EMIRATES))
+                            .or((COUNTRIES.CODE.eq(unitedArabEmirates.VALUE))
                                     .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE)))
                 .leftJoin(COUNTERPARTIES)
                     .on(PLAN_BATCHES.CUSTOMER_ID.eq(COUNTERPARTIES.ID))

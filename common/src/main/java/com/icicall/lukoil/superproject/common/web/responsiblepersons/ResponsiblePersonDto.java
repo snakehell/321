@@ -15,8 +15,9 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.StringJoiner;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.join;
 
 @Data
 @Builder
@@ -53,14 +54,7 @@ public class ResponsiblePersonDto implements Serializable, Identifiable<UUID> {
     }
 
     public String getFullName() {
-        StringJoiner joiner = new StringJoiner(" ");
-        joiner.add(lastName);
-        joiner.add(name);
-        if (middleName != null) {
-            joiner.add(middleName);
-        }
-
-        return joiner.toString();
+        return join(" ", lastName, name, middleName);
     }
 
     public boolean isNecessaryAuthoritiesExist(List<PrintedFormAuthority> printedFormAuthorities) {

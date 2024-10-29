@@ -24,7 +24,7 @@ public class StringUtils {
     }
 
     public static String join(@NonNull CharSequence delimiter, @NonNull CharSequence... elements) {
-        return join(delimiter, List.of(elements));
+        return join(delimiter, Arrays.asList(elements));
     }
 
     public static <T> String join(@NonNull CharSequence delimiter, @NonNull List<T> list) {
