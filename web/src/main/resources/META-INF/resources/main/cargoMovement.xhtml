@@ -14,6 +14,7 @@
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
         <ui:include src="/dialogs/createTransshipmentActPopup.xhtml"/>
+        <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
         <ui:include src="/dialogs/linkActsPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
@@ -1126,6 +1127,23 @@
                                     </p:commandLink>
                                 </li>
                             </i:dropdown>
+                        </p:column>
+
+                        <p:column id="externalLinkedDocument"
+                                  displayPriority="#{columnOrderController.getColumnNumber('externalLinkedDocument')}"
+                                  headerText="#{applicationBundle['linkedDocumentShort']}"
+                                  styleClass="image"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                            or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  sortBy="#{item.hasExternalLinkedDocuments}">
+                            <i:popupHandle popup=":externalLinkedDocumentsPopup"
+                                           rendered="#{item.hasExternalLinkedDocuments}"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['viewLukoilExternalLinkedDocuments']}"
+                                           listener="#{externalLinkedDocumentsPopup.prepare(item)}"
+                                           render="externalLinkedDocumentsPopup:content">
+                                <i class="fa fa-clipboard"/>
+                            </i:popupHandle>
                         </p:column>
 
                         <p:column id="documentStatus"

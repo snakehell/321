@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.externallinkeddocuments.ExternalLinkedDocumentsDataQuery;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
@@ -28,6 +29,7 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
@@ -128,6 +130,7 @@ public class TransshipmentActService {
     TransshipmentActAdditionalDocumentsChangesTracker transshipmentActAdditionalDocumentsChangesTracker;
     InventoryService inventoryService;
     UomService uoms;
+    ExternalLinkedDocumentsDataQuery externalLinkedDocumentsDataQuery;
 
     TransshipmentActPositionMapper positionMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
@@ -1273,5 +1276,9 @@ public class TransshipmentActService {
 
     public Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids) {
         return transshipmentActs.getTransshipmentActsWithNoShipmentAndSurplus(ids);
+    }
+
+    public List<ExternalLinkedDocumentDataDto> getExternalLinkedDocumentsData(@NonNull UUID documentId) {
+        return externalLinkedDocumentsDataQuery.perform(documentId);
     }
 }
