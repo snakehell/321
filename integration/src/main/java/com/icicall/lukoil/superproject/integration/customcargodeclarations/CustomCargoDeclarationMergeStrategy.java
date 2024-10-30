@@ -8,9 +8,12 @@ import com.icicall.lukoil.superproject.application.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.application.customcargodeclarations.types.CustomDeclarationTypeService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclarationPosition;
+import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclarationSubPosition;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +22,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
@@ -36,6 +41,7 @@ public class CustomCargoDeclarationMergeStrategy
     SupplyDirectionService supplyDirectionService;
     CustomCargoDeclarationService customCargoDeclarationService;
     CustomDeclarationTypeService customDeclarationTypeService;
+    TransshipmentActService transshipmentActService;
 
     ResourceBundle messageBundle;
 
@@ -158,7 +164,45 @@ public class CustomCargoDeclarationMergeStrategy
                             status,
                             messageBundle);
 
+                    var subPositions = buildSubPositions(dto.getSubPositions(), scope, status);
+                    position.setSubPositions(subPositions);
+
                     return position;
+
+                })
+                .collect(Collectors.toList());
+    }
+
+    private Collection<CustomCargoDeclarationSubPosition> buildSubPositions(
+            Collection<CustomCargoDeclarationSubPositionDto> dtos,
+            Status.Message.Scope positionScope,
+            Status.Builder<CustomCargoDeclaration> status) {
+        return dtos.stream()
+                .map(dto -> {
+                    var scope = positionScope.getChild(dto.toString());
+
+                    var subPosition = new CustomCargoDeclarationSubPosition();
+                    subPosition.setQuantity(dto.getQuantity());
+
+                    EntityUtils.setFieldValue(scope.getChild(CustomCargoDeclarationSubPositionDto.Fields.uom),
+                            dto.getUom(),
+                            uomService::findByCode,
+                            true,
+                            subPosition::setUom,
+                            status,
+                            messageBundle);
+
+                    EntityUtils.setFieldValue(scope.getChild(CustomCargoDeclarationSubPositionDto.Fields.actId),
+                            dto.getActId(),
+                            o -> transshipmentActService.find(TransshipmentActSearchCriteria.builder()
+                                            .ids(List.of(UUID.fromString(o)))
+                                            .build()),
+                            true,
+                            subPosition::setAct,
+                            status,
+                            messageBundle);
+
+                    return subPosition;
 
                 })
                 .collect(Collectors.toList());

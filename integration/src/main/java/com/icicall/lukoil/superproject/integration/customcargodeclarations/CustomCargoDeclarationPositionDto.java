@@ -3,9 +3,12 @@ package com.icicall.lukoil.superproject.integration.customcargodeclarations;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Позиция таможенной декларации.
@@ -59,4 +62,10 @@ public class CustomCargoDeclarationPositionDto {
      * Ссылка на ПВД.
      */
     String temporaryCustomDeclaration;
+
+    /**
+     * Массив подпозиций таможенных деклараций.
+     */
+    @Valid
+    List<CustomCargoDeclarationSubPositionDto> subPositions = new ArrayList<>();
 }
