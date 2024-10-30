@@ -1,14 +1,8 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
-import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import lombok.Value;
-
-import java.time.LocalDate;
-import java.util.Comparator;
-
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 /**
  * Обертка для позиции акта при создании/обновлении актов по FIFO с целью демаркации
@@ -42,17 +36,7 @@ public class PreprocessedPositionWrapper implements Comparable<PreprocessedPosit
 
     @Override
     public int compareTo(PreprocessedPositionWrapper o) {
-        return getPositionFifoComparator()
+        return TransshipmentActPositionComparatorProvider.getPositionComparator()
                 .compare(this.position, o.position);
-    }
-
-    private static Comparator<TransshipmentActPositionDto> getPositionFifoComparator() {
-        return Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
-                p -> p.getPreviousTransshipmentAct().getDate())
-                .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getVehicleNumber),
-                        Comparator.nullsLast(Comparator.naturalOrder()))
-                .thenComparing(p -> extractField(p.getInventoryPositionSurplus(),
-                        InventoryPositionDto::getNumber), Comparator.nullsLast(Comparator.naturalOrder()));
     }
 }

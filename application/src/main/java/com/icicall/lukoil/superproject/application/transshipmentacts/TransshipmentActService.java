@@ -1167,11 +1167,6 @@ public class TransshipmentActService {
                 .collect(toList());
     }
 
-    private boolean isAmountValueEqualDocumentValue(BigDecimal documentValue, AmountDto amount) {
-        return documentValue != null
-                && amount.getValue().compareTo(documentValue) == 0;
-    }
-
     private BigDecimal getActTotalVolume(TransshipmentActDto act,
                                          Predicate<TransshipmentActPositionDto> positionPredicate) {
         return act.getPositions()
