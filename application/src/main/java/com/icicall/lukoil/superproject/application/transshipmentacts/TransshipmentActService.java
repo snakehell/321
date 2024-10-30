@@ -1268,6 +1268,7 @@ public class TransshipmentActService {
                         inventoryPositionSurplus.getNumber()))
                 .date(inventorySurplus.getDate())
                 .material(inventoryPositionSurplus.getMaterial())
+                .transshipmentPoint(inventorySurplus.getTransshipmentPoint())
                 .build();
 
         // В позицию акта записываем данные позиции инвентаризации и ее доступного объема,

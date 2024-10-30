@@ -42,7 +42,6 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
-import static java.util.Comparator.reverseOrder;
 
 @Component
 @RequiredArgsConstructor
@@ -122,6 +121,9 @@ public class TransshipmentActUploadDtoConverter {
                 .map(String::strip)
                 .flatMap(shipmentConditions::find)
                 .or(() -> shipmentCondition);
+        LocalDate shipmentDateTill = drainTillDate == null
+                ? drainActDate
+                : drainTillDate;
 
         LocalDate loadingActDate = ConversionUtils.convertUploadedToDate(dto.getLoadingActDate());
         String loadingActNumber = extractLoadingActNumber(dto);
@@ -133,6 +135,9 @@ public class TransshipmentActUploadDtoConverter {
 
         String customsCargoDeclaration = StringUtils.strip(dto.getCustomsCargoDeclaration());
 
+        boolean enabledDrainActUpdates = extractBoolean(dto.getEnabledDrainActUpdates(), true);
+        boolean enabledLoadingActUpdates = extractBoolean(dto.getEnabledLoadingActUpdates(), true);
+
         List<ShipmentDto> shipments = shipmentCondition.map(ShipmentConditionDto::getId)
                 .map(shipmentConditionFilter -> shipmentService.findDtos(
                         ShipmentSearchCriteria.builder()
@@ -140,11 +145,17 @@ public class TransshipmentActUploadDtoConverter {
                                 .vehicleNumber(dto.getVehicleNumber())
                                 .shipmentConditionId(shipmentConditionFilter)
                                 .shipmentDateTill(StringUtils.isBlank(dto.getWaybillNumber())
-                                        ? drainActDate
+                                        ? shipmentDateTill
                                         : null)
                                 .customsCargoDeclaration(StringUtils.isBlank(dto.getWaybillNumber())
                                         ? customsCargoDeclaration
                                         : null)
+                                .drainVolumeExist(enabledDrainActUpdates || enabledLoadingActUpdates
+                                        ? null
+                                        : true)
+                                .drainDateTill(enabledDrainActUpdates || enabledLoadingActUpdates
+                                        ? null
+                                        : shipmentDateTill)
                                 .build()))
                 .orElseGet(ArrayList::new);
 
@@ -152,20 +163,13 @@ public class TransshipmentActUploadDtoConverter {
             shipments.removeIf(s -> !s.isConfirmed());
         }
 
-        shipments.sort(Comparator.comparing(ShipmentDto::getShipmentDate, nullsLast(reverseOrder()))
+        shipments.sort(Comparator.comparing(ShipmentDto::getShipmentDate, nullsLast(naturalOrder()))
                 .thenComparing(ShipmentDto::getWaybillNumber, nullsLast(naturalOrder()))
                 .thenComparing(ShipmentDto::getVehicleNumber, nullsLast(naturalOrder()))
                 .thenComparing(s -> s.getMaterialTechnicalResource().getId())
                 .thenComparing(ShipmentDto::getWeight, nullsLast(naturalOrder())));
 
         Optional<ShipmentDto> shipment = shipments.stream().findFirst();
-
-        Optional<RouteNodeDto> loadingTransshipmentPoint = Optionals.firstNonEmpty(
-                () -> Optional.ofNullable(strip(dto.getTransshipmentPointCode()))
-                        .flatMap(routeNodes::find),
-                () -> shipment.map(ShipmentDto::getDestinationStation)
-                        .filter(ds -> loadingShipmentCondition.isPresent())
-                        .flatMap(ds -> transportHubUnits.find(Pair.of(ds, loadingShipmentCondition.get().getCode()))));
 
         Optional<RouteNodeDto> loadingTransshipmentPointToReceipt = Optional.ofNullable(dto.getTransshipmentPointCode())
                 .map(StringUtils::strip)
@@ -178,8 +182,7 @@ public class TransshipmentActUploadDtoConverter {
                 .map(StringUtils::strip)
                 .flatMap(ports::find);
         Optional<MaterialTechnicalResourceNodeDto> loadingMaterial = Optional.ofNullable(strip(dto.getMaterialCode()))
-                .flatMap(materials::find)
-                .or(() -> shipment.map(ShipmentDto::getMaterialTechnicalResource));
+                .flatMap(materials::find);
 
         LocalDate cargoManifestStampDate = ConversionUtils.convertUploadedToDate(dto.getCargoManifestStampDate());
 
@@ -188,8 +191,6 @@ public class TransshipmentActUploadDtoConverter {
 
         String tankerName = extractTankerName(dto);
 
-        boolean enabledDrainActUpdates = extractBoolean(dto.getEnabledDrainActUpdates(), true);
-        boolean enabledLoadingActUpdates = extractBoolean(dto.getEnabledLoadingActUpdates(), true);
         boolean enabledFullDrain = extractBoolean(dto.getEnabledFullDrain(), false);
 
         return ConvertedData.builder()
@@ -211,7 +212,6 @@ public class TransshipmentActUploadDtoConverter {
                 .loadingActNumber(loadingActNumber)
                 .loadingActAmount(loadingActAmount.orElse(null))
                 .loadingShipmentCondition(loadingShipmentCondition.orElse(null))
-                .loadingTransshipmentPoint(loadingTransshipmentPoint.orElse(null))
                 .loadingTransshipmentPointToReceipt(loadingTransshipmentPointToReceipt.orElse(null))
                 .loadingDestinationPointCode(dto.getDestinationPortCode())
                 .loadingDestinationPoint(loadingDestinationPoint.orElse(null))

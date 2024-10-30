@@ -101,7 +101,7 @@ public class UploadAct {
         return previousActsData.stream()
                 .filter(prev -> prev.containDto(id))
                 .findFirst()
-                .map(data -> data.getTransshipmentAct(id));
+                .map(data -> data.getPreviousTransshipmentAct(id));
     }
 
     void failed(UUID id) {
@@ -148,7 +148,7 @@ public class UploadAct {
                 .orElse(null);
     }
 
-    TransshipmentActDto getTransshipmentAct(UUID id) {
+    private TransshipmentActDto getPreviousTransshipmentAct(UUID id) {
         UUID actId = transshipmentActDataMapping.get(id);
         if (actId != null) {
             return savingTransshipmentActs.findAct(actId)
@@ -176,8 +176,7 @@ public class UploadAct {
     }
 
     void allFailed() {
-        transshipmentActDataMapping.entrySet()
-                .forEach(e -> e.setValue(null));
+        source.forEach(s -> failed(s.getDto().getId()));
     }
 
     BigDecimal getFreeVolume(ShipmentDto shipment) {
