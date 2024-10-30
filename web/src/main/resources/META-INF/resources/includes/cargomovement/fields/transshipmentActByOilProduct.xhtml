@@ -39,7 +39,7 @@
                          process="@this material"
                          actionListener="#{cargoMovementEditor.onMaterialChange()}"
                          ignoreComponentNotFound="true"
-                         update="material positionsTable tankerloadPosition transshipmentActChooser generalTankerloadPosition"
+                         update="material positionsTable tanker tankerloadPosition transshipmentActChooser generalTankerloadPosition"
                          partialSubmit="true"/>
 
         <super:planBatchChooser id="generalPlanBatchChooser"
@@ -62,7 +62,7 @@
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
-                             disabled="#{cargoMovementEditor.tankerDisabled}"
+                             disabled="#{cargoMovementEditor.approved}"
                              rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
                              draft="#{false}"
                              dateToSearchTankerName="#{transshipmentAct.date}"
@@ -71,9 +71,12 @@
 
         <p:remoteCommand name="onTankerChange"
                          process="@this tanker"
-                         actionListener="#{cargoMovementEditor.onValidationFieldChange()}"
+                         actionListener="#{cargoMovementEditor.onTankerChange}"
                          ignoreComponentNotFound="true"
-                         update="tanker tankerloadPosition"
+                         update="tanker
+                                 tankerloadPosition
+                                 generalTankerloadPosition
+                                 positionsTable"
                          partialSubmit="true"/>
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
@@ -108,10 +111,10 @@
                                    excludeDivision="#{Division.OIL}"
                                    rendered="#{cargoMovementEditor.seaShipment}"
                                    disabled="#{cargoMovementEditor.approved}"
-                                   onChange="onsalesContractChange()"
+                                   onChange="onSalesContractChange()"
                                    styleClass="col s12 m3"/>
 
-        <p:remoteCommand name="onsalesContractChange"
+        <p:remoteCommand name="onSalesContractChange"
                          process="@this salesContract"
                          actionListener="#{cargoMovementEditor.onSalesContractChange()}"
                          update="salesContract

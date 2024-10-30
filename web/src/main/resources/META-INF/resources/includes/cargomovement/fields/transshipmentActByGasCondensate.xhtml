@@ -46,7 +46,7 @@
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
-                             disabled="#{transshipmentAct.approved}"
+                             disabled="#{cargoMovementEditor.approved}"
                              rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
                              draft="#{false}"
                              dateToSearchTankerName="#{transshipmentAct.date}"

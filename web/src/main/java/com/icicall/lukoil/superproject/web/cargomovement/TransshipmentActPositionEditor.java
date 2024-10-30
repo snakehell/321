@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -16,7 +15,6 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
@@ -35,7 +33,6 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -85,11 +82,13 @@ public class TransshipmentActPositionEditor {
     @Getter
     List<TankerloadPositionDto> availableTankerloadPositions = new ArrayList<>();
 
-    RouteNodeDto actTransshipmentPoint;
-    TankerDto actTanker;
-
     @Getter
     boolean opened;
+
+    /**
+     * Поле содержащее невалидное значение позиции номинации на момент открытия редактора.
+     */
+    TankerloadPositionDto oldTankerloadPosition;
 
     public void close() {
         opened = false;
@@ -101,20 +100,11 @@ public class TransshipmentActPositionEditor {
 
     public void prepare(@NonNull TransshipmentActPositionDto position) {
         this.position = copyStrategy.copy(position);
-        this.actTransshipmentPoint = position.getTransshipmentAct().getTransshipmentPoint();
-        this.actTanker = position.getTransshipmentAct().getTanker();
 
         fillVolumes();
         fillSurplusData();
         fillPreviousTransshipmentAct();
-
-        if (cargoMovementEditor.isSeaShipment()) {
-            if (isNewPosition() && position.getTransshipmentAct().getCargoType() == CargoType.OIL_PRODUCT) {
-                updateTankerloadPositions();
-            } else {
-                fillAvailableTankerloadPositions();
-            }
-        }
+        fillTankerloadPosition();
     }
 
     public void save() {
@@ -285,10 +275,7 @@ public class TransshipmentActPositionEditor {
             }
         }
 
-        //TODO: check all tankerload positions update calls when rewriting cargo movement editor.
-        if (cargoMovementEditor.isSeaShipment()) {
-            updateTankerloadPositions();
-        }
+        updateTankerloadPosition();
     }
 
     public boolean isCommissionOilWithoutTransportationBySea() {
@@ -312,15 +299,41 @@ public class TransshipmentActPositionEditor {
         return salesContract.getQuantityConversionTable();
     }
 
-    public void updateTankerloadPositions() {
+    private void fillTankerloadPosition() {
+        oldTankerloadPosition = null;
+
+        if (!cargoMovementEditor.isSeaShipment()) {
+            availableTankerloadPositions.clear();
+        } else if (isNewPosition() && position.getTransshipmentAct().getCargoType() == CargoType.OIL_PRODUCT) {
+            updateTankerloadPosition();
+        } else {
+            fillAvailableTankerloadPositions();
+
+            TankerloadPositionDto savedTankerloadPosition = position.getTankerloadPosition();
+            if (savedTankerloadPosition != null && !availableTankerloadPositions.contains(savedTankerloadPosition)) {
+                availableTankerloadPositions.add(savedTankerloadPosition);
+                oldTankerloadPosition = savedTankerloadPosition;
+                ToastAssistant.showInfo(messagesBundle.getString("tankerloadPositionDataWasChanged"));
+            }
+        }
+    }
+
+    public void updateTankerloadPosition() {
         fillAvailableTankerloadPositions();
+        oldTankerloadPosition = null;
 
         if (availableTankerloadPositions.size() == 1) {
             position.setTankerloadPosition(availableTankerloadPositions.get(0));
-            return;
+        } else if (!availableTankerloadPositions.contains(position.getTankerloadPosition())) {
+            position.setTankerloadPosition(null);
         }
+    }
 
-        if (!availableTankerloadPositions.contains(position.getTankerloadPosition())) {
+    public void updateTankerloadPositionWithoutSubstitution() {
+        fillAvailableTankerloadPositions();
+        oldTankerloadPosition = null;
+
+        if (availableTankerloadPositions.isEmpty()) {
             position.setTankerloadPosition(null);
         }
     }
@@ -328,42 +341,37 @@ public class TransshipmentActPositionEditor {
     private void fillAvailableTankerloadPositions() {
         availableTankerloadPositions.clear();
 
-        if (!cargoMovementEditor.isTankerloadsFieldsNotRequired()) {
+        TransshipmentActDto act = position.getTransshipmentAct();
+        if (act.getCargoType() == CargoType.OIL && cargoMovementEditor.isSeaShipment()
+                || cargoMovementEditor.isOilProductWithEnabledTankerloadSearch()) {
+
             Integer planBatchId = extractField(position.getPlanBatch(), PlanBatchDto::getId);
-            LocalDate documentDate = position.getTransshipmentAct().getDate();
 
             TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                    .tanker(actTanker)
-                    .transshipmentPoint(actTransshipmentPoint)
+                    .tanker(act.getTanker())
+                    .transshipmentPoint(act.getTransshipmentPoint())
                     .planBatchId(planBatchId)
-                    .material(position.getTransshipmentAct().getMaterial())
-                    .date(documentDate)
-                    .cargoType(position.getTransshipmentAct().getCargoType())
+                    .material(act.getMaterial())
+                    .date(act.getDate())
+                    .cargoType(act.getCargoType())
                     .draft(false)
                     .readinessStatus(ReadinessStatus.COMPLETE)
                     .build();
 
             availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
         }
-
-        if (availableTankerloadPositions.isEmpty()) {
-            position.setTankerloadPosition(null);
-        }
     }
 
-    public void updateValidationFields(TransshipmentActDto transshipmentAct) {
-        this.actTransshipmentPoint = transshipmentAct.getTransshipmentPoint();
-        this.actTanker = transshipmentAct.getTanker();
-
-        if (position != null && opened && cargoMovementEditor.isSeaShipment()) {
-            fillAvailableTankerloadPositions();
-        }
+    public boolean isTankerloadPositionUnavailable(TankerloadPositionDto tankerloadPosition) {
+        return Objects.equals(tankerloadPosition, oldTankerloadPosition);
     }
 
-    public boolean tankerloadPositionRequired() {
-        return !position.getTransshipmentAct().getActType().isOutside()
-                && position.getTransshipmentAct().isApproved()
-                && !cargoMovementEditor.isTankerloadsFieldsNotRequired();
+    public boolean isTankerloadPositionRequired() {
+        TransshipmentActDto act = position.getTransshipmentAct();
+
+        return !act.getActType().isOutside()
+                && act.isApproved()
+                && cargoMovementEditor.isOilProductWithEnabledTankerloadSearch();
     }
 
     public void resetPositionField(Consumer<TransshipmentActPositionDto> setter) {
