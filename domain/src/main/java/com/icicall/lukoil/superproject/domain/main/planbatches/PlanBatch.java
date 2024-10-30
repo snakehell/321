@@ -464,6 +464,13 @@ public class PlanBatch {
     Counterparty scheduleOwner;
 
     /**
+     * Получатель услуги по контракту (для плановых партий: "Агентские нефтепродукты" (внутренний рынок)).
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_service_recipient_id")
+    Counterparty contractServiceRecipient;
+
+    /**
      * Продавец (код справочника КССС «Контрагенты»).
      * Используется в плановых партиях с типами:
      * Комиссионная нефть с транспортировкой, Комиссионная нефть без транспортировки, Закупочная партия.

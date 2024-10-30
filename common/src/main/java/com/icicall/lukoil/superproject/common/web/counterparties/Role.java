@@ -47,5 +47,10 @@ public enum Role {
     /**
      * Владелец графика.
      */
-    SCHEDULE_OWNER
+    SCHEDULE_OWNER,
+
+    /**
+     * Субгрузополучатель.
+     */
+    SUB_CONSIGNEE
 }

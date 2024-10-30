@@ -478,7 +478,8 @@
                                     incoterms1
                                     incoterms2
                                     customerChooser
-                                    countryChooser"
+                                    countryChooser
+                                    contractServiceRecipient"
                              partialSubmit="true"/>
 
             <super:counterpartyChooser value="#{planBatch.exporter}"
@@ -546,6 +547,22 @@
                           rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                       or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                           styleClass="col s12 m3"/>
+
+            <div jsf:id="contractServiceRecipient">
+                <super:counterpartyChooser id="contractServiceRecipientChooser"
+                                           label="#{applicationBundle['contractServiceRecipient']}"
+                                           value="#{planBatch.contractServiceRecipient}"
+                                           required="#{planBatchEditor.complete}"
+                                           rendered="#{planBatchEditor.renderedContractServiceRecipient}"
+                                           onChange="onContractServiceRecipientChooserChange()"
+                                           roles="#{[Role.LGO]}"
+                                           styleClass="col s12 m3"/>
+
+                <p:remoteCommand name="onContractServiceRecipientChooserChange"
+                                 process="@this contractServiceRecipientChooser"
+                                 update="salesDataContract"
+                                 partialSubmit="true"/>
+            </div>
 
             <i:inputText label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
@@ -731,7 +748,8 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
