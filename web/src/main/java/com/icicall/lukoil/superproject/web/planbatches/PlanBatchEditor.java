@@ -160,6 +160,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.OilTypes.
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.counterparties.Role.SUB_CONSIGNEE;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.EXPORT;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.INTERNAL;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
@@ -1319,6 +1320,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public CounterpartyDto getSalesContractCustomer() {
+        if (isRenderedContractServiceRecipient()) {
+            return planBatch.getContractServiceRecipient();
+        }
+
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
             return planBatch.getProducer();
         }
@@ -2330,6 +2335,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && isAnyTankerloadPositionMatchPredicate(Function.identity(), TankerloadPositionDto::isInitial);
     }
 
+    public boolean isRenderedContractServiceRecipient() {
+        CounterpartyDto consignee = extractField(planBatch, PlanBatchDto::getConsignee);
+        return consignee != null
+                && consignee.hasRole(SUB_CONSIGNEE)
+                && planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS
+                && planBatch.getMarket() == INTERNAL;
+    }
+
     private <T> boolean isAnyTankerloadPositionMatchPredicate(Function<TankerloadPositionDto, T> mapper,
                                                               Predicate<T> predicate) {
         return planBatchTankerloadPositions.stream()
@@ -2929,7 +2942,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public boolean isSalesDataContractDisabled() {
         return planBatch != null
                 && ((planBatchHasLinkedActPositionWithPostStatus && !isExportAgentOil())
-                    || (planBatch.getPlanBatchType() == AGENT_OIL && planBatch.getProducer() == null));
+                    || (planBatch.getPlanBatchType() == AGENT_OIL && planBatch.getProducer() == null)
+                    || (planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS && planBatch.getMarket() == INTERNAL
+                        && (planBatch.getConsignee() == null || planBatch.getConsignee().hasRole(SUB_CONSIGNEE)
+                            && planBatch.getContractServiceRecipient() == null)));
     }
 
     public boolean isSalesPlaceDisabled() {
