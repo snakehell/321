@@ -216,8 +216,8 @@ public class TransshipmentActStageSharedUploaderManager {
         }
 
         uploadFile();
+        parsing();
 
-        dtos = parsing();
         if (isParsingFailed()) {
             fileUploaded = true;
             this.receipts = Collections.emptyList();
@@ -351,14 +351,14 @@ public class TransshipmentActStageSharedUploaderManager {
         file = null;
     }
 
-    private Collection<TransshipmentActUploadDto> parsing() {
+    private void parsing() {
         UploadResult<Collection<TransshipmentActUploadDto>> parsingResult =
                 uploadDocumentParser.parseData(event, uploadConfigurations, content);
 
         parsingStatus = parsingResult.getStatus();
         parsingMessages = new ArrayList<>(parsingResult.getMessages());
 
-        return parsingResult.getObject();
+        dtos = parsingResult.getObject();
     }
 
     public void processingWithFilters() {
@@ -377,41 +377,7 @@ public class TransshipmentActStageSharedUploaderManager {
         Collection<UploadResult<TransshipmentActDto>> importResults = new ArrayList<>();
 
         final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
-
-        if (enabledFifo) {
-            TransshipmentActSearchCriteria searchCriteria = buildFifoActsSearchCriteria();
-
-            var existedPositions = transshipmentActService.getActs(searchCriteria)
-                    .stream()
-                    .flatMap(a -> a.getPositions().stream())
-                    .filter(p -> !p.isDeleted())
-                    .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
-                    .collect(Collectors.toList());
-
-            Set<UUID> actIds = existedPositions.stream()
-                    .map(TransshipmentActPositionDto::getTransshipmentAct)
-                    .map(TransshipmentActDto::getId)
-                    .collect(toSet());
-
-            // Заполнение строк с позициями актов приема, у которых есть остаток к распределению.
-            // Копирование с проставлением нового id используется для предотвращения проблем с идентификацией сущности.
-            preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
-                    .stream()
-                    .map(transshipmentActPositionCopyStrategy::copyAsNew)
-                    .map(PreprocessedPositionWrapper::new)
-                    .collect(toList()));
-
-            var inventoryPositionSearchCriteria = buildInventorySurplusBalanceSearchCriteria();
-
-            // Заполнение позиций излишков, приравненных к позициям акта приема
-            preprocessedPositions.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
-                    .stream()
-                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
-                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
-                    .peek(p -> p.getPreviousTransshipmentAct().setId(null))
-                    .map(p -> new PreprocessedPositionWrapper(p, true))
-                    .collect(toList()));
-        }
+        fillPreprocessedPositions(preprocessedPositions, enabledFifo);
 
         TransshipmentActDataMerging transshipmentActDataMergeHelper = enabledFifo
                 ? transshipmentActPositionsFifoMerging
@@ -514,6 +480,44 @@ public class TransshipmentActStageSharedUploaderManager {
                 .map(ProcessedActPosition::getAct)
                 .distinct()
                 .collect(toList());
+    }
+
+    private void fillPreprocessedPositions(List<PreprocessedPositionWrapper> preprocessedPositions,
+                                           boolean enabledFifo) {
+        if (enabledFifo) {
+            TransshipmentActSearchCriteria searchCriteria = buildFifoActsSearchCriteria();
+
+            var existedPositions = transshipmentActService.getActs(searchCriteria)
+                    .stream()
+                    .flatMap(a -> a.getPositions().stream())
+                    .filter(p -> !p.isDeleted())
+                    .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
+                    .collect(Collectors.toList());
+
+            Set<UUID> actIds = existedPositions.stream()
+                    .map(TransshipmentActPositionDto::getTransshipmentAct)
+                    .map(TransshipmentActDto::getId)
+                    .collect(toSet());
+
+            // Заполнение строк с позициями актов приема, у которых есть остаток к распределению.
+            // Копирование с проставлением нового id используется для предотвращения проблем с идентификацией сущности.
+            preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
+                    .stream()
+                    .map(transshipmentActPositionCopyStrategy::copyAsNew)
+                    .map(PreprocessedPositionWrapper::new)
+                    .collect(toList()));
+
+            var inventoryPositionSearchCriteria = buildInventorySurplusBalanceSearchCriteria();
+
+            // Заполнение позиций излишков, приравненных к позициям акта приема
+            preprocessedPositions.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
+                    .stream()
+                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
+                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
+                    .peek(p -> p.getPreviousTransshipmentAct().setId(null))
+                    .map(p -> new PreprocessedPositionWrapper(p, true))
+                    .collect(toList()));
+        }
     }
 
     private TransshipmentActSearchCriteria buildFifoActsSearchCriteria() {

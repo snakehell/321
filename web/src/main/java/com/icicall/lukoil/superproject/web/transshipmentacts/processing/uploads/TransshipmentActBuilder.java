@@ -118,7 +118,7 @@ public class TransshipmentActBuilder {
 
         EntityField<RouteNodeDto> transshipmentPoint =
                 convertedData.getActTransshipmentPoint(entity.getOperation());
-        if (transshipmentPoint.isEmpty()) {
+        if (transshipmentPoint.isEmpty() && entity.getOperation() == Operation.RECEIPT) {
             status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
                     transshipmentPoint.getFieldName(),
                     null,

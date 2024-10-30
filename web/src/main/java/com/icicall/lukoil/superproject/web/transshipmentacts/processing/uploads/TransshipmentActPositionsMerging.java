@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads
 
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
+import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.utils.Constants;
@@ -105,7 +105,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
     TransshipmentActs transshipmentActs;
     TransshipmentActService transshipmentActService;
     TankerloadService tankerloadService;
-    TransportHubs transportHubs;
+    TransportHubService transportHubService;
     TransshipmentActBuilder transshipmentActBuilder;
     InspectorPermissionsService inspectorPermissionsService;
 
@@ -120,8 +120,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 .stream()
                 .anyMatch(TransshipmentActSaved::isImportFailed);
         if (hasErrors) {
-            uploadAct.getSource()
-                    .forEach(convertedData -> uploadAct.failed(convertedData.getDto().getId()));
+            uploadAct.allFailed();
             return;
         }
 
@@ -609,6 +608,68 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         processingPosition.setPositionAmount(positionAmount);
         processingPosition.setTonUom(tonUom);
 
+        if (operation == Operation.DISPATCH) {
+            if (uploadAct.isPreviousActsDataExists(convertedData.getDto().getId())) {
+                Optional<TransshipmentActDto> previous =
+                        uploadAct.findPreviousAct(convertedData.getDto().getId());
+                if (previous.isPresent()) {
+                    TransshipmentActDto previousAct = previous.get();
+                    processingPosition.setPreviousAct(previousAct);
+
+                    if (entity.getTransshipmentPoint() == null) {
+                        entity.setTransshipmentPoint(transportHubService.findTransshipmentUnitFor(
+                                        previousAct.getTransshipmentPoint(),
+                                        entity.getShipmentCondition().getCode(),
+                                        OIL_PRODUCT)
+                                .orElse(previousAct.getTransshipmentPoint()));
+                    }
+                } else {
+                    String messageDetails = formMessageDetails(convertedData, shipment, false);
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "previousActNumber",
+                            null,
+                            format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
+                    uploadAct.failed(convertedData.getDto().getId());
+                }
+            } else {
+                LocalDate dateTill = Optionals.firstNonEmpty(
+                        () -> Optional.ofNullable(convertedData.getDrainTillDate()),
+                        () -> Optional.ofNullable(convertedData.getDrainActDate()))
+                        .orElseGet(entity::getDate);
+                Collection<TransshipmentActDto> foundPreviousActs = findExistedActs(Operation.RECEIPT,
+                        shipment.getCode(),
+                        drainShipmentConditionFilter,
+                        null,
+                        null,
+                        dateTill,
+                        true);
+                if (foundPreviousActs.size() == 1) {
+                    TransshipmentActDto act = foundPreviousActs.iterator().next();
+                    processingPosition.setPreviousAct(act);
+                    entity.setMaterial(act.getMaterial());
+
+                    if (entity.getTransshipmentPoint() == null) {
+                        entity.setTransshipmentPoint(transportHubService.findTransshipmentUnitFor(
+                                    act.getTransshipmentPoint(), entity.getShipmentCondition().getCode(), OIL_PRODUCT)
+                                .orElse(act.getTransshipmentPoint()));
+                    }
+                } else if (foundPreviousActs.size() > 1) {
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            Fields.vehicleNumber,
+                            shipment.getVehicleNumber(),
+                            format(filesImporterMessagesBundle.getString(TOO_MANY_TRANSSHIPMENT_ACTS_FOR_CAR),
+                                    convertedData.getDto().getVehicleNumber(),
+                                    filesImporterMessagesBundle.getString(OF_RECEIPT)));
+                } else {
+                    String messageDetails = formMessageDetails(convertedData, shipment, false);
+                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                            "previousActNumber",
+                            null,
+                            format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
+                }
+            }
+        }
+
         final boolean enabledUpdates = convertedData.isEnabledUpdates(operation);
 
         Collection<TransshipmentActDto> foundExistedActs = findExistedActs(entity.getOperation(),
@@ -669,7 +730,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
             boolean foundActTransshipmentPointIsInvalid = operation == Operation.RECEIPT
                     && entity.getTransshipmentPoint() != null
-                    && transportHubs.findTransportRouteNodes(
+                    && transportHubService.findTransportRouteNodes(
                             List.of(found.getTransshipmentPoint().getId(),
                                     entity.getTransshipmentPoint().getId()))
                     .size() > 1;
@@ -746,7 +807,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
                         if (isSamePositions(fp, processingPosition)) {
                             status.addInfo(message);
+                            status.skip();
                             saved.setAction(null);
+                            uploadAct.addFoundAct(convertedData.getDto().getId(), found);
                         } else {
                             status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                                     "actNumber",
@@ -754,7 +817,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                     message);
                             uploadAct.failed(convertedData.getDto().getId());
                         }
-                        uploadAct.addFoundAct(convertedData.getDto().getId(), found);
 
                         saved.addPosition(new TransshipmentActPositionSaved(position,
                                 processingPosition.getCustomsCargoDeclaration(),
@@ -850,56 +912,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         }
 
         if (operation == Operation.DISPATCH) {
-            if (uploadAct.isPreviousActsDataExists(convertedData.getDto().getId())) {
-                Optional<TransshipmentActDto> previous =
-                        uploadAct.findPreviousAct(convertedData.getDto().getId());
-                if (previous.isPresent()) {
-                    processingPosition.setPreviousAct(previous.get());
-                } else {
-                    String messageDetails = formMessageDetails(convertedData, shipment, false);
-                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
-                            "previousActNumber",
-                            null,
-                            format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
-                    uploadAct.failed(convertedData.getDto().getId());
-                }
-            } else {
-                LocalDate dateTill =
-                        Optionals.firstNonEmpty(() -> Optional.ofNullable(convertedData.getDrainTillDate()),
-                                () -> Optional.ofNullable(convertedData.getDrainActDate()))
-                        .orElseGet(entity::getDate);
-                Collection<TransshipmentActDto> foundPreviousActs = findExistedActs(Operation.RECEIPT,
-                        shipment.getCode(),
-                        drainShipmentConditionFilter,
-                        null,
-                        shipment.getDestinationStation(),
-                        dateTill,
-                        true);
-                if (foundPreviousActs.size() == 1) {
-                    TransshipmentActDto finalEntity = entity;
-
-                    foundPreviousActs.stream()
-                            .findFirst()
-                            .ifPresent(act -> {
-                                processingPosition.setPreviousAct(act);
-                                finalEntity.setMaterial(act.getMaterial());
-                            });
-                } else if (foundPreviousActs.size() > 1) {
-                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
-                            Fields.vehicleNumber,
-                            shipment.getVehicleNumber(),
-                            format(filesImporterMessagesBundle.getString(TOO_MANY_TRANSSHIPMENT_ACTS_FOR_CAR),
-                                    convertedData.getDto().getVehicleNumber(),
-                                    filesImporterMessagesBundle.getString(OF_RECEIPT)));
-                } else {
-                    String messageDetails = formMessageDetails(convertedData, shipment, false);
-                    status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
-                            "previousActNumber",
-                            null,
-                            format(filesImporterMessagesBundle.getString(ARRIVAL_DATE_NOT_DETERMINED), messageDetails));
-                }
-            }
-
             if (processingPosition.getPreviousAct() != null) {
                 TransshipmentActDto previous = processingPosition.getPreviousAct();
 

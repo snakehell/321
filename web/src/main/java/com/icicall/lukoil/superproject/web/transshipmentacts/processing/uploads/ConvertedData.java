@@ -55,7 +55,9 @@ class ConvertedData {
     LocalDate loadingActDate;
     String loadingActNumber;
     BigDecimal loadingActAmount;
+    @Getter
     ShipmentConditionDto loadingShipmentCondition;
+    @Getter
     RouteNodeDto loadingTransshipmentPoint;
     @Getter
     RouteNodeDto loadingTransshipmentPointToReceipt;

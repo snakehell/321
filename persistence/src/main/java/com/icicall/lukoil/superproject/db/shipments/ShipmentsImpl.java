@@ -48,6 +48,7 @@ import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
@@ -101,27 +102,41 @@ public class ShipmentsImpl implements Shipments {
         if (searchCriteria.getDestinationStationId() != null) {
             condition = condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationStationId()));
         }
-        if (Boolean.TRUE.equals(searchCriteria.getDrainVolumeExist()) && searchCriteria.getDrainDate() != null) {
-            val transshipmentInfo = buildTransshipmentInfo(loadingVolume);
+        if (Boolean.TRUE.equals(searchCriteria.getDrainVolumeExist()) && searchCriteria.getDrainDateTill() != null) {
+            val transshipmentInfo = buildTransshipmentInfo(loadingVolume, searchCriteria.getDrainDateTill());
             val convertedPositionAmount =
                     when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                             .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
 
-            condition = condition.and(exists(selectOne()
+            Condition noReceiptActsExists = notExists(selectOne()
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                    .join(TRANSSHIPMENT_ACT_TYPES)
+                        .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                            .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
+                            .and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDrainDateTill()))));
+
+            Condition freeDrainVolumeExists = exists(selectOne()
                     .from(TRANSSHIPMENT_ACT_POSITIONS)
                     .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                     .join(TRANSSHIPMENT_ACT_TYPES)
                         .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                     .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                     .outerApply(transshipmentInfo)
-                    .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
-                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
-                        .and(transshipmentInfo.field(loadingVolume).isNull()
-                                .or(convertedPositionAmount.gt(transshipmentInfo.field(loadingVolume))))
-                        .and(TRANSSHIPMENT_ACTS.DATE.eq(searchCriteria.getDrainDate()))));
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                            .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                            .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
+                            .and(transshipmentInfo.field(loadingVolume).isNull()
+                                    .or(convertedPositionAmount.gt(transshipmentInfo.field(loadingVolume))))
+                            .and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDrainDateTill()))));
+
+            condition = condition.and(noReceiptActsExists.or(freeDrainVolumeExists));
         }
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
             condition = condition.and(
@@ -162,7 +177,7 @@ public class ShipmentsImpl implements Shipments {
         return jooq.fetch(query, Shipment.class);
     }
 
-    private Select<? extends Record> buildTransshipmentInfo(Field<BigDecimal> loadingVolume) {
+    private Select<? extends Record> buildTransshipmentInfo(Field<BigDecimal> loadingVolume, LocalDate tillDate) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
@@ -180,6 +195,7 @@ public class ShipmentsImpl implements Shipments {
                     .and(nextActPositions.DELETED.isFalse())
                     .and(nextActPositions.INVENTORY_POSITION_ID.isNull())
                     .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                    .and(nextActs.DATE.le(tillDate))
                     .and(nextActTypes.OUTSIDE.isFalse());
     }
 

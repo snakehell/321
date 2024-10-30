@@ -243,4 +243,28 @@ public class TransshipmentActUpload extends UploadDocumentContent {
      */
     @Column(name = "enabled_fifo")
     String enabledFifo;
+
+    /**
+     * Верхний предел даты слива (приемного акта) для поиска существующего акта.
+     */
+    @Column(name = "drain_till_date")
+    String drainTillDate;
+
+    /**
+     * Разрешение на изменение актов приема (по умолчанию разрешено).
+     */
+    @Column(name = "enabled_drain_act_updates")
+    String enabledDrainActUpdates;
+
+    /**
+     * Разрешение на изменение актов отгрузки (по умолчанию разрешено).
+     */
+    @Column(name = "enabled_loading_act_updates")
+    String enabledLoadingActUpdates;
+
+    /**
+     * Признак слива заводской отгрузки в полном объеме.
+     */
+    @Column(name = "enabled_full_drain")
+    String enabledFullDrain;
 }

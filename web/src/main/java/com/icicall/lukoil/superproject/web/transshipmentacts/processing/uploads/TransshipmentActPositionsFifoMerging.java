@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads
 
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
@@ -82,6 +83,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     TankerloadService tankerloadService;
     TransshipmentActBuilder transshipmentActBuilder;
     InspectorPermissionsService inspectorPermissionsService;
+    TransportHubService transportHubService;
     TransshipmentActPositionCopyStrategy transshipmentActPositionCopyStrategy;
 
     @Override
@@ -99,8 +101,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 .stream()
                 .anyMatch(TransshipmentActSaved::isImportFailed);
         if (hasErrors) {
-            uploadAct.getSource()
-                    .forEach(convertedData -> uploadAct.failed(convertedData.getDto().getId()));
+            uploadAct.allFailed();
             return;
         }
 
@@ -123,15 +124,37 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             return;
         }
 
+        Optional<RouteNodeDto> foundTransshipmentPoint = preprocessedPositions.stream()
+                .map(PreprocessedPositionWrapper::getPosition)
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .map(TransshipmentActDto::getTransshipmentPoint)
+                .filter(Objects::nonNull)
+                .findFirst();
+        //TODO: get rid
+        if (foundTransshipmentPoint.isEmpty()) {
+            TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct, convertedData);
+            saved.getImportStatusBuilder()
+                    .addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                            "transshipmentPoint",
+                            null,
+                            filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+            uploadAct.failed(convertedData.getDto().getId());
+            return;
+        }
+
         final UomDto tonUom = convertedData.getTonUom();
         final UomDto uom = convertedData.getUom();
         final BigDecimal conversionRate = UomUtils.getConversionRate(uom.getCode(), tonUom.getCode());
         final Remain remain = new Remain(loadingAmountField.getValue());
         Set<UUID> remainsFailedActs = new HashSet<>();
+        final RouteNodeDto transshipmentPoint = transportHubService.findTransshipmentUnitFor(
+                    foundTransshipmentPoint.get(), convertedData.getLoadingShipmentCondition().getCode(), OIL_PRODUCT)
+                .orElseGet(foundTransshipmentPoint::get);
 
         buildProcessingPositions(uploadAct,
                 preprocessedPositions,
                 convertedData,
+                transshipmentPoint,
                 remain,
                 remainsFailedActs,
                 userName,
@@ -209,12 +232,15 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     private void buildProcessingPositions(UploadAct uploadAct,
                                           List<PreprocessedPositionWrapper> preprocessedPositions,
                                           ConvertedData convertedData,
+                                          RouteNodeDto transshipmentPoint,
                                           Remain remainAmount,
                                           Set<UUID> remainsFailedActs,
                                           String userName,
                                           String userCompanyId) {
         TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct, convertedData);
         TransshipmentActDto entity = saved.getTransshipmentAct();
+
+        entity.setTransshipmentPoint(transshipmentPoint);
 
         String customsCargoDeclaration = convertedData.getCustomsCargoDeclaration();
 
@@ -259,6 +285,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                     transshipmentActBuilder.build(uploadAct, convertedData),
                     preprocessedPositions,
                     convertedData,
+                    transshipmentPoint,
                     remainAmount,
                     remainsFailedActs,
                     customsCargoDeclaration,
@@ -558,6 +585,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                            TransshipmentActSaved saved,
                            List<PreprocessedPositionWrapper> preprocessedPositions,
                            ConvertedData convertedData,
+                           RouteNodeDto transshipmentPoint,
                            Remain remainAmount,
                            Set<UUID> remainsFailedActs,
                            String customsCargoDeclaration,
@@ -571,6 +599,8 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
         BigDecimal loadingAmount = remainAmount.getValue();
         List<PreprocessedPositionWrapper> updatedPositions = new ArrayList<>();
+
+        entity.setTransshipmentPoint(transshipmentPoint);
 
         for (PreprocessedPositionWrapper positionWrapper : preprocessedPositions) {
             TransshipmentActPositionDto position = positionWrapper.getPosition();
