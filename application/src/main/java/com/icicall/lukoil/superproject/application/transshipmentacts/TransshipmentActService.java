@@ -76,6 +76,7 @@ import org.springframework.util.CollectionUtils;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
@@ -169,9 +170,8 @@ public class TransshipmentActService {
      * @param  tankerloadPositionsBeforeSave Список позиций номинации до сохранения (возможно удаленные)
      * @return Сохраненный акт
      */
-    @Transactional
-    public TransshipmentAct save(TransshipmentAct transshipmentAct,
-                                 Set<TankerloadPosition> tankerloadPositionsBeforeSave) {
+    private TransshipmentAct save(TransshipmentAct transshipmentAct,
+                                  Set<TankerloadPosition> tankerloadPositionsBeforeSave) {
         // Обновляем статусы связанных позиций номинации,
         // если сохраняем документ с типом Коносамент и грузом Нефть
         if (transshipmentAct.getCargoType()
@@ -233,6 +233,13 @@ public class TransshipmentActService {
 
     @Transactional
     public RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto, String userCompanyId) {
+        return save(transshipmentActDto, ExecutionContext.of(userCompanyId));
+    }
+
+    RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto,
+                                            ExecutionContext executionContext) {
+        val userCompanyId = executionContext.getUserCompanyId();
+
         String validationMessage = validate(transshipmentActDto, userCompanyId);
 
         if (!StringUtils.isBlank(validationMessage)) {
@@ -271,7 +278,7 @@ public class TransshipmentActService {
                 TransshipmentActDto savedPipeAcceptanceAct =
                         mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(pipeAcceptanceAct)));
 
-                exportTransshipmentAct(savedPipeAcceptanceAct);
+                exportTransshipmentAct(savedPipeAcceptanceAct, executionContext.getExportDelay());
 
                 getActUndeletedPositions(transshipmentActDto)
                         .forEach(p -> p.setPreviousTransshipmentAct(pipeAcceptanceAct));
@@ -289,10 +296,10 @@ public class TransshipmentActService {
                 mapper.mapToDto(save(mapper.mapToEntity(transshipmentActDto), tankerloadPositionsBeforeSave));
 
         if (statusChangedToApproval) {
-            exportTransshipmentAct(saved);
+            exportTransshipmentAct(saved, executionContext.getExportDelay());
 
             if (!CollectionUtils.isEmpty(saved.getAdditionalDocuments())) {
-                exportTransshipmentActAdditionalInfo(saved);
+                exportTransshipmentActAdditionalInfo(saved, executionContext.getExportDelay());
             }
 
             if ((transshipmentActDto.getShipmentCondition().isRailway()
@@ -311,7 +318,7 @@ public class TransshipmentActService {
                     TransshipmentActDto savedAcceptanceDocument = mapper.mapToDto(transshipmentActs.add(
                             mapper.mapToEntity(acceptanceToCommissionDocument)));
 
-                    exportTransshipmentAct(savedAcceptanceDocument);
+                    exportTransshipmentAct(savedAcceptanceDocument, executionContext.getExportDelay());
                 } else {
                     return RequestResult.buildSuccessRequestResult(saved, "checkRelatedAcceptanceDocument");
                 }
@@ -716,11 +723,11 @@ public class TransshipmentActService {
     @Transactional
     public void exportTransshipmentActAdditionalInfo(@NonNull UUID transshipmentActId) {
         TransshipmentActDto transshipmentAct = get(transshipmentActId);
-        exportTransshipmentActAdditionalInfo(transshipmentAct);
+        exportTransshipmentActAdditionalInfo(transshipmentAct, Duration.ZERO);
     }
 
-    @Transactional
-    public void exportTransshipmentActAdditionalInfo(@NotNull TransshipmentActDto transshipmentAct) {
+    private void exportTransshipmentActAdditionalInfo(@NotNull TransshipmentActDto transshipmentAct,
+                                                      @NotNull Duration delay) {
         integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS,
                 new ExportEntity() {
                     @Override
@@ -733,11 +740,13 @@ public class TransshipmentActService {
                         return transshipmentAct.getAdditionalDocumentsVersion();
                     }
                 },
-                TransshipmentActIntegrationRequestStatus::new);
+                TransshipmentActIntegrationRequestStatus::new,
+                delay);
     }
 
-    private void exportTransshipmentAct(@NotNull TransshipmentActDto transshipmentAct) {
-        integrationRequestService.post(DataFlow.ACTS, transshipmentAct, TransshipmentActIntegrationRequestStatus::new);
+    private void exportTransshipmentAct(@NotNull TransshipmentActDto transshipmentAct, @NonNull Duration delay) {
+        integrationRequestService.post(
+                DataFlow.ACTS, transshipmentAct, TransshipmentActIntegrationRequestStatus::new, delay);
     }
 
     @Transactional

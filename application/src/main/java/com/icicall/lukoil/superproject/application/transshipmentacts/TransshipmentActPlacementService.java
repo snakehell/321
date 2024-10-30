@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -186,7 +187,8 @@ public class TransshipmentActPlacementService {
                 uom,
                 quantityIn);
 
-        RequestResult<TransshipmentActDto> result = transshipmentActService.save(shipmentAct, userCompanyId);
+        RequestResult<TransshipmentActDto> result =
+                transshipmentActService.save(shipmentAct, ExecutionContext.of(userCompanyId));
         if (result.isFailure()) {
             return result;
         }
@@ -201,7 +203,7 @@ public class TransshipmentActPlacementService {
                 uom,
                 quantityOut);
 
-        return transshipmentActService.save(acceptanceAct, userCompanyId);
+        return transshipmentActService.save(acceptanceAct, ExecutionContext.of(userCompanyId, Duration.ofMinutes(3L)));
     }
 
     private TransshipmentActDto buildAgentTransshipmentAct(@NonNull PlanBatchDto planBatch,
