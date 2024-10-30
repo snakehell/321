@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -29,7 +30,6 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
-import com.icicall.lukoil.superproject.web.utils.CargoMovementUtils;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +64,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessO
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
@@ -142,9 +144,12 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
                 }
 
+                SupplyConditionDto supplyCondition = transshipmentAct.getSalesContractSupplyCondition();
+                boolean tankerloadRequired = supplyCondition == null
+                        || List.of(FOB, CFR).contains(supplyCondition.getCode());
+
                 if (isSeaShipment(transshipmentAct)
-                        && !CargoMovementUtils.isNotFobOrCfrSupplyCondition(transshipmentAct
-                            .getSalesContractSupplyCondition())
+                        && tankerloadRequired
                         && !isFilledWithSameTankerloadPositions(activePositions)) {
                     return buildErrorMessage("allBillOfLadingPositionsMushReferToOnlyOneTankerloadPosition");
                 }

@@ -66,6 +66,7 @@
                         <f:selectItem itemLabel="" noSelectionOption="true"/>
                         <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
                                        var="tankerloadPosition"
+                                       itemDisabled="#{transshipmentActPositionEditor.isTankerloadPositionUnavailable(tankerloadPosition)}"
                                        itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
                     </i:selectOneMenu>
 
