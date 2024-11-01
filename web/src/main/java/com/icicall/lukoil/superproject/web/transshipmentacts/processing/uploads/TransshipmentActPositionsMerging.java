@@ -1030,7 +1030,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                     @NonNull ProcessingPosition compared) {
         return Objects.equals(source.getShipment(), compared.getPosition().getShipment())
                 && Objects.equals(source.getContainerNumber(), compared.getContainerNumber())
-                && !Boolean.TRUE.equals(source.getRouteChangeIndicator())
                 && source.getInventoryPositionSurplus() == null
                 && Objects.equals(source.getCustomsCargoDeclaration(), compared.getCustomsCargoDeclaration())
                 && source.getAmount() != null
