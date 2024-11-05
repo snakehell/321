@@ -364,20 +364,21 @@ public class IntegrationRequestExporterConfigFactory {
                         (e) -> new ReconciliationIntegrationRequestStatus(integrationRequest, e))));
     }
 
-    public ExportConfig<Collection<Tankerload>, IntegrationRequest, Collection<TankerloadDto>, Boolean>
-            getTankerloadsExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+    public ExportConfig<Tankerload, IntegrationRequest, TankerloadDto, Boolean>
+            getTankerloadExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
-                (object, exportResult) -> tankerloadService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
+                (object, exportResult) -> tankerloadService.getRequestedEntity(object.getId()).orElse(null),
+                (entity, exportResult) -> {
+                },
                 new ConvertTankerLoadToTankerLoadDtoStrategy(),
-                (requestDtos, exportResult) -> {
-                    if (CollectionUtils.isEmpty(requestDtos)) {
-                        exportResult.skipExport("Empty export entities");
+                (requestDto, exportResult) -> {
+                    if (requestDto == null) {
+                        exportResult.skipExport("Empty export entity");
                         return false;
                     }
-                    return sender.send(RabbitConfig.TANKERLOADS_QUEUE, requestDtos);
+                    return sender.send(RabbitConfig.TANKERLOADS_QUEUE, requestDto);
                 },
-                buildResponseHandleStrategy(Function.identity(),
+                buildResponseHandleStrategy(List::of,
                         (e) -> new TankerloadIntegrationRequestStatus(integrationRequest, e)));
     }
 

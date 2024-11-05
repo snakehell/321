@@ -88,7 +88,7 @@ public class IntegrationRequestExporter {
                     configFactory.getReconciliationExportConfig(integrationRequest));
         } else if (dataFlow == DataFlow.TANKERLOADS) {
             exportResult = exporter.export(integrationRequest,
-                    configFactory.getTankerloadsExportConfig(integrationRequest));
+                    configFactory.getTankerloadExportConfig(integrationRequest));
         } else if (dataFlow == DataFlow.ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
