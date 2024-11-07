@@ -43,8 +43,7 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{item.name}"
-                                      rendered="#{not empty item.name}"/>
+                        <h:outputText value="#{item.name}"/>
                         <h:outputText value="; #{applicationBundle['imo']}: #{item.imo}"
                                       rendered="#{not empty item.imo}"/>
                         <h:outputText value="; #{portalBundle['type']}: #{item.type.name}"
