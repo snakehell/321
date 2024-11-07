@@ -16,7 +16,7 @@ import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATION_CARGO_TYPES;
-import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUserCargoTypeRestrictions;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 
 @Repository
@@ -29,7 +29,7 @@ public class UserPlanBatchTypeRestrictionsQueryImpl implements UserPlanBatchType
     @Override
     public List<PlanBatchType> perform(@NotBlank String username) {
         val planBatchTypeConverter = new PlanBatchTypeConverter();
-        val userCargoTypeRestrictions = buildUserCargoTypeRestrictions(username);
+        val userCargoTypeRestrictions = buildUniqueUserCargoTypeRestrictions(username);
 
         return jooq.create()
                 .select(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE)
