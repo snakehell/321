@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.common.web.utils;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -53,5 +55,11 @@ public class ObjectUtils {
 
     public static <E, T> boolean isFieldNull(E source, Function<E, T> fieldExtractor) {
         return extractField(source, fieldExtractor) == null;
+    }
+
+    public static <T> List<T> extractIds(Collection<? extends Identifiable<T>> objects) {
+        return objects.stream()
+                .map(o -> extractField(o, Identifiable::getId))
+                .collect(Collectors.toList());
     }
 }

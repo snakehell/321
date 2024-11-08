@@ -100,7 +100,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     additionalInfo.field(LOADING_INSTRUCTIONS_NUMBER),
                     cargoNames.field(CARGO_NAME),
                     additionalInfo.field(LINKED_PLAN_BATCHES),
-                    linkedTransshipmentActs.field(LINKED_TRANSSHIPMENT_ACTS))
+                    linkedTransshipmentActs.field(LINKED_TRANSSHIPMENT_ACTS),
+                    COUNTERPARTIES.NAME)
             .from(TANKERLOADS)
             .join(availableCargoTypes)
                 .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -108,6 +109,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
             .leftJoin(TANKERS)
                 .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
+            .leftJoin(COUNTERPARTIES)
+                .on(TANKERLOADS.SURVEYOR_ID.eq(COUNTERPARTIES.ID))
             .outerApply(cargoNames)
             .outerApply(actualLoadingData)
             .outerApply(tankerName)
@@ -150,6 +153,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .cargo(r.get(cargoNames.field(CARGO_NAME)))
                     .linkedPlanBatches(r.get(additionalInfo.field(LINKED_PLAN_BATCHES)))
                     .linkedTransshipmentActs(r.get(linkedTransshipmentActs.field(LINKED_TRANSSHIPMENT_ACTS)))
+                    .surveyorName(r.get(COUNTERPARTIES.NAME))
                     .build();
             });
     }

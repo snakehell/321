@@ -20,6 +20,8 @@
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
                            var="ShippingPeriodType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Role"/>
 
         <div id="tankerloadsContainer" class="extra-wide-container">
             <h:form id="tankerloadsForm">
@@ -430,6 +432,19 @@
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
+
+                            <p:panel id="surveyorFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:counterpartyMultiChooser id="surveyorChooser"
+                                                                    value="#{filters.surveyors}"
+                                                                    label="#{applicationBundle['surveyor']}"
+                                                                    roles="#{[Role.INSPECTOR]}"
+                                                                    styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
                         </p:dashboard>
 
                         <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
@@ -753,6 +768,18 @@
                                   styleClass="max-content #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.cargo}"
                                           escape="false"/>
+                        </p:column>
+
+                        <p:column id="surveyor"
+                                  headerText="#{applicationBundle['surveyor']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('surveyor')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.surveyorName}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{reportItem.surveyorName}"/>
                         </p:column>
                     </p:dataTable>
 

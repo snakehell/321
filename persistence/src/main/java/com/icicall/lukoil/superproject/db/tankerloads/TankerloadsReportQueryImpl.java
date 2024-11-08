@@ -67,6 +67,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
+        val surveyors = COUNTERPARTIES.as("surveyors");
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val cargoTypeConverter = new CargoTypeConverter();
@@ -100,7 +101,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         cargoNames.field(CARGO_NAME),
                         field(exists(checkTankerloadPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
                         tankerName.field(TANKER_NAME_ENGLISH),
-                        tankerName.field(TANKER_NAME_RU))
+                        tankerName.field(TANKER_NAME_RU),
+                        surveyors.NAME)
                 .from(TANKERLOADS)
                 .join(availableCargoTypes)
                     .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -112,6 +114,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                     .on(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .leftJoin(COUNTERPARTIES)
                     .on(LOADING_INSTRUCTIONS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
+                .leftJoin(surveyors)
+                    .on(TANKERLOADS.SURVEYOR_ID.eq(surveyors.ID))
                 .outerApply(volume)
                 .outerApply(cargoNames)
                 .outerApply(actualLoadingData)
@@ -155,6 +159,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingInstructionNumber(r.get(LOADING_INSTRUCTIONS.NUMBER))
                             .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
                             .cargo(r.get(cargoNames.field(CARGO_NAME)))
+                            .surveyorName(r.get(surveyors.NAME))
                             .build();
                 });
     }

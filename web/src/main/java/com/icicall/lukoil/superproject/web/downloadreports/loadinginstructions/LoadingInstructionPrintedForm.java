@@ -22,6 +22,7 @@ public class LoadingInstructionPrintedForm {
     String vesselEn;
     String product;
     String position;
+    String surveyorName;
     BigDecimal quantity;
     String quantityDescription;
     String buyer;

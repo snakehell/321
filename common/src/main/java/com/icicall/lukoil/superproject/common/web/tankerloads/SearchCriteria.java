@@ -10,6 +10,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 @Value
@@ -33,4 +34,5 @@ public class SearchCriteria {
     UUID tankerTypeId;
     UUID tankerSubTypeId;
     UUID tankerSubSubTypeId;
+    List<UUID> surveyorIds;
 }

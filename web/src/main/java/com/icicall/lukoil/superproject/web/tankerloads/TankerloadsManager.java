@@ -32,6 +32,7 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
@@ -67,6 +68,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -76,6 +79,7 @@ import java.util.function.Consumer;
 
 import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
@@ -308,6 +312,7 @@ public class TankerloadsManager implements Serializable {
         final WorkplaceFilter<TankerTypeDto> tankerTypeFilter;
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
         final WorkplaceFilter<TankerSubSubTypeDto> tankerSubSubTypeFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> surveyorsFilter;
 
         final String username;
         ShippingPeriodType periodType;
@@ -327,6 +332,7 @@ public class TankerloadsManager implements Serializable {
         TankerTypeDto tankerType;
         TankerSubTypeDto tankerSubType;
         TankerSubSubTypeDto tankerSubSubType;
+        List<CounterpartyDto> surveyors;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -338,7 +344,8 @@ public class TankerloadsManager implements Serializable {
                        TankerFilterConverter tankerFilterConverter,
                        TankerTypeFilterConverter tankerTypeFilterConverter,
                        TankerSubTypeFilterConverter tankerSubTypeFilterConverter,
-                       TankerSubSubTypeFilterConverter tankerSubSubTypeFilterConverter) {
+                       TankerSubSubTypeFilterConverter tankerSubSubTypeFilterConverter,
+                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
@@ -361,6 +368,7 @@ public class TankerloadsManager implements Serializable {
             tankerSubTypeFilter = new WorkplaceFilter<>("tankerSubTypeFilter", tankerSubTypeFilterConverter);
             tankerSubSubTypeFilter = new WorkplaceFilter<>("tankerSubSubTypeFilter",
                 tankerSubSubTypeFilterConverter);
+            surveyorsFilter = new WorkplaceFilter<>("surveyorsFilter", counterpartiesFilterConverter);
 
             setFiltersValues();
         }
@@ -400,6 +408,8 @@ public class TankerloadsManager implements Serializable {
                     .orElse(null);
             tankerSubSubType = workplaceSettings.getFilterValue(tankerSubSubTypeFilter)
                     .orElse(null);
+            surveyors = new ArrayList<>(workplaceSettings.getFilterValue(surveyorsFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         public void save() {
@@ -420,6 +430,7 @@ public class TankerloadsManager implements Serializable {
             workplaceSettings.setFilterValue(tankerTypeFilter, tankerType);
             workplaceSettings.setFilterValue(tankerSubTypeFilter, tankerSubType);
             workplaceSettings.setFilterValue(tankerSubSubTypeFilter, tankerSubSubType);
+            workplaceSettings.setFilterValue(surveyorsFilter, surveyors);
             workplaceSettings.save();
         }
 
@@ -442,6 +453,7 @@ public class TankerloadsManager implements Serializable {
             tankerType = null;
             tankerSubType = null;
             tankerSubSubType = null;
+            surveyors = new ArrayList<>();
         }
 
         public SearchCriteria toSearchCriteria() {
@@ -464,6 +476,7 @@ public class TankerloadsManager implements Serializable {
                     .tankerTypeId(extractField(tankerType, TankerTypeDto::getId))
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
+                    .surveyorIds(extractIds(surveyors))
                     .build();
         }
 

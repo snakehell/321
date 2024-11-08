@@ -132,4 +132,9 @@ public class TankerloadPrintedForm {
      * Связанные ПД (Номера и даты связанных документов, перечисление уникальных актов).
      */
     String linkedTransshipmentActs;
+
+    /**
+     * Наименование инспектора.
+     */
+    String surveyorName;
 }
