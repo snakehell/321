@@ -5,9 +5,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
-import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
-import java.io.IOException;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -17,10 +15,8 @@ public class CounterpartyMultiChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.multichooser.CounterpartyMultiChooser";
 
-    @Override
-    public void encodeBegin(FacesContext context) throws IOException {
+    public void init() {
         setOnlyUsedSign(true);
-        super.encodeBegin(context);
     }
 
     public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {

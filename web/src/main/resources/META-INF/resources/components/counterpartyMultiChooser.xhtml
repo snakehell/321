@@ -29,6 +29,7 @@
                        label="#{cc.attrs.label}"
                        searchAction="#{counterpartyMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
+                       beforePopupOpen="#{cc.init()}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{counterparty -> counterparty.name}"
