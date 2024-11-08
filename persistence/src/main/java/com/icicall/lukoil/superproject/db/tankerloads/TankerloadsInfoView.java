@@ -11,9 +11,11 @@ import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
@@ -113,6 +115,11 @@ class TankerloadsInfoView {
 
         if (searchCriteria.getTankerSubSubTypeId() != null) {
             condition = condition.and(TANKERS.TANKER_SUB_SUB_TYPE_ID.eq(searchCriteria.getTankerSubSubTypeId()));
+        }
+
+        List<UUID> surveyorIds = searchCriteria.getSurveyorIds();
+        if (!CollectionUtils.isEmpty(surveyorIds)) {
+            condition = condition.and(TANKERLOADS.SURVEYOR_ID.in(surveyorIds));
         }
 
         return condition;

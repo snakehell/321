@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -23,6 +24,7 @@ import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -154,6 +156,13 @@ public class Tankerload {
     @Column(name = "plan_batch_till", nullable = false, columnDefinition = "date")
     @NotNull
     YearMonth planBatchTill;
+
+    /**
+     * Инспектор.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "surveyor_id")
+    Counterparty surveyor;
 
     /**
      * Признак переходящей номинации.

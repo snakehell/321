@@ -73,8 +73,8 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DISTRIBUTION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUYER_REQUIREMENTS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BL_TO_BE_MARKED_BLOCK;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_COUNTERPARTY_NAME;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DOCUMENTARY_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_NOTIFY_PARTY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
@@ -122,12 +122,14 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = EXTRACT_PRODUCT)
     @Mapping(target = "position", source = "loadingInstruction.tankerload",
             qualifiedByName = FORMAT_POSITION_INFO)
+    @Mapping(target = "surveyorName", source = "loadingInstruction.tankerload.surveyor",
+            qualifiedByName = EXTRACT_COUNTERPARTY_NAME)
     @Mapping(target = "quantity", source = "loadingInstruction",
             qualifiedByName = EXTRACT_QUANTITY)
     @Mapping(target = "quantityDescription", source = "loadingInstruction",
             qualifiedByName = EXTRACT_QUANTITY_DESCRIPTION)
     @Mapping(target = "buyer", source = "loadingInstruction.customer",
-            qualifiedByName = EXTRACT_BUYER)
+            qualifiedByName = EXTRACT_COUNTERPARTY_NAME)
     @Mapping(target = "buyerEmail", source = "loadingInstruction.customer",
             qualifiedByName = EXTRACT_BUYER_EMAIL)
     @Mapping(target = "unloadPoints", source = "loadingInstruction",
@@ -492,8 +494,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .build();
     }
 
-    @Named(EXTRACT_BUYER)
-    String extractBuyer(CounterpartyDto counterparty) {
+    @Named(EXTRACT_COUNTERPARTY_NAME)
+    String extractCounterpartyName(CounterpartyDto counterparty) {
         if (counterparty == null) {
             return null;
         }
@@ -645,7 +647,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_NOTIFY_PARTY = "extractNotifyParty";
         static final String EXTRACT_DOCUMENTARY_INSTRUCTIONS = "extractDocumentaryInstructions";
         static final String BUILD_DISTRIBUTION = "buildDistribution";
-        static final String EXTRACT_BUYER = "extractBuyer";
+        static final String EXTRACT_COUNTERPARTY_NAME = "extractCounterpartyName";
         static final String EXTRACT_BUYER_EMAIL = "extractBuyerEmail";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
         static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";

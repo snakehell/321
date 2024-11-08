@@ -30,6 +30,7 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     TankerDto tanker;
     LocalDate actualLoadingDate;
     LoadingStatus loadingStatus;
+    String surveyorName;
     boolean deleted;
     boolean hasLinkedPositions;
 

@@ -17,6 +17,8 @@
                        var="ContractType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus"
                        var="ReadinessStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
 
     <c:set var="tankerload"
            value="#{tankerloadEditor.tankerload}"/>
@@ -213,7 +215,12 @@
 
             <super:unloadPointChooser value="#{tankerload.unloadPoint}"
                                       label="#{applicationBundle['unloadingPoint']}"
-                                      styleClass="col s12 m6"/>
+                                      styleClass="col s12 m3"/>
+
+            <super:counterpartyChooser value="#{tankerload.surveyor}"
+                                       label="#{applicationBundle['surveyor']}"
+                                       roles="#{[Role.INSPECTOR]}"
+                                       styleClass="col s12 m3"/>
 
             <i:inputText id="actualGrossLoadingVolume"
                          label="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
@@ -41,6 +42,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     boolean deleted;
     YearMonth planBatchSince;
     YearMonth planBatchTill;
+    CounterpartyDto surveyor;
     boolean transferring;
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.COMPLETE;
