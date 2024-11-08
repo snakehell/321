@@ -58,6 +58,9 @@ public class TransportationOrderHelper {
         } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
             codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getConsignee,
                     CounterpartyDto::getCode, HashSet::new));
+
+            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getSubConsignee,
+                    CounterpartyDto::getCode, HashSet::new));
         }
 
         if (codes.isEmpty()) {
@@ -103,6 +106,12 @@ public class TransportationOrderHelper {
 
             displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.COUNTERPARTY), planBatches,
                     extractConsigneeCode, MessagesKey.CONSIGNEE);
+
+            Function<PlanBatchDto, String> extractSubConsigneeCode =
+                    p -> extractField(p.getSubConsignee(), CounterpartyDto::getCode);
+
+            displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.COUNTERPARTY), planBatches,
+                    extractSubConsigneeCode, MessagesKey.CONSIGNEE);
         }
     }
 
