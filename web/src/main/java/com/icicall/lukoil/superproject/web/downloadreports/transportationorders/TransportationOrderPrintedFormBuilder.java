@@ -157,62 +157,43 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String setMaterial(TransportationOrderDto transportationOrder) {
-        String code = extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
-
-        String description = code != null
-                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.PRODUCT)
-                : null;
-
-        return description == null
-                ? extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName)
-                : description;
+        return matchingHelper.getDescription(transportationOrder,
+                t -> extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getCode),
+                ExternalEncodingDictionaryDocumentType.PRODUCT)
+                .orElseGet(() -> extractField(transportationOrder.getMaterial(),
+                        MaterialTechnicalResourceNodeDto::getName));
     }
 
     private String setDeparturePoint(TransportationOrderDto transportationOrder) {
-        String code = extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getCode);
-
-        String description = code != null
-                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
-                : null;
-
-        return description == null
-                ? extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName)
-                : description;
+        return matchingHelper.getDescription(transportationOrder,
+                t -> extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getCode),
+                ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                .orElseGet(() -> extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName));
     }
 
     private String setConsignee(TransportationOrderDto transportationOrder) {
-        String code = extractField(transportationOrder.getConsignee(), CounterpartyDto::getCode);
+        String consignee = matchingHelper.getDescription(transportationOrder,
+                t -> extractField(transportationOrder.getConsignee(), CounterpartyDto::getCode),
+                ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
+                .orElseGet(() -> extractField(transportationOrder.getConsignee(), CounterpartyDto::getName, ""));
 
-        String description = code != null
-                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                : null;
+        String subConsignee = matchingHelper.getDescription(transportationOrder,
+                t -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getCode),
+                ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
+                .orElseGet(() -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getName, ""));
 
-        if (description == null) {
-            return consigneeNamingHelper.getConsigneeFullName(transportationOrder);
-        }
-
-        return transportationOrder.getSubConsignee() == null
-                ? description
-                : consigneeNamingHelper
-                        .getConsigneeFullName(transportationOrder.getSubConsignee().getName(), description);
+        return consigneeNamingHelper.getConsigneeFullName(subConsignee, consignee);
     }
 
     private String setDestinationPoint(TransportationOrderDto transportationOrder) {
-        String code = extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getCode);
-
-        String description = code != null
-                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
-                : null;
-
         CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
 
-        if (description == null) {
-            return cargoType == CargoType.OIL
-                    ? extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, "")
-                    : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, "");
-        } else {
-            return description;
-        }
+        return matchingHelper.getDescription(transportationOrder,
+                t -> extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getCode),
+                ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                .orElseGet(() -> cargoType == CargoType.OIL
+                        ? extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, "")
+                        : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, ""));
     }
 
     private List<TransportationOrderPrintedFormItem> buildItems(List<TransportationOrderPrintedFormHolder> holders) {

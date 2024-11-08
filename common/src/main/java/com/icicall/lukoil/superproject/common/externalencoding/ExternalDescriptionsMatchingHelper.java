@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 
 @AllArgsConstructor
 public class ExternalDescriptionsMatchingHelper {
@@ -24,5 +26,12 @@ public class ExternalDescriptionsMatchingHelper {
         }
 
         return null;
+    }
+
+    public <T> Optional<String> getDescription(T object,
+                                               Function<T, String> codeExtractor,
+                                               ExternalEncodingDictionaryDocumentType type) {
+        return Optional.ofNullable(codeExtractor.apply(object))
+                .map(code -> getDescription(code, type));
     }
 }
