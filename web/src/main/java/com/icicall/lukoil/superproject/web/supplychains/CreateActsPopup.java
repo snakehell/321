@@ -1,0 +1,527 @@
+package com.icicall.lukoil.superproject.web.supplychains;
+
+import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.contracts.ContractService;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsService;
+import com.icicall.lukoil.superproject.application.tankers.TankerService;
+import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
+import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
+import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+
+import javax.faces.view.ViewScoped;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.StringJoiner;
+import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import static java.text.MessageFormat.format;
+
+/**
+ * TODO: combine with existing popup in cargo movement.
+ */
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class CreateActsPopup {
+
+    final ShipmentConditions shipmentConditionsKeeper;
+    final TransshipmentActTypes transshipmentActTypesKeeper;
+    final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
+    final ContractService contractService;
+    final TankerService tankerService;
+    final TransportHubService transportHubService;
+    final CargoMovementService cargoMovementService;
+    final ShipmentService shipmentService;
+    final SupplyChainsService supplyChainsService;
+    final ResourceBundle messagesBundle;
+
+    @Getter
+    @Setter
+    ShipmentConditionDto shipmentCondition;
+    @Getter
+    @Setter
+    TransshipmentActTypeDto actType;
+
+    @Getter
+    CargoType cargoType;
+    @Getter
+    boolean shipmentConditionPreset;
+    @Getter
+    List<ShipmentConditionDto> shipmentConditions;
+    @Getter
+    List<TransshipmentActTypeDto> actTypes;
+
+    List<SupplyChainReportDto> items;
+    List<RouteNodeDto> operationPoints;
+    RouteNodeDto operationPoint;
+    boolean transshipmentFromShipment;
+    TransshipmentActDto draft;
+
+    public boolean prepareTransshipment(List<SupplyChainReportDto> selected) {
+        operationPoint = null;
+        operationPoints = Collections.emptyList();
+
+        items = selected;
+        cargoType = CargoType.OIL_PRODUCT;
+        ActionType actionType = ActionType.DISPATCH;
+
+        StringJoiner messages = validateSelectedItems(actionType);
+
+        if (messages.length() > 0) {
+            ToastAssistant.showError(messages.toString());
+            return false;
+        }
+
+        actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
+
+        RouteNodeDto transshipmentPoint = null;
+        RouteNodeDto destinationPoint = null;
+        ContractDto salesOrder = null;
+        ContractPositionDto salesOrderPosition = null;
+        transshipmentFromShipment = false;
+
+        shipmentConditionPreset = false;
+        shipmentCondition = null;
+        shipmentConditions = Collections.emptyList();
+        actType = null;
+
+        if (!isOnlySurplusesSelected()) {
+            SupplyChainReportDto nonSurplusItem = getNonSurplusItems().get(0);
+
+            transshipmentPoint = nonSurplusItem.getOperationPoint();
+
+            salesOrder = nonSurplusItem.getSalesOrderId() != null
+                    ? contractService.get(nonSurplusItem.getSalesOrderId())
+                    : null;
+            salesOrderPosition = nonSurplusItem.getSalesOrderPositionsId() != null
+                    ? contractService.getPosition(nonSurplusItem.getSalesOrderPositionsId())
+                    : null;
+
+            if (isTransshipmentFromShipment()) {
+                shipmentCondition = getNonSurplusItems()
+                        .stream()
+                        .map(SupplyChainReportDto::getShipmentCondition)
+                        .findFirst()
+                        .orElseThrow();
+                shipmentConditions = List.of(shipmentCondition);
+                actType = actTypes.stream()
+                        .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
+                        .findFirst()
+                        .orElseThrow();
+
+                transshipmentFromShipment = true;
+                destinationPoint = nonSurplusItem.getDestinationPoint();
+            }
+        }
+
+        MaterialTechnicalResourceNodeDto mtr = materialTechnicalResourceNodeService.get(
+                items.get(0).getChainGroup().getMtrId());
+
+        draft = TransshipmentActDto.builder()
+                .cargoType(cargoType)
+                .material(mtr)
+                .salesOrder(salesOrder)
+                .salesOrderPosition(salesOrderPosition)
+                .transshipmentPoint(transshipmentPoint)
+                .destinationPoint(destinationPoint)
+                .transshipmentFromShipment(transshipmentFromShipment)
+                .build();
+
+        return true;
+    }
+
+    public boolean prepareReceiptTransshipment(List<SupplyChainReportDto> selected) {
+        operationPoint = null;
+        operationPoints = Collections.emptyList();
+
+        items = selected;
+        cargoType = CargoType.OIL_PRODUCT;
+        ActionType actionType = ActionType.RECEIPT;
+        transshipmentFromShipment = false;
+
+        StringJoiner messages = validateSelectedItems(actionType);
+
+        if (messages.length() > 0) {
+            ToastAssistant.showError(messages.toString());
+            return false;
+        }
+
+        actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
+
+        TankerDto tanker = null;
+        RouteNodeDto transshipmentPoint = null;
+        RouteNodeDto destinationPoint = null;
+        ContractDto salesOrder = null;
+        ContractPositionDto salesOrderPosition = null;
+
+        if (isOnlySurplusesSelected()) {
+            shipmentConditionPreset = false;
+            shipmentCondition = null;
+            shipmentConditions = Collections.emptyList();
+            actType = null;
+
+            if (actTypes.size() == 1) {
+                actType = actTypes.get(0);
+                shipmentConditions = shipmentConditionsKeeper.getValuesByTransshipmentActType(actType);
+            }
+        } else {
+            shipmentConditionPreset = true;
+            shipmentCondition = getNonSurplusItems()
+                    .stream()
+                    .map(SupplyChainReportDto::getShipmentCondition)
+                    .findFirst()
+                    .orElseThrow();
+            shipmentConditions = List.of(shipmentCondition);
+            actType = actTypes.stream()
+                    .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
+                    .findFirst()
+                    .orElseThrow();
+
+            SupplyChainReportDto nonSurplusItem = getNonSurplusItems().get(0);
+
+            if (shipmentCondition.getTransportationType() == TransportationType.WATER && hasOnlyOneTanker()) {
+                tanker = tankerService.get(nonSurplusItem.getTankerId());
+            }
+
+            transshipmentPoint = nonSurplusItem.getDestinationPoint();
+            destinationPoint = nonSurplusItem.getDestinationPoint();
+            salesOrder = nonSurplusItem.getSalesOrderId() != null
+                    ? contractService.get(nonSurplusItem.getSalesOrderId())
+                    : null;
+            salesOrderPosition = nonSurplusItem.getSalesOrderPositionsId() != null
+                    ? contractService.getPosition(nonSurplusItem.getSalesOrderPositionsId())
+                    : null;
+        }
+
+        MaterialTechnicalResourceNodeDto mtr = materialTechnicalResourceNodeService.get(
+                items.get(0).getChainGroup().getMtrId());
+
+        draft = TransshipmentActDto.builder()
+                .cargoType(cargoType)
+                .material(mtr)
+                .salesOrder(salesOrder)
+                .salesOrderPosition(salesOrderPosition)
+                .transshipmentPoint(transshipmentPoint)
+                .destinationPoint(destinationPoint)
+                .tanker(tanker)
+                .build();
+
+        return true;
+    }
+
+    private StringJoiner validateSelectedItems(ActionType actionType) {
+        StringJoiner messages = new StringJoiner("<br/>");
+
+        if (CollectionUtils.isEmpty(items)) {
+            messages.add(messagesBundle.getString("needToSelectPositionsItemsForTransshipmentActCreation"));
+        } else {
+            Set<UUID> mtrIds = new HashSet<>();
+            Set<UUID> shipmentConditionIds = new HashSet<>();
+            Set<UUID> salesOrderIds = new HashSet<>();
+            Set<UUID> salesOrderPositionIds = new HashSet<>();
+            Set<UUID> transshipmentPointIds = new HashSet<>();
+            Set<UUID> destinationPointIds = new HashSet<>();
+
+            getNonSurplusItems()
+                    .forEach(i -> {
+                        shipmentConditionIds.add(i.getShipmentCondition().getId());
+                        salesOrderIds.add(i.getSalesOrderId());
+                        salesOrderPositionIds.add(i.getSalesOrderPositionsId());
+                        if (i.getDestinationPoint() != null) {
+                            destinationPointIds.add(i.getDestinationPoint().getId());
+                        }
+                    });
+
+            items.forEach(i -> {
+                mtrIds.add(i.getChainGroup().getMtrId());
+                transshipmentPointIds.add(i.getOperationPoint().getId());
+            });
+
+            if (!(isShipmentsOrSurplusesSelected() || isActsOrSurplusesSelected())) {
+                messages.add(messagesBundle.getString(
+                        "selectedRecordsOtherThanInventoriesMustBelongToTheSameDocumentType"));
+            }
+
+            if (hasPositionsWithIncorrectType(actionType)) {
+                String messageKey = actionType == ActionType.DISPATCH
+                        ? "notPossibleToFormDispatchDocumentBasedOnDispatchActs"
+                        : "notPossibleToFormReceiptDocumentBasedOnReceiptActs";
+                messages.add(messagesBundle.getString(messageKey));
+            }
+
+            List<SupplyChainReportDto> shippedDocuments = getShippedDocuments();
+            if (!CollectionUtils.isEmpty(shippedDocuments)) {
+                StringJoiner joiner = new StringJoiner(", ");
+                joiner.add(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
+                        getFormattedShippedDocuments(shippedDocuments)));
+
+                if (shippedDocuments.size() == items.size()) {
+                    messages.add(joiner.toString());
+                } else {
+                    items.removeIf(getShippedPredicate());
+
+                    joiner.add(messagesBundle.getString("positionsHaveNotBeenAdded"));
+                    ToastAssistant.showInfo(joiner.toString());
+                }
+            }
+
+            if (isShipmentsOrSurplusesSelected()) {
+                Set<UUID> shipmentIds = getNonSurplusItems()
+                        .stream()
+                        .map(SupplyChainReportDto::getChainGroup)
+                        .map(ChainGroupDto::getId)
+                        .collect(Collectors.toSet());
+
+                if (!CollectionUtils.isEmpty(shipmentIds)) {
+                    String shipmentsReceivedResult = allShipmentActsAvailableForReceipt(shipmentIds);
+
+                    if (!(shipmentsReceivedResult == null)) {
+                        messages.add(format(messagesBundle.getString("shipmentsWereAlreadyReceived"),
+                                shipmentsReceivedResult));
+                    }
+
+                    boolean oppositeActsExist = shipmentService.oppositeActPositionsExist(
+                            shipmentIds, actionType == ActionType.DISPATCH);
+
+                    if (oppositeActsExist) {
+                        messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
+                    }
+                }
+            }
+
+            if (salesOrderIds.size() > 1) {
+                messages.add(messagesBundle.getString("selectedPositionsWithDifferentSalesOrder"));
+            }
+
+            if (salesOrderPositionIds.size() > 1) {
+                messages.add(messagesBundle.getString("selectedPositionsWithDifferentSalesOrderPositions"));
+            }
+
+            if (mtrIds.size() > 1) {
+                messages.add(messagesBundle.getString("selectedPositionsWithDifferentProducts"));
+            }
+
+            if (!isOnlySurplusesSelected()) {
+                boolean basedOnDispatch = getNonSurplusItems()
+                        .stream()
+                        .allMatch(i -> i.isShipment()
+                                || (i.isActPosition() && i.getActType().getActionType() == ActionType.DISPATCH));
+
+                if (basedOnDispatch) {
+                    if (destinationPointIds.size() > 1) {
+                        messages.add(messagesBundle.getString("selectedPositionsWithDifferentDestinationPoints"));
+                    }
+
+                    if (shipmentConditionIds.size() > 1) {
+                        messages.add(messagesBundle.getString("selectedPositionsWithDifferentShipmentConditions"));
+                    } else {
+                        getNonSurplusItems()
+                                .stream()
+                                .findFirst()
+                                .map(SupplyChainReportDto::getShipmentCondition)
+                                .map(ShipmentConditionDto::getTransportationType)
+                                .filter(t -> t == TransportationType.WATER)
+                                .ifPresent(t -> {
+                                    boolean selectedPositionsWithEmptyTanker = getNonSurplusItems().stream()
+                                            .anyMatch(s -> s.getTankerId() == null);
+
+                                    if (selectedPositionsWithEmptyTanker) {
+                                        messages.add(messagesBundle.getString("selectedPositionsWithEmptyTanker"));
+                                    }
+                                });
+                    }
+                }
+            }
+
+            boolean basedOnSurplusAndReceiptActs = isAllMatching(s -> s.isSurplus()
+                    || (s.isActPosition() && s.getActType().getActionType() == ActionType.RECEIPT));
+
+            if (basedOnSurplusAndReceiptActs && transshipmentPointIds.size() > 1) {
+                Set<TransportationRouteNodeData> transportHubs =
+                        transportHubService.findTransportRouteNodes(transshipmentPointIds);
+                if (transportHubs.size() > 1) {
+                    messages.add(
+                            messagesBundle.getString("selectedPositionsWithDifferentTransportHubsOrPoints"));
+                }
+            }
+        }
+
+        return messages;
+    }
+
+    private boolean isShipmentsOrSurplusesSelected() {
+        return isAllMatching(i -> i.isSurplus() || i.isShipment());
+    }
+
+    private boolean isActsOrSurplusesSelected() {
+        return isAllMatching(i -> i.isSurplus() || i.isActPosition());
+    }
+
+    private boolean isOnlySurplusesSelected() {
+        return isAllMatching(SupplyChainReportDto::isSurplus);
+    }
+
+    private boolean isAllMatching(Predicate<SupplyChainReportDto> predicate) {
+        return items.stream()
+                .allMatch(predicate);
+    }
+
+    private List<SupplyChainReportDto> getShippedDocuments() {
+        return items.stream()
+                .filter(getShippedPredicate())
+                .collect(Collectors.toList());
+    }
+
+    private Predicate<SupplyChainReportDto> getShippedPredicate() {
+        return i -> i.getRemains() != null && i.getRemains().signum() <= 0;
+    }
+
+    private String getFormattedShippedDocuments(List<SupplyChainReportDto> shippedDocuments) {
+        return shippedDocuments.stream()
+                .map(SupplyChainReportDto::getDocumentNumber)
+                .collect(Collectors.joining(", "));
+    }
+
+    private boolean isTransshipmentFromShipment() {
+        return getNonSurplusItems()
+                .stream()
+                .allMatch(SupplyChainReportDto::isShipment);
+    }
+
+    private boolean hasOnlyOneTanker() {
+        return getNonSurplusItems()
+                .stream()
+                .map(SupplyChainReportDto::getTankerId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .count() == 1;
+    }
+
+    private boolean hasPositionsWithIncorrectType(ActionType actionType) {
+        return items.stream()
+                .filter(SupplyChainReportDto::isActPosition)
+                .map(SupplyChainReportDto::getActType)
+                .map(TransshipmentActTypeDto::getActionType)
+                .anyMatch(actionType::equals);
+    }
+
+    private List<SupplyChainReportDto> getNonSurplusItems() {
+        return items.stream()
+                .filter(i -> !i.isSurplus())
+                .collect(Collectors.toList());
+    }
+
+    private String allShipmentActsAvailableForReceipt(Set<UUID> actIds) {
+        Set<ShipmentDto> shipments = cargoMovementService.checkIfShipmentsWereReceived(actIds);
+
+        if (shipments.isEmpty()) {
+            return null;
+        }
+
+        return formatReceivedShipments(shipments);
+    }
+
+    private String formatReceivedShipments(Set<ShipmentDto> shipments) {
+        StringJoiner formattedShipments = new StringJoiner(", ");
+
+        for (ShipmentDto shipment : shipments) {
+            String formattedShipment = shipment.getVehicleNumber() == null
+                    ? String.format("№ %s", shipment.getWaybillNumber())
+                    : String.format("%s (№ %s)", shipment.getVehicleNumber(), shipment.getWaybillNumber());
+
+            formattedShipments.add(formattedShipment);
+        }
+        return formattedShipments.toString();
+    }
+
+    public void onActTypeChange() {
+        if (shipmentConditionPreset) {
+            return;
+        }
+
+        if (actType == null) {
+            shipmentConditions = Collections.emptyList();
+            return;
+        }
+
+        shipmentConditions = shipmentConditionsKeeper.getValuesByTransshipmentActType(actType);
+
+        if (!CollectionUtils.isEmpty(shipmentConditions) && shipmentConditions.size() == 1) {
+            shipmentCondition = shipmentConditions.get(0);
+            setOperationPointValues();
+        } else {
+            shipmentCondition = null;
+        }
+    }
+
+    private void setOperationPointValues() {
+        SupplyChainReportDto reportDto = items.get(0);
+        operationPoints = transportHubService.findTransshipmentUnitsFor(reportDto.getOperationPoint(),
+                shipmentCondition.getCode(),
+                cargoType);
+
+        if (operationPoints.size() == 1) {
+            operationPoint = operationPoints.get(0);
+        } else if (operationPoints.size() == 0) {
+            operationPoints = List.of(reportDto.getOperationPoint());
+            operationPoint = operationPoints.get(0);
+        }
+    }
+
+    public TransshipmentActDto createAct() {
+        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createActsPopup')).close();");
+
+        draft.setActType(actType);
+        draft.setShipmentCondition(shipmentCondition);
+
+        if (actType.getActionType().equals(ActionType.DISPATCH) && operationPoint != null) {
+            draft.setTransshipmentPoint(operationPoint);
+        }
+
+        TransshipmentActPositionBuildingParameters parameters = TransshipmentActPositionBuildingParameters.builder()
+                .items(items)
+                .shipmentCondition(shipmentCondition)
+                .actType(actType)
+                .build();
+
+        var positions = supplyChainsService.buildPositions(parameters);
+        positions.forEach(p -> p.setTransshipmentAct(draft));
+        draft.setPositions(positions);
+
+        return draft;
+    }
+}

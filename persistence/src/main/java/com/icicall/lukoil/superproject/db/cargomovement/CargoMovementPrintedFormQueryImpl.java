@@ -63,14 +63,14 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.SHIPMENT_ID;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildAdditionalDocumentsRequestStatus;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDefaultTransferStatusValues;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTransshipmentInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildDefaultTransferStatusValues;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -276,7 +276,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 currentRequestStatus.field(INTEGRATION_VERSION).eq(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP),
                 currentRequestStatus.field(POSITION_INTEGRATION_STATUS));
         val positionIntegrationStatus = coalesce(versionStatus, defaultStatusValues.field(STATUS));
-        val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus();
+        val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus(TRANSSHIPMENT_ACTS.ID,
+                TRANSSHIPMENT_ACTS.ADDITIONAL_DOCUMENTS_VERSION);
         val additionalDocumentsTransferStatusField
                 = getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
 

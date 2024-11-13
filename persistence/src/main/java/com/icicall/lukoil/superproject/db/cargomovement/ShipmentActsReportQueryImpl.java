@@ -36,8 +36,8 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDrainDeviationPercent;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;

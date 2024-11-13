@@ -44,6 +44,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * "Цепочки поставок".
+     */
+    @Bean
+    public Workplace supplyChainsWorkplace() {
+        return Workplace.builder()
+                .id("main.supplyChains")
+                .path("/main/supplyChains.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.transshipmentactpositions;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -49,4 +50,9 @@ public class TransshipmentActPositionBuildingParameters {
      * Номера ТС отгрузки из фильтра в РМ.
      */
     List<String> shipmentVehicleNumbers;
+
+    /**
+     * Выбранные записи (используются при формировании позиций в CreateActsPopup).
+     */
+    List<SupplyChainReportDto> items;
 }
