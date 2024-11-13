@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePay
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -145,8 +146,10 @@ public class UploadDocumentImportProcessor {
             importCompleteEventBuilder.uploadEntity(
                     UploadEntity.builder()
                             .uploadStatus(status.getStatus())
-                            .uploadDocuments(status.getObject().getUploadDocuments())
-                            .shippingDocument(status.getObject().getShippingDocument())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                    PaymentDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                    PaymentDocumentsData::getShippingDocument))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());
@@ -163,8 +166,10 @@ public class UploadDocumentImportProcessor {
             importCompleteEventBuilder.uploadEntity(
                     UploadEntity.builder()
                             .uploadStatus(status.getStatus())
-                            .uploadDocuments(status.getObject().getUploadDocuments())
-                            .shippingDocument(status.getObject().getShippingDocument())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                            RouteTelegramDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                    RouteTelegramDocumentsData::getShippingDocument))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());
@@ -181,8 +186,10 @@ public class UploadDocumentImportProcessor {
             importCompleteEventBuilder.uploadEntity(
                     UploadEntity.builder()
                             .uploadStatus(status.getStatus())
-                            .uploadDocuments(status.getObject().getUploadDocuments())
-                            .shippingDocument(status.getObject().getShippingDocument())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                            RouteTelegramCorrectionDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                            RouteTelegramCorrectionDocumentsData::getShippingDocument))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());
@@ -199,9 +206,12 @@ public class UploadDocumentImportProcessor {
             importCompleteEventBuilder.uploadEntity(
                     UploadEntity.builder()
                             .uploadStatus(status.getStatus())
-                            .uploadDocuments(status.getObject().getUploadDocuments())
-                            .shippingDocument(status.getObject().getShippingDocument())
-                            .description(status.getObject().getDescription())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                            PaymentAssignmentRemovalDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                            PaymentAssignmentRemovalDocumentsData::getShippingDocument))
+                            .description(ObjectUtils.extractField(status.getObject(),
+                                            PaymentAssignmentRemovalDocumentsData::getDescription))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());
@@ -218,9 +228,12 @@ public class UploadDocumentImportProcessor {
             importCompleteEventBuilder.uploadEntity(
                     UploadEntity.builder()
                             .uploadStatus(status.getStatus())
-                            .uploadDocuments(status.getObject().getUploadDocuments())
-                            .shippingDocument(status.getObject().getShippingDocument())
-                            .description(status.getObject().getDescription())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                    OrderRemovalDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                    OrderRemovalDocumentsData::getShippingDocument))
+                            .description(ObjectUtils.extractField(status.getObject(),
+                                    OrderRemovalDocumentsData::getDescription))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());

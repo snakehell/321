@@ -303,12 +303,11 @@ public class ServicePaymentMergeStrategy
                     format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD), Fields.startDate));
         }
 
-        servicePayment.setDocumentTypeId(ConversionUtils.convertToInteger(dto.getDocumentTypeId())
-                .orElse(null));
+        ConversionUtils.convertToInteger(dto.getDocumentTypeId())
+                .ifPresent(servicePayment::setDocumentTypeId);
 
-        servicePayment.setPaymentAssignmentOrderNumber(
-                ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
-                        .orElse(null));
+        ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
+                .ifPresent(servicePayment::setPaymentAssignmentOrderNumber);
 
         servicePayment.setDeleted(false);
     }
