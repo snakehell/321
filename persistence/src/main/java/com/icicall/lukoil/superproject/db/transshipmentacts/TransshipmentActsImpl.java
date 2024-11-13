@@ -223,6 +223,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 || searchCriteria.getLoadingInstructionId() != null
                 || searchCriteria.getBillOfLadingPlanNumber() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentIds())
+                || !CollectionUtils.isEmpty(searchCriteria.getPositionIds())
                 || searchCriteria.getShipmentFilter() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())
                 || searchCriteria.getProducerId() != null;
@@ -260,6 +261,10 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentIds())) {
             condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getPositionIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.ID.in(searchCriteria.getPositionIds()));
         }
 
         if (searchCriteria.getShipmentFilter() != null) {

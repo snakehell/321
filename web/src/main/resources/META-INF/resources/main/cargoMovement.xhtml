@@ -1165,10 +1165,7 @@
                         <p:column id="documentStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentStatus')}"
                                   headerText="#{applicationBundle['documentStatusShort']}"
-                                  styleClass="image
-                                              #{columnVisibilityController.visible
-                                                                    ? ''
-                                                                    : 'ui-helper-hidden'}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.approvalStatus}">
                             <i class="fa fa-pencil-square-o status-draft"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.approvalStatus)}"
@@ -1190,7 +1187,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
-                                           listener="#{requestHistoryPopup.prepare(cargoMovementManager.getTransshipmentActRequestHistory(item.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getTransshipmentActRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1208,7 +1205,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.additionalDocumentsTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{item.additionalDocumentsTransferStatus != TransferStatus.UNAVAILABLE}"
-                                           listener="#{requestHistoryPopup.prepare(cargoMovementManager.getAdditionalDocumentsRequestHistory(item.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getAdditionalDocumentsRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.additionalDocumentsTransferStatus.styleClass}"/>
                             </i:popupHandle>

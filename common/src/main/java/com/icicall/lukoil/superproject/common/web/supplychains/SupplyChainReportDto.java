@@ -1,0 +1,66 @@
+package com.icicall.lukoil.superproject.common.web.supplychains;
+
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import lombok.Builder;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/**
+ * Звено цепочки поставок.
+ */
+@Data
+@Builder
+public class SupplyChainReportDto {
+    ChainGroupDto chainGroup;
+    UUID actId;
+    UUID positionId;
+    Integer shoulderNumber;
+    String shoulderNumberString;
+    ChainOperation chainOperation;
+    TransferStatus transferStatus;
+    TransferStatus additionalDocumentsTransferStatus;
+    ApprovalStatus approvalStatus;
+    String documentNumber;
+    LocalDate documentDate;
+    String vehicleNumber;
+    BigDecimal volume;
+    BigDecimal remains;
+    BigDecimal percentRemains;
+    RouteNodeDto operationPoint;
+    RouteNodeDto destinationPoint;
+    String customsCargoDeclaration;
+    ShipmentConditionDto shipmentCondition;
+    TransshipmentActTypeDto actType;
+    String loadingOrdersInfo;
+    String stampDatesInfo;
+    String routeTelegramNumber;
+    String previousDocument;
+    UUID salesOrderId;
+    UUID salesOrderPositionsId;
+    Integer tankerId;
+
+    boolean selected;
+
+    public boolean isShipment() {
+        return chainOperation == ChainOperation.DISPATCH && actId == null;
+    }
+
+    public boolean isSurplus() {
+        return chainOperation == ChainOperation.SURPLUS;
+    }
+
+    public boolean isActPosition() {
+        return actId != null;
+    }
+
+    public UUID getChainGroupId() {
+        return getChainGroup().getId();
+    }
+}

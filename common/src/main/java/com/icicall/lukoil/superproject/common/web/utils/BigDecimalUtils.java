@@ -28,4 +28,10 @@ public class BigDecimalUtils {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+    public static BigDecimal getZeroIfNull(BigDecimal value) {
+        return value != null
+                ? value
+                : BigDecimal.ZERO;
+    }
 }

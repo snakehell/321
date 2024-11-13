@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
-import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -8,7 +7,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
-import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -35,6 +33,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
+import static com.icicall.lukoil.superproject.db.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -42,16 +41,13 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
-import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
-import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
-import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
@@ -62,17 +58,14 @@ import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
-import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
-class TransshipmentActsInfoView {
+public class TransshipmentActQueriesUtils {
     protected static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
     protected static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
     protected static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
@@ -386,15 +379,6 @@ class TransshipmentActsInfoView {
         return noCondition();
     }
 
-    private static Condition buildRequestStatusesCondition(Field<String> requestStatus,
-                                                           List<TransferStatus> transferStatusesCriteria) {
-        List<String> transferStatuses = transferStatusesCriteria.stream()
-                .map(Enum::name)
-                .collect(Collectors.toList());
-
-        return requestStatus.in(transferStatuses);
-    }
-
     /**
      * Данный метод сравнивает массу самого акта(actVolume), а также сумму масс позиций актов следующего
      * плеча(nextPositionsVolume).
@@ -564,16 +548,11 @@ class TransshipmentActsInfoView {
      * @param  volume Масса нетто документа отгрузки
      * @return Процент отклонения
      */
-    protected static BigDecimal calculateDrainDeviationPercent(BigDecimal drainDeviation, BigDecimal volume) {
+    public static BigDecimal calculateDrainDeviationPercent(BigDecimal drainDeviation, BigDecimal volume) {
         if (!BigDecimalUtils.isNullOrZero(volume)) {
-            return BigDecimal.valueOf(100).multiply(BigDecimalUtils.divide(drainDeviation, volume, 4));
+            return HUNDRED.multiply(BigDecimalUtils.divide(drainDeviation, volume, 4));
         }
         return null;
-    }
-
-    protected static Field<String> getAdditionalDocumentsTransferStatusField(Table<? extends Record> requestStatuses) {
-        return when(requestStatuses.field(INTEGRATION_VERSION).isNotNull(), requestStatuses.field(STATUS))
-                .otherwise(inline(TransferStatus.UNAVAILABLE.name()));
     }
 
     private static Function<Field<UUID>, Condition> buildProducerCondition() {
@@ -588,18 +567,5 @@ class TransshipmentActsInfoView {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
                                 .eq(producerId))));
-    }
-
-    protected static Table<? extends Record> buildDefaultTransferStatusValues() {
-        return values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()), row(TransferStatus.UNAVAILABLE.name()))
-                .as("defaultStatuses", STATUS.getName());
-    }
-
-    protected static Table<? extends Record> buildAdditionalDocumentsRequestStatus() {
-        return buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
-                TRANSSHIPMENT_ACTS.ADDITIONAL_DOCUMENTS_VERSION,
-                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
-                DataFlow.ACT_ADDITIONAL_DOCUMENTS)
-                .asTable("additional_documents_transfer_status");
     }
 }

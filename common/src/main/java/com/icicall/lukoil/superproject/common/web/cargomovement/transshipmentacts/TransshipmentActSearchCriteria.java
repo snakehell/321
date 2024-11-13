@@ -32,6 +32,7 @@ public class TransshipmentActSearchCriteria {
     UUID actTypeId;
     UUID shipmentConditionId;
     Collection<UUID> shipmentIds;
+    Collection<UUID> positionIds;
     UUID excludedTransshipmentActId;
     LocalDate actDate;
     UUID transshipmentPointId;

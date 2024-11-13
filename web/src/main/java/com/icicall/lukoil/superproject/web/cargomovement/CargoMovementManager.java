@@ -6,7 +6,6 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
-import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -26,15 +25,9 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
@@ -47,6 +40,7 @@ import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -55,7 +49,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
-import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -90,13 +83,12 @@ import static java.util.Comparator.reverseOrder;
 public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final TransshipmentActService transshipmentActService;
-    final TransshipmentActValidator transshipmentActValidator;
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
     final CargoMovementExcelExporter excelExporter;
+    final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
 
-    TransshipmentActValidatorToastResolver toastResolver;
 
     @Getter
     final Filters filters;
@@ -121,7 +113,6 @@ public class CargoMovementManager implements Serializable {
     @PostConstruct
     private void init() {
         viewIsCreated = true;
-        toastResolver = new TransshipmentActManagerValidatorToastResolver(messagesBundle);
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
         summaryAmountInfo = new SummaryAmountInfo();
     }
@@ -281,22 +272,6 @@ public class CargoMovementManager implements Serializable {
         displayErrorMessageIfFailureRequestStatus(result);
     }
 
-    public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
-        if (transshipmentActId != null) {
-            return transshipmentActService.getTransshipmentActRequestHistory(transshipmentActId);
-        }
-
-        return Collections.emptyList();
-    }
-
-    public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID transshipmentActId) {
-        if (transshipmentActId != null) {
-            return transshipmentActService.getAdditionalDocumentsRequestHistory(transshipmentActId);
-        }
-
-        return Collections.emptyList();
-    }
-
     public void approveSelectedDocuments() {
         changeSelectedReportApprovalStatus(ApprovalStatus.APPROVED);
     }
@@ -359,51 +334,14 @@ public class CargoMovementManager implements Serializable {
             return;
         }
 
-        getSelected()
+        List<UUID> selectedIds =  getSelected()
                 .sorted(Comparator.comparing(CargoMovementReportDto::getNumber, naturalOrder()))
                 .map(CargoMovementReportDto::getId)
-                .map(transshipmentActService::get)
-                .peek(act -> act.setApprovalStatus(approvalStatus))
-                .filter(this::isPassedValidation)
-                .map(act -> transshipmentActService.save(act,
-                        filters.getCurrentUser().getEnclosedInformation().getCompanyId()))
-                .filter(requestResult -> !CollectionUtils.isEmpty(requestResult.getMessages()))
-                .forEach(this::processValidationMessage);
+                .collect(Collectors.toList());
+
+        transshipmentActApprovalStatusChanger.change(selectedIds, approvalStatus);
 
         update();
-    }
-
-    private boolean isPassedValidation(TransshipmentActDto transshipmentAct) {
-        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
-        var validationMessage = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
-
-        if (!validationMessage.isEmpty()) {
-            validationMessage.setOuterTransshipmentActNumber(transshipmentAct.getNumber());
-            toastResolver.show(validationMessage);
-
-            if (validationMessage.isError()) {
-                Faces.validationFailed();
-            }
-        }
-
-        return !validationMessage.isError();
-    }
-
-    private void processValidationMessage(RequestResult<TransshipmentActDto> requestResult) {
-        for (String message : requestResult.getMessages()) {
-            var validationMessage = requestResult.isSuccess()
-                    ? TransshipmentActValidatorMessage.buildInfoMessage(message)
-                    : TransshipmentActValidatorMessage.buildErrorMessage(message);
-
-            validationMessage.setOuterTransshipmentActNumber(
-                    extractField(requestResult.getEntity(), TransshipmentActDto::getNumber));
-
-            toastResolver.show(validationMessage);
-
-            if (validationMessage.isError()) {
-                Faces.validationFailed();
-            }
-        }
     }
 
     public void prepareReport() {
