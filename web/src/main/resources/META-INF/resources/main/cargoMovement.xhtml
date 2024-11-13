@@ -904,50 +904,66 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                        <i:toolbarItem id="moveToApprovedToolbarItem"
+                                       rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                                    or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
-                            <p:commandLink action="#{cargoMovementManager.approveSelectedDocuments()}"
+                            <p:commandLink id="moveToApprovedCommandLink"
+                                           action="#{cargoMovementManager.approveSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['approveAllSelectedRows']}"
                                            styleClass="btn-flat waves-effect"
                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
                                            partialSubmit="true">
+                                    <p:confirm header="#{messagesBundle['transferringRecordsToApprovedStatus']}"
+                                               message="#{messagesBundle['areYouSureToMoveSelectedRecordsToApprovedStatus']}"/>
                                 <i class="fa fa-check-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                        <i:toolbarItem id="moveToDraftToolbarItem"
+                                       rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                                    or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
-                            <p:commandLink action="#{cargoMovementManager.moveSelectedDocumentsToDraft()}"
+                            <p:commandLink id="moveToDraftCommandLink"
+                                           action="#{cargoMovementManager.moveSelectedDocumentsToDraft()}"
                                            process="@this"
                                            title="#{applicationBundle['moveSelectedRowsToDraft']}"
                                            styleClass="btn-flat waves-effect"
                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['transferringRecordsToDraftStatus']}"
+                                           message="#{messagesBundle['areYouSureToMoveSelectedRecordsToDraftStatus']}"/>
                                 <i class="fa fa-pencil-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{accessLevels.canDelete()
+                        <i:toolbarItem id="deleteRecordsToolbarItem"
+                                       rendered="#{accessLevels.canDelete()
                                                    and (filters.reportDataType == ReportDataType.TRANSSHIPMENT or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
-                            <p:commandLink action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
+                            <p:commandLink id="deleteRecordsCommandLink"
+                                           action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['removeSelectedRows']}"
                                            styleClass="btn-flat waves-effect"
                                            oncomplete="updateCargoMovements();"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['deletingRecords']}"
+                                           message="#{messagesBundle['areYouSureToDeleteSelectedRecords']}"/>
                                 <i class="fa fa-trash-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{accessLevels.canWrite()
+                        <i:toolbarItem id="requestExternalLinkedDocumentsToolbarItem"
+                                       rendered="#{accessLevels.canWrite()
                                                     and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                                     or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
-                            <p:commandLink action="#{cargoMovementManager.requestExternalLinkedDocuments()}"
+                            <p:commandLink id="requestExternalLinkedDocumentsCommandLink"
+                                           action="#{cargoMovementManager.requestExternalLinkedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['requestExternalLinkedDocumentsBySelectedPositions']}"
                                            styleClass="btn-flat waves-effect"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['requestForExternalLinkedDocuments']}"
+                                           message="#{messagesBundle['areYouSureToRequestExternalLinkedDocumentsForSelectedRecords']}"/>
                                 <i class="fa fa-clipboard"/>
                             </p:commandLink>
                         </i:toolbarItem>
