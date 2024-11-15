@@ -55,10 +55,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.getZeroIfNull;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
+import static java.util.Objects.requireNonNullElse;
 
 @Component
 @ViewScoped
@@ -246,8 +246,8 @@ public class SupplyChainsManager {
             selectedRemains = BigDecimal.ZERO;
 
             items.forEach(item -> {
-                summaryMass = summaryMass.add(item.getVolume());
-                summaryRemains = summaryRemains.add(getZeroIfNull(item.getRemains()));
+                summaryMass = summaryMass.add(requireNonNullElse(item.getVolume(), BigDecimal.ZERO));
+                summaryRemains = summaryRemains.add(requireNonNullElse(item.getRemains(), BigDecimal.ZERO));
             });
         }
 
@@ -260,8 +260,8 @@ public class SupplyChainsManager {
                     .filter(SupplyChainReportDto::isSelected)
                     .forEach(item -> {
                         selectedCount++;
-                        selectedMass = selectedMass.add(item.getVolume());
-                        selectedRemains = selectedRemains.add(getZeroIfNull(item.getRemains()));
+                        selectedMass = selectedMass.add(requireNonNullElse(item.getVolume(), BigDecimal.ZERO));
+                        selectedRemains = selectedRemains.add(requireNonNullElse(item.getRemains(), BigDecimal.ZERO));
                     });
         }
     }

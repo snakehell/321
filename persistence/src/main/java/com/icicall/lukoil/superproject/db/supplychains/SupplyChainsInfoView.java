@@ -522,7 +522,7 @@ class SupplyChainsInfoView {
 
         val receiptInfo = buildReceiptInfo();
         val remainsField = getRemains(receiptInfo.field(VALUE),
-                coalesce(SHIPMENTS.NET_WEIGHT, INVENTORY_POSITIONS.QUANTITY));
+                coalesce(SHIPMENTS.WEIGHT, INVENTORY_POSITIONS.QUANTITY));
         val query = with(receiptInfo).select(
                 baseShipmentsAndInventories.field(SHIPMENT_ID),
                 baseShipmentsAndInventories.field(INVENTORY_POSITION_ID),
@@ -533,7 +533,7 @@ class SupplyChainsInfoView {
                 getMtrName().as(MTR_NAME),
                 getContract().as(CONTRACT),
                 getRefineryName().as(REFINERY_NAME),
-                coalesce(SHIPMENTS.NET_WEIGHT, INVENTORY_POSITIONS.QUANTITY).as(VALUE),
+                coalesce(SHIPMENTS.WEIGHT, INVENTORY_POSITIONS.QUANTITY).as(VALUE),
                 coalesce(OPERATION_POINT.ID, INV_OPERATION_POINT.ID).as(OPERATION_POINT_ID),
                 coalesce(OPERATION_POINT.NAME, INV_OPERATION_POINT.NAME).as(OPERATION_POINT_NAME),
                 DESTINATION_POINT.ID.as(DESTINATION_POINT_ID),
@@ -600,7 +600,7 @@ class SupplyChainsInfoView {
                             INVENTORY_POSITIONS.ID,
                             INVENTORIES.ID));
 
-        val shipmentsRemainsField = getRemains(receiptInfo.field(VALUE), SHIPMENTS.NET_WEIGHT);
+        val shipmentsRemainsField = getRemains(receiptInfo.field(VALUE), SHIPMENTS.WEIGHT);
         val additionalShipments = with(receiptInfo).select(
                 SHIPMENTS.ID.as(SHIPMENT_ID),
                 inline((UUID) null),
@@ -611,7 +611,7 @@ class SupplyChainsInfoView {
                 MATERIAL_TECHNICAL_RESOURCES.NAME.as(MTR_NAME),
                 SHIPMENTS.CONTRACT_NUMBER.as(CONTRACT),
                 SH_REFINERY.NAME.as(REFINERY_NAME),
-                SHIPMENTS.NET_WEIGHT.as(VALUE),
+                SHIPMENTS.WEIGHT.as(VALUE),
                 OPERATION_POINT.ID.as(OPERATION_POINT_ID),
                 OPERATION_POINT.NAME.as(OPERATION_POINT_NAME),
                 DESTINATION_POINT.ID.as(DESTINATION_POINT_ID),
