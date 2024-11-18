@@ -46,13 +46,13 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.downloadreports.tankerloads.TankerloadsExcelExporter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -76,8 +76,8 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -102,7 +102,7 @@ public class TankerloadsManager implements Serializable {
     final LocaleController localeController;
 
     @Getter
-    SummaryAmountInfo summaryAmountInfo;
+    TankerloadSummaryInfo totalInfo = new TankerloadSummaryInfo();
 
     @Getter
     final Filters filters;
@@ -116,7 +116,6 @@ public class TankerloadsManager implements Serializable {
 
     @PostConstruct
     private void init() {
-        summaryAmountInfo = new SummaryAmountInfo();
         update();
         viewIsCreated = true;
     }
@@ -129,7 +128,7 @@ public class TankerloadsManager implements Serializable {
 
         items = tankerloadService.getReport(filters.toSearchCriteria());
         sortItems();
-        summaryAmountInfo.fillAmountFields(items);
+        totalInfo.recalculate(getDistinctStream());
         filters.save();
     }
 
@@ -140,6 +139,11 @@ public class TankerloadsManager implements Serializable {
                                 t2.getLoadingOrderPosition()));
 
         dataTableContextSorter.sort(DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
+    }
+
+    private Stream<TankerloadReportDto> getDistinctStream() {
+        return items.stream()
+                .distinct();
     }
 
     public void onCargoTypeChange() {
@@ -226,12 +230,6 @@ public class TankerloadsManager implements Serializable {
                 .build();
     }
 
-    public Long getItemsAmount() {
-        return items.stream()
-                .distinct()
-                .count();
-    }
-
     public String getPeriod() {
         val locale = localeController.getLocale();
 
@@ -270,20 +268,32 @@ public class TankerloadsManager implements Serializable {
         return filters.getTankerType() != null;
     }
 
-    @NoArgsConstructor
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class SummaryAmountInfo {
-        BigDecimal plannedGrossLoadingMass = BigDecimal.ZERO;
-        BigDecimal actualGrossLoadingMass = BigDecimal.ZERO;
-        BigDecimal actualNetLoadingMass = BigDecimal.ZERO;
-        BigDecimal actualLoadingVolumeBarrel = BigDecimal.ZERO;
+    public static class TankerloadSummaryInfo extends SummaryInfo<TankerloadReportDto> {
+        BigDecimal plannedMassGross = BigDecimal.ZERO;
+        BigDecimal actualMassGross = BigDecimal.ZERO;
+        BigDecimal actualMass = BigDecimal.ZERO;
+        BigDecimal actualBarrelVolume = BigDecimal.ZERO;
 
-        private void fillAmountFields(List<TankerloadReportDto> items) {
-            plannedGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getPlannedGrossVolume);
-            actualGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getShippedGross);
-            actualNetLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getShippedVolume);
-            actualLoadingVolumeBarrel = sum(items.stream().distinct(), TankerloadReportDto::getShippedBarrels);
+        protected TankerloadSummaryInfo() {
+            super();
+        }
+
+        @Override
+        protected void resetValues() {
+            plannedMassGross = BigDecimal.ZERO;
+            actualMassGross = BigDecimal.ZERO;
+            actualMass = BigDecimal.ZERO;
+            actualBarrelVolume = BigDecimal.ZERO;
+        }
+
+        @Override
+        protected void addItem(TankerloadReportDto item) {
+            plannedMassGross = sum(item, plannedMassGross, TankerloadReportDto::getPlannedGrossVolume);
+            actualMassGross = sum(item, actualMassGross, TankerloadReportDto::getShippedGross);
+            actualMass = sum(item, actualMass, TankerloadReportDto::getShippedVolume);
+            actualBarrelVolume = sum(item, actualBarrelVolume, TankerloadReportDto::getShippedBarrels);
         }
     }
 

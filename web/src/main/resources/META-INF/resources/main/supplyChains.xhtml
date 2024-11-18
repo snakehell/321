@@ -48,6 +48,11 @@
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
+                    <c:set var="totalInfo"
+                           value="#{supplyChainsManager.totalInfo}"/>
+                    <c:set var="selectedInfo"
+                           value="#{supplyChainsManager.selectedInfo}"/>
+
                     <f:facet name="info">
                         <div jsf:id="subtotals">
                             <div class="row info-row">
@@ -55,7 +60,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
                                     <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.items.size()}"
+                                    <h:outputText value="#{totalInfo.count}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -63,7 +68,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.summaryAmountInfo.summaryMass}"
+                                    <h:outputText value="#{totalInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -73,7 +78,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassBySelectedItemsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.summaryAmountInfo.selectedMass}"
+                                    <h:outputText value="#{selectedInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -83,7 +88,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('selectedItemsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.summaryAmountInfo.selectedCount}"
+                                    <h:outputText value="#{selectedInfo.count}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -91,7 +96,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['deviationSlashRemainder']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.summaryAmountInfo.summaryRemains}"
+                                    <h:outputText value="#{totalInfo.remains}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -101,7 +106,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['deviationSlashRemainder']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{supplyChainsManager.summaryAmountInfo.selectedRemains}"
+                                    <h:outputText value="#{selectedInfo.remains}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>

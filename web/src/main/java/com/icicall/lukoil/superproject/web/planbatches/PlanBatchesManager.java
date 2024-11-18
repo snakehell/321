@@ -52,6 +52,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlac
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SubsoilTractFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
+import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
@@ -80,17 +81,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
@@ -137,6 +137,12 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     List<TransferStatus> actualTransferStatuses = Collections.emptyList();
 
+    @Getter
+    PlanBatchSummaryInfo totalInfo = new PlanBatchSummaryInfo();
+
+    @Getter
+    PlanBatchSummaryInfo selectedInfo = new PlanBatchSummaryInfo(PlanBatchReportDto::isSelected);
+
     boolean viewIsCreated = false;
 
     @PostConstruct
@@ -150,6 +156,9 @@ public class PlanBatchesManager implements Serializable {
             fillSoldInfo();
             fillLabelsForTransportationOrders();
             sortItems();
+
+            totalInfo.recalculate(items);
+            selectedInfo.reset();
         }
 
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
@@ -173,6 +182,8 @@ public class PlanBatchesManager implements Serializable {
         fillSoldInfo();
         fillLabelsForTransportationOrders();
         sortItems();
+        totalInfo.recalculate(items);
+        selectedInfo.reset();
         filters.save();
     }
 
@@ -190,12 +201,16 @@ public class PlanBatchesManager implements Serializable {
         items.stream()
                 .filter(PlanBatchReportDto::isCompleteDocument)
                 .forEach(i -> i.setSelected(allSelected));
+
+        selectedInfo.recalculate(items);
     }
 
     public void onItemSelected() {
         allSelected = items.stream()
                 .filter(PlanBatchReportDto::isCompleteDocument)
                 .allMatch(PlanBatchReportDto::isSelected);
+
+        selectedInfo.recalculate(items);
     }
 
     private void fillSoldInfo() {
@@ -358,20 +373,6 @@ public class PlanBatchesManager implements Serializable {
         return lastUnloadedOrder == null || planBatch.isModified();
     }
 
-    public Long getSelectedItems() {
-        return items.stream()
-                .filter(PlanBatchReportDto::isSelected)
-                .count();
-    }
-
-    public BigDecimal getSummaryVolume() {
-        return sum(items.stream(), PlanBatchReportDto::getVolume);
-    }
-
-    public BigDecimal getSummaryVolumeBySelectedItems() {
-        return sum(getSelectedStream(), PlanBatchReportDto::getVolume);
-    }
-
     public void exportPlanBatches() {
         List<Integer> planBatchIds = items.stream()
                 .filter(PlanBatchReportDto::isCompleteDocument)
@@ -392,91 +393,6 @@ public class PlanBatchesManager implements Serializable {
         if (requestStatus.hasMessages()) {
             ToastAssistant.showInfo(requestStatus.getMessage(messagesBundle));
         }
-    }
-
-    private BigDecimal getShippedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
-        Stream<PlanBatchReportDto.VolumeInfo> volumesStream = items.stream()
-                .map(PlanBatchReportDto::getShippedVolume)
-                .filter(Objects::nonNull);
-
-        return sum(volumesStream, mappingFunction);
-    }
-
-    private BigDecimal getAcceptedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
-        Stream<PlanBatchReportDto.VolumeInfo> volumesStream = items.stream()
-                .map(PlanBatchReportDto::getAcceptedVolume)
-                .filter(Objects::nonNull);
-
-        return sum(volumesStream, mappingFunction);
-    }
-
-    public BigDecimal getShippedNetVolumeSummary() {
-        return getShippedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getNetVolume);
-    }
-
-    public BigDecimal getShippedNetLeftVolumeSummary() {
-        return getShippedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getNetLeftVolume);
-    }
-
-    public BigDecimal getShippedGostVolumeSummary() {
-        return getShippedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getGostVolume);
-    }
-
-    public BigDecimal getShippedGrossVolumeSummary() {
-        return getShippedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getGrossVolume);
-    }
-
-    public BigDecimal getShippedBarrelVolumeSummary() {
-        return getShippedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getBarrelVolume);
-    }
-
-    public BigDecimal getAcceptedNetVolumeSummary() {
-        return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getNetVolume);
-    }
-
-    public BigDecimal getAcceptedNetLeftVolumeSummary() {
-        return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getNetLeftVolume);
-    }
-
-    public BigDecimal getAcceptedGostVolumeSummary() {
-        return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getGostVolume);
-    }
-
-    public BigDecimal getAcceptedGrossVolumeSummary() {
-        return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getGrossVolume);
-    }
-
-    public BigDecimal getAcceptedBarrelVolumeSummary() {
-        return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getBarrelVolume);
-    }
-
-    public BigDecimal getHeadMassNetSummary() {
-        return sum(items.stream(), PlanBatchReportDto::getQuantityIn);
-    }
-
-    public BigDecimal getTailMassNetSummary() {
-        return sum(items.stream(), PlanBatchReportDto::getQuantityOut);
-    }
-
-    public BigDecimal getReconciliationRouteTelegramMassSummary() {
-        return sum(items.stream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
-    }
-
-    public BigDecimal getReconciliationActualMassSummary() {
-        return sum(items.stream(), PlanBatchReportDto::getReconciliationActualMass);
-    }
-
-    public BigDecimal getReconciliationRouteTelegramMassSelected() {
-        return sum(getSelectedStream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
-    }
-
-    public BigDecimal getReconciliationActualMassSelected() {
-        return sum(getSelectedStream(), PlanBatchReportDto::getReconciliationActualMass);
-    }
-
-    private Stream<PlanBatchReportDto> getSelectedStream() {
-        return items.stream()
-                .filter(PlanBatchReportDto::isSelected);
     }
 
     public void exportPlanBatch(Integer planBatchId) {
@@ -611,6 +527,116 @@ public class PlanBatchesManager implements Serializable {
         String errors = StringUtils.join("<br/>", transshipmentActPlacementResult.getErrors());
         if (errors.length() > 0) {
             ToastAssistant.showError(errors);
+        }
+    }
+
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class PlanBatchSummaryInfo extends SummaryInfo<PlanBatchReportDto> {
+
+        final boolean calculateFull;
+
+        BigDecimal acceptedGrossVolume = BigDecimal.ZERO;
+        BigDecimal shippedGrossVolume = BigDecimal.ZERO;
+        BigDecimal acceptedNetVolume = BigDecimal.ZERO;
+        BigDecimal shippedNetVolume = BigDecimal.ZERO;
+        BigDecimal acceptedNetLeftVolume = BigDecimal.ZERO;
+        BigDecimal shippedNetLeftVolume = BigDecimal.ZERO;
+        BigDecimal volume = BigDecimal.ZERO;
+        BigDecimal reconciliationActualMass = BigDecimal.ZERO;
+        BigDecimal acceptedGostVolume = BigDecimal.ZERO;
+        BigDecimal shippedGostVolume = BigDecimal.ZERO;
+        BigDecimal acceptedBarrelVolume = BigDecimal.ZERO;
+        BigDecimal shippedBarrelVolume = BigDecimal.ZERO;
+        BigDecimal headMass = BigDecimal.ZERO;
+        BigDecimal tailMass = BigDecimal.ZERO;
+        BigDecimal reconciliationRouteTelegramMass = BigDecimal.ZERO;
+
+        protected PlanBatchSummaryInfo() {
+            super();
+
+            calculateFull = true;
+        }
+
+        public PlanBatchSummaryInfo(Predicate<PlanBatchReportDto> selectedFilter) {
+            super(selectedFilter);
+
+            calculateFull = false;
+        }
+
+        @Override
+        protected void resetValues() {
+            acceptedGrossVolume = BigDecimal.ZERO;
+            shippedGrossVolume = BigDecimal.ZERO;
+            acceptedNetVolume = BigDecimal.ZERO;
+            shippedNetVolume = BigDecimal.ZERO;
+            acceptedNetLeftVolume = BigDecimal.ZERO;
+            shippedNetLeftVolume = BigDecimal.ZERO;
+            volume = BigDecimal.ZERO;
+            reconciliationActualMass = BigDecimal.ZERO;
+            acceptedGostVolume = BigDecimal.ZERO;
+            shippedGostVolume = BigDecimal.ZERO;
+            acceptedBarrelVolume = BigDecimal.ZERO;
+            shippedBarrelVolume = BigDecimal.ZERO;
+            headMass = BigDecimal.ZERO;
+            tailMass = BigDecimal.ZERO;
+            reconciliationRouteTelegramMass = BigDecimal.ZERO;
+        }
+
+        @Override
+        protected void addItem(PlanBatchReportDto item) {
+            // Подсчет выполняется всегда: и для выбранных записей, и для обычных.
+            volume = sum(item, volume, PlanBatchReportDto::getVolume);
+            reconciliationActualMass = sum(item, reconciliationActualMass,
+                    PlanBatchReportDto::getReconciliationActualMass);
+            reconciliationRouteTelegramMass = sum(item, reconciliationRouteTelegramMass,
+                    PlanBatchReportDto::getReconciliationRouteTelegramMass);
+
+            // Подсчет только для обычных записей.
+            // В случае с выбранными записями, данные для этих полей не пересчитываются.
+            if (calculateFull) {
+                acceptedGrossVolume = sum(item, acceptedGrossVolume,
+                        extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getGrossVolume));
+                shippedGrossVolume = sum(item, shippedGrossVolume,
+                        extractShippedVolume(PlanBatchReportDto.VolumeInfo::getGrossVolume));
+                acceptedNetVolume = sum(item, acceptedNetVolume,
+                        extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getNetVolume));
+                shippedNetVolume = sum(item, shippedNetVolume,
+                        extractShippedVolume(PlanBatchReportDto.VolumeInfo::getNetVolume));
+                acceptedNetLeftVolume = sum(item, acceptedNetLeftVolume,
+                        extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getNetLeftVolume));
+                shippedNetLeftVolume = sum(item, shippedNetLeftVolume,
+                        extractShippedVolume(PlanBatchReportDto.VolumeInfo::getNetLeftVolume));
+                acceptedGostVolume = sum(item, acceptedGostVolume,
+                        extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getGostVolume));
+                shippedGostVolume = sum(item, shippedGostVolume,
+                        extractShippedVolume(PlanBatchReportDto.VolumeInfo::getGostVolume));
+                acceptedBarrelVolume = sum(item, acceptedBarrelVolume,
+                        extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getBarrelVolume));
+                shippedBarrelVolume = sum(item, shippedBarrelVolume,
+                        extractShippedVolume(PlanBatchReportDto.VolumeInfo::getBarrelVolume));
+                headMass = sum(item, headMass, PlanBatchReportDto::getQuantityIn);
+                tailMass = sum(item, tailMass, PlanBatchReportDto::getQuantityOut);
+            }
+        }
+
+        private Function<PlanBatchReportDto, BigDecimal> extractShippedVolume(
+                Function<PlanBatchReportDto.VolumeInfo, BigDecimal> volumeExtractor) {
+
+            return extract(PlanBatchReportDto::getShippedVolume, volumeExtractor);
+        }
+
+        private Function<PlanBatchReportDto, BigDecimal> extractAcceptedVolume(
+                Function<PlanBatchReportDto.VolumeInfo, BigDecimal> volumeExtractor) {
+
+            return extract(PlanBatchReportDto::getAcceptedVolume, volumeExtractor);
+        }
+
+        private Function<PlanBatchReportDto, BigDecimal> extract(
+                Function<PlanBatchReportDto, PlanBatchReportDto.VolumeInfo> volumeInfoExtractor,
+                Function<PlanBatchReportDto.VolumeInfo, BigDecimal> volumeExtractor) {
+
+            return i -> extractField(volumeInfoExtractor.apply(i), volumeExtractor);
         }
     }
 

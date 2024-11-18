@@ -38,8 +38,8 @@
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
-                    <c:set var="summaryAmountInfo"
-                           value="#{tankerloadsManager.summaryAmountInfo}"/>
+                    <c:set var="totalInfo"
+                           value="#{tankerloadsManager.totalInfo}"/>
 
                     <f:facet name="info">
                         <div jsf:id="subtotals">
@@ -107,7 +107,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
                                     <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{tankerloadsManager.itemsAmount}"
+                                    <h:outputText value="#{totalInfo.count}"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -117,7 +117,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('plannedGrossLoadingMassSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{summaryAmountInfo.plannedGrossLoadingMass}"
+                                    <h:outputText value="#{totalInfo.plannedMassGross}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -129,7 +129,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('actualGrossLoadingMassSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{summaryAmountInfo.actualGrossLoadingMass}"
+                                    <h:outputText value="#{totalInfo.actualMassGross}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -139,7 +139,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('actualNetLoadingMassSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{summaryAmountInfo.actualNetLoadingMass}"
+                                    <h:outputText value="#{totalInfo.actualMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -149,7 +149,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('actualLoadingVolumeBarrelSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['actualLoadingVolumeBarrel']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{summaryAmountInfo.actualLoadingVolumeBarrel}"
+                                    <h:outputText value="#{totalInfo.actualBarrelVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>

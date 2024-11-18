@@ -264,12 +264,17 @@
                                 </div>
                             </div>
 
+                            <c:set var="totalInfo"
+                                   value="#{planBatchesManager.totalInfo}"/>
+                            <c:set var="selectedInfo"
+                                   value="#{planBatchesManager.selectedInfo}"/>
+
                             <div class="row info-row">
                                 <div jsf:id="numberOfRecordsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
                                     <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.items.size()}"
+                                    <h:outputText value="#{totalInfo.count}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -278,7 +283,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedGross']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedGrossVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedGrossVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -289,7 +294,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedGrossVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedGrossVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -300,7 +305,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                     <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedNetVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -311,7 +316,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                     <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedNetVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -323,7 +328,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('selectedItemsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.selectedItems}"
+                                    <h:outputText value="#{selectedInfo.count}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -332,7 +337,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedNetVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -343,7 +348,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedNetVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -354,7 +359,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                     <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedNetLeftVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -365,7 +370,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                     <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedNetLeftVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -377,7 +382,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['plan']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.summaryVolume}"
+                                    <h:outputText value="#{totalInfo.volume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -388,7 +393,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                    <h:outputText value="#{totalInfo.reconciliationActualMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -399,7 +404,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedGost']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedGostVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedGostVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -410,7 +415,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedGost']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedGostVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedGostVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -422,7 +427,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeBySelectedItemsSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['planByChosenItems']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.summaryVolumeBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.volume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -433,7 +438,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
+                                    <h:outputText value="#{selectedInfo.reconciliationActualMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -444,7 +449,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedBarrelVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.barrelConverter"/>
                                     </h:outputText>
@@ -455,7 +460,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedBarrels']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedBarrelVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedBarrelVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.barrelConverter"/>
                                     </h:outputText>
@@ -467,7 +472,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('headMassNetSummarySubtotalId')}">
                                     <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.headMassNetSummary}"
+                                    <h:outputText value="#{totalInfo.headMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -479,7 +484,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSummary}"
+                                    <h:outputText value="#{totalInfo.reconciliationRouteTelegramMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -490,7 +495,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                    <h:outputText value="#{totalInfo.reconciliationActualMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -502,7 +507,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tailMassNetSummarySubtotalId')}">
                                     <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
+                                    <h:outputText value="#{totalInfo.tailMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -514,7 +519,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSelected}"
+                                    <h:outputText value="#{selectedInfo.reconciliationRouteTelegramMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -525,7 +530,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
+                                    <h:outputText value="#{selectedInfo.reconciliationActualMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -570,7 +575,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.acceptedNetLeftVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -581,7 +586,7 @@
                                      jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
+                                    <h:outputText value="#{totalInfo.shippedNetLeftVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>

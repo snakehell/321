@@ -36,6 +36,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentC
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
+import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
@@ -43,7 +44,6 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -66,10 +66,10 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
@@ -100,7 +100,10 @@ public class CargoMovementManager implements Serializable {
     List<TransferStatus> actualTransferStatuses = Collections.emptyList();
 
     @Getter
-    SummaryAmountInfo summaryAmountInfo;
+    CargoMovementSummaryInfo totalInfo;
+
+    @Getter
+    CargoMovementSummaryInfo selectedInfo;
 
     @Getter
     @Setter
@@ -112,9 +115,10 @@ public class CargoMovementManager implements Serializable {
 
     @PostConstruct
     private void init() {
+        totalInfo = new CargoMovementSummaryInfo(filters);
+        selectedInfo = new CargoMovementSummaryInfo(CargoMovementReportDto::isSelected, filters);
         viewIsCreated = true;
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
-        summaryAmountInfo = new SummaryAmountInfo();
     }
 
     public void update() {
@@ -129,7 +133,9 @@ public class CargoMovementManager implements Serializable {
 
         allSelected = false;
         sortItems();
-        summaryAmountInfo.fillAmountFields(items, filters.cargoType);
+
+        selectedInfo.reset();
+        totalInfo.recalculate(items);
         filters.save();
     }
 
@@ -146,11 +152,15 @@ public class CargoMovementManager implements Serializable {
 
     public void onAllSelected() {
         items.forEach(i -> i.setSelected(allSelected));
+
+        selectedInfo.recalculate(items);
     }
 
     public void onItemSelected() {
         allSelected = items.stream()
                 .allMatch(CargoMovementReportDto::isSelected);
+
+        selectedInfo.recalculate(items);
     }
 
     public List<CargoMovementReportDto> getSelectedItems() {
@@ -160,30 +170,6 @@ public class CargoMovementManager implements Serializable {
     private Stream<CargoMovementReportDto> getSelected() {
         return items.stream()
                 .filter(CargoMovementReportDto::isSelected);
-    }
-
-    public long getSelectedItemsNumber() {
-        return getSelected().count();
-    }
-
-    public BigDecimal getSummaryMassBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getVolume);
-    }
-
-    public BigDecimal getSummaryMassGrossBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getGrossVolume);
-    }
-
-    public BigDecimal getSummaryMassGostBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getGostVolume);
-    }
-
-    public BigDecimal getSummaryBarrelVolumeBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getBarrelVolume);
-    }
-
-    public BigDecimal getSummaryRemainsBySelectedItems() {
-        return sum(getSelected(), CargoMovementReportDto::getDrainDeviation);
     }
 
     public TransshipmentActDto get(UUID id) {
@@ -210,7 +196,8 @@ public class CargoMovementManager implements Serializable {
         }
 
         items = Collections.emptyList();
-        summaryAmountInfo.fillAmountFields(items, filters.cargoType);
+        totalInfo.reset();
+        selectedInfo.reset();
     }
 
     public void onCargoTypeChange() {
@@ -386,28 +373,50 @@ public class CargoMovementManager implements Serializable {
         }
     }
 
-    @NoArgsConstructor
-    @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class SummaryAmountInfo {
-        BigDecimal summaryMass = BigDecimal.ZERO;
-        BigDecimal summaryMassGross = BigDecimal.ZERO;
-        BigDecimal summaryMassGost = BigDecimal.ZERO;
-        BigDecimal summaryBarrelVolume = BigDecimal.ZERO;
-        BigDecimal summaryRemains = BigDecimal.ZERO;
+    public static class CargoMovementSummaryInfo extends SummaryInfo<CargoMovementReportDto> {
+        final CargoMovementManager.Filters filters;
 
-        private void fillAmountFields(List<CargoMovementReportDto> items,
-                                      CargoType cargoType) {
-            summaryMass = sum(items.stream(), CargoMovementReportDto::getVolume);
-            summaryRemains = sum(items.stream(), CargoMovementReportDto::getDrainDeviation);
-            summaryMassGross = BigDecimal.ZERO;
-            summaryMassGost = BigDecimal.ZERO;
-            summaryBarrelVolume = BigDecimal.ZERO;
+        @Getter
+        BigDecimal mass = BigDecimal.ZERO;
+        @Getter
+        BigDecimal massGross = BigDecimal.ZERO;
+        @Getter
+        BigDecimal massGost = BigDecimal.ZERO;
+        @Getter
+        BigDecimal barrelVolume = BigDecimal.ZERO;
+        @Getter
+        BigDecimal remains = BigDecimal.ZERO;
 
-            if (cargoType == CargoType.OIL) {
-                summaryMassGross = sum(items.stream(), CargoMovementReportDto::getGrossVolume);
-                summaryMassGost = sum(items.stream(), CargoMovementReportDto::getGostVolume);
-                summaryBarrelVolume = sum(items.stream(), CargoMovementReportDto::getBarrelVolume);
+        protected CargoMovementSummaryInfo(CargoMovementManager.Filters filters) {
+            super();
+            this.filters = filters;
+        }
+
+        public CargoMovementSummaryInfo(Predicate<CargoMovementReportDto> selectedFilter,
+                                        CargoMovementManager.Filters filters) {
+            super(selectedFilter);
+            this.filters = filters;
+        }
+
+        @Override
+        protected void resetValues() {
+            mass = BigDecimal.ZERO;
+            massGross = BigDecimal.ZERO;
+            massGost = BigDecimal.ZERO;
+            barrelVolume = BigDecimal.ZERO;
+            remains = BigDecimal.ZERO;
+        }
+
+        @Override
+        protected void addItem(CargoMovementReportDto item) {
+            mass = sum(item, mass, CargoMovementReportDto::getVolume);
+            remains = sum(item, remains, CargoMovementReportDto::getDrainDeviation);
+
+            if (filters.getCargoType() == CargoType.OIL) {
+                massGross = sum(item, massGross, CargoMovementReportDto::getGrossVolume);
+                massGost = sum(item, massGost, CargoMovementReportDto::getGostVolume);
+                barrelVolume = sum(item, barrelVolume, CargoMovementReportDto::getBarrelVolume);
             }
         }
     }

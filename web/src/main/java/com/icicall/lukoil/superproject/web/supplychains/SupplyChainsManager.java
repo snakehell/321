@@ -28,12 +28,12 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNode
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
+import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -52,13 +52,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
-import static java.util.Objects.requireNonNullElse;
 
 @Component
 @ViewScoped
@@ -77,7 +77,10 @@ public class SupplyChainsManager {
     List<SupplyChainReportDto> items = Collections.emptyList();
 
     @Getter
-    SummaryAmountInfo summaryAmountInfo = new SummaryAmountInfo();
+    SupplyChainSummaryInfo totalInfo = new SupplyChainSummaryInfo();
+
+    @Getter
+    SupplyChainSummaryInfo selectedInfo = new SupplyChainSummaryInfo(SupplyChainReportDto::isSelected);
 
     @Getter
     @Setter
@@ -87,7 +90,8 @@ public class SupplyChainsManager {
         items = service.getReports(filters.toSearchCriteria());
 
         allSelected = false;
-        summaryAmountInfo.calculate(items);
+        selectedInfo.reset();
+        totalInfo.recalculate(items);
         filters.save();
     }
 
@@ -111,7 +115,7 @@ public class SupplyChainsManager {
             i.setSelected(allSelected);
         });
 
-        summaryAmountInfo.recalculateSelected(getSelectedItems());
+        selectedInfo.recalculate(items);
     }
 
     public void onGroupSelected(ChainGroupDto group) {
@@ -126,7 +130,7 @@ public class SupplyChainsManager {
         allSelected = items.stream()
                 .allMatch(SupplyChainReportDto::isSelected);
 
-        summaryAmountInfo.recalculateSelected(getSelectedItems());
+        selectedInfo.recalculate(items);
     }
 
     public void onItemSelected(ChainGroupDto group) {
@@ -140,7 +144,7 @@ public class SupplyChainsManager {
         allSelected = items.stream()
                 .allMatch(SupplyChainReportDto::isSelected);
 
-        summaryAmountInfo.recalculateSelected(getSelectedItems());
+        selectedInfo.recalculate(items);
     }
 
     private List<SupplyChainReportDto> filteredItemsByGroup(ChainGroupDto group) {
@@ -228,41 +232,30 @@ public class SupplyChainsManager {
         }
     }
 
-    @NoArgsConstructor
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class SummaryAmountInfo {
-        long selectedCount = 0;
-        BigDecimal summaryMass = BigDecimal.ZERO;
-        BigDecimal selectedMass = BigDecimal.ZERO;
-        BigDecimal summaryRemains = BigDecimal.ZERO;
-        BigDecimal selectedRemains = BigDecimal.ZERO;
+    public static class SupplyChainSummaryInfo extends SummaryInfo<SupplyChainReportDto> {
+        BigDecimal mass = BigDecimal.ZERO;
+        BigDecimal remains = BigDecimal.ZERO;
 
-        private void calculate(List<SupplyChainReportDto> items) {
-            selectedCount = 0;
-            summaryMass = BigDecimal.ZERO;
-            selectedMass = BigDecimal.ZERO;
-            summaryRemains = BigDecimal.ZERO;
-            selectedRemains = BigDecimal.ZERO;
-
-            items.forEach(item -> {
-                summaryMass = summaryMass.add(requireNonNullElse(item.getVolume(), BigDecimal.ZERO));
-                summaryRemains = summaryRemains.add(requireNonNullElse(item.getRemains(), BigDecimal.ZERO));
-            });
+        protected SupplyChainSummaryInfo(Predicate<SupplyChainReportDto> selectedFilter) {
+            super(selectedFilter);
         }
 
-        private void recalculateSelected(List<SupplyChainReportDto> selectedItems) {
-            selectedCount = 0;
-            selectedMass = BigDecimal.ZERO;
-            selectedRemains = BigDecimal.ZERO;
+        protected SupplyChainSummaryInfo() {
+            super();
+        }
 
-            selectedItems.stream()
-                    .filter(SupplyChainReportDto::isSelected)
-                    .forEach(item -> {
-                        selectedCount++;
-                        selectedMass = selectedMass.add(requireNonNullElse(item.getVolume(), BigDecimal.ZERO));
-                        selectedRemains = selectedRemains.add(requireNonNullElse(item.getRemains(), BigDecimal.ZERO));
-                    });
+        @Override
+        protected void resetValues() {
+            mass = BigDecimal.ZERO;
+            remains = BigDecimal.ZERO;
+        }
+
+        @Override
+        protected void addItem(SupplyChainReportDto item) {
+            mass = sum(item, mass, SupplyChainReportDto::getVolume);
+            remains = sum(item, remains, SupplyChainReportDto::getRemains);
         }
     }
 

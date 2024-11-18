@@ -50,6 +50,11 @@
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
+                    <c:set var="totalInfo"
+                           value="#{cargoMovementManager.totalInfo}"/>
+                    <c:set var="selectedInfo"
+                           value="#{cargoMovementManager.selectedInfo}"/>
+
                     <f:facet name="info">
                         <div jsf:id="subtotals">
                             <div class="row info-row row-marker">
@@ -220,7 +225,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
                                     <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.items.size()}"
+                                    <h:outputText value="#{totalInfo.count}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -228,7 +233,7 @@
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('selectedItemsNumberSubtotalId')}">
                                     <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.selectedItemsNumber}"
+                                    <h:outputText value="#{selectedInfo.count}"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -239,7 +244,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGross}"
+                                    <h:outputText value="#{totalInfo.massGross}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -250,7 +255,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryMassGrossBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.massGross}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -263,7 +268,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                    <h:outputText value="#{totalInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -274,7 +279,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -285,7 +290,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                    <h:outputText value="#{totalInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -296,7 +301,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.mass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -309,7 +314,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGost}"
+                                    <h:outputText value="#{totalInfo.massGost}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -320,7 +325,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryMassGostBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.massGost}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -333,7 +338,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryBarrelVolume}"
+                                    <h:outputText value="#{totalInfo.barrelVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -344,7 +349,7 @@
                                      jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryBarrelVolumeBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.barrelVolume}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -359,7 +364,7 @@
                                                                 ? applicationBundle['drainDeviation']
                                                                 : applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryRemains}"
+                                    <h:outputText value="#{totalInfo.remains}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -372,7 +377,7 @@
                                                                 ? applicationBundle['drainDeviation']
                                                                 : applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.summaryRemainsBySelectedItems}"
+                                    <h:outputText value="#{selectedInfo.remains}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
