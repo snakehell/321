@@ -126,6 +126,11 @@ public class ContractDto implements Identifiable {
     String quantityConversionTable;
 
     /**
+     * Полный номер вышестоящего договора.
+     */
+    String parentContractNumber;
+
+    /**
      * Массив сортов нефти.
      */
     @Valid

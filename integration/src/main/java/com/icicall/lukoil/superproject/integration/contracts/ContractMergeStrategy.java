@@ -116,6 +116,7 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setFullNumber(dto.getFullNumber());
         entity.setAdditionalAgreementNumber(dto.getAdditionalAgrNumber());
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
+        entity.setParentContractNumber(dto.getParentContractNumber());
         entity.setOilTypes(buildOilTypes(dto.getOilTypesItems(), status));
 
         Collection<ContractPosition> positions = buildPositions(entity.getPositions(),

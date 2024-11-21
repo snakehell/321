@@ -156,6 +156,12 @@ public class Contract {
     @Column(name = "quantity_conversion_table")
     String quantityConversionTable;
 
+    /**
+     * Полный номер вышестоящего договора.
+     */
+    @Column(name = "parent_contract_number")
+    String parentContractNumber;
+
     @ManyToMany
     @JoinTable(name = "contracts_oil_types",
             joinColumns = @JoinColumn(name = "contract_id"),
