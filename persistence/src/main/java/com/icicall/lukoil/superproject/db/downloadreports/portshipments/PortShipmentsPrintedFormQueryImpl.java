@@ -52,6 +52,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_EN
 import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.cardinality;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcat;
@@ -67,6 +68,7 @@ import static org.jooq.impl.DSL.when;
 public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFormQuery {
 
     private static final Field<String> BUYER = field("buyer", String.class);
+    private static final Field<String> SURVEYOR = field("surveyor", String.class);
     private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
     private static final Field<String> GRADE = field("grade", String.class);
     private static final Field<String> IDS = field("ids", String.class);
@@ -114,7 +116,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                         actualLoadingData.field(LOADING_DATE_NON_OUTSIDE),
                         TANKERLOADS.TANKER_FLAG,
                         planBatchesInfo.field(CONTRACT_FULL_NUMBER),
-                        instructionsInfo.field(CHARTER_PARTY_DATES))
+                        instructionsInfo.field(CHARTER_PARTY_DATES),
+                        coalesce(COUNTERPARTIES.ENGLISH_NAME, COUNTERPARTIES.NAME).as(SURVEYOR))
                 .from(TANKERLOADS)
                 .join(ROUTE_NODES)
                     .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
@@ -124,6 +127,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                     .on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .join(availableMtrClasses)
                     .on(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
+                .leftJoin(COUNTERPARTIES)
+                    .on(TANKERLOADS.SURVEYOR_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(actualLoadingData)
                 .outerApply(tankerName)
                 .outerApply(statusInfo)
@@ -162,7 +167,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 LOADING_DATE_NON_OUTSIDE,
                 TANKERLOADS.TANKER_FLAG,
                 CONTRACT_FULL_NUMBER,
-                CHARTER_PARTY_DATES
+                CHARTER_PARTY_DATES,
+                SURVEYOR
         };
 
         return query.fetchGroups(keys, values)
@@ -267,6 +273,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .tankerFlag(row.get(TANKERLOADS.TANKER_FLAG))
                 .contract(row.get(CONTRACT_FULL_NUMBER))
                 .charterPartyDates(row.get(CHARTER_PARTY_DATES))
+                .surveyor(row.get(SURVEYOR))
                 .build();
     }
 }

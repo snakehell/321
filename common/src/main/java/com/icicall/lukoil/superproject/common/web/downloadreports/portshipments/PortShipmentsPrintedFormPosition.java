@@ -105,6 +105,11 @@ public class PortShipmentsPrintedFormPosition {
      */
     String charterPartyDates;
 
+    /**
+     * Инспектор.
+     */
+    String surveyor;
+
     @SuppressWarnings("unused")
     public String getDateInterval() {
         if (shippingDateSince != null && shippingDateTill != null) {
