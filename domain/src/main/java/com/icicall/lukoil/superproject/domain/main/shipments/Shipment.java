@@ -286,4 +286,10 @@ public class Shipment {
      */
     @Column(name = "contract_number")
     String contractNumber;
+
+    /**
+     * Признак удаления.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted;
 }

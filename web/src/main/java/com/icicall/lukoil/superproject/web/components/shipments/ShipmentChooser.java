@@ -68,6 +68,8 @@ public class ShipmentChooser extends UINamingContainer {
                 .shipmentDateTill(getShipmentDateTill())
                 .shipmentRequest(strip(getShipmentRequestTemplate()))
                 .username(username)
+                .onlyActive(true)
+                .filledTransshipmentStations(true)
                 .build();
     }
 

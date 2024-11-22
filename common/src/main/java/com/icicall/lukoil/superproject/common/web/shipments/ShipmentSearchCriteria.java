@@ -30,4 +30,13 @@ public class ShipmentSearchCriteria {
     String customsCargoDeclaration;
     UUID actId;
     String actNumber;
+    boolean onlyActive;
+    /**
+     * Признак для фильтрации первичных отгрузок.
+     * <ul>
+     *   <li><code>true</code> - Отображаются отгрузки c заполненным узлом операции и пунктом назначения.</li>
+     *   <li><code>false</code> - Отображаются все отгрузки.</li>
+     * </ul>
+     */
+    boolean filledTransshipmentStations;
 }

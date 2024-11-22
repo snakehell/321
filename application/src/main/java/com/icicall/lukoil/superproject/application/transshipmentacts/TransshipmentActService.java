@@ -1283,6 +1283,10 @@ public class TransshipmentActService {
         return transshipmentActs.getTransshipmentActsWithNoShipmentAndSurplus(ids);
     }
 
+    public Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids) {
+        return transshipmentActs.getActsWithDeletedShipments(ids);
+    }
+
     public List<ExternalLinkedDocumentDataDto> getExternalLinkedDocumentsData(@NonNull UUID documentId) {
         return externalLinkedDocumentsDataQuery.perform(documentId);
     }
