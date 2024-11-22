@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.db.transportationorders;
 
-import com.icicall.lukoil.superproject.application.transportationorders.MultipleTransportationOrderWithPreviousChangeNumberFindQuery;
+import com.icicall.lukoil.superproject.application.transportationorders.MultipleTransportationOrderWithLastChangeNumberFindQuery;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
@@ -16,13 +16,14 @@ import java.time.YearMonth;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class MultipleTransportationOrderWithPreviousChangeNumberFindQueryImpl
-        implements MultipleTransportationOrderWithPreviousChangeNumberFindQuery {
+public class MultipleTransportationOrderWithLastChangeNumberFindQueryImpl
+        implements MultipleTransportationOrderWithLastChangeNumberFindQuery {
 
     Jooq jooq;
 
@@ -37,10 +38,10 @@ public class MultipleTransportationOrderWithPreviousChangeNumberFindQueryImpl
                         TRANSPORTATION_ORDERS.SHIPPING_PERIOD,
                         TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(TRANSPORTATION_ORDERS)
-                .where(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber))
+                .where(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)
+                        .and(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())))
                 .orderBy(TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
-                .limit(1)
-                .offset(1);
+                .limit(1);
 
         return query.fetchOptional(r -> TransportationOrderDto.builder()
                 .changeNumber(r.get(TRANSPORTATION_ORDERS.CHANGE_NUMBER))

@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.db.downloadreports.transportationorderplacements;
 
-import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
@@ -10,9 +10,9 @@ import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
-import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementGroupRow;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple.PlacementOrderSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple.PlanBatchOrderPlacementDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple.PlanBatchOrderPlacementGroupRow;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.DocumentTypeConverter;
@@ -94,7 +94,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     final DocumentTypeConverter documentTypeConverter = new DocumentTypeConverter();
 
     @Override
-    public List<PlanBatchOrderPlacementDto> perform(OrderPlacementSearchCriteria searchCriteria) {
+    public List<PlanBatchOrderPlacementDto> perform(PlacementOrderSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         var lastUnloadedOrdersTable = getLastUnloadedOrder(PLAN_BATCHES.ID);
         val cargoTypeConverter = new CargoTypeConverter();
@@ -352,7 +352,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 monthlyRequestNumber);
     }
 
-    private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
+    private Condition buildCondition(PlacementOrderSearchCriteria searchCriteria,
                                      Select<? extends Record> lastUnloadedOrders) {
         Condition condition = PLAN_BATCHES.MARKET.eq(INTERNAL.name());
 

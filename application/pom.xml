@@ -44,6 +44,11 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+
+        <dependency>
+            <groupId>com.icicall.ideal</groupId>
+            <artifactId>excel-processor</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

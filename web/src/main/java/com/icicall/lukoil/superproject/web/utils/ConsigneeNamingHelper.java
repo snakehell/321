@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.lukoil.superproject.common.web.counterparties.ConsigneeNaming;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -16,7 +17,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class ConsigneeNamingHelper {
+public class ConsigneeNamingHelper implements ConsigneeNaming {
     ResourceBundle applicationBundle;
 
     public String getConsigneeFullName(TransportationOrderDto transportationOrder) {
@@ -33,6 +34,7 @@ public class ConsigneeNamingHelper {
         return getConsigneeFullName(transportationOrder.getSubConsignee().getName(), consigneeName);
     }
 
+    @Override
     public String getConsigneeFullName(String subConsigneeName, String consigneeName) {
         if (subConsigneeName == null) {
             return consigneeName;

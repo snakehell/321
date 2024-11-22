@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations;
 
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationDocumentNumberBuilder;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.mapstruct.Mapper;
@@ -12,9 +12,9 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.math.BigDecimal;
 
+import static com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationDocumentNumberBuilder.TransportationDocumentType.REFINERY_CONFIRMATION;
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.CONVERT_TO_CONFIRMATION_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.GET_NET_VOLUME;
-import static com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder.TransportationDocumentType.REFINERY_CONFIRMATION;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,

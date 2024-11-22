@@ -23,8 +23,8 @@ import static org.jooq.impl.DSL.select;
 
 /**
  * При внесении изменений здесь, надо также поменять логику работы класса
- * {@link com.icicall.lukoil.superproject.web.planbatches.PlanBatchToFormOrderModifyDeterminer
- * PlanBatchToFormOrderModifyDeterminer}.
+ * {@link com.icicall.lukoil.superproject.web.planbatches.PlanBatchToPlaceTransportationOrderModifyDeterminer
+ * PlanBatchToPlaceTransportationOrderModifyDeterminer}.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlanBatchesModifiedView {

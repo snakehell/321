@@ -120,6 +120,7 @@ public final class DateUtils {
     public enum DatePattern {
         DEFAULT("dd.MM.yyyy"),
         DATE_TIME_PATTERN("dd.MM.yyyy HH:mm"),
+        DATE_TIME_PATTERN_FILE_NAME("dd-MM-yyyy_HH-mm-ss"),
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
         DEFAULT_WITHOUT_DOTS_REVERSED("yyyyMMdd"),
         DEFAULT_WITH_DASHES("dd-MM-yyyy"),

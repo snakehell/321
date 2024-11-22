@@ -2,14 +2,13 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
+import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
-import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
-import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
@@ -19,8 +18,8 @@ import com.icicall.lukoil.superproject.application.supplyconditions.SupplyCondit
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
-import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
-import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
@@ -35,12 +34,12 @@ import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
-import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
@@ -63,9 +62,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
@@ -97,19 +93,19 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationOrderPlacementConfig;
+import com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationOrderPlacementContext;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
+import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
 import com.icicall.lukoil.superproject.web.materialtechnicalresources.AvailablePlanningMaterialTechnicalResourcesNodes;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.tankerloads.TankerloadOrderPositionSorter;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
@@ -139,9 +135,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -169,6 +163,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.PURCHASING_BATCH;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.OVERWRITE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static com.icicall.lukoil.superproject.web.utils.TankerNamingHelper.getTankerNameDto;
@@ -204,19 +199,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final CustomCargoDeclarationService customCargoDeclarationService;
     final TransshipmentActTypeService transshipmentActTypeService;
     final TransportHubService transportHubService;
-    final TransportationOrderPlacementService orderPlacementService;
-    final TransportationOrderPlacementProcessor placementProcessor;
-    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
+    final TransportationOrderPlacementService transportationOrderPlacementService;
+    final TransportationOrderRefineryConfirmationHelper refineryConfirmationHelper;
+    final PlanBatchToPlaceTransportationOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
+    final PrintedFormHelper printedFormHelper;
     final User currentUser;
     final UserService userService;
-    final InspectorPermissionsService inspectorPermissionsService;
     final SalesPlaceService salesPlaceService;
     final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
     final TransportationOrderHelper transportationOrderHelper;
-    final ExternalEncodingDictionaryService externalEncodingDictionaryService;
     final RefineryConfirmationPrintedFormExporter refineryConfirmationExporter;
     final ResponsiblePersonsService responsiblePersonsService;
     final AuthorityDocumentsService authorityDocumentsService;
@@ -315,8 +308,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Setter
     Integer activeTabIndex;
 
-    TransportationOrderPlacementHolder orderPlacementHolder;
-    TransportationOrderPlacementConfig placementConfig;
+    UploadDocumentDto transportationOrderUploadDocument;
 
     @Getter
     @Setter
@@ -383,7 +375,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillAcceptanceToCommissionActs();
         fillRelatedPlanBatches();
         fillExecutiveData();
-        fillTransportationPlacementConfig();
         fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
@@ -397,6 +388,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Override
     public void save() {
+        updatePlanBatchFields();
+        planBatchService.save(planBatch, planBatchTankerloadPositions);
+    }
+
+    private void updatePlanBatchFields() {
         saveVolumeTon();
         saveMaterialTechnicalResource();
         saveIncoterms();
@@ -404,7 +400,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateTransportationOrder();
         updateShippingDocument();
         updateSubsoilTractVolumes();
-        planBatchService.save(planBatch, planBatchTankerloadPositions);
     }
 
     public void onTabChange() {
@@ -925,12 +920,27 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Метод позволяет заполнить поле выбираемой версии Заказа на вкладке Транспортные Документы.
+     */
     private void fillSelectedTransportationOrder() {
+        if (planBatch.getId() == null) {
+            return;
+        }
+
+        var placementContextBuilder = TransportationOrderPlacementContext.builder()
+                .placementConfig(getPreviewPlacementConfig())
+                .planBatch(planBatch)
+                .tankerloadPositions(planBatchTankerloadPositions);
+
         if (!CollectionUtils.isEmpty(transportationOrders))  {
             TransportationOrderDto lastOrder = transportationOrders.get(0);
             if (modifyDeterminer.isModified(planBatch, lastOrder)) {
-                var previewTransportationOrder =
-                        orderPlacementService.buildPreviewTransportationOrder(planBatch, lastOrder);
+                var placementContext = placementContextBuilder
+                        .transportationOrderLastVersion(lastOrder)
+                        .build();
+                var previewTransportationOrder = transportationOrderPlacementService.buildPreview(placementContext)
+                        .getTransportationOrder();
                 transportationOrders.add(0, previewTransportationOrder);
                 selectedTransportationOrder = previewTransportationOrder;
                 this.previewMode = true;
@@ -941,7 +951,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        selectedTransportationOrder = orderPlacementService.buildPreviewTransportationOrder(planBatch, null);
+        selectedTransportationOrder = transportationOrderPlacementService.buildPreview(placementContextBuilder.build())
+                .getTransportationOrder();
     }
 
     private void fillCargoTypes() {
@@ -1505,16 +1516,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    private void fillTransportationPlacementConfig() {
-        TransportationOrderOperationType orderOperationType = CollectionUtils.isEmpty(transportationOrders)
-                ? TransportationOrderOperationType.CREATION
-                : TransportationOrderOperationType.CORRECTION;
-
-        this.placementConfig = placementProcessor.getPlacementConfig(
-                executive, TransportationOrderType.SINGLE,
-                orderOperationType, transportationOrderPlacementBundle);
-    }
-
     private TransportationOrderDto getLastOrderExceptPreview() {
         return transportationOrders
                 .stream()
@@ -2075,28 +2076,100 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getSubsoilTractVolumes().remove(subsoilTractVolume);
     }
 
-    public void placeOrder(PlanBatchDto planBatch) {
-        if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
-            updateSelectedOrderWithLastVersion(planBatch);
-            if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
-                String message = messagesBundle.getString("refineryConfirmationHasBeenCorrected");
-                ToastAssistant.showSuccess(message);
-            }
+    /**
+     * Метод позволяет разместить Заказ.
+     * <br>
+     * ВАЖНО: Данный метод также валидирует ПП, сохраняет ПП
+     * и выполняет обработку связанных сущностей ПП (к примеру танкерные номинации).
+     */
+    public void placeOrder() throws IOException {
+        validate();
+        if (Faces.isValidationFailed()) {
             return;
         }
 
-        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
+        updatePlanBatchFields();
 
-        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
+        var placementContextBuilder = TransportationOrderPlacementContext.builder()
+                .placementConfig(getPlacementConfig())
+                .planBatch(planBatch)
+                .tankerloadPositions(planBatchTankerloadPositions);
 
-        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
+        if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
+            placementContextBuilder.placementConfig(getPlacementConfig(OVERWRITE));
+            placementContextBuilder.transportationOrderLastVersion(selectedTransportationOrder);
+        }
 
-        performOrderDownloading(placedOrder, new ExternalDescriptionsMatchingHelper(matches));
+        val placementResult = transportationOrderPlacementService.placeOrder(placementContextBuilder.build());
+        transportationOrderUploadDocument = placementResult.getTransportationOrderUploadDocument();
+
+        transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), List.of(planBatch));
+
+        clickHiddenDownloadButton();
 
         if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
             String message = messagesBundle.getString("refineryConfirmationHasBeenFormed");
             ToastAssistant.showSuccess(message);
         }
+    }
+
+    public void unloadTransportationOrderDraft() throws IOException {
+        updatePlanBatchFields();
+
+        var placementContext = TransportationOrderPlacementContext.builder()
+                .placementConfig(getDraftPlacementConfig())
+                .planBatch(planBatch)
+                .tankerloadPositions(planBatchTankerloadPositions)
+                .build();
+
+        val placementResult = transportationOrderPlacementService.buildDraft(placementContext);
+        transportationOrderUploadDocument = placementResult.getTransportationOrderUploadDocument();
+
+        transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), List.of(planBatch));
+
+        clickHiddenDownloadButton();
+    }
+
+    private TransportationOrderPlacementConfig getPlacementConfig() {
+        var transportationOrderOperationType = CollectionUtils.isEmpty(transportationOrders)
+                ? TransportationOrderOperationType.CREATION
+                : TransportationOrderOperationType.CORRECTION;
+
+        return getPlacementConfig(transportationOrderOperationType);
+    }
+
+    private TransportationOrderPlacementConfig getPlacementConfig(
+            TransportationOrderOperationType transportationOrderOperationType) {
+        return transportationOrderPlacementService.getPlacementConfig(
+                executive,
+                TransportationOrderType.SINGLE,
+                transportationOrderOperationType,
+                transportationOrderPlacementBundle,
+                Functions::getEnumDescriptionFromBundle,
+                consigneeNamingHelper,
+                printedFormHelper::generateFileName);
+    }
+
+    private TransportationOrderPlacementConfig getDraftPlacementConfig() {
+        var transportationOrderOperationType = CollectionUtils.isEmpty(transportationOrders)
+                ? TransportationOrderOperationType.CREATION
+                : TransportationOrderOperationType.CORRECTION;
+
+        return transportationOrderPlacementService.getDraftPlacementConfig(
+                executive,
+                TransportationOrderType.SINGLE,
+                transportationOrderOperationType,
+                transportationOrderPlacementBundle,
+                Functions::getEnumDescriptionFromBundle,
+                consigneeNamingHelper,
+                printedFormHelper::generateFileName);
+    }
+
+    private TransportationOrderPlacementConfig getPreviewPlacementConfig() {
+        return transportationOrderPlacementService.getPreviewPlacementConfig(
+                executive,
+                TransportationOrderType.SINGLE,
+                transportationOrderPlacementBundle);
     }
 
     public boolean isTransportationOrderButtonsDisabled() {
@@ -2108,90 +2181,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         || planBatch.getRefineryConfirmationAuthorityDocument() == null));
     }
 
-    private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
-            getTransportationOrdersDescriptions(List<PlanBatchDto> planBatches) {
-
-        Map<String, List<ExternalEncodingDictionaryDto>> materials = new HashMap<>();
-
-        Map<ExternalEncodingDictionaryDocumentType,
-                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
-
-        if (!planBatches.isEmpty() && planBatches.get(0).getCargoType() == CargoType.OIL_PRODUCT) {
-            materials = getDescriptionsByType(planBatches, ExternalEncodingDictionaryDocumentType.PRODUCT);
-            result.put(ExternalEncodingDictionaryDocumentType.PRODUCT, materials);
-        }
-
-        val consignee = getDescriptionsByType(
-                planBatches, ExternalEncodingDictionaryDocumentType.COUNTERPARTY);
-
-        result.put(ExternalEncodingDictionaryDocumentType.COUNTERPARTY, consignee);
-
-        val routeNodes = getDescriptionsByType(
-                planBatches, ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
-
-        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
-
-        return result;
-    }
-
-    private Map<String, List<ExternalEncodingDictionaryDto>> getDescriptionsByType(
-            List<PlanBatchDto> planBatches, ExternalEncodingDictionaryDocumentType type) {
-        ExternalEncodingDictionarySearchCriteria searchCriteria =
-                transportationOrderHelper.getSearchCriteria(planBatches, type);
-
-        if (searchCriteria == null) {
-            return Collections.emptyMap();
-        }
-
-        return externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
-    }
-
-    private void updateSelectedOrderWithLastVersion(PlanBatchDto planBatch) {
-        var placedOrder = orderPlacementService.placeOrderWithLastVersion(
-                planBatch, selectedTransportationOrder, placementConfig);
-
-        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
-
-        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
-
-        performOrderDownloading(List.of(placedOrder), new ExternalDescriptionsMatchingHelper(matches));
-    }
-
-    public void unloadTransportationOrderDraft() {
-        TransportationOrderDto transportationOrderDto =
-                orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
-
-        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
-
-        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
-
-        performOrderDownloading(
-                List.of(transportationOrderDto),
-                true,
-                new ExternalDescriptionsMatchingHelper(matches));
-    }
-
-    private void performOrderDownloading(List<TransportationOrderDto> placedOrder,
-                                         ExternalDescriptionsMatchingHelper matchingHelper) {
-        performOrderDownloading(placedOrder, false, matchingHelper);
-    }
-
-    private void performOrderDownloading(List<TransportationOrderDto> placedOrder,
-                                         boolean isDraft,
-                                         ExternalDescriptionsMatchingHelper matchingHelper) {
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
-                placedOrder,
-                placementConfig,
-                consigneeNamingHelper,
-                isDraft,
-                matchingHelper);
-
-        clickHiddenDownloadButton();
-    }
-
     public void downloadTransportationOrderPlacement() throws IOException {
-        orderPlacementExporter.downloadReport(orderPlacementHolder);
-        orderPlacementHolder = null;
+        downloadFile(transportationOrderUploadDocument);
+        transportationOrderUploadDocument = null;
     }
 
     public void downloadTransportationOrderHistoryVersion() throws IOException {
@@ -2212,8 +2204,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
     }
 
+    private void downloadFile(UploadDocumentDto uploadDocument) throws IOException {
+        Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
+    }
+
     public boolean isRefineryConfirmationCanBeFormed() {
-        return orderPlacementService.isRefineryConfirmationCanBeFormed(planBatch, selectedTransportationOrder);
+        return refineryConfirmationHelper.canBeFormed(planBatch, selectedTransportationOrder);
     }
 
     public boolean isRefineryConfirmationCanBeFormedBasedOnPlanBatch() {
@@ -2230,7 +2226,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return true;
         }
 
-        return orderPlacementService.isFieldsForRefineryConfirmationChanged(planBatch, lastOrder);
+        return refineryConfirmationHelper.isFieldsChanged(planBatch, lastOrder);
     }
 
     private void clickHiddenDownloadButton() {
@@ -2318,15 +2314,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
     }
 
-    public boolean shouldBeDisabledConfirmationToPlaceOrder() {
-        return placementConfig.isCreation();
-    }
+    public String getTransportationOrderPlacingConfirmation() {
+        val isCreationOperationType = CollectionUtils.isEmpty(transportationOrders);
 
-    public String getFormattedConfirmationLabelForOrderCorrection() {
+        if (isCreationOperationType) {
+            return messagesBundle.getString("areYouSureToPlaceTransportationOrder");
+        }
+
         return selectedTransportationOrder.equals(getLastOrderExceptPreview())
-                ? messagesBundle.getString("areYouSureYouWantToCorrectCurrentVersion")
-                : MessageFormat.format(messagesBundle.getString("areYouSureYouWantToGenerateChangeWithNumber"),
-                selectedTransportationOrder.getChangeNumber());
+                ? messagesBundle.getString("areYouSureToCorrectCurrentVersionTransportationOrder")
+                : MessageFormat.format(
+                        messagesBundle.getString("areYouSureToCorrectTransportationOrderWithNextChangeNumber"),
+                        selectedTransportationOrder.getChangeNumber()
+        );
     }
 
     public boolean isRenderedTankerloadInfo() {

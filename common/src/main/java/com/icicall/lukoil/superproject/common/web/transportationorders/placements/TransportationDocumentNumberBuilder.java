@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.transportationorders;
+package com.icicall.lukoil.superproject.common.web.transportationorders.placements;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;

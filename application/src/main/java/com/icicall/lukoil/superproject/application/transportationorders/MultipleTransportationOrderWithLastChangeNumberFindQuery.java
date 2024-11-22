@@ -5,6 +5,6 @@ import lombok.NonNull;
 
 import java.util.Optional;
 
-public interface MultipleTransportationOrderWithPreviousChangeNumberFindQuery {
+public interface MultipleTransportationOrderWithLastChangeNumberFindQuery {
     Optional<TransportationOrderDto> perform(@NonNull Integer outgoingNumber);
 }

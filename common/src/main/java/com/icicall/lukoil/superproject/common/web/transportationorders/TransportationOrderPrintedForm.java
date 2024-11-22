@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
+package com.icicall.lukoil.superproject.common.web.transportationorders;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
@@ -11,14 +11,14 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_AUTHORITY_DOCUMENT;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_NUMBER;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_HEADER_INFO;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_INTEGER;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ITEM;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ITEMS;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_VALUE;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_AUTHORITY_DOCUMENT;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_NUMBER;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_HEADER_INFO;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_INTEGER;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ITEM;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ITEMS;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_VALUE;
 
 @Value
 @Builder

@@ -35,7 +35,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlanBatchToFormOrderModifyDeterminer {
+public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
     TankerloadService tankerloadService;
 
     public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {

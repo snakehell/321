@@ -15,7 +15,14 @@ public class ExternalDescriptionsMatchingHelper {
     private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>> matches =
             new HashMap<>();
 
-    public String getDescription(String code, ExternalEncodingDictionaryDocumentType type) {
+    public <T> Optional<String> getDescription(T object,
+                                               Function<T, String> codeExtractor,
+                                               ExternalEncodingDictionaryDocumentType type) {
+        return Optional.ofNullable(codeExtractor.apply(object))
+                .map(code -> getDescription(code, type));
+    }
+
+    private String getDescription(String code, ExternalEncodingDictionaryDocumentType type) {
 
         if (!matches.containsKey(type) || !matches.get(type).containsKey(code)) {
             return null;
@@ -26,12 +33,5 @@ public class ExternalDescriptionsMatchingHelper {
         }
 
         return null;
-    }
-
-    public <T> Optional<String> getDescription(T object,
-                                               Function<T, String> codeExtractor,
-                                               ExternalEncodingDictionaryDocumentType type) {
-        return Optional.ofNullable(codeExtractor.apply(object))
-                .map(code -> getDescription(code, type));
     }
 }
