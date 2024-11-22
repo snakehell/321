@@ -81,6 +81,12 @@ public class RouteNode {
     boolean active;
 
     /**
+     * Номер СИКН.
+     */
+    @Column(name = "sikn_number")
+    Integer siknNumber;
+
+    /**
      * Тип транспортировки, связанный с этим Транспортным узлом.
      */
     @Column(name = "transportation_type")

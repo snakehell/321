@@ -49,6 +49,11 @@ public class RouteNodeService {
         return routeNodes.add(routeNode);
     }
 
+    @Transactional
+    public RouteNode save(RouteNodeDto routeNode) {
+        return routeNodes.add(mapper.mapToEntity(routeNode));
+    }
+
     public List<RouteNodeDto> getAll(@NonNull RouteNodeSearchCriteria searchCriteria) {
         return routeNodes.getAll(searchCriteria)
                 .stream()

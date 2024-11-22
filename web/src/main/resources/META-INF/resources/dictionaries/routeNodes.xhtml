@@ -45,8 +45,8 @@
                                             parentComponent="routeNodesContainer"
                                             afterSave="#{routeNodesManager.update}"
                                             renderAfterSave="routeNodesForm"
-                                            icon="fa fa-info-circle"
-                                            title="#{portalBundle['view']}"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                             styleClass="btn-flat"/>
                         </p:column>
 
