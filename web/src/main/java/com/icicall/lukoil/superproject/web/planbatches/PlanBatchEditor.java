@@ -1825,10 +1825,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setCompoundType(null);
         planBatch.setSeller(null);
 
-        if (planBatch.isCommissionOilPlanBatch()) {
-            fillSearchBySupplyDirection();
-        }
-
         if (isPurchaseContractFieldAvailable()) {
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
@@ -1844,6 +1840,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSalesPlaces();
         updateCargoFlow();
         updateTankerloads();
+
+        if (planBatch.isCommissionOilPlanBatch()) {
+            fillSearchBySupplyDirection();
+        }
     }
 
     private void updateSeller() {
