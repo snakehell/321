@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.supplychains;
 
-import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
@@ -20,9 +19,10 @@ import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.ActCreationValidationHelper;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -64,9 +64,9 @@ public class CreateActsPopup {
     final ContractService contractService;
     final TankerService tankerService;
     final TransportHubService transportHubService;
-    final CargoMovementService cargoMovementService;
     final ShipmentService shipmentService;
     final SupplyChainsService supplyChainsService;
+    final ActCreationValidationHelper validationHelper;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -307,18 +307,36 @@ public class CreateActsPopup {
                         .collect(Collectors.toSet());
 
                 if (!CollectionUtils.isEmpty(shipmentIds)) {
-                    String shipmentsReceivedResult = allShipmentActsAvailableForReceipt(shipmentIds);
-
-                    if (!(shipmentsReceivedResult == null)) {
+                    String receivedShipmentsValidationResult = validationHelper.validateReceivedShipments(shipmentIds);
+                    if (!StringUtils.isBlank(receivedShipmentsValidationResult)) {
                         messages.add(format(messagesBundle.getString("shipmentsWereAlreadyReceived"),
-                                shipmentsReceivedResult));
+                                receivedShipmentsValidationResult));
                     }
 
                     boolean oppositeActsExist = shipmentService.oppositeActPositionsExist(
                             shipmentIds, actionType == ActionType.DISPATCH);
-
                     if (oppositeActsExist) {
                         messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
+                    }
+
+                    String deletedShipmentsValidationResult = validationHelper.validateDeletedShipments(shipmentIds);
+                    if (!StringUtils.isBlank(deletedShipmentsValidationResult)) {
+                        messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedRecords"),
+                                deletedShipmentsValidationResult));
+                    }
+                }
+            } else {
+                Set<UUID> actIds = getNonSurplusItems()
+                        .stream()
+                        .map(SupplyChainReportDto::getActId)
+                        .collect(Collectors.toSet());
+
+                if (!CollectionUtils.isEmpty(actIds)) {
+                    String actsWithDeletedShipmentsValidationResult =
+                            validationHelper.validateActsWithDeletedShipments(actIds);
+                    if (!StringUtils.isBlank(actsWithDeletedShipmentsValidationResult)) {
+                        messages.add(format(messagesBundle.getString("unableToCreateDocumentWithDeletedShipments"),
+                                actsWithDeletedShipmentsValidationResult));
                     }
                 }
             }
@@ -443,29 +461,6 @@ public class CreateActsPopup {
         return items.stream()
                 .filter(i -> !i.isSurplus())
                 .collect(Collectors.toList());
-    }
-
-    private String allShipmentActsAvailableForReceipt(Set<UUID> actIds) {
-        Set<ShipmentDto> shipments = cargoMovementService.checkIfShipmentsWereReceived(actIds);
-
-        if (shipments.isEmpty()) {
-            return null;
-        }
-
-        return formatReceivedShipments(shipments);
-    }
-
-    private String formatReceivedShipments(Set<ShipmentDto> shipments) {
-        StringJoiner formattedShipments = new StringJoiner(", ");
-
-        for (ShipmentDto shipment : shipments) {
-            String formattedShipment = shipment.getVehicleNumber() == null
-                    ? String.format("№ %s", shipment.getWaybillNumber())
-                    : String.format("%s (№ %s)", shipment.getVehicleNumber(), shipment.getWaybillNumber());
-
-            formattedShipments.add(formattedShipment);
-        }
-        return formattedShipments.toString();
     }
 
     public void onActTypeChange() {

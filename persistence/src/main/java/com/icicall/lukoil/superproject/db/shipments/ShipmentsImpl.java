@@ -214,12 +214,6 @@ public class ShipmentsImpl implements Shipments {
     }
 
     @Override
-    @Transactional
-    public void remove(Shipment shipment) {
-        entityManager.remove(shipment);
-    }
-
-    @Override
     public Collection<Shipment> getAll(@NonNull ShipmentSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -326,6 +320,15 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(exists(checkLinkedTransshipmentActsExists(actCondition)));
         }
 
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(SHIPMENTS.DELETED.isFalse());
+        }
+
+        if (searchCriteria.isFilledTransshipmentStations()) {
+            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.isNotNull()
+                    .and(SHIPMENTS.DESTINATION_STATION_ID.isNotNull()));
+        }
+
         return condition;
     }
 
@@ -344,7 +347,8 @@ public class ShipmentsImpl implements Shipments {
         val query = jooq.create()
                 .select(SHIPMENTS.ID,
                         SHIPMENTS.WAYBILL_NUMBER,
-                        SHIPMENTS.VEHICLE_NUMBER)
+                        SHIPMENTS.VEHICLE_NUMBER,
+                        SHIPMENTS.SHIPMENT_DATE)
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS)
                 .on(SHIPMENT_CONDITIONS.ID.eq(SHIPMENTS.SHIPMENT_CONDITION_ID))
@@ -357,6 +361,7 @@ public class ShipmentsImpl implements Shipments {
                         .id(r.get(SHIPMENTS.ID))
                         .waybillNumber(r.get(SHIPMENTS.WAYBILL_NUMBER))
                         .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
+                        .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
                         .build());
         return Set.copyOf(shipmentReceiptResults);
     }
@@ -373,5 +378,22 @@ public class ShipmentsImpl implements Shipments {
                             .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
                                     .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())))
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()));
+    }
+
+    @Override
+    public Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids) {
+        var query = jooq.create()
+                .select(SHIPMENTS.WAYBILL_NUMBER,
+                        SHIPMENTS.VEHICLE_NUMBER,
+                        SHIPMENTS.SHIPMENT_DATE)
+                .from(SHIPMENTS)
+                .where(SHIPMENTS.ID.in(ids)
+                        .and(SHIPMENTS.DELETED.isTrue()));
+
+        return query.fetch(r -> ShipmentDto.builder()
+                .waybillNumber(r.get(SHIPMENTS.WAYBILL_NUMBER))
+                .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
+                .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
+                .build());
     }
 }

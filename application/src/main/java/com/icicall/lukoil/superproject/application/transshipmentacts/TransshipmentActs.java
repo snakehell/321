@@ -62,5 +62,7 @@ public interface TransshipmentActs {
 
     Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids);
 
+    Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids);
+
     void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode);
 }

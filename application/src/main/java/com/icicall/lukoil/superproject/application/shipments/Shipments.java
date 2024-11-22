@@ -21,9 +21,9 @@ public interface Shipments {
 
     Shipment add(Shipment shipment);
 
-    void remove(Shipment shipment);
-
     Collection<Shipment> getAll(@NonNull ShipmentSearchCriteria searchCriteria);
 
     Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds);
+
+    Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids);
 }

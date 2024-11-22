@@ -37,21 +37,21 @@ public class ShipmentImporter {
                 importer.importData(dto, importConfiguration);
                 break;
             case DELETE:
-                remove(dto);
+                markDeleted(dto);
                 break;
             default:
                 break;
         }
     }
 
-    private void remove(ShipmentDto dto) {
+    private void markDeleted(ShipmentDto dto) {
         if (StringUtils.hasText(dto.getCode())) {
-            service.removeByCode(dto.getCode());
+            service.markDeletedByCode(dto.getCode());
             return;
         }
 
         if (StringUtils.hasText(dto.getTicketCode())) {
-            service.removeByTicketCode(dto.getTicketCode());
+            service.markDeletedByTicketCode(dto.getTicketCode());
         }
     }
 }

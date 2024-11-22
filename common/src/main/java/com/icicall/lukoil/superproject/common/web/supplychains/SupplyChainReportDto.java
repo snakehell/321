@@ -45,6 +45,7 @@ public class SupplyChainReportDto {
     UUID salesOrderId;
     UUID salesOrderPositionsId;
     Integer tankerId;
+    boolean deleted;
 
     boolean selected;
 
@@ -62,5 +63,15 @@ public class SupplyChainReportDto {
 
     public UUID getChainGroupId() {
         return getChainGroup().getId();
+    }
+
+    public String getStyleClass() {
+        if (isDeleted()) {
+            return "deleted";
+        }
+
+        return getShoulderNumber() % 2 == 0
+                ? "even-row"
+                : "";
     }
 }

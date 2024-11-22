@@ -96,7 +96,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         COUNTERPARTIES.NAME,
                         receiptValue.as(RECEIPT_VALUE),
                         receiptInfo.field(CHILD_DOCUMENTS_DATA),
-                        coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER))
+                        coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
+                        SHIPMENTS.DELETED)
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -151,6 +152,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .drainDeviation(drainDeviation)
                             .drainDeviationPercent(drainDeviationPercent)
                             .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
+                            .deleted(r.get(SHIPMENTS.DELETED))
                             .build();
                 });
     }

@@ -47,4 +47,5 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     String ticketCode;
     String routeTelegramNumber;
     TankerDto tanker;
+    boolean deleted;
 }

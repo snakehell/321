@@ -242,6 +242,10 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
         }
 
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(SHIPMENTS.DELETED.isFalse());
+        }
+
         return condition;
     }
 

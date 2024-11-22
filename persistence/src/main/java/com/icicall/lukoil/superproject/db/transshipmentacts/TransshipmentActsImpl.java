@@ -559,6 +559,25 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    public Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids) {
+        var query = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.NUMBER, TRANSSHIPMENT_ACTS.DATE)
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                .join(SHIPMENTS)
+                    .on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.in(ids)
+                        .and(SHIPMENTS.DELETED.isTrue())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+
+        return query.fetch(r -> TransshipmentActDto.builder()
+                .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
+                .date(r.get(TRANSSHIPMENT_ACTS.DATE))
+                .build());
+    }
+
+    @Override
     @Transactional
     public void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode) {
         val outboundCodes = TRANSSHIPMENT_ACT_POSITION_CODES.as("outboundCodes");

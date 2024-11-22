@@ -113,6 +113,7 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getRefineryName;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
@@ -275,7 +276,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         previousDocumentField,
                         actsChain.field(ACT_SALES_ORDER_ID),
                         actsChain.field(ACT_SALES_ORDER_POSITION_ID),
-                        actsChain.field(TRANSSHIPMENT_ACTS.TANKER_ID).as(SC_TANKER_ID))
+                        actsChain.field(TRANSSHIPMENT_ACTS.TANKER_ID).as(SC_TANKER_ID),
+                        //TODO: add deleted act positions to the selection
+                        inline(false).as(DELETED))
                 .from(actsChain)
                 .join(positions)
                     .on(actsChain.field(POSITION_ID).eq(positions.field(POSITION_ID)))
@@ -355,7 +358,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         PREV_DOCUMENT,
                         ACT_SALES_ORDER_ID,
                         ACT_SALES_ORDER_POSITION_ID,
-                        SC_TANKER_ID)
+                        SC_TANKER_ID,
+                        actsChain.field(DELETED))
                 .having(buildCondition(searchCriteria,
                         shoulderNumberStringField))
                 .unionAll(select(inline((UUID) null),
@@ -398,7 +402,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         inline((String) null),
                         inline((UUID) null),
                         inline((UUID) null),
-                        initialRows.field(SC_TANKER_ID))
+                        initialRows.field(SC_TANKER_ID),
+                        initialRows.field(DELETED))
                         .from(initialRows)
                         .where(buildCondition(searchCriteria,
                                 defaultShoulderNumberField)))
@@ -480,6 +485,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .salesOrderId(record.get(ACT_SALES_ORDER_ID))
                 .salesOrderPositionsId(record.get(ACT_SALES_ORDER_POSITION_ID))
                 .tankerId(record.get(SC_TANKER_ID))
+                .deleted(record.get(DELETED))
                 .build();
     }
 

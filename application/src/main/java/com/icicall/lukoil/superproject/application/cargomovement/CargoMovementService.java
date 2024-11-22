@@ -407,8 +407,4 @@ public class CargoMovementService {
                 .uom(source.getUom())
                 .build();
     }
-
-    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
-        return shipmentService.checkIfShipmentsWereReceived(actIds);
-    }
 }

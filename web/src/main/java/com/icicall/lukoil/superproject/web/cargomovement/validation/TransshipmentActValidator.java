@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -22,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -46,6 +48,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.function.Function;
@@ -70,6 +73,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.UNAVAILABLE;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
@@ -83,6 +87,7 @@ public class TransshipmentActValidator {
     TransshipmentActService transshipmentActService;
     PlanBatchService planBatchService;
     InventoryService inventoryService;
+    ShipmentService shipmentService;
     ResourceBundle applicationBundle;
 
     public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
@@ -169,6 +174,10 @@ public class TransshipmentActValidator {
 
                 if (isExceedSurplusVolume(activePositions)) {
                     return buildErrorMessage("sumOfDocumentVolumesExceedsVolumeSurplus");
+                }
+
+                if (hasDeletedShipments(activePositions)) {
+                    return buildErrorMessage("allPositionsMustContainNonDeletedShipments");
                 }
             }
 
@@ -416,6 +425,16 @@ public class TransshipmentActValidator {
 
                     return residue.signum() < 0;
                 });
+    }
+
+    private boolean hasDeletedShipments(List<TransshipmentActPositionDto> activePositions) {
+        Set<UUID> shipmentIds = extractElementFieldsToCollection(activePositions,
+                TransshipmentActPositionDto::getShipment,
+                ShipmentDto::getId,
+                HashSet::new);
+
+        return !shipmentIds.isEmpty()
+                && !shipmentService.getDeletedShipments(shipmentIds).isEmpty();
     }
 
     private boolean isAllPlanBatchesFromPositionsHaveSameBusinessOperation(

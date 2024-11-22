@@ -563,7 +563,7 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 rowStyleClass="#{item.shoulderNumber % 2 == 0 ? 'even-row' : ''}"
+                                 rowStyleClass="#{item.styleClass}"
                                  tableStyleClass="if-data-table highlight reporting-table"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"

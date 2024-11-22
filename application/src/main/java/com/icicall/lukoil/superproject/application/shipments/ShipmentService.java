@@ -66,19 +66,29 @@ public class ShipmentService {
     }
 
     @Transactional
-    public void removeByCode(@NonNull String code) {
-        Optional<Shipment> entityByCode = findByCode(code);
-        entityByCode.ifPresent(shipments::remove);
+    public void markDeletedByCode(@NonNull String code) {
+        findByCode(code)
+                .ifPresent(s -> {
+                    s.setDeleted(true);
+                    save(s);
+                });
     }
 
     @Transactional
-    public void removeByTicketCode(@NonNull String ticketCode) {
+    public void markDeletedByTicketCode(@NonNull String ticketCode) {
         getAllByTicketCode(ticketCode)
-                .forEach(shipments::remove);
+                .forEach(s -> {
+                    s.setDeleted(true);
+                    save(s);
+                });
     }
 
     public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
         return shipments.checkIfShipmentsWereReceived(actIds);
+    }
+
+    public Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids) {
+        return shipments.getDeletedShipments(ids);
     }
 
     public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActsPositions(Collection<UUID> shipmentIds,

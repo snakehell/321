@@ -58,6 +58,7 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
@@ -549,6 +550,7 @@ class SupplyChainsInfoView {
                 SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
                 SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                 SHIPMENTS.TANKER_ID.as(SC_TANKER_ID),
+                coalesce(SHIPMENTS.DELETED, INVENTORY_POSITIONS.DELETED).as(DELETED),
                 inline(false).as(ADDITIONAL))
                 .from(baseShipmentsAndInventories)
                 .leftJoin(SHIPMENTS)
@@ -627,6 +629,7 @@ class SupplyChainsInfoView {
                 SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
                 SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                 SHIPMENTS.TANKER_ID.as(SC_TANKER_ID),
+                SHIPMENTS.DELETED.as(DELETED),
                 inline(true).as(ADDITIONAL))
                 .from(SHIPMENTS)
                 .join(SH_REFINERY)
@@ -692,6 +695,7 @@ class SupplyChainsInfoView {
                 inline((String) null),
                 inline((String) null),
                 inline((Integer) null),
+                INVENTORY_POSITIONS.DELETED.as(DELETED),
                 inline(true).as(ADDITIONAL))
                 .from(INVENTORY_POSITIONS)
                 .join(INVENTORIES)
