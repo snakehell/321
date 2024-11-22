@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements;
+package com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

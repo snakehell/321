@@ -199,7 +199,7 @@
                      styleClass="col s12 m6"/>
     </div>
 
-    <div jsf:id="formOrderButton"
+    <div jsf:id="placeOrderButton"
          class="row">
         <p:remoteCommand name="updateTransportDocumentsTab"
                          actionListener="#{planBatchEditor.prepare(planBatch)}"
@@ -216,16 +216,15 @@
                        partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
-                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
-                       action="#{planBatchEditor.placeOrder(planBatch)}"
+                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['placeOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
+                       action="#{planBatchEditor.placeOrder()}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
                        disabled="#{planBatchEditor.transportationOrderButtonsDisabled}"
                        partialSubmit="true"
                        onclick="jQuery(this).attr('disabled', 'true')"
                        oncomplete="updateTransportDocumentsTab();">
-            <p:confirm header="#{applicationBundle['correctOrder']}"
-                       message="#{planBatchEditor.formattedConfirmationLabelForOrderCorrection}"
-                       disabled="#{planBatchEditor.shouldBeDisabledConfirmationToPlaceOrder()}"/>
+            <p:confirm header="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['placeOrder'] : applicationBundle['correctOrder']}"
+                       message="#{planBatchEditor.transportationOrderPlacingConfirmation}"/>
         </p:commandLink>
         <p:commandLink id="hiddenDownloadPlaceOrder"
                        ajax="false"

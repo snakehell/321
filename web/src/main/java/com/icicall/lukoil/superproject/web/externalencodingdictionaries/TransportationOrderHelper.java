@@ -1,10 +1,8 @@
 package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
-import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
@@ -20,16 +18,13 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.text.MessageFormat.format;
 
@@ -40,39 +35,6 @@ import static java.text.MessageFormat.format;
 public class TransportationOrderHelper {
     ResourceBundle messagesBundle;
     ResourceBundle applicationBundle;
-
-    public ExternalEncodingDictionarySearchCriteria getSearchCriteria(
-            List<PlanBatchDto> planBatches, ExternalEncodingDictionaryDocumentType type) {
-
-        Set<String> codes = new HashSet<>();
-
-        if (type == ExternalEncodingDictionaryDocumentType.PRODUCT) {
-            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getMaterial,
-                    MaterialTechnicalResourceNodeDto::getCode, HashSet::new));
-        } else if (type == ExternalEncodingDictionaryDocumentType.ROUTE_NODE) {
-            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDestinationPoint,
-                    RouteNodeDto::getCode, HashSet::new));
-
-            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDeparturePoint,
-                    RouteNodeDto::getCode, HashSet::new));
-        } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
-            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getConsignee,
-                    CounterpartyDto::getCode, HashSet::new));
-
-            codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getSubConsignee,
-                    CounterpartyDto::getCode, HashSet::new));
-        }
-
-        if (codes.isEmpty()) {
-            return null;
-        }
-
-        return ExternalEncodingDictionarySearchCriteria.builder()
-                .dictionaryCodes(codes)
-                .belonging(ExternalEncodingDictionaryBelonging.TN)
-                .documentType(type)
-                .build();
-    }
 
     public void displayMatchesWarningMessages(
             Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>> matches,

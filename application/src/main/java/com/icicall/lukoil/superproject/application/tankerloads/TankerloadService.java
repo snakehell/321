@@ -237,6 +237,7 @@ public class TankerloadService {
                 .planBatchId(planBatchId)
                 .initial(true)
                 .build();
+
         return getAllTankerloadPositions(searchCriteria)
                 .stream()
                 .map(TankerloadPositionDto::getTankerload)

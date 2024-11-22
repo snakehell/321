@@ -185,7 +185,7 @@
 
                 <div class="card-action">
                     <p:commandLink id="unloadTransportationOrders"
-                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
+                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['placeTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.placeOrders()}"
                                    process="@this"
                                    onclick="jQuery(this).attr('disabled', 'true')"

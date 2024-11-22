@@ -31,7 +31,7 @@
 
                 <f:facet name="extraActions">
                     <li jsf:rendered="#{planBatchEditor.activeTabIndex eq 1 and planBatchEditor.selectedTransportationOrder.id ne null}">
-                        <p:commandLink value="#{applicationBundle['formTransportationOrder']}"
+                        <p:commandLink value="#{applicationBundle['placeTransportationOrder']}"
                                        action="#{planBatchEditor.unloadHistoryTransportationOrder()}"/>
                         <p:commandLink id="hiddenDownloadOrderHistoryVersion"
                                        ajax="false"

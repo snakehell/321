@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements;
+package com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
