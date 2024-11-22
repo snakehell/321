@@ -489,7 +489,10 @@ public class TransshipmentActQueriesUtils {
 
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(
-                    coalesce(SHIPMENTS.DEPARTURE_STATION_ID, PLAN_BATCHES.DEPARTURE_POINT_ID)
+                    coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                            SHIPMENTS.DEPARTURE_STATION_ID,
+                            PLAN_BATCHES.DEPARTURE_POINT_ID,
+                            INVENTORIES.TRANSSHIPMENT_POINT_ID)
                             .eq(searchCriteria.getDeparturePoint().getId()));
         }
 
