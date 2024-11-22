@@ -29,7 +29,6 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -134,7 +133,7 @@ public class TankerloadService {
     @Transactional
     public void exportTankerloads(@NotNull Collection<UUID> tankerloadIds) {
         try {
-            val entities = tankerloadIds.stream()
+            tankerloadIds.stream()
                     .map(entityId ->
                             new ExportEntity() {
                                 @Override
@@ -147,10 +146,10 @@ public class TankerloadService {
                                     return null;
                                 }
                             }
-                    ).collect(Collectors.toList());
-            integrationRequestService.post(DataFlow.TANKERLOADS,
-                    entities,
-                    TankerloadIntegrationRequestStatus::new);
+                    )
+                    .forEach(entity -> integrationRequestService.post(DataFlow.TANKERLOADS,
+                            entity,
+                            TankerloadIntegrationRequestStatus::new));
         } catch (Exception e) {
             log.error("Failed to post integration request of tankerloads with ids = " + tankerloadIds, e);
         }
@@ -256,7 +255,9 @@ public class TankerloadService {
         return printedFormQuery.perform(searchCriteria);
     }
 
-    public Collection<Tankerload> getRequestedEntities(@NonNull UUID integrationRequestId) {
-        return requestedEntitiesFindQuery.perform(integrationRequestId);
+    public Optional<Tankerload> getRequestedEntity(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId)
+                .stream()
+                .findFirst();
     }
 }
