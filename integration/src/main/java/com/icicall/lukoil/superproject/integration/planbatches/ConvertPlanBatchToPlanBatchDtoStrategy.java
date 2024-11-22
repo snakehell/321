@@ -125,10 +125,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                                 t.getPurchaseContract().getCustomer().getCode()));
                     }
 
-                    //TODO: required collection workaround
-                    if (partners.isEmpty()) {
-                        partners.add(new PartnerDto("", ""));
-                    }
+                    partners.add(new PartnerDto(PartnerRole.CONSIGNOR.getCode(), t.getConsignor().getCode()));
 
                     dto.setPartners(partners);
 
@@ -216,7 +213,11 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
         /**
          * Комитент/Принципал.
          */
-        PRINCIPAL("PR");
+        PRINCIPAL("PR"),
+        /**
+         * Грузоотправитель.
+         */
+        CONSIGNOR("U6");
 
         String code;
     }
