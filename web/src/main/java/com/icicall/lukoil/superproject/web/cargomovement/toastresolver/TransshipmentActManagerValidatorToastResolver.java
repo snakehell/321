@@ -15,37 +15,34 @@ public final class TransshipmentActManagerValidatorToastResolver extends Transsh
 
     @Override
     public void show(@NonNull TransshipmentActValidatorMessage validationMessage) {
-        var detailedMessage = validationMessage.getDetailedMessage();
-
         if (!validationMessage.isError()) {
-            var infoMessage = getFormattedResultMessage(
-                    messagesBundle.getString("validationInfoInDocumentWithMessage"),
-                    validationMessage.getOuterTransshipmentActNumber(),
-                    messagesBundle.getString(detailedMessage.getMessage()));
-
-            ToastAssistant.showInfo(infoMessage);
+            ToastAssistant.showInfo(formatMessage("validationInfoInDocumentWithMessage",
+                    validationMessage));
             return;
         }
 
-        final String errorMessageFormat = "validationErrorInDocumentWithErrorMessage";
-        String errorMessage;
+        ToastAssistant.showError(formatMessage("validationErrorInDocumentWithErrorMessage",
+                validationMessage));
+    }
+
+    private String formatMessage(String messageFormat, TransshipmentActValidatorMessage validationMessage) {
+        var detailedMessage = validationMessage.getDetailedMessage();
+
         if (!CollectionUtils.isEmpty(detailedMessage.getMessageParams())) {
-            var formattedDetailedErrorMessage = MessageFormat.format(
+            var formattedDetailedInfoMessage = MessageFormat.format(
                     messagesBundle.getString(detailedMessage.getMessage()),
                     detailedMessage.getMessageParams().toArray());
 
-            errorMessage = getFormattedResultMessage(
-                    messagesBundle.getString(errorMessageFormat),
+            return getFormattedResultMessage(
+                    messagesBundle.getString(messageFormat),
                     validationMessage.getOuterTransshipmentActNumber(),
-                    formattedDetailedErrorMessage);
+                    formattedDetailedInfoMessage);
         } else {
-            errorMessage = getFormattedResultMessage(
-                    messagesBundle.getString(errorMessageFormat),
+            return getFormattedResultMessage(
+                    messagesBundle.getString(messageFormat),
                     validationMessage.getOuterTransshipmentActNumber(),
                     messagesBundle.getString(detailedMessage.getMessage()));
         }
-
-        ToastAssistant.showError(errorMessage);
     }
 
     private String getFormattedResultMessage(String template,
