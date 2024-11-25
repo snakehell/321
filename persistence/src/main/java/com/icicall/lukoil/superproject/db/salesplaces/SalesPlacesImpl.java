@@ -99,7 +99,8 @@ public class SalesPlacesImpl implements SalesPlaces {
         if (searchCriteria.isOnlyActive()) {
             condition = condition.and(SALES_PLACES.ID.in(
                     selectDistinct(CARGO_FLOWS.SALES_PLACES_ID)
-                            .from(CARGO_FLOWS)));
+                            .from(CARGO_FLOWS)
+                            .where(CARGO_FLOWS.ACTIVE.isTrue())));
         }
 
         return condition;

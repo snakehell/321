@@ -5,6 +5,7 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:p="http://primefaces.org/ui"
@@ -63,6 +64,16 @@
                                                var="businessOperation"
                                                itemLabel="#{businessOperation.documentNumber}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu label="#{applicationBundle['status']}"
+                                             value="#{filters.active}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel="#{applicationBundle['all']}"/>
+                                <f:selectItem itemLabel="#{applicationBundle['activeStatuses']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['inactiveStatuses']}"
+                                              itemValue="false"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -142,6 +153,11 @@
                         <p:column headerText="#{applicationBundle['businessOperation']}"
                                   styleClass="long-text">
                             <h:outputText value="#{cargoFlowManager.getBusinessOperationsDisplay(item.businessOperations)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['active']}"
+                                  styleClass="image">
+                            <i class="fa fa-check" jsf:rendered="#{item.active}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

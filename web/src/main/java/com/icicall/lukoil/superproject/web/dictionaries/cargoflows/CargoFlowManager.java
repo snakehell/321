@@ -53,6 +53,7 @@ public class CargoFlowManager implements Serializable {
 
     public CargoFlowDto create() {
         return CargoFlowDto.builder()
+                .active(true)
                 .build();
     }
 
@@ -73,6 +74,7 @@ public class CargoFlowManager implements Serializable {
         RouteNodeDto destinationPoint;
         SalesPlaceDto salesPlace;
         CargoType cargoType;
+        Boolean active;
         List<BusinessOperationDto> businessOperations;
 
         final String username;
@@ -90,6 +92,7 @@ public class CargoFlowManager implements Serializable {
                     .cargoType(cargoType)
                     .username(username)
                     .businessOperations(businessOperations)
+                    .active(active)
                     .build();
         }
     }

@@ -107,6 +107,12 @@ public class CargoFlow {
     @NotNull
     CargoType cargoType;
 
+    /**
+     * Признак активности записи.
+     */
+    @Column(name = "active", nullable = false)
+    boolean active = true;
+
     @ManyToMany
     @JoinTable(name = "cargo_flows_business_operations",
             joinColumns = @JoinColumn(name = "cargo_flow_id"),

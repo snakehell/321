@@ -27,5 +27,6 @@ public class CargoFlowSearchCriteria {
     String salesPlaceNameTemplate;
     @Singular(ignoreNullCollections = true)
     List<BusinessOperationDto> businessOperations;
+    Boolean active;
     String username;
 }

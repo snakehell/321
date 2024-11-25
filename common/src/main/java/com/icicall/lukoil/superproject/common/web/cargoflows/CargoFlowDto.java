@@ -32,6 +32,7 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
     CompoundType compoundType;
     Market market;
     CargoType cargoType;
+    boolean active;
     List<BusinessOperationDto> businessOperations;
 
     public String getName() {
