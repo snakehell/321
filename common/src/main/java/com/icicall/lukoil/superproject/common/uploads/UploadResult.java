@@ -9,7 +9,10 @@ import lombok.Value;
 import lombok.experimental.FieldDefaults;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Value
@@ -154,6 +157,16 @@ public class UploadResult<T> {
             if (!StringUtils.isBlank(msg)) {
                 messages.add(Message.sysError(msg));
             }
+            return this;
+        }
+
+        public Builder<T> addMessages(Collection<Message> messages) {
+            Objects.requireNonNullElse(messages, Collections.<Message>emptyList())
+                    .forEach(m -> {
+                        if (!this.messages.contains(m)) {
+                            this.messages.add(m);
+                        }
+                    });
             return this;
         }
 

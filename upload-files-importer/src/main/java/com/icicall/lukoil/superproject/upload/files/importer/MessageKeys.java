@@ -38,4 +38,5 @@ public final class MessageKeys {
     public static final String UNKNOWN_VEHICLE_NUMBER = "unknownVehicleNumber";
     public static final String TRANSSHIPMENT_ACTS_UPDATES_DISABLED = "transshipmentActsUpdatesDisabled";
     public static final String INCORRECT_ACT_POSITION_AMOUNT = "incorrectActPositionAmount";
+    public static final String RECEIPT_INCORRECT_PROCESSED = "receiptIncorrectProcessed";
 }

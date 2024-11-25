@@ -10,13 +10,15 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NonNull;
 import lombok.Setter;
 import lombok.Value;
 import org.springframework.util.CollectionUtils;
@@ -44,12 +46,23 @@ public class UploadAct {
     @Getter(value = AccessLevel.PACKAGE)
     final LocalDate date;
     @Getter(value = AccessLevel.PACKAGE)
+    final ShipmentConditionDto shipmentCondition;
+    @Getter(value = AccessLevel.PACKAGE)
+    final String destinationPointCode;
+    @Getter(value = AccessLevel.PACKAGE)
+    final RouteNodeDto destinationPoint;
+    @Getter(value = AccessLevel.PACKAGE)
+    final String vehicleNumber;
+    @Getter(value = AccessLevel.PACKAGE)
+    final boolean enabledActUpdates;
+    @Getter(value = AccessLevel.PACKAGE)
+    final BigDecimal actAmountTotal;
+    @Getter(value = AccessLevel.PACKAGE)
+    final UomDto tonUom;
+    @Getter(value = AccessLevel.PACKAGE)
     final Collection<ConvertedData> source;
     @Getter(value = AccessLevel.PACKAGE)
-    List<TransshipmentActSaved> saved = new ArrayList<>();
-
-    final String vehicleNumber;
-    boolean enabledFifo;
+    List<TransshipmentActSaved> saved;
     final Map<UUID, UUID> transshipmentActDataMapping;
     //TODO: refactor
     final Collection<TransshipmentActDto> foundTransshipmentActs;
@@ -71,14 +84,36 @@ public class UploadAct {
         operation = actGroup.getOperation();
         number = actGroup.getNumber();
         date = actGroup.getDate();
+        shipmentCondition = actGroup.getShipmentCondition();
+        destinationPointCode = actGroup.getDestinationPointCode();
+        destinationPoint = actGroup.getDestinationPoint();
+        enabledActUpdates = actGroup.isEnabledActUpdates();
         vehicleNumber = actGroup.getVehicleNumber();
-        enabledFifo = actGroup.isEnabledFifo();
-
-        this.source = convertedData;
+        actAmountTotal = actGroup.getActAmountTotal();
+        tonUom = actGroup.getTonUom();
+        source = convertedData;
         this.savingTransshipmentActs = savingTransshipmentActs;
-        this.foundTransshipmentActs = new HashSet<>();
         this.previousActsData = previousActsData;
+
+        foundTransshipmentActs = new HashSet<>();
         transshipmentActDataMapping = new HashMap<>();
+        saved = new ArrayList<>();
+    }
+
+    List<UploadActPosition> buildPositions() {
+        List<UploadActPosition> positions = new ArrayList<>();
+        source.forEach(s -> {
+            UploadActPosition created = new UploadActPosition(s, this);
+            UploadActPosition position = positions.stream()
+                    .filter(p -> p.equals(created))
+                    .findFirst()
+                    .orElseGet(() -> {
+                        positions.add(created);
+                        return created;
+                    });
+            position.add(s);
+        });
+        return positions;
     }
 
     TransshipmentActDto create() {
@@ -91,7 +126,7 @@ public class UploadAct {
     boolean isPreviousActsDataExists(UUID id) {
         return !CollectionUtils.isEmpty(previousActsData)
                 && previousActsData.stream()
-                    .anyMatch(prev -> prev.containDto(id));
+                    .anyMatch(prev -> prev.contain(id));
     }
 
     Optional<TransshipmentActDto> findPreviousAct(UUID id) {
@@ -99,7 +134,7 @@ public class UploadAct {
             return Optional.empty();
         }
         return previousActsData.stream()
-                .filter(prev -> prev.containDto(id))
+                .filter(prev -> prev.contain(id))
                 .findFirst()
                 .map(data -> data.getPreviousTransshipmentAct(id));
     }
@@ -108,14 +143,21 @@ public class UploadAct {
         transshipmentActDataMapping.put(id, null);
     }
 
+    void failed(UploadActPosition uploadActPosition) {
+        uploadActPosition.getShipments()
+                .forEach(c -> failed(c.getId()));
+    }
+
     void addUpdatedAct(UUID id, TransshipmentActDto transshipmentAct) {
         addMapping(id, transshipmentAct);
         savingTransshipmentActs.addAct(transshipmentAct);
     }
 
     void addFoundAct(UUID id, TransshipmentActDto transshipmentAct) {
-        addMapping(id, transshipmentAct);
-        foundTransshipmentActs.add(transshipmentAct);
+        if (!transshipmentActDataMapping.containsKey(id)) {
+            addMapping(id, transshipmentAct);
+            foundTransshipmentActs.add(transshipmentAct);
+        }
     }
 
     void addMapping(UUID id, TransshipmentActDto transshipmentAct) {
@@ -129,9 +171,14 @@ public class UploadAct {
         savingTransshipmentActs.setActsMatchInspectorPermissions(false);
     }
 
+    boolean isMarkedInspectorPermissionViolation() {
+        return savingTransshipmentActs.isActsMatchInspectorPermissions();
+    }
+
     TransshipmentActSaved addSaved(TransshipmentActSaved saved) {
         return this.saved.stream()
                 .filter(p -> Objects.equals(p.getId(), saved.getId()))
+                .peek(p -> p.getImportStatusBuilder().addMessages(saved.getImportStatusBuilder().build().getMessages()))
                 .findFirst()
                 .orElseGet(() -> {
                     this.saved.add(saved);
@@ -141,11 +188,25 @@ public class UploadAct {
 
     Integer getPriority() {
         return source.stream()
-                .map(ConvertedData::getDto)
-                .map(TransshipmentActUploadDto::getLineNumber)
+                .map(ConvertedData::getLineNumber)
                 .filter(Objects::nonNull)
                 .min(Comparator.naturalOrder())
                 .orElse(null);
+    }
+
+    boolean hasErrors() {
+        return !CollectionUtils.isEmpty(saved)
+                && saved.stream().anyMatch(TransshipmentActSaved::isImportFailed);
+    }
+
+    EntityField<ShipmentConditionDto> getShipmentConditionField() {
+        if (operation == Operation.RECEIPT) {
+            return new EntityField<>(TransshipmentActUploadDto.Fields.drainShipmentConditionCode, shipmentCondition);
+        }
+        if (operation == Operation.DISPATCH) {
+            return new EntityField<>(TransshipmentActUploadDto.Fields.loadingShipmentConditionCode, shipmentCondition);
+        }
+        return EntityField.empty("shipmentCondition");
     }
 
     private TransshipmentActDto getPreviousTransshipmentAct(UUID id) {
@@ -160,11 +221,8 @@ public class UploadAct {
         return null;
     }
 
-    private boolean containDto(UUID id) {
-        if (CollectionUtils.isEmpty(source)) {
-            return false;
-        }
-        return transshipmentActDataMapping.containsKey(id);
+    private boolean contain(UUID id) {
+        return !CollectionUtils.isEmpty(source) && transshipmentActDataMapping.containsKey(id);
     }
 
     Collection<UUID> getDtoIdsForAct(TransshipmentActDto act) {
@@ -176,26 +234,7 @@ public class UploadAct {
     }
 
     void allFailed() {
-        source.forEach(s -> failed(s.getDto().getId()));
-    }
-
-    BigDecimal getFreeVolume(ShipmentDto shipment) {
-        return savingTransshipmentActs.getFreeShipmentAmount(shipment, operation);
-    }
-
-    void setupAvailableShipmentAmount(@NonNull ShipmentDto shipment, BigDecimal amount) {
-        savingTransshipmentActs.setupAvailableShipmentAmount(shipment, amount);
-    }
-
-    void writeOffShipmentAmount(ShipmentDto shipment,
-                                TransshipmentActDto act,
-                                TransshipmentActPositionDto position,
-                                BigDecimal amount) {
-        savingTransshipmentActs.writeOffShipmentAmount(shipment, act, position, amount);
-    }
-
-    boolean isProcessedShipment(@NonNull ShipmentDto shipment, @NonNull UUID excludeActId) {
-        return savingTransshipmentActs.isProcessed(shipment, operation, excludeActId);
+        transshipmentActDataMapping.replaceAll((k, v) -> null);
     }
 
     @Getter
@@ -203,6 +242,8 @@ public class UploadAct {
     public static class TransshipmentActSaved {
         @Setter
         Action action;
+        @Setter
+        boolean existed = false;
         @EqualsAndHashCode.Include
         UUID id;
         TransshipmentActDto transshipmentAct;
@@ -312,6 +353,21 @@ public class UploadAct {
                     null,
                     null,
                     null);
+        }
+    }
+
+    @Value
+    @AllArgsConstructor(access = AccessLevel.PACKAGE)
+    static class EntityField<T> {
+        String fieldName;
+        T value;
+
+        static <T> EntityField<T> empty(String fieldName) {
+            return new EntityField<>(fieldName, null);
+        }
+
+        boolean isEmpty() {
+            return value == null;
         }
     }
 }

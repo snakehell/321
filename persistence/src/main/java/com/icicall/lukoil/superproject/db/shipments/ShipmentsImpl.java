@@ -153,7 +153,7 @@ public class ShipmentsImpl implements Shipments {
                     SHIPMENTS.WAYBILL_NUMBER.as(waybillNumber),
                     SHIPMENTS.VEHICLE_NUMBER.as(vehicleNumber),
                     SHIPMENTS.MATERIAL_ID.as(materialId),
-                    countDistinct(SHIPMENTS.CONFIRMED).as(numberOfFound))
+                    countDistinct(SHIPMENTS.ID).as(numberOfFound))
                 .from(SHIPMENTS)
                 .where(condition)
                 .groupBy(SHIPMENTS.SHIPMENT_DATE,
@@ -172,7 +172,8 @@ public class ShipmentsImpl implements Shipments {
                                     .isNotDistinctFrom(SHIPMENTS.VEHICLE_NUMBER))
                             .and(filteredShipmentsByCondition.field(materialId)
                                     .isNotDistinctFrom(SHIPMENTS.MATERIAL_ID)))
-                .where(filteredShipmentsByCondition.field(numberOfFound).eq(1));
+                .where(filteredShipmentsByCondition.field(numberOfFound).eq(1)
+                        .or(SHIPMENTS.CONFIRMED.isTrue()));
 
         return jooq.fetch(query, Shipment.class);
     }

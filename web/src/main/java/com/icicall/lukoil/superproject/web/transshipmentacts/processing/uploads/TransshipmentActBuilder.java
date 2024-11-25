@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -13,7 +13,6 @@ import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.ConvertedData.EntityField;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.UploadAct.TransshipmentActSaved;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,13 +22,11 @@ import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_PORT;
 import static java.text.MessageFormat.format;
@@ -46,98 +43,42 @@ public class TransshipmentActBuilder {
 
     public TransshipmentActSaved build(UploadAct uploadAct) {
         TransshipmentActDto entity = uploadAct.create();
-        entity.setId(UUID.randomUUID());
         entity.setNumber(uploadAct.getNumber());
         entity.setDate(uploadAct.getDate());
+        entity.setAmount(buildAmount(uploadAct.getTonUom()));
 
         return new TransshipmentActSaved(entity);
     }
 
-    public TransshipmentActSaved build(UploadAct uploadAct,
-                                       ConvertedData convertedData) {
-        if (convertedData == null) {
-            throw new IllegalStateException("Empty uploads");
-        }
-
+    public TransshipmentActSaved buildFull(UploadAct uploadAct) {
         TransshipmentActDto entity = uploadAct.create();
         final TransshipmentActSaved actSaved = new TransshipmentActSaved(entity);
-        UploadResult.Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
+        final UploadResult.Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
 
-        EntityField<String> actNumber = convertedData.getActNumber(entity.getOperation());
-        if (actNumber.isEmpty()) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    actNumber.getFieldName(),
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-        } else {
-            entity.setNumber(actNumber.getValue());
-        }
-
-        EntityField<LocalDate> actDate = convertedData.getActDate(entity.getOperation());
-        if (actDate.isEmpty()) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    actDate.getFieldName(),
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-        } else {
-            LocalDate date = actDate.getValue();
-            entity.setDate(date);
-            entity.setDeliveryDate(date);
-        }
-
-        EntityField<ShipmentConditionDto> actShipmentCondition =
-                convertedData.getActShipmentCondition(entity.getOperation());
-        if (actShipmentCondition.isEmpty()) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    actShipmentCondition.getFieldName(),
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-        } else {
-            entity.setShipmentCondition(actShipmentCondition.getValue());
-        }
+        entity.setNumber(uploadAct.getNumber());
+        entity.setDate(uploadAct.getDate());
+        entity.setDeliveryDate(uploadAct.getDate());
+        entity.setShipmentCondition(uploadAct.getShipmentCondition());
+        entity.setAmount(buildAmount(uploadAct.getTonUom()));
 
         fillTransshipmentActType(entity, status);
-        fillTanker(entity, convertedData);
-        fillVehicleNumber(entity, convertedData);
 
-        final UomDto uom = convertedData.getUom();
-        if (uom == null) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    Fields.uomCode,
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+        if (uploadAct.getOperation() == Operation.DISPATCH) {
+            RouteNodeDto destinationPoint = uploadAct.getDestinationPoint();
+
+            if (destinationPoint == null
+                    && uploadAct.getDestinationPointCode() != null
+                    && SEA.equals(entity.getShipmentCondition().getCode())) {
+
+                status.addWarning(format(filesImporterMessagesBundle.getString(UNKNOWN_PORT),
+                        uploadAct.getDestinationPointCode()));
+            }
+
+            entity.setDestinationPoint(destinationPoint);
+
+            fillTanker(entity, uploadAct);
+            fillVehicleNumber(entity, uploadAct);
         }
-
-        final ShipmentConditionDto shipmentCondition = convertedData.getShipmentCondition();
-        if (shipmentCondition == null) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    Fields.shipmentConditionCode,
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-        }
-
-        EntityField<RouteNodeDto> transshipmentPoint =
-                convertedData.getActTransshipmentPoint(entity.getOperation());
-        if (transshipmentPoint.isEmpty() && entity.getOperation() == Operation.RECEIPT) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    transshipmentPoint.getFieldName(),
-                    null,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-        } else {
-            entity.setTransshipmentPoint(transshipmentPoint.getValue());
-        }
-
-        RouteNodeDto destinationPoint = convertedData.getActDestinationPoint(entity.getOperation());
-        if (destinationPoint == null
-                && convertedData.getLoadingDestinationPointCode() != null
-                && entity.getOperation() == Operation.DISPATCH
-                && SEA.equals(entity.getShipmentCondition().getCode())) {
-
-            status.addWarning(format(filesImporterMessagesBundle.getString(UNKNOWN_PORT),
-                    convertedData.getLoadingDestinationPointCode()));
-        }
-
-        entity.setDestinationPoint(destinationPoint);
 
         return actSaved;
     }
@@ -177,11 +118,10 @@ public class TransshipmentActBuilder {
         }
     }
 
-    private void fillTanker(TransshipmentActDto entity, ConvertedData convertedData) {
-        if (entity.getOperation() == Operation.DISPATCH
-                && entity.getShipmentCondition().getTransportationType() == TransportationType.WATER
+    private void fillTanker(TransshipmentActDto entity, UploadAct uploadAct) {
+        if (entity.getShipmentCondition().getTransportationType() == TransportationType.WATER
                 && entity.getDate() != null) {
-            Optional.ofNullable(convertedData.getTankerName())
+            Optional.ofNullable(uploadAct.getVehicleNumber())
                     .map(t -> TankerSearchCriteria.builder()
                             .name(t)
                             .tankerNameSearchDate(entity.getDate())
@@ -192,11 +132,17 @@ public class TransshipmentActBuilder {
         }
     }
 
-    private void fillVehicleNumber(TransshipmentActDto entity, ConvertedData convertedData) {
-        if (entity.getOperation() == Operation.DISPATCH
-                && entity.getShipmentCondition().getTransportationType() != TransportationType.WATER
-                && StringUtils.hasText(convertedData.getLoadingVehicleNumber())) {
-            entity.setVehicleNumber(convertedData.getLoadingVehicleNumber());
+    private void fillVehicleNumber(TransshipmentActDto entity, UploadAct uploadAct) {
+        if (entity.getShipmentCondition().getTransportationType() != TransportationType.WATER
+                && StringUtils.hasText(uploadAct.getVehicleNumber())) {
+            entity.setVehicleNumber(uploadAct.getVehicleNumber());
         }
+    }
+
+    protected AmountDto buildAmount(UomDto uom) {
+        return AmountDto.builder()
+                .value(BigDecimal.ZERO)
+                .uom(uom)
+                .build();
     }
 }
