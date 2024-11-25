@@ -26,6 +26,7 @@ public class CargoFlowChooser extends UINamingContainer {
                 .destinationPointNameTemplate(strip(getDestinationPointNameTemplate()))
                 .salesPlaceNameTemplate(strip(getSalesPlaceNameTemplate()))
                 .businessOperation(getBusinessOperation())
+                .active(true)
                 .username(username)
                 .build();
     }

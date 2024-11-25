@@ -95,6 +95,10 @@
                                    var="businessOperation"
                                    itemLabel="#{businessOperation.documentNumber}"/>
                 </i:selectManyMenu>
+
+                <i:selectBooleanCheckbox value="#{cargoFlow.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12"/>
             </div>
         </i:editor>
     </h:form>

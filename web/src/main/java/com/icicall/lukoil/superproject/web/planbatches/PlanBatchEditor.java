@@ -1460,6 +1460,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .producer(producer)
                     .salesPlace(planBatch.getSalesPlace())
                     .businessOperation(planBatch.getBusinessOperation())
+                    .active(true)
                     .username(currentUser.getUsername())
                     .build();
 

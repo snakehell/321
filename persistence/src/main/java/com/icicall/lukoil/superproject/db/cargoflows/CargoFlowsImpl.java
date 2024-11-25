@@ -97,6 +97,10 @@ public class CargoFlowsImpl implements CargoFlows {
     private Condition buildCondition(CargoFlowSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
+        if (searchCriteria.getActive() != null) {
+            condition = condition.and(CARGO_FLOWS.ACTIVE.eq(searchCriteria.getActive()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getUsername())) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
