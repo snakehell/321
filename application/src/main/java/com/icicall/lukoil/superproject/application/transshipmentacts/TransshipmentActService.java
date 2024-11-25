@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.LinkedCustomCargoDeclarationQuery;
 import com.icicall.lukoil.superproject.application.externallinkeddocuments.ExternalLinkedDocumentsDataQuery;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
@@ -32,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -132,6 +134,7 @@ public class TransshipmentActService {
     InventoryService inventoryService;
     UomService uoms;
     ExternalLinkedDocumentsDataQuery externalLinkedDocumentsDataQuery;
+    LinkedCustomCargoDeclarationQuery linkedCustomCargoDeclarationQuery;
 
     TransshipmentActPositionMapper positionMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
@@ -1289,5 +1292,9 @@ public class TransshipmentActService {
 
     public List<ExternalLinkedDocumentDataDto> getExternalLinkedDocumentsData(@NonNull UUID documentId) {
         return externalLinkedDocumentsDataQuery.perform(documentId);
+    }
+
+    public List<LinkedCustomCargoDeclarationDto> getLinkedCustomCargoDeclarations(@NonNull UUID documentId) {
+        return linkedCustomCargoDeclarationQuery.perform(documentId);
     }
 }

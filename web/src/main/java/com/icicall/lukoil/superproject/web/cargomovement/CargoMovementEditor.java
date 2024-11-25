@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -186,6 +187,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     ContractDataDto salesContract;
+    @Getter
+    List<LinkedCustomCargoDeclarationDto> linkedCustomCargoDeclarations = new ArrayList<>();
     User userWithEnclosedInformation;
 
     TransshipmentActPositionEditor positionEditor;
@@ -214,6 +217,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillAvailableGeneralTankerloadPositions();
         updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
+        fillLinkedCustomCargoDeclarations();
         positionEditor.close();
     }
 
@@ -300,6 +304,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (generalTankerloadPositions.isEmpty()) {
             tankerloadPosition = null;
         }
+    }
+
+    private void fillLinkedCustomCargoDeclarations() {
+        linkedCustomCargoDeclarations.clear();
+        linkedCustomCargoDeclarations.addAll(
+                transshipmentActService.getLinkedCustomCargoDeclarations(transshipmentAct.getId()));
     }
 
     private void updateGeneralFields() {
