@@ -1,0 +1,39 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <div class="editor-block">
+        <div class="row">
+            <h:outputText value="#{applicationBundle['linkingCustomCargoDeclarationToLukoil']}"
+                          styleClass="editor-block-title"/>
+        </div>
+
+        <div class="row">
+            <p:dataTable id="linkedCustomCargoDeclarationsTable"
+                         value="#{cargoMovementEditor.linkedCustomCargoDeclarations}"
+                         rendered="#{not transshipmentActPositionEditor.opened}"
+                         var="ccd"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+                <p:column headerText="#{applicationBundle['ccd']}"
+                          styleClass="short-text">
+                    <h:outputText value="#{ccd.externalNumber}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['massNet']}"
+                          styleClass="amount">
+                    <h:outputText value="#{ccd.mass}">
+                        <f:converter converterId="super.amountConverter"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['uom']}"
+                          styleClass="short-text">
+                    <h:outputText value="#{ccd.uomName}"/>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </div>
+</ui:composition>
