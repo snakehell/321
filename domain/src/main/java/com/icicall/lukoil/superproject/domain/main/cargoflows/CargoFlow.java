@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.AccessLevel;
@@ -113,6 +114,9 @@ public class CargoFlow {
     @Column(name = "active", nullable = false)
     boolean active = true;
 
+    /**
+     * Хоз.операции, относящиеся к данному грузопотоку.
+     */
     @ManyToMany
     @JoinTable(name = "cargo_flows_business_operations",
             joinColumns = @JoinColumn(name = "cargo_flow_id"),
@@ -120,4 +124,15 @@ public class CargoFlow {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<BusinessOperation> businessOperations = new ArrayList<>();
+
+    /**
+     * Продукты, относящиеся к данному грузопотоку.
+     */
+    @ManyToMany
+    @JoinTable(name = "cargo_flows_material_technical_resources",
+            joinColumns = @JoinColumn(name = "cargo_flow_id"),
+            inverseJoinColumns = @JoinColumn(name = "material_id"))
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    List<MaterialTechnicalResource> products = new ArrayList<>();
 }

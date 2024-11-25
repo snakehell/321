@@ -58,7 +58,7 @@
                             </i:selectOneMenu>
 
                             <i:selectManyMenu value="#{filters.businessOperations}"
-                                              label="#{applicationBundle['businessOperation']}"
+                                              label="#{applicationBundle['businessOperations']}"
                                               styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{businessOperations.allValues}"
                                                var="businessOperation"
@@ -150,7 +150,7 @@
                                           rendered="#{not empty item.cargoType}"/>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['businessOperation']}"
+                        <p:column headerText="#{applicationBundle['businessOperations']}"
                                   styleClass="long-text">
                             <h:outputText value="#{cargoFlowManager.getBusinessOperationsDisplay(item.businessOperations)}"/>
                         </p:column>

@@ -6,7 +6,8 @@
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:if="http://icicall.com/idealfaces/functions"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.CompoundType"
                        var="CompoundType"/>
@@ -86,10 +87,28 @@
                                    var="cargoType"
                                    itemDisabled="#{not availableCargoTypes.isAvailable(cargoType)}"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cargoFlowEditor.onCargoTypeChange()}"
+                            update="cargoFlowEditorForm:editor:products"
+                            partialSubmit="true"/>
                 </i:selectOneMenu>
 
+                <i:selectManyMenu id="products"
+                                  value="#{cargoFlow.products}"
+                                  label="#{applicationBundle['products']}"
+                                  disabled="#{empty cargoFlow.cargoType}"
+                                  required="true"
+                                  styleClass="col s12">
+                    <f:selectItems value="#{cargoFlowEditor.availableProducts}"
+                                   var="product"
+                                   itemLabel="#{product.name}"/>
+                    <f:validator for="input"
+                                 binding="#{cargoFlowEditor.productValidator}"/>
+                </i:selectManyMenu>
+
                 <i:selectManyMenu value="#{cargoFlow.businessOperations}"
-                                  label="#{applicationBundle['businessOperation']}"
+                                  label="#{applicationBundle['businessOperations']}"
                                   styleClass="col s12">
                     <f:selectItems value="#{businessOperations.allValues}"
                                    var="businessOperation"
