@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.counterparties;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,5 +47,13 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     public boolean hasRole(Role role) {
         return roles.stream()
                 .anyMatch(r -> r == role);
+    }
+
+    public String getDisplayName(boolean englishEnable) {
+        if (englishEnable && !StringUtils.isBlank(getEnglishName())) {
+            return getEnglishName();
+        }
+
+        return getName();
     }
 }
