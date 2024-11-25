@@ -2,8 +2,9 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads
 
 import java.util.List;
 
-public interface TransshipmentActDataMerging {
+interface TransshipmentActDataMerging {
     void merge(UploadAct uploadAct,
+               ShipmentsHandler shipmentsHandler,
                List<PreprocessedPositionWrapper> preprocessedPositions,
                String userCompanyId,
                String userName);

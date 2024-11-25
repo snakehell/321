@@ -37,12 +37,7 @@ public class ShipmentService {
         return shipments.findByCode(code);
     }
 
-    public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
-        return shipments.find(searchCriteria);
-    }
-
-    //TODO: refactor
-    public List<ShipmentDto> findDtos(@NonNull ShipmentSearchCriteria searchCriteria) {
+    public List<ShipmentDto> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         return shipments.find(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)

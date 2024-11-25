@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
-import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.shipments.Shipments;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
@@ -76,7 +76,7 @@ public class TransshipmentActDispatchMergeStrategy
     ShipmentConditionService shipmentConditionService;
     MaterialTechnicalResourceService mtrService;
     UomService uomService;
-    ShipmentService shipmentService;
+    Shipments shipments;
     TankerService tankerService;
     TransshipmentActService transshipmentActService;
     TransshipmentActTypes transshipmentActTypes;
@@ -202,7 +202,7 @@ public class TransshipmentActDispatchMergeStrategy
 
         Collection<TransshipmentActPosition> positions = dtos.stream()
                 .map(p -> {
-                    Optional<Shipment> shipment = shipmentService.find(ShipmentSearchCriteria.builder()
+                    Optional<Shipment> shipment = shipments.find(ShipmentSearchCriteria.builder()
                                 .code(p.getShipmentCode())
                                 .build())
                             .stream()

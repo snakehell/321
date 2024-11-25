@@ -37,6 +37,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.omnifaces.util.Faces;
 import org.omnifaces.util.Servlets;
 import org.primefaces.model.file.UploadedFile;
@@ -79,6 +80,7 @@ import static java.util.stream.Collectors.toSet;
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@Slf4j
 public class TransshipmentActStageSharedUploaderManager {
     final UploadDocumentParser uploadDocumentParser;
     final TransshipmentActUploadDtoConverter uploadDtoConverter;
@@ -227,15 +229,15 @@ public class TransshipmentActStageSharedUploaderManager {
             return;
         }
 
-        Collection<ConvertedData> convertedData = uploadDtoConverter.convert(dtos);
+        actData = uploadDtoConverter.convert(dtos);
 
-        if (!CollectionUtils.isEmpty(convertedData)) {
-            if (checkEnabledFifo(convertedData)) {
+        if (!CollectionUtils.isEmpty(actData)) {
+            if (checkEnabledFifo(actData)) {
 
                 //В случае подбора по фифо ищем узел операции для фильтра,
                 // на данный момент это узел из транспортного хаба, которому принадлежит
                 // заданный по базе данных узел операции для конфигурации по фифо
-                RouteNodeDto defaultOperationPoint = convertedData.stream()
+                RouteNodeDto defaultOperationPoint = actData.stream()
                         .map(ConvertedData::getLoadingTransshipmentPointToReceipt)
                         .filter(Objects::nonNull)
                         .findFirst()
@@ -245,12 +247,11 @@ public class TransshipmentActStageSharedUploaderManager {
 
                 filters.setFiltersValues(defaultOperationPoint);
                 fifoFiltersInUsed = true;
-                actData = convertedData;
                 return;
             }
 
             fileUploaded = true;
-            processing(convertedData, false);
+            processing(false);
         }
     }
 
@@ -271,6 +272,7 @@ public class TransshipmentActStageSharedUploaderManager {
             transshipmentActService.saveActsChain(receiptActs.getActs(), dispatchActs.getActs());
             savingStatus = UploadStatus.SUCCESS;
         } catch (Exception e) {
+            log.error("Exception on acts chain saving", e);
             savingStatus = UploadStatus.SYS_ERROR;
         }
 
@@ -359,16 +361,39 @@ public class TransshipmentActStageSharedUploaderManager {
         parsingMessages = new ArrayList<>(parsingResult.getMessages());
 
         dtos = parsingResult.getObject();
+        dtos.removeIf(this::isEmptyRow);
+    }
+
+    /**
+     * Проверка dto на предмет наличия информации для загрузки.
+     */
+    private boolean isEmptyRow(TransshipmentActUploadDto dto) {
+        boolean enabledFifo = UploadUtils.extractBoolean(dto.getEnabledFifo(), false);
+
+        boolean strictSelectionFailed = !enabledFifo
+                && !StringUtils.hasText(dto.getVehicleNumber())
+                && !StringUtils.hasText(dto.getWaybillNumber())
+                && !StringUtils.hasText(dto.getDrainActDate());
+
+        boolean fifoSelectionFailed = enabledFifo
+                && !StringUtils.hasText(dto.getCustomsCargoDeclaration())
+                && !StringUtils.hasText(dto.getLoadingActDate());
+
+        if (strictSelectionFailed || fifoSelectionFailed) {
+            log.debug("Empty string #{}", dto.getLineNumber());
+            return true;
+        }
+        return false;
     }
 
     public void processingWithFilters() {
         fileUploaded = true;
         fifoFiltersInUsed = false;
-        processing(actData, true);
+        processing(true);
         filters.save();
     }
 
-    private void processing(Collection<ConvertedData> transshipmentActsData, boolean enabledFifo) {
+    private void processing(boolean enabledFifo) {
         final UploadDocumentStageDtoBuilder<ProcessingResult> stageBuilder =
                 UploadDocumentStageDto.<ProcessingResult>builder()
                         .type(PROCESSING)
@@ -376,6 +401,7 @@ public class TransshipmentActStageSharedUploaderManager {
 
         Collection<UploadResult<TransshipmentActDto>> importResults = new ArrayList<>();
 
+        final ShipmentsHandler shipmentsHandler = new ShipmentsHandler();
         final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
         fillPreprocessedPositions(preprocessedPositions, enabledFifo);
 
@@ -385,7 +411,7 @@ public class TransshipmentActStageSharedUploaderManager {
 
         Comparator<UploadAct> receiptComparator = getUploadActComparator(Operation.RECEIPT, enabledFifo);
 
-        final Collection<UploadAct> receipts = transshipmentActsData.stream()
+        final Collection<UploadAct> receipts = actData.stream()
                 .collect(groupingBy(UploadActGroupKey::buildDrainKey))
                 .entrySet()
                 .stream()
@@ -394,6 +420,7 @@ public class TransshipmentActStageSharedUploaderManager {
                 .sorted(receiptComparator)
                 .peek(data -> {
                     transshipmentActDataMergeHelper.merge(data,
+                            shipmentsHandler,
                             Collections.emptyList(),
                             currentUser.getEnclosedInformation().getCompanyId(),
                             currentUser.getUsername());
@@ -408,7 +435,7 @@ public class TransshipmentActStageSharedUploaderManager {
         } else {
             Comparator<UploadAct> dispatchComparator = getUploadActComparator(Operation.DISPATCH, enabledFifo);
 
-            dispatches = transshipmentActsData.stream()
+            dispatches = actData.stream()
                     .collect(groupingBy(UploadActGroupKey::buildLoadKey))
                     .entrySet()
                     .stream()
@@ -417,6 +444,7 @@ public class TransshipmentActStageSharedUploaderManager {
                     .sorted(dispatchComparator)
                     .peek(data -> {
                         transshipmentActDataMergeHelper.merge(data,
+                                shipmentsHandler,
                                 preprocessedPositions,
                                 currentUser.getEnclosedInformation().getCompanyId(),
                                 currentUser.getUsername());

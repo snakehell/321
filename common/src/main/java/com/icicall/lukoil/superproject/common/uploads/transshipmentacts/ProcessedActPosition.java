@@ -16,7 +16,6 @@ import java.util.UUID;
 @Builder
 @EqualsAndHashCode
 public class ProcessedActPosition {
-    @EqualsAndHashCode.Exclude
     UUID id;
     ShipmentDto shipment;
     String containerNumber;

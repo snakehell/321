@@ -1,9 +1,13 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.Value;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.DISPATCH;
@@ -14,26 +18,48 @@ class UploadActGroupKey {
     Operation operation;
     String number;
     LocalDate date;
+    ShipmentConditionDto shipmentCondition;
+    String destinationPointCode;
+    RouteNodeDto destinationPoint;
     String vehicleNumber;
-    boolean enabledFifo;
+    boolean enabledActUpdates;
+    boolean dynamicNumber;
+    BigDecimal actAmountTotal;
+    UomDto tonUom;
 
     boolean isValid() {
-        return StringUtils.hasText(number) && date != null;
+        return (StringUtils.hasText(number) || dynamicNumber)
+                && date != null;
     }
 
     static UploadActGroupKey buildDrainKey(ConvertedData convertedData) {
         return new UploadActGroupKey(RECEIPT,
-                convertedData.getActNumber(RECEIPT).getValue(),
-                convertedData.getActDate(RECEIPT).getValue(),
+                convertedData.getDrainActNumber(),
+                convertedData.getDrainActDate(),
+                convertedData.getDrainShipmentCondition(),
                 null,
-                convertedData.isEnabledFifo());
+                null,
+                null,
+                convertedData.isEnabledDrainActUpdates(),
+                convertedData.isEnabledFullDrain(),
+                null,
+                convertedData.getTonUom());
     }
 
     static UploadActGroupKey buildLoadKey(ConvertedData convertedData) {
+        BigDecimal actAmountTotal = convertedData.getLoadingAmountTotal() != null
+                ? convertedData.getLoadingAmountTotal().multiply(convertedData.getConversionRate())
+                : null;
         return new UploadActGroupKey(DISPATCH,
-                convertedData.getActNumber(DISPATCH).getValue(),
-                convertedData.getActDate(DISPATCH).getValue(),
+                convertedData.getLoadingActNumber(),
+                convertedData.getLoadingActDate(),
+                convertedData.getLoadingShipmentCondition(),
+                convertedData.getLoadingDestinationPointCode(),
+                convertedData.getLoadingDestinationPoint(),
                 convertedData.getLoadingVehicleNumber(),
-                convertedData.isEnabledFifo());
+                convertedData.isEnabledLoadingActUpdates(),
+                false,
+                actAmountTotal,
+                convertedData.getTonUom());
     }
 }

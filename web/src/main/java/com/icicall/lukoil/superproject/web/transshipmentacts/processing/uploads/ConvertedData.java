@@ -1,222 +1,198 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
-import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import java.util.UUID;
 
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 class ConvertedData {
+    /**
+     * Строка файла.
+     */
     @Getter
     TransshipmentActUploadDto dto;
+    /**
+     * Признак подбора отгрузок по ФИФО (настройка конфигурации загрузки).
+     */
     @Getter
     boolean enabledFifo;
+    /**
+     * Признак слива заводской отгрузки в полном объеме.
+     */
     @Getter
-    ShipmentDto shipment;
+    boolean enabledFullDrain;
+    /**
+     * Признак разрешения на изменение актов слива.
+     */
     @Getter
-    List<ShipmentDto> shipments;
+    boolean enabledDrainActUpdates;
+    /**
+     * Признак разрешения на изменение актов отгрузки.
+     */
     @Getter
-    ShipmentConditionDto shipmentCondition;
+    boolean enabledLoadingActUpdates;
+    /**
+     * Узел операции по умолчанию (настройка конфигурации загрузки).
+     */
+    @Getter
+    RouteNodeDto loadingTransshipmentPointToReceipt;
+    /**
+     * Единица измерения Тонна (единица измерения по умолчанию для хранения актов).
+     */
     @Getter
     UomDto tonUom;
+    /**
+     * Условие отгрузки.
+     */
+    @Getter
+    ShipmentConditionDto shipmentCondition;
+    /**
+     * Единица измерения объемов в файле.
+     */
     @Getter
     UomDto uom;
+    /**
+     * Дата акта слива.
+     */
     @Getter
     LocalDate drainActDate;
-    String drainActNumber;
+    /**
+     * Объем позиции акта слива.
+     */
+    @Getter
     BigDecimal drainActAmount;
+    /**
+     * Верхний предел даты слива для поиска существующего акта.
+     */
     @Getter
     LocalDate drainTillDate;
+    /**
+     * Условие отгрузки акта слива.
+     */
     @Getter
     ShipmentConditionDto drainShipmentCondition;
-    boolean enabledDrainActUpdates;
-    boolean enabledFullDrain;
-
+    /**
+     * Дата акта отгрузки.
+     */
+    @Getter
     LocalDate loadingActDate;
+    /**
+     * Номер акта отгрузки.
+     */
+    @Getter
     String loadingActNumber;
+    /**
+     * Объем позиции акта отгрузки.
+     */
+    @Getter
     BigDecimal loadingActAmount;
+    /**
+     * Условие отгрузки акта отгрузки.
+     */
     @Getter
     ShipmentConditionDto loadingShipmentCondition;
     @Getter
-    RouteNodeDto loadingTransshipmentPoint;
-    @Getter
-    RouteNodeDto loadingTransshipmentPointToReceipt;
-    @Getter
     String loadingDestinationPointCode;
+    @Getter
     RouteNodeDto loadingDestinationPoint;
+    @Getter
     MaterialTechnicalResourceNodeDto loadingMaterial;
-    boolean enabledLoadingActUpdates;
+    /**
+     * Наименование танкера для актов отгрузки.
+     */
+    String tankerName;
+    /**
+     * Cargo manifest stamp date (дата штампа, для актов отгрузки).
+     */
     @Getter
     LocalDate cargoManifestStampDate;
-    @Getter
-    String tankerName;
-    @Getter
-    String loadingVehicleNumber;
+    /**
+     * Loading order date (дата поручения на погрузку, для актов отгрузки).
+     */
     @Getter
     LocalDate loadingOrderDate;
-    @Getter
-    String loadingOrderNumber;
 
-    EntityField<LocalDate> getActDate(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainActDate, drainActDate);
-        }
-        if (operation == Operation.DISPATCH) {
-            return new EntityField<>(Fields.loadingActDate, loadingActDate);
-        }
-        return EntityField.empty();
+    boolean isShipmentDocumentRestricted() {
+        return StringUtils.hasText(dto.getWaybillNumber());
     }
 
-    EntityField<String> getActNumber(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainActNumber, resolveDrainActNumber());
-        }
-        if (operation == Operation.DISPATCH) {
-            return new EntityField<>(Fields.loadingActNumber, loadingActNumber);
-        }
-        return EntityField.empty();
+    UUID getDtoId() {
+        return dto.getId();
     }
 
-    EntityField<RouteNodeDto> getActTransshipmentPoint(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>("transshipmentPoint", extractField(shipment, ShipmentDto::getDestinationStation));
-        }
-        if (operation == Operation.DISPATCH) {
-            return new EntityField<>("transshipmentPoint", loadingTransshipmentPoint);
-        }
-        return EntityField.empty();
+    /**
+     * Номер акта слива.
+     */
+    String getDrainActNumber() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getDrainActNumber());
     }
 
-    RouteNodeDto getActDestinationPoint(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return extractField(shipment, ShipmentDto::getDestinationStation);
-        }
-        if (operation == Operation.DISPATCH) {
-            return loadingDestinationPoint;
-        }
-        return null;
-    }
-
-    EntityField<MaterialTechnicalResourceNodeDto> getActMaterial(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.materialCode,
-                    extractField(shipment, ShipmentDto::getMaterialTechnicalResource));
-        }
-        if (operation == Operation.DISPATCH) {
-            MaterialTechnicalResourceNodeDto material = loadingMaterial == null
-                    ? extractField(shipment, ShipmentDto::getMaterialTechnicalResource)
-                    : loadingMaterial;
-            return new EntityField<>(Fields.materialCode, material);
-        }
-        return EntityField.empty();
-    }
-
-    EntityField<ShipmentConditionDto> getActShipmentCondition(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainShipmentConditionCode, drainShipmentCondition);
-        }
-        if (operation == Operation.DISPATCH) {
-            return new EntityField<>(Fields.loadingShipmentConditionCode, loadingShipmentCondition);
-        }
-        return EntityField.empty();
-    }
-
-    EntityField<BigDecimal> getActPositionAmount(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return new EntityField<>(Fields.drainAmount, resolveDrainAmount());
-        }
-        if (operation == Operation.DISPATCH) {
-            return new EntityField<>(Fields.loadingAmount, loadingActAmount);
-        }
-        return EntityField.empty();
-    }
-
-    UomDto getUom(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return drainActAmount == null && enabledFullDrain
-                    ? tonUom
-                    : uom;
-        }
-        if (operation == Operation.DISPATCH) {
-            return uom;
-        }
-        throw new IllegalStateException("Unknown upload act operation: " + operation);
-    }
-
-    boolean isEnabledUpdates(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return enabledDrainActUpdates;
-        }
-        if (operation == Operation.DISPATCH) {
-            return enabledLoadingActUpdates;
-        }
-        throw new IllegalStateException("Unknown upload act operation: " + operation);
-    }
-
+    /**
+     * Номер грузовой таможенной декларации (для факт.отгрузки).
+     */
     String getCustomsCargoDeclaration() {
-        return Optional.ofNullable(dto.getCustomsCargoDeclaration())
-                .map(String::strip)
-                .filter(StringUtils::hasText)
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getCustomsCargoDeclaration());
+    }
+
+    String getWaybillNumber() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getWaybillNumber());
+    }
+
+    String getVehicleNumber() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getVehicleNumber());
+    }
+
+    String getShipmentDate() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getShipmentDate());
+    }
+
+    Integer getLineNumber() {
+        return dto.getLineNumber();
+    }
+
+    BigDecimal getLoadingAmountTotal() {
+        return Optional.ofNullable(dto.getLoadingAmountTotal())
+                .map(ConversionUtils::convertToExistBigDecimal)
                 .orElse(null);
     }
 
-    private String resolveDrainActNumber() {
-        if (!StringUtils.hasText(drainActNumber) && enabledFullDrain) {
-            return Objects.requireNonNullElse(shipments, List.<ShipmentDto>of())
-                    .stream()
-                    .map(ShipmentDto::getWaybillNumber)
-                    .filter(StringUtils::hasText)
-                    .map(String::strip)
-                    .findFirst()
-                    .orElse(null);
+    /**
+     * Номер ТС погрузки.
+     */
+    String getLoadingVehicleNumber() {
+        if (StringUtils.hasText(tankerName)) {
+            return tankerName;
         }
-        return drainActNumber;
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getLoadingVehicleNumber());
     }
 
-    private BigDecimal resolveDrainAmount() {
-        if (drainActAmount == null && enabledFullDrain) {
-            return Objects.requireNonNullElse(shipments, List.<ShipmentDto>of())
-                    .stream()
-                    .map(ShipmentDto::getWeight)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal::add)
-                    .orElse(null);
-        }
-        return drainActAmount;
+    String getLoadingContainerNumber() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getLoadingContainerNumber());
     }
 
-    @Value
-    @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    static class EntityField<T> {
-        String fieldName;
-        T value;
+    /**
+     * Loading order number (номер поручения на погрузку, для актов отгрузки).
+     */
+    String getLoadingOrderNumber() {
+        return com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(dto.getLoadingInstruction());
+    }
 
-        private static <T> EntityField<T> empty() {
-            return new EntityField<>("", null);
-        }
-
-        boolean isEmpty() {
-            return value == null;
-        }
+    BigDecimal getConversionRate() {
+        return UomUtils.getConversionRate(uom.getCode(), tonUom.getCode());
     }
 }
