@@ -30,9 +30,7 @@ public class RequestedTankerFindQueryImpl implements RequestedEntitiesFindQuery<
                 .from(TANKERS)
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(TANKERS.ID.cast(String.class)))
-                    .and(INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.eq(TANKERS.LAST_CHANGE_TIMESTAMP)
-                            .or(INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.isNull()
-                                    .and(TANKERS.LAST_CHANGE_TIMESTAMP.isNull())))
+                    .and(INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.eq(TANKERS.INTEGRATION_VERSION))
                 .where(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(integrationRequestId));
         return jooq.fetch(query, Tanker.class);
     }

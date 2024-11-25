@@ -19,7 +19,7 @@ import java.time.Instant;
 public class TankerReportDto implements Serializable, Identifiable<Integer> {
     @EqualsAndHashCode.Include
     Integer id;
-    Instant lastChangeTimestamp;
+    Instant integrationVersion;
     Integer imo;
     Integer mmsi;
     String englishName;
@@ -34,7 +34,7 @@ public class TankerReportDto implements Serializable, Identifiable<Integer> {
     public TankerDto toExportEntity() {
         return TankerDto.builder()
                 .id(id)
-                .lastChangeTimestamp(lastChangeTimestamp)
+                .integrationVersion(integrationVersion)
                 .build();
     }
 }

@@ -30,6 +30,7 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
     @EqualsAndHashCode.Include
     Integer id;
     Instant lastChangeTimestamp;
+    Instant integrationVersion;
     Integer imo;
     Integer mmsi;
     String englishName;
@@ -63,7 +64,7 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
 
     @Override
     public Instant getEntityIntegrationVersion() {
-        return lastChangeTimestamp;
+        return integrationVersion;
     }
 
     /**

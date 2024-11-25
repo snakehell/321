@@ -24,6 +24,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -51,28 +52,27 @@ public class TankerService {
     ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public RequestResult<TankerDto> save(TankerDto dto, String userFullName) {
-        if (dto.getId() != null) {
-            List<UUID> usedTankerNamesIds = getUsedTankerNames(dto.getId());
-            List<UUID> tankerNamesIdsBeforeSaving = dto.getTankerNames().stream()
+    public RequestResult<TankerDto> save(TankerDto tanker, String userFullName) {
+        if (tanker.getId() != null) {
+            List<UUID> usedTankerNamesIds = getUsedTankerNames(tanker.getId());
+            List<UUID> tankerNamesIdsBeforeSaving = tanker.getTankerNames().stream()
                     .map(TankerNameDto::getId)
                     .collect(Collectors.toList());
             if (!tankerNamesIdsBeforeSaving.containsAll(usedTankerNamesIds)) {
-                return RequestResult.buildFailureRequestResult(dto, "attemptToDeleteUsedTankerName");
+                return RequestResult.buildFailureRequestResult(tanker, "attemptToDeleteUsedTankerName");
             }
         }
 
-        Tanker tanker = mapper.mapToEntity(dto);
-        Tanker saved = tankers.add(tanker);
-
+        tanker.setIntegrationVersion(Instant.now());
+        Tanker saved = tankers.add(mapper.mapToEntity(tanker));
         eventPublisher.publishEvent(buildTankerUpdatedEvent(saved, userFullName));
 
         export(List.of(TankerDto.builder()
                 .id(saved.getId())
-                .lastChangeTimestamp(saved.getLastChangeTimestamp())
+                .integrationVersion(saved.getIntegrationVersion())
                 .build()));
 
-        return RequestResult.buildSuccessRequestResult(dto);
+        return RequestResult.buildSuccessRequestResult(tanker);
     }
 
     private TankerUpdatedEvent buildTankerUpdatedEvent(Tanker tanker, String userFullName) {

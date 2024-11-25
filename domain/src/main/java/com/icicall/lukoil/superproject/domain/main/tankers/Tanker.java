@@ -179,6 +179,12 @@ public class Tanker {
     Instant lastChangeTimestamp;
 
     /**
+     * Метка времени сохранения сущности для целей интеграции.
+     */
+    @Column(name = "integration_version", nullable = false)
+    Instant integrationVersion = Instant.now();
+
+    /**
      * Список названий танкера.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tanker", orphanRemoval = true)

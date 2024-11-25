@@ -44,7 +44,7 @@ public class TankersReportQueryImpl implements TankersReportQuery {
         val query = jooq.create()
                 .select(
                         TANKERS.ID,
-                        TANKERS.LAST_CHANGE_TIMESTAMP,
+                        TANKERS.INTEGRATION_VERSION,
                         TANKERS.IMO,
                         TANKERS.MMSI,
                         TANKER_NAMES.ENGLISH_NAME.as(TANKER_NAME_ENGLISH),
@@ -64,7 +64,7 @@ public class TankersReportQueryImpl implements TankersReportQuery {
 
         return query.fetch(record -> TankerReportDto.builder()
                 .id(record.get(TANKERS.ID))
-                .lastChangeTimestamp(Timestamp.valueOf(record.get(TANKERS.LAST_CHANGE_TIMESTAMP)).toInstant())
+                .integrationVersion(Timestamp.valueOf(record.get(TANKERS.INTEGRATION_VERSION)).toInstant())
                 .imo(record.get(TANKERS.IMO))
                 .mmsi(record.get(TANKERS.MMSI))
                 .englishName(record.get(TANKER_NAME_ENGLISH))
