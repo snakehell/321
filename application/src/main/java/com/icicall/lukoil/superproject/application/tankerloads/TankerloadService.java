@@ -37,12 +37,14 @@ import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS;
+import static java.util.stream.Collectors.minBy;
 
 @Service
 @Transactional(readOnly = true)
@@ -60,6 +62,7 @@ public class TankerloadService {
     PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
     RequestedEntitiesFindQuery<Tankerload> requestedEntitiesFindQuery;
+    PlanBatchesWithoutInitialTankerloadPositionsQuery planBatchesWithoutInitialTankerloadPositionsQuery;
     TankerloadMapper tankerloadMapper;
     NotifyPartyMapper notifyPartyMapper;
     PlanBatchMapper planBatchMapper;
@@ -99,6 +102,7 @@ public class TankerloadService {
                               List<TransshipmentActDto> actsToSave,
                               String userCompanyId) {
         processLoadingInstructions(tankerload);
+        recalculateInitialSign(tankerload);
 
         saveUnloadPoints(tankerload.getLoadingInstructions());
         TankerloadDto savedTankerload = tankerloadMapper.mapToDto(saveTankerload(tankerload));
@@ -180,6 +184,40 @@ public class TankerloadService {
                 + "/" + String.format("%02d", nextNumber);
     }
 
+    private void recalculateInitialSign(TankerloadDto tankerload) {
+        List<TankerloadPositionDto> linkedToPlanBatchPositions = tankerload.getTankerloadPositions()
+                .stream()
+                .filter(p -> p.getPlanBatch() != null)
+                .collect(Collectors.toList());
+
+        if (CollectionUtils.isEmpty(linkedToPlanBatchPositions)) {
+            return;
+        }
+
+        setInitialIfNecessary(linkedToPlanBatchPositions);
+        //TODO: add initial sign recalculation for mark deleted positions
+    }
+
+    /**
+     * Проставление initial-признака позициям номинации, в случае если они связаны с ПП без initial-позиций.
+     * В случае создания нескольких позиций с одной и той же ПП, признак initial проставляется той,
+     * у которой предварительный номер коносамента меньше.
+     */
+    private void setInitialIfNecessary(List<TankerloadPositionDto> linkedToPlanBatchPositions) {
+        var planBatchIds = linkedToPlanBatchPositions.stream()
+                .map(TankerloadPositionDto::getPlanBatch)
+                .map(PlanBatchDto::getId)
+                .collect(Collectors.toSet());
+
+        var planBatchesWithoutInitial = getPlanBatchesWithoutInitialTankerloadPositions(planBatchIds);
+
+        linkedToPlanBatchPositions.stream()
+                .filter(p -> planBatchesWithoutInitial.contains(p.getPlanBatch().getId()))
+                .collect(Collectors.groupingBy(TankerloadPositionDto::getPlanBatch,
+                        minBy(Comparator.comparing(TankerloadPositionDto::getBillOfLadingPlanNumber))))
+                .forEach((planBatch, position) -> position.ifPresent(p -> p.setInitial(true)));
+    }
+
     /**
      * Метод сохраняет все пункты разгрузки, которые введены вручную.<br>
      * - Если пункт разгрузки с таким же destination уже сохранен в БД, то ему проставляется id из БД. <br>
@@ -259,5 +297,11 @@ public class TankerloadService {
         return requestedEntitiesFindQuery.perform(integrationRequestId)
                 .stream()
                 .findFirst();
+    }
+
+    private Collection<Integer> getPlanBatchesWithoutInitialTankerloadPositions(
+            @NonNull Collection<Integer> planBatchIds) {
+
+        return planBatchesWithoutInitialTankerloadPositionsQuery.perform(planBatchIds);
     }
 }
