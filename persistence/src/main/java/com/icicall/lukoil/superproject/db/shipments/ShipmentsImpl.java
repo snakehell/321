@@ -71,11 +71,17 @@ public class ShipmentsImpl implements Shipments {
         return jooq.fetchOptional(query, Shipment.class);
     }
 
+    /**
+     * Метод поиска отгрузок для создания/изменения актов перевалки в Загрузчике.
+     * По умолчанию выбираются неудаленные и подтвержденные в случае разделенной отгрузки.
+     */
+    //TODO: использовать критерии поиска для всех параметров
     @Override
     public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         final Field<BigDecimal> loadingVolume = field("loading_volume", BigDecimal.class);
 
-        Condition condition = noCondition();
+        Condition condition = SHIPMENTS.DELETED.isFalse();
+
         if (searchCriteria.getRefineryId() != null) {
             condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
         }
@@ -172,8 +178,9 @@ public class ShipmentsImpl implements Shipments {
                                     .isNotDistinctFrom(SHIPMENTS.VEHICLE_NUMBER))
                             .and(filteredShipmentsByCondition.field(materialId)
                                     .isNotDistinctFrom(SHIPMENTS.MATERIAL_ID)))
-                .where(filteredShipmentsByCondition.field(numberOfFound).eq(1)
-                        .or(SHIPMENTS.CONFIRMED.isTrue()));
+                .where((filteredShipmentsByCondition.field(numberOfFound).eq(1)
+                            .or(SHIPMENTS.CONFIRMED.isTrue()))
+                        .and(SHIPMENTS.DELETED.isFalse()));
 
         return jooq.fetch(query, Shipment.class);
     }
