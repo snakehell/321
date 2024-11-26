@@ -37,6 +37,12 @@ public class ShipmentService {
         return shipments.findByCode(code);
     }
 
+    /**
+     * Метод поиска отгрузок для создания/изменения актов перевалки в Загрузчике.
+     * По умолчанию выбираются неудаленные и подтвержденные в случае разделенной отгрузки.
+     * @param searchCriteria    Критерии поиска
+     * @return                  Список отгрузок
+     */
     public List<ShipmentDto> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         return shipments.find(searchCriteria)
                 .stream()

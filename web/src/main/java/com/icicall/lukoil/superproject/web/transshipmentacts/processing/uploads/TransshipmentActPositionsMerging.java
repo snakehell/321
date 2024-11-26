@@ -1103,6 +1103,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                 .drainDateTill(anyUpdatesEnabled
                         ? null
                         : uploadActPosition.getShipmentDateTill())
+                .onlyActive(true)
                 .build();
     }
 
