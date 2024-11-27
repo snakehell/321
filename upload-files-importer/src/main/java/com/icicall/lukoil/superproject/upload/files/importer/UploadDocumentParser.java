@@ -1,7 +1,5 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
@@ -33,25 +31,25 @@ public class UploadDocumentParser {
     ParserUploadConfigurationService uploadConfigurationService;
     UploadDocumentEventService uploadDocumentEventService;
     UploadDocuments uploadDocuments;
-    UploadDocumentContents uploadDocumentContents;
-    UploadDocumentContentMapper uploadDocumentContentMapper;
     UploadDocumentParseProcessor parseProcessor;
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> parseData(
             UploadDocumentEventDto uploadDocumentEventDto,
-            byte[] content) {
+            byte[] content,
+            boolean saveFile) {
 
         List<UploadConfigurationDto<T>> uploadConfigurations =
                 uploadConfigurationService.find(uploadDocumentEventDto.getDataType());
 
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content);
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile);
     }
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> parseData(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
-            byte[] content) {
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content);
+            byte[] content,
+            boolean saveFile) {
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile);
     }
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> reparseData(
@@ -63,13 +61,14 @@ public class UploadDocumentParser {
         byte[] content = uploadDocuments.getDocumentByHeader(uploadDocumentEventDto.getUploadDocumentHeaderId())
                 .getContent();
 
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content);
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, false);
     }
 
     private <T extends UploadDocumentContentDto> UploadResult<Collection<T>> doParse(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
-            byte[] content) {
+            byte[] content,
+            boolean saveFile) {
         UploadDocumentStageDto.UploadDocumentStageDtoBuilder<List<UploadResult.Message>> stageBuilder =
                 UploadDocumentStageDto.<List<UploadResult.Message>>builder()
                         .type(PARSING)
@@ -99,7 +98,10 @@ public class UploadDocumentParser {
                 parsingResult.getMessagesText());
 
         uploadDocumentEventService.save(uploadDocumentEventDto, stageBuilder.build(), parsingResult.getObject());
-        uploadDocumentEventService.saveUploadedFile(uploadDocumentEventDto, content);
+
+        if (saveFile) {
+            uploadDocumentEventService.saveUploadedFile(uploadDocumentEventDto, content);
+        }
 
         return parsingResult;
     }

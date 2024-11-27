@@ -27,7 +27,7 @@ public class UploadDocumentsImpl implements UploadDocuments {
     @Override
     @Transactional(transactionManager = "docsTransactionManager")
     public void add(UploadDocument document) {
-        entityManager.persist(document);
+        entityManager.merge(document);
     }
 
     @Override
