@@ -355,7 +355,7 @@ public class TransshipmentActStageSharedUploaderManager {
 
     private void parsing() {
         UploadResult<Collection<TransshipmentActUploadDto>> parsingResult =
-                uploadDocumentParser.parseData(event, uploadConfigurations, content);
+                uploadDocumentParser.parseData(event, uploadConfigurations, content, true);
 
         parsingStatus = parsingResult.getStatus();
         parsingMessages = new ArrayList<>(parsingResult.getMessages());

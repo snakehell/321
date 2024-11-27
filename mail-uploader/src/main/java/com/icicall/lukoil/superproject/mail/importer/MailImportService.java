@@ -23,6 +23,7 @@ import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV_ZP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECONCILIATION;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_CATALOG;
@@ -59,6 +60,7 @@ public class MailImportService {
                 TN_REMOV_ZP,
                 TN_REMOV,
                 TN_TARIFF_CATALOG,
-                TN_ROUTE_TELEGRAM_RECEIPTS);
+                TN_ROUTE_TELEGRAM_RECEIPTS,
+                TN_ROUTE_TELEGRAM_RECONCILIATION);
     }
 }
