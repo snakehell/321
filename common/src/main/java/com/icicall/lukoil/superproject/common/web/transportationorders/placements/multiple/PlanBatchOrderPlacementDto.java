@@ -38,6 +38,7 @@ public class PlanBatchOrderPlacementDto {
     TransportationOrderDto lastUnloadedOrder;
     String monthlyRequestNumber;
     boolean modified;
+    boolean deleted;
 
     boolean selected;
     AuthorityDocumentDto authorityDocument;

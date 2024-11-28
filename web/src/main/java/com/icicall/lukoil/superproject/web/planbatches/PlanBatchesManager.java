@@ -346,7 +346,7 @@ public class PlanBatchesManager implements Serializable {
     private boolean canBeOrderCreated(PlanBatchReportDto planBatchReport) {
         var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
 
-        if (lastPlacedOrder != null) {
+        if (lastPlacedOrder != null || planBatchReport.isDeleted()) {
             return false;
         }
 

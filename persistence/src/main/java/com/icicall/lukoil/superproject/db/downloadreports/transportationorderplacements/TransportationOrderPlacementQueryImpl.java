@@ -136,6 +136,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED),
+                        PLAN_BATCHES.DELETED,
                         AUTHORITY_DOCUMENTS.ID,
                         AUTHORITY_DOCUMENTS.AUTHORITY_ID,
                         AUTHORITY_DOCUMENTS.NUMBER,
@@ -210,6 +211,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
                 field(exists(modifiedPlanBatchesView)).as(MODIFIED),
+                PLAN_BATCHES.DELETED,
                 AUTHORITY_DOCUMENTS.ID,
                 AUTHORITY_DOCUMENTS.AUTHORITY_ID,
                 AUTHORITY_DOCUMENTS.NUMBER,
@@ -280,6 +282,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .lastUnloadedOrder(lastUnloadedOrder)
                 .groupKey(buildGroupKey(key, outgoingNumber, monthlyRequestNumber))
                 .modified(key.get(MODIFIED))
+                .deleted(key.get(PLAN_BATCHES.DELETED))
                 .monthlyRequestNumber(monthlyRequestNumber)
                 .authorityDocument(authorityDocument)
                 .build();
@@ -361,7 +364,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         Field<UUID> lastUnloadedOrderId = lastUnloadedOrders.field(ID);
         TransportationOrderOperationType currentOperationType = searchCriteria.getOperationType();
         if (CREATION == currentOperationType) {
-            condition = condition.and(lastUnloadedOrderId.isNull());
+            condition = condition.and(lastUnloadedOrderId.isNull()
+                    .and(PLAN_BATCHES.DELETED.isFalse()));
         } else if (CORRECTION == currentOperationType) {
             condition = condition.and(lastUnloadedOrderId.isNotNull())
                     .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()));

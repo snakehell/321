@@ -57,6 +57,7 @@
                                      value="#{transportationOrderMultiplePlacementPopup.items}"
                                      var="item"
                                      tableStyleClass="if-data-table highlight"
+                                     rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                      emptyMessage="#{dataTableBundle['noData']}">
                             <p:headerRow groupBy="#{item.groupKey}">
                                 <p:column styleClass="action">

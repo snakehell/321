@@ -174,10 +174,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void prepareItems() {
-        Predicate<PlanBatchOrderPlacementDto> modifyDeterminerFilter =
-                operationType == TransportationOrderOperationType.CORRECTION
-                        ? PlanBatchOrderPlacementDto::isModified
-                        : planBatch -> true;
+        Predicate<PlanBatchOrderPlacementDto> modifyDeterminerFilter = isCorrection()
+                ? PlanBatchOrderPlacementDto::isModified
+                : planBatch -> true;
 
         var planBatches = transportationOrderPlacementQuery.perform(toSearchCriteria())
                 .stream()
@@ -440,7 +439,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
         }
 
-        if (operationType == TransportationOrderOperationType.CORRECTION) {
+        if (isCorrection()) {
             var differentMonthlyRequestNumbers = selectedPlanBatches.stream()
                     .limit(1)
                     .map(PlanBatchOrderPlacementDto::getLastUnloadedOrder)
@@ -472,7 +471,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .builder()
                 .ids(ids)
                 .username(currentUser.getUsername())
+                .showDeleted(isCorrection())
                 .build();
+    }
+
+    private boolean isCorrection() {
+        return operationType == TransportationOrderOperationType.CORRECTION;
     }
 
     private void prepareFilters(PlanBatchesManager.Filters filters) {
@@ -542,7 +546,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public boolean isConfirmationPopupDisabled() {
-        if (operationType == TransportationOrderOperationType.CORRECTION) {
+        if (isCorrection()) {
             return true;
         }
 

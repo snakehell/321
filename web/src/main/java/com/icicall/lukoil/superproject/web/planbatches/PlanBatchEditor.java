@@ -2300,8 +2300,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return false;
         }
 
-        if (transportationOrders.size() == 0) {
-            return true;
+        if (transportationOrders.isEmpty()) {
+            return !planBatch.isDeleted();
         }
 
         TransportationOrderDto lastOrderExceptPreview = getLastOrderExceptPreview();
