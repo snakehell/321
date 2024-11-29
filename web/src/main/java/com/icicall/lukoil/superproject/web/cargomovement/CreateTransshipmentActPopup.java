@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementSe
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
@@ -83,6 +84,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final ShipmentService shipmentService;
     final TransshipmentActService transshipmentActService;
     final InventoryService inventoryService;
+    final RouteNodeService routeNodeService;
     final ActCreationValidationHelper validationHelper;
 
     @Getter
@@ -258,6 +260,12 @@ public class CreateTransshipmentActPopup implements Serializable {
         ContractPositionDto salesOrderPosition = reportDto.getSalesOrderPositionsId() != null
                 ? contractService.getPosition(reportDto.getSalesOrderPositionsId())
                 : null;
+        destinationPoint = destinationPoint != null
+                ? routeNodeService.get(destinationPoint.getId())
+                : null;
+        transshipmentPoint = transshipmentPoint != null
+                ? routeNodeService.get(transshipmentPoint.getId())
+                : null;
 
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
@@ -307,8 +315,12 @@ public class CreateTransshipmentActPopup implements Serializable {
         cargoType = reportDto.getCargoType();
         mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
 
-        RouteNodeDto transshipmentPoint = reportDto.getShipmentPoint();
-        RouteNodeDto destinationPoint = reportDto.getDestinationPoint();
+        RouteNodeDto transshipmentPoint = reportDto.getShipmentPoint() != null
+                ? routeNodeService.get(reportDto.getShipmentPoint().getId())
+                : null;
+        RouteNodeDto destinationPoint = reportDto.getDestinationPoint() != null
+                ? routeNodeService.get(reportDto.getDestinationPoint().getId())
+                : null;
 
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
@@ -450,15 +462,17 @@ public class CreateTransshipmentActPopup implements Serializable {
     }
 
     private void setOperationPointValues(CargoMovementReportDto reportDto) {
-        operationPoints = transportHubService.findTransshipmentUnitsFor(reportDto.getOperationPoint(),
+        RouteNodeDto operationPoint = routeNodeService.get(reportDto.getOperationPoint().getId());
+
+        operationPoints = transportHubService.findTransshipmentUnitsFor(operationPoint,
                 shipmentCondition.getCode(),
                 reportDto.getCargoType());
 
         if (operationPoints.size() == 1) {
-            operationPoint = operationPoints.get(0);
-        } else if (operationPoints.size() == 0) {
-            operationPoints = List.of(reportDto.getOperationPoint());
-            operationPoint = operationPoints.get(0);
+            this.operationPoint = operationPoints.get(0);
+        } else if (operationPoints.isEmpty()) {
+            operationPoints = List.of(operationPoint);
+            this.operationPoint = operationPoints.get(0);
         }
     }
 

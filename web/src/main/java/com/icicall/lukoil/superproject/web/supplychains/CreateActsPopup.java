@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.supplychains;
 
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
@@ -66,6 +67,7 @@ public class CreateActsPopup {
     final TransportHubService transportHubService;
     final ShipmentService shipmentService;
     final SupplyChainsService supplyChainsService;
+    final RouteNodeService routeNodeService;
     final ActCreationValidationHelper validationHelper;
     final ResourceBundle messagesBundle;
 
@@ -150,6 +152,12 @@ public class CreateActsPopup {
 
         MaterialTechnicalResourceNodeDto mtr = materialTechnicalResourceNodeService.get(
                 items.get(0).getChainGroup().getMtrId());
+        destinationPoint = destinationPoint != null
+                ? routeNodeService.get(destinationPoint.getId())
+                : null;
+        transshipmentPoint = transshipmentPoint != null
+                ? routeNodeService.get(transshipmentPoint.getId())
+                : null;
 
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
@@ -229,6 +237,12 @@ public class CreateActsPopup {
 
         MaterialTechnicalResourceNodeDto mtr = materialTechnicalResourceNodeService.get(
                 items.get(0).getChainGroup().getMtrId());
+        transshipmentPoint = transshipmentPoint != null
+                ? routeNodeService.get(transshipmentPoint.getId())
+                : null;
+        destinationPoint = destinationPoint != null
+                ? routeNodeService.get(destinationPoint.getId())
+                : null;
 
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
@@ -485,15 +499,17 @@ public class CreateActsPopup {
 
     private void setOperationPointValues() {
         SupplyChainReportDto reportDto = items.get(0);
-        operationPoints = transportHubService.findTransshipmentUnitsFor(reportDto.getOperationPoint(),
+        RouteNodeDto operationPoint = routeNodeService.get(reportDto.getOperationPoint().getId());
+
+        operationPoints = transportHubService.findTransshipmentUnitsFor(operationPoint,
                 shipmentCondition.getCode(),
                 cargoType);
 
         if (operationPoints.size() == 1) {
-            operationPoint = operationPoints.get(0);
-        } else if (operationPoints.size() == 0) {
-            operationPoints = List.of(reportDto.getOperationPoint());
-            operationPoint = operationPoints.get(0);
+            this.operationPoint = operationPoints.get(0);
+        } else if (operationPoints.isEmpty()) {
+            operationPoints = List.of(operationPoint);
+            this.operationPoint = operationPoints.get(0);
         }
     }
 
