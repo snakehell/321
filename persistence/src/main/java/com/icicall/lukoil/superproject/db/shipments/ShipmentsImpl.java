@@ -80,8 +80,11 @@ public class ShipmentsImpl implements Shipments {
     public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         final Field<BigDecimal> loadingVolume = field("loading_volume", BigDecimal.class);
 
-        Condition condition = SHIPMENTS.DELETED.isFalse();
+        Condition condition = noCondition();
 
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(SHIPMENTS.DELETED.isFalse());
+        }
         if (searchCriteria.getRefineryId() != null) {
             condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
         }
@@ -153,19 +156,22 @@ public class ShipmentsImpl implements Shipments {
         val waybillNumber = field("waybill_number", String.class);
         val vehicleNumber = field("vehicle_number", String.class);
         val materialId = field("material_id", UUID.class);
+        val deleted = field("deleted", Boolean.class);
         val numberOfFound = field("number_of_found", Integer.class);
         val filteredShipmentsByCondition = select(
                     SHIPMENTS.SHIPMENT_DATE.as(shipmentDate),
                     SHIPMENTS.WAYBILL_NUMBER.as(waybillNumber),
                     SHIPMENTS.VEHICLE_NUMBER.as(vehicleNumber),
                     SHIPMENTS.MATERIAL_ID.as(materialId),
+                    SHIPMENTS.DELETED.as(deleted),
                     countDistinct(SHIPMENTS.ID).as(numberOfFound))
                 .from(SHIPMENTS)
                 .where(condition)
                 .groupBy(SHIPMENTS.SHIPMENT_DATE,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.VEHICLE_NUMBER,
-                        SHIPMENTS.MATERIAL_ID);
+                        SHIPMENTS.MATERIAL_ID,
+                        SHIPMENTS.DELETED);
 
         val query = jooq.create()
                 .select(SHIPMENTS.asterisk())
@@ -177,10 +183,10 @@ public class ShipmentsImpl implements Shipments {
                             .and(filteredShipmentsByCondition.field(vehicleNumber)
                                     .isNotDistinctFrom(SHIPMENTS.VEHICLE_NUMBER))
                             .and(filteredShipmentsByCondition.field(materialId)
-                                    .isNotDistinctFrom(SHIPMENTS.MATERIAL_ID)))
+                                    .isNotDistinctFrom(SHIPMENTS.MATERIAL_ID))
+                            .and(filteredShipmentsByCondition.field(deleted).eq(SHIPMENTS.DELETED)))
                 .where((filteredShipmentsByCondition.field(numberOfFound).eq(1)
-                            .or(SHIPMENTS.CONFIRMED.isTrue()))
-                        .and(SHIPMENTS.DELETED.isFalse()));
+                            .or(SHIPMENTS.CONFIRMED.isTrue())));
 
         return jooq.fetch(query, Shipment.class);
     }
