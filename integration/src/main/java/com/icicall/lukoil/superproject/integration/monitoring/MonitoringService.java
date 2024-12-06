@@ -1,0 +1,111 @@
+package com.icicall.lukoil.superproject.integration.monitoring;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.time.Instant;
+import java.util.List;
+import java.util.function.Supplier;
+
+import static com.icicall.lukoil.superproject.integration.config.RabbitConfig.MONITORING_EVENTS_QUEUE;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
+public class MonitoringService {
+    ObjectMapper objectMapper;
+    RabbitTemplate rabbitTemplate;
+
+    public void process(MonitoringItem monitoringItem,
+                        IntegrationDataFlowCode dataFlowCode,
+                        Supplier<ImportStatusResult> statusSupplier) {
+
+        processInternal(List.of(monitoringItem), dataFlowCode, statusSupplier);
+    }
+
+    private void processInternal(List<MonitoringItem> monitoringItems,
+                                 IntegrationDataFlowCode dataFlowCode,
+                                 Supplier<ImportStatusResult> statusSupplier) {
+
+        String message = getJsonMessage(monitoringItems);
+
+        try {
+            ImportStatusResult result = statusSupplier.get();
+
+            if (result.isSuccess()) {
+                sendSuccessMonitoringEvent(dataFlowCode, message);
+            } else {
+                sendFailureMonitoringEvent(dataFlowCode, result.getMessage(), message);
+            }
+
+        } catch (Exception e) {
+            sendFailureMonitoringEvent(dataFlowCode, e, message);
+            throw e;
+        }
+    }
+
+    private String getJsonMessage(List<MonitoringItem> monitoringItems) {
+        try {
+            if (monitoringItems.size() == 1) {
+                return objectMapper.writeValueAsString(monitoringItems.get(0));
+            } else {
+                return objectMapper.writeValueAsString(monitoringItems);
+            }
+        } catch (JsonProcessingException e) {
+            return "Error! Could not get JSON message!";
+        }
+    }
+
+    private void sendSuccessMonitoringEvent(IntegrationDataFlowCode dataFlowCode, String message) {
+        sendIntegrationMonitoringEvent(
+                MonitoringEventDto.builder()
+                        .timestamp(Instant.now())
+                        .type(MonitoringEventDto.Type.INTEGRATION)
+                        .dataFlowCode(dataFlowCode)
+                        .status(MonitoringEventDto.Status.SUCCESS)
+                        .message(message)
+                        .build()
+        );
+    }
+
+    private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
+                                            String error,
+                                            String message) {
+
+        sendIntegrationMonitoringEvent(
+                MonitoringEventDto.builder()
+                        .timestamp(Instant.now())
+                        .type(MonitoringEventDto.Type.INTEGRATION)
+                        .dataFlowCode(dataFlowCode)
+                        .status(MonitoringEventDto.Status.FAILURE)
+                        .message(message)
+                        .error(error)
+                        .build()
+        );
+    }
+
+    private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
+                                            Exception exception,
+                                            String message) {
+
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        exception.printStackTrace(pw);
+        String stackTrace = sw.toString();
+
+        sendFailureMonitoringEvent(dataFlowCode, stackTrace, message);
+    }
+
+    private void sendIntegrationMonitoringEvent(MonitoringEventDto monitoringEvent) {
+        rabbitTemplate.convertAndSend(MONITORING_EVENTS_QUEUE, monitoringEvent);
+    }
+}

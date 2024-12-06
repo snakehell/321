@@ -9,6 +9,7 @@ import org.springframework.util.StringUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -71,5 +72,13 @@ public class StatusUtils {
                     ? "field=" + message.getMarker() + ", "
                     : "")
                 + message.getMessage();
+    }
+
+    public String getErrorString(Status<?> status) {
+        return status.getMessages()
+                .stream()
+                .filter(m -> m.getType() == Status.Message.Type.ERROR)
+                .map(StatusUtils::buildMessage)
+                .collect(Collectors.joining("\n"));
     }
 }

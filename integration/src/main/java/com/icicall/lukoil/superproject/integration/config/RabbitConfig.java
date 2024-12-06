@@ -74,6 +74,8 @@ public class RabbitConfig {
     public static final String KSSS_SUPPLY_CONDITIONS_QUEUE = "super.ksss_supply_conditions_queue";
     public static final String KSSS_SALES_PLACES_QUEUE = "super.ksss_sales_places_queue";
 
+    public static final String MONITORING_EVENTS_QUEUE = "monitoring.monitoring_events_queue";
+
     @Bean
     public FanoutExchange ksssCounterpartiesExchange() {
         return new FanoutExchange(KSSS_COUNTERPARTIES_EXCHANGE);
@@ -317,6 +319,11 @@ public class RabbitConfig {
     @Bean
     public Queue externalLinkedDocumentsQueue() {
         return new Queue(EXTERNAL_LINKED_DOCUMENTS_QUEUE);
+    }
+
+    @Bean
+    public Queue monitoringEventsQueue() {
+        return new Queue(MONITORING_EVENTS_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")
