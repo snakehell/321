@@ -54,9 +54,13 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     List<TankerloadCommentDto> tankerloadComments = new ArrayList<>();
 
     public LocalDate resolveTankerloadDateToTankerName() {
-        return isTransferring()
-                ? getPlanBatchTill().atEndOfMonth()
-                : getShippingDateTill();
+        if (transferring) {
+            return planBatchTill == null
+                    ? null
+                    : planBatchTill.atEndOfMonth();
+        }
+
+        return shippingDateTill;
     }
 
     public boolean isComplete() {
