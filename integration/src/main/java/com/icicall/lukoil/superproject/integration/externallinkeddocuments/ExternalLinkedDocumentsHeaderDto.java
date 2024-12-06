@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.integration.externallinkeddocuments;
 
+import com.icicall.lukoil.superproject.integration.monitoring.MonitoringItem;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 
@@ -16,7 +17,7 @@ import java.util.UUID;
  */
 @Value
 @FieldNameConstants
-public class ExternalLinkedDocumentsHeaderDto {
+public class ExternalLinkedDocumentsHeaderDto implements MonitoringItem {
     /**
      * GUID сообщения.
      */
