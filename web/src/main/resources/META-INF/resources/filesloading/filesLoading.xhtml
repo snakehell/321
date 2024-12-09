@@ -170,6 +170,7 @@
                         <p:column styleClass="action">
                             <f:facet name="header">
                                 <i:popupHandle popup=":documentUploaderPopup"
+                                               rendered="#{accessLevels.canWrite()}"
                                                styleClass="btn-flat"
                                                title="#{portalBundle['add']}"
                                                render=":documentUploaderPopup:content">

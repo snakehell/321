@@ -910,8 +910,9 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="moveToApprovedToolbarItem"
-                                       rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                       rendered="#{accessLevels.canWrite()
+                                                        and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                            or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="moveToApprovedCommandLink"
                                            action="#{cargoMovementManager.approveSelectedDocuments()}"
                                            process="@this"
@@ -926,8 +927,9 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="moveToDraftToolbarItem"
-                                       rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                       rendered="#{accessLevels.canWrite()
+                                                        and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                            or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="moveToDraftCommandLink"
                                            action="#{cargoMovementManager.moveSelectedDocumentsToDraft()}"
                                            process="@this"

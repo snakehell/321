@@ -273,9 +273,10 @@
                          emptyMessage="#{dataTableBundle['noData']}">
 
                 <p:column styleClass="action"
-                          rendered="#{not tankerload.deleted}">
+                          rendered="#{not tankerload.deleted and (accessLevels.canWrite() or accessLevels.canDelete())}">
                     <f:facet name="header">
                         <p:commandLink action="#{tankerloadEditor.createEmptyRelatedShipment()}"
+                                       rendered="#{accessLevels.canWrite()}"
                                        process="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:cargoType
                                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser
                                             relatedShipmentsTable"
@@ -443,7 +444,7 @@
                 <p:columnGroup type="footer">
                     <p:row>
 
-                        <p:column colspan="#{tankerload.deleted ? 5 : 6}"/>
+                        <p:column colspan="#{tankerload.deleted or not (accessLevels.canWrite() or accessLevels.canDelete()) ? 5 : 6}"/>
 
                         <p:column styleClass="total">
                             <f:facet name="footer">
@@ -510,9 +511,10 @@
                          emptyMessage="#{dataTableBundle['noData']}">
 
                 <p:column styleClass="action"
-                          rendered="#{not tankerload.deleted}">
+                          rendered="#{not tankerload.deleted and (accessLevels.canWrite() or accessLevels.canDelete())}">
                     <f:facet name="header">
                         <p:commandLink action="#{tankerloadEditor.createEmptyTankerloadComment()}"
+                                       rendered="#{accessLevels.canWrite()}"
                                        process="notesTable"
                                        update="notesTable"
                                        partialSubmit="true"
