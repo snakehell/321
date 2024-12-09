@@ -87,7 +87,7 @@
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
-                              rendered="#{not tankerload.deleted}">
+                              rendered="#{accessLevels.canWrite() and not tankerload.deleted}">
                         <f:facet name="header">
                             <p:commandLink action="#{tankerloadEditor.addLoadingInstructionRow()}"
                                            process="loadingInstructionsRows"
@@ -165,7 +165,7 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{not tankerload.deleted}">
+                              rendered="#{accessLevels.canDelete() and not tankerload.deleted}">
                         <p:commandLink
                                 action="#{tankerloadEditor.removeLoadingInstructionRow(row)}"
                                 process="@this"

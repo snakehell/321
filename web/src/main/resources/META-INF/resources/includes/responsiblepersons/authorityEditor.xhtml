@@ -135,7 +135,8 @@
                                                             roles="#{[Role.NGDO, Role.NPZ]}"/>
                         </p:column>
 
-                        <p:column styleClass="action">
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
                             <p:commandLink action="#{authorityEditor.removeAuthorityDocument(document)}"
                                            process="@this"
                                            update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable"

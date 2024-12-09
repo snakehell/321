@@ -643,9 +643,11 @@
                              rowStyleClass="#{tankerloadPosition.initial ? 'initial-row' : ''}"
                              emptyMessage="#{dataTableBundle['noData']}">
 
-                    <p:column styleClass="action">
+                    <p:column styleClass="action"
+                              rendered="#{accessLevels.canWrite() or accessLevels.canDelete()}">
                         <f:facet name="header">
                             <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
+                                           rendered="#{accessLevels.canWrite()}"
                                            process="tankerloadPositionsTable
                                                     planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu"
                                            update="tankerloadPositionsTable"
@@ -659,6 +661,7 @@
                         <p:commandLink
                                 action="#{planBatchEditor.removeTankerloadPosition(tankerloadPosition)}"
                                 process="@this"
+                                rendered="#{accessLevels.canDelete()}"
                                 update="tankerloadPositionsTable"
                                 partialSubmit="true"
                                 styleClass="btn-flat">
@@ -674,7 +677,7 @@
                                          required="true"
                                          value="#{tankerloadPosition.tankerload}"
                                          converter="#{selectItemsIdentifiableConverter}"
-                                         disabled="#{not planBatchEditor.isLastTankerloadPosition(tankerloadPosition)}"
+                                         disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadPosition)}"
                                          styleClass="col s12">
                             <f:selectItem itemLabel=""/>
                             <f:selectItems value="#{planBatchEditor.availableTankerloads}"
@@ -709,7 +712,7 @@
                         <p:row>
 
                             <p:column styleClass="total"
-                                      colspan="2">
+                                      colspan="#{accessLevels.canWrite() or accessLevels.canDelete() ? 2 : 1}">
                                 <f:facet name="footer">
                                     <h:outputText value="#{applicationBundle['total']}:"/>
                                 </f:facet>

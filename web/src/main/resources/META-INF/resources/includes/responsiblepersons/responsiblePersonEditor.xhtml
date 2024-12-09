@@ -144,7 +144,8 @@
                             <p:column headerText="#{portalBundle['default']}"
                                       styleClass="image"/>
 
-                            <p:column styleClass="action"/>
+                            <p:column styleClass="action"
+                                      rendered="#{accessLevels.canDelete()}"/>
                         </p:columnGroup>
 
                         <p:headerRow field="printedFormAuthority">
@@ -169,7 +170,8 @@
                                 <i class="fa fa-check" jsf:rendered="#{authority.byDefault}"/>
                             </p:column>
 
-                            <p:column styleClass="group-row action">
+                            <p:column styleClass="group-row action"
+                                      rendered="#{accessLevels.canDelete()}">
                                 <p:commandLink action="#{responsiblePersonEditor.removeAuthority(authority)}"
                                                process="@this"
                                                update="responsiblePersonForm:responsiblePersonEditor:responsiblePersonAuthorities"
@@ -221,7 +223,7 @@
                                   rendered="#{not empty authority.documents}"/>
 
                         <p:column styleClass="action"
-                                  rendered="#{not empty authority.documents}"/>
+                                  rendered="#{not empty authority.documents and accessLevels.canDelete()}"/>
                     </p:dataTable>
                 </div>
                 <ui:include src="authorityEditor.xhtml"/>
