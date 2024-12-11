@@ -458,6 +458,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             ToastAssistant.showError(messagesBundle.getString("massNetToBeShippedExceedsBatchMassNet"));
             Faces.validationFailed();
         }
+
+        CargoFlowDto cargoFlow = planBatch.getCargoFlow();
+
+        if (cargoFlow != null && !cargoFlow.isActive()) {
+            String message = messagesBundle.getString("cargoFlowDataWasChanged");
+            if (isShippingDocumentReceived()) {
+                ToastAssistant.showInfo(message);
+            } else {
+                ToastAssistant.showError(message);
+                Faces.validationFailed();
+            }
+        }
     }
 
     public void addChosenSubsoilTract() {
@@ -675,11 +687,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillCargoFlow() {
-        if (planBatch.getId() == null
-                && (planBatch.getPlanBatchType() == AGENT_OIL
-                    ||  planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION)) {
+        if (planBatch.getId() == null) {
+            if (planBatch.getPlanBatchType() == AGENT_OIL
+                    ||  planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
 
-            updateCargoFlow();
+                updateCargoFlow();
+            }
+        } else if (planBatch.getCargoFlow() != null && !planBatch.getCargoFlow().isActive()) {
+            ToastAssistant.showInfo(messagesBundle.getString("cargoFlowDataWasChanged"));
         }
     }
 
