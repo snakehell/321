@@ -1,22 +1,18 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderRemovalDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.Config;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoValidationStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
@@ -75,10 +71,6 @@ public class UploadDocumentsImportConfig {
             orderRemovalDocumentSearchStrategy;
     DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> orderRemovalDocumentMergeStrategy;
     EntitySaveStrategy<OrderRemovalDocumentsData> orderRemovalDocumentSaveStrategy;
-    DtoValidationStrategy<RouteTelegramReceiptDto> transshipmentActValidationStrategy;
-    EntitySearchStrategy<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActSearchStrategy;
-    DtoMergeStrategy<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActMergeStrategy;
-    TransshipmentActService transshipmentActService;
 
     public Config<OrderDto, ShippingDocument> shippingDocumentImportConfiguration() {
         return new Config<>((dto, status) -> {},
@@ -154,13 +146,5 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 orderRemovalDocumentMergeStrategy,
                 orderRemovalDocumentSaveStrategy);
-    }
-
-    public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {
-        return new Config<>(transshipmentActValidationStrategy,
-                transshipmentActSearchStrategy,
-                TransshipmentAct::new,
-                transshipmentActMergeStrategy,
-                (entity, status) -> transshipmentActService.save(entity));
     }
 }

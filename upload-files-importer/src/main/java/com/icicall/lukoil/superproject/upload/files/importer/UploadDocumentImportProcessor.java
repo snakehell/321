@@ -19,7 +19,6 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEvent;
 import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEvent.UploadDocumentImportCompleteEventBuilder;
@@ -35,6 +34,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.Rout
 import com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations.RouteTelegramReconciliationImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.tariffcatalogitems.TariffCatalogItemImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.RouteTelegramReceiptImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
@@ -59,6 +59,7 @@ public class UploadDocumentImportProcessor {
     UploadDocumentStagedImporter importer;
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
     RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
+    RouteTelegramReceiptImporter routeTelegramReceiptImporter;
     TariffCatalogItemImporter tariffCatalogItemImporter;
     ApplicationEventPublisher eventPublisher;
 
@@ -240,15 +241,7 @@ public class UploadDocumentImportProcessor {
         } else if (dataType == DataType.TN_TARIFF_CATALOG) {
             uploadResults.addAll(tariffCatalogItemImporter.doImport((Collection<TariffCatalogItemDto>) data));
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECEIPTS) {
-            Config<RouteTelegramReceiptDto, TransshipmentAct> config =
-                    importConfigFactory.tnTransshipmentActImportConfiguration();
-
-            data.forEach(d -> {
-                UploadResult<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
-                uploadResults.add(status);
-
-                ProcessingStatusUtils.fillProcessingStatus(d, status);
-            });
+            uploadResults.addAll(routeTelegramReceiptImporter.doImport((Collection<RouteTelegramReceiptDto>) data));
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECONCILIATION) {
             uploadResults.addAll(
                     routeTelegramReconciliationImporter.doImport((Collection<RouteTelegramReconciliationDto>) data));

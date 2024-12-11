@@ -22,7 +22,7 @@ public class RouteTelegramReconciliationDto extends AbstractUploadDocumentConten
      * Дата отчета.
      * Поле в заголовочной части.
      */
-    @TemplateField(value = RouteTelegramReceiptDto.Fields.reportDate, type = FieldType.LOCAL_DATE)
+    @TemplateField(value = Fields.reportDate, type = FieldType.LOCAL_DATE)
     String reportDate;
 
     /**
