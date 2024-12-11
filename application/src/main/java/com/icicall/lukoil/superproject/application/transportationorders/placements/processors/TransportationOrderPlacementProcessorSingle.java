@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 
@@ -130,6 +131,7 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
             return tankerloadPositions.stream()
                     .filter(TankerloadPositionDto::isInitial)
                     .map(TankerloadPositionDto::getTankerload)
+                    .filter(Objects::nonNull)
                     .findAny()
                     .orElse(null);
         }

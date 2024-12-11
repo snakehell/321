@@ -424,10 +424,17 @@
                                                 and planBatchEditor.complete}"
                                   styleClass="col s12 m3"/>
 
-            <super:counterpartyChooser value="#{planBatch.consignor}"
+            <super:counterpartyChooser id="consignorChooser"
+                                       value="#{planBatch.consignor}"
                                        label="#{applicationBundle['consignor']}"
                                        required="true"
+                                       onChange="onConsignorChooserChange()"
                                        styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onConsignorChooserChange"
+                             process="@this consignorChooser"
+                             update="consignorChooser"
+                             partialSubmit="true"/>
 
             <super:counterpartyChooser value="#{planBatch.resourceOwner}"
                                        label="#{applicationBundle['resourceOwner']}"
@@ -482,13 +489,20 @@
                                     contractServiceRecipient"
                              partialSubmit="true"/>
 
-            <super:counterpartyChooser value="#{planBatch.exporter}"
+            <super:counterpartyChooser id="exporterChooser"
+                                       value="#{planBatch.exporter}"
                                        label="#{applicationBundle['exporter']}"
                                        rendered="#{(planBatch.market eq Market.EXPORT
                                                         and planBatch.cargoType eq CargoType.OIL_PRODUCT)
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                                       onChange="onExporterChooserChange()"
                                        required="true"
                                        styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onExporterChooserChange"
+                             process="@this exporterChooser"
+                             update="exporterChooser"
+                             partialSubmit="true"/>
 
             <super:contractChooser id="transportationContractChooser"
                                    value="#{planBatch.transportationContract}"
@@ -500,7 +514,13 @@
                                    period="#{planBatch.shippingPeriod}"
                                    required="true"
                                    disabled="#{not empty planBatchEditor.transportationOrders}"
+                                   onChange="onTransportationContractChooserChange()"
                                    styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onTransportationContractChooserChange"
+                             process="@this transportationContractChooser"
+                             update="transportationContractChooser"
+                             partialSubmit="true"/>
 
             <super:counterpartyChooser id="transportationTariffPayerChooser"
                                        value="#{planBatch.transportationTariffPayer}"
@@ -524,6 +544,10 @@
                 <f:selectItems value="#{CompoundType.values()}"
                                var="compoundType"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, compoundType)}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="compoundTypeSelectOneMenu"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
 
             <super:counterpartyChooser id="scheduleOwnerChooser"
@@ -533,8 +557,14 @@
                                        rendered="#{planBatch.cargoType eq CargoType.OIL
                                                        and planBatch.market eq Market.EXPORT
                                                        and businessOperation.transportable}"
+                                       onChange="onScheduleOwnerChooserChange()"
                                        roles="#{[Role.SCHEDULE_OWNER]}"
                                        styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onScheduleOwnerChooserChange"
+                             process="@this scheduleOwnerChooser"
+                             update="scheduleOwnerChooser"
+                             partialSubmit="true"/>
 
             <i:inputText label="#{applicationBundle['monthlyRequestNumber']}"
                          value="#{planBatch.monthlyRequestNumber}"
@@ -564,11 +594,17 @@
                                  partialSubmit="true"/>
             </div>
 
-            <i:inputText label="#{applicationBundle['note']}"
+            <i:inputText id="notes"
+                         label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
                          styleClass="col s12 #{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                               and businessOperation.destinationPointRequired
-                                              and businessOperation.shipmentCondition.sea ? 'm6' : 'm3'}"/>
+                                              and businessOperation.shipmentCondition.sea ? 'm6' : 'm3'}">
+                <p:ajax event="change"
+                        process="@this"
+                        update="notes"
+                        partialSubmit="true"/>
+            </i:inputText>
 
             <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
                                                  label="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"

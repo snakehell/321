@@ -201,7 +201,7 @@
 
     <div jsf:id="placeOrderButton"
          class="row">
-        <p:remoteCommand name="updateTransportDocumentsTab"
+        <p:remoteCommand name="onTransportationOrderPlacement"
                          actionListener="#{planBatchEditor.prepare(planBatch)}"
                          process="@this transportationOrderButton"
                          update="planBatchEditorForm:planBatchEditor:content
@@ -221,8 +221,7 @@
                        rendered="#{planBatchEditor.canPlaceOrder}"
                        disabled="#{planBatchEditor.transportationOrderButtonsDisabled}"
                        partialSubmit="true"
-                       onclick="jQuery(this).attr('disabled', 'true')"
-                       oncomplete="updateTransportDocumentsTab();">
+                       onclick="jQuery(this).attr('disabled', 'true')">
             <p:confirm header="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['placeOrder'] : applicationBundle['correctOrder']}"
                        message="#{planBatchEditor.transportationOrderPlacingConfirmation}"/>
         </p:commandLink>

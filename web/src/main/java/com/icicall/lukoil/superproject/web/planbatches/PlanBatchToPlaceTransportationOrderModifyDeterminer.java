@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
-import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -11,18 +10,19 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
@@ -33,22 +33,24 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
  * {@link com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView PlanBatchesModifiedView}.
  */
 @Component
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
-    TankerloadService tankerloadService;
-
-    public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {
+    public boolean isModified(PlanBatchDto planBatch,
+                              TransportationOrderDto lastOrder,
+                              List<TankerloadPositionDto> tankerloadPositions) {
         if (planBatch == null || lastOrder == null) {
             return false;
         }
 
-        return !buildDeterminerDto(planBatch).equals(buildDeterminerDto(lastOrder, planBatch.getCargoType()));
+        return !buildDeterminerDto(planBatch, tankerloadPositions)
+                .equals(buildDeterminerDto(lastOrder, planBatch.getCargoType()));
     }
 
-    private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
+    private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch,
+                                                           List<TankerloadPositionDto> tankerloadPositions) {
         CargoType cargoType = planBatch.getCargoType();
-        TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
+
+        TankerloadDto tankerload = getTankerloadByInitialPosition(tankerloadPositions);
+
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
                 extractField(planBatch.getAmount(), AmountDto::getValue).setScale(3, RoundingMode.HALF_UP),
@@ -101,11 +103,20 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
         );
     }
 
+    private TankerloadDto getTankerloadByInitialPosition(List<TankerloadPositionDto> tankerloadPositions) {
+        return tankerloadPositions.stream()
+                .filter(TankerloadPositionDto::isInitial)
+                .map(TankerloadPositionDto::getTankerload)
+                .filter(Objects::nonNull)
+                .findAny()
+                .orElse(null);
+    }
+
     private <T> String getComparedValueByCargoType(T data,
                                                    Function<T, String> extract,
                                                    CargoType cargoType,
-                                                   CargoType exlcudableByCargoType) {
-        if (data == null || cargoType == exlcudableByCargoType) {
+                                                   CargoType excludableByCargoType) {
+        if (data == null || cargoType == excludableByCargoType) {
             return null;
         }
 

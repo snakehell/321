@@ -295,7 +295,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     CounterpartyDto lukoilCounterparty;
 
-    @Getter
     boolean previewMode = false;
 
     @Getter
@@ -403,6 +402,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onTabChange() {
+        if (isTransportationOrderTab()) {
+            if (isPresentNullTankerloadInInitialTankerloadPosition()) {
+                ToastAssistant.showError(messagesBundle.getString("nullTankerloadForTransportationOrderPreview"));
+            }
+
+            saveVolumeTon();
+            updateSelectedTransportationOrder();
+        }
+
         fillAuthoritiesCurrentData();
         resolveExecutiveName();
     }
@@ -469,6 +477,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 ToastAssistant.showError(message);
                 Faces.validationFailed();
             }
+        }
+
+        if (isPresentNullTankerloadInInitialTankerloadPosition()) {
+            ToastAssistant.showError(messagesBundle.getString("nullTankerloadForTransportationOrderPlacing"));
+            Faces.validationFailed();
         }
     }
 
@@ -943,31 +956,52 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
+        updateSelectedTransportationOrder();
+    }
+
+    private void updateSelectedTransportationOrder() {
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPreviewPlacementConfig())
                 .planBatch(planBatch)
                 .tankerloadPositions(planBatchTankerloadPositions);
 
-        if (!CollectionUtils.isEmpty(transportationOrders))  {
-            TransportationOrderDto lastOrder = transportationOrders.get(0);
-            if (modifyDeterminer.isModified(planBatch, lastOrder)) {
+        if (isPlanBatchHasTransportationOrders())  {
+            dropPreviewTransportationOrderIfPresent();
+
+            TransportationOrderDto lastSavedTransportationOrder = transportationOrders.get(0);
+            if (modifyDeterminer.isModified(planBatch, lastSavedTransportationOrder, planBatchTankerloadPositions)) {
                 var placementContext = placementContextBuilder
-                        .transportationOrderLastVersion(lastOrder)
+                        .transportationOrderLastVersion(lastSavedTransportationOrder)
                         .build();
+
                 var previewTransportationOrder = transportationOrderPlacementService.buildPreview(placementContext)
                         .getTransportationOrder();
+
                 transportationOrders.add(0, previewTransportationOrder);
                 selectedTransportationOrder = previewTransportationOrder;
-                this.previewMode = true;
+                previewMode = true;
+
                 return;
             }
 
-            selectedTransportationOrder = lastOrder;
+            selectedTransportationOrder = lastSavedTransportationOrder;
+            previewMode = false;
             return;
         }
 
         selectedTransportationOrder = transportationOrderPlacementService.buildPreview(placementContextBuilder.build())
                 .getTransportationOrder();
+        previewMode = true;
+    }
+
+    private boolean isPlanBatchHasTransportationOrders() {
+        return !CollectionUtils.isEmpty(transportationOrders);
+    }
+
+    private void dropPreviewTransportationOrderIfPresent() {
+        if (transportationOrders.get(0).getId() == null) {
+            transportationOrders.remove(0);
+        }
     }
 
     private void fillCargoTypes() {
@@ -1451,7 +1485,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void updateTransportationOrder() {
         if (planBatch.getTransportationOrder() != null
-                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview())) {
+                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview(), planBatchTankerloadPositions)) {
             planBatch.setTransportationOrder(null);
         }
     }
@@ -1994,7 +2028,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onShippingMonthChange() {
-        if (CollectionUtils.isEmpty(transportationOrders)) {
+        if (planBatch.getBusinessOperation().isTransportable()) {
             updateTransportationContract();
         }
 
@@ -2147,9 +2181,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private TransportationOrderPlacementConfig getPlacementConfig() {
-        var transportationOrderOperationType = CollectionUtils.isEmpty(transportationOrders)
-                ? TransportationOrderOperationType.CREATION
-                : TransportationOrderOperationType.CORRECTION;
+        var transportationOrderOperationType = isPlanBatchHasTransportationOrders()
+                ? TransportationOrderOperationType.CORRECTION
+                : TransportationOrderOperationType.CREATION;
 
         return getPlacementConfig(transportationOrderOperationType);
     }
@@ -2167,9 +2201,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private TransportationOrderPlacementConfig getDraftPlacementConfig() {
-        var transportationOrderOperationType = CollectionUtils.isEmpty(transportationOrders)
-                ? TransportationOrderOperationType.CREATION
-                : TransportationOrderOperationType.CORRECTION;
+        var transportationOrderOperationType = isPlanBatchHasTransportationOrders()
+                ? TransportationOrderOperationType.CORRECTION
+                : TransportationOrderOperationType.CREATION;
 
         return transportationOrderPlacementService.getDraftPlacementConfig(
                 executive,
@@ -2251,7 +2285,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     + "'planBatchEditorForm:planBatchEditor:planBatchTabs:hiddenDownloadPlaceOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
-            Ajax.oncomplete("updatePlanBatches()");
+            Ajax.oncomplete("onTransportationOrderPlacement();updatePlanBatches();");
         }
     }
 
@@ -2326,12 +2360,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return previewMode && selectedTransportationOrder.equals(lastOrderExceptPreview)
-                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview)
+                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview, planBatchTankerloadPositions)
                 && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
     }
 
     public String getTransportationOrderPlacingConfirmation() {
-        val isCreationOperationType = CollectionUtils.isEmpty(transportationOrders);
+        val isCreationOperationType = !isPlanBatchHasTransportationOrders();
 
         if (isCreationOperationType) {
             return messagesBundle.getString("areYouSureToPlaceTransportationOrder");
@@ -3059,6 +3093,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             .anyMatch(c -> contractPositionId.equals(c.getContractPositionId())
                 && (Objects.equals(supplyConditionId, c.getSupplyConditionId()))
                 && (Objects.equals(supplyDirectionId, c.getSupplyDirectionId())));
+    }
+
+    private boolean isPresentNullTankerloadInInitialTankerloadPosition() {
+        return planBatchTankerloadPositions.stream()
+                .filter(TankerloadPositionDto::isInitial)
+                .anyMatch(tankerloadPosition -> tankerloadPosition.getTankerload() == null);
     }
 
     @Getter
