@@ -31,11 +31,11 @@
                          tableStyleClass="if-data-table highlight"
                          emptyMessage="#{dataTableBundle['noData']}">
 
-                <p:column styleClass="action"
-                          rendered="#{accessLevels.canWrite()}">
+                <p:column styleClass="action">
                     <f:facet name="header">
                         <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                         object="#{planBatchEditor.createAcceptanceAct()}"
+                                        rendered="#{accessLevels.canWrite()}"
                                         parentComponent="planBatchEditorFormContainer"
                                         afterSave="#{planBatchEditor.addChosenAcceptanceAct()}"
                                         renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable
@@ -289,7 +289,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="4">
+                        <p:column styleClass="total" colspan="#{accessLevels.canWrite() ? 4 : 3}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
@@ -320,11 +320,11 @@
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
-                    <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite()}">
+                    <p:column styleClass="action">
                         <f:facet name="header">
                             <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                             object="#{planBatchEditor.createAcceptanceToCommissionAct()}"
+                                            rendered="#{accessLevels.canWrite()}"
                                             parentComponent="planBatchEditorFormContainer"
                                             afterSave="#{planBatchEditor.addChosenAcceptanceToCommissionAct()}"
                                             renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable
