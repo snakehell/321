@@ -269,19 +269,6 @@ public class TankerloadService {
                 .collect(Collectors.toList());
     }
 
-    public TankerloadDto getTankerloadFromInitialPosition(@NonNull Integer planBatchId) {
-        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                .planBatchId(planBatchId)
-                .initial(true)
-                .build();
-
-        return getAllTankerloadPositions(searchCriteria)
-                .stream()
-                .map(TankerloadPositionDto::getTankerload)
-                .findFirst()
-                .orElse(null);
-    }
-
     public LoadingInstructionDto getLoadingInstruction(@NonNull UUID id) {
         LoadingInstruction loadingInstruction = loadingInstructions.get(id);
         LoadingInstructionDto loadingInstructionDto = loadingInstructionMapper.mapToDto(loadingInstruction);
