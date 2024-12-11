@@ -60,9 +60,9 @@ public class ServicePaymentSearchStrategy implements
 
         ShippingDocument shippingDocument = found.get();
 
-        if (CollectionUtils.isEmpty(shippingDocument.getServices())
-                || StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
-                || shippingDocument.getPaymentAssignmentDate() == null) {
+        if (StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
+                || shippingDocument.getPaymentAssignmentDate() == null
+                || CollectionUtils.isEmpty(shippingDocument.getServices())) {
             status.addError(Category.ENTITY_MISMATCH_STATE,
                     Fields.orderId,
                     shippingDocument.getOrderNumber(),

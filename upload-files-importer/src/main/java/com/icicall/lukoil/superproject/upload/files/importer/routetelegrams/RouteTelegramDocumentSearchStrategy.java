@@ -18,6 +18,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.SHIPPING_DOCUMENT_NOT_IN_VALID_STATUS;
@@ -60,11 +61,16 @@ public class RouteTelegramDocumentSearchStrategy implements
 
         ShippingDocument shippingDocument = found.get();
 
-        if (CollectionUtils.isEmpty(shippingDocument.getServices())
-                || StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
+        Function<ShippingDocument, Boolean> servicePaymentsValidator = (d) -> d.getServices()
+                .stream()
+                .anyMatch(s -> !s.getPayments().isEmpty());
+
+        if (StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
                 || shippingDocument.getPaymentAssignmentDate() == null
                 || StringUtils.isBlank(shippingDocument.getRouteTelegramNumber())
-                || shippingDocument.getRouteTelegramDate() == null) {
+                || shippingDocument.getRouteTelegramDate() == null
+                || CollectionUtils.isEmpty(shippingDocument.getServices())
+                || !servicePaymentsValidator.apply(shippingDocument)) {
             status.addError(Category.ENTITY_MISMATCH_STATE,
                     Fields.orderId,
                     shippingDocument.getOrderNumber(),
