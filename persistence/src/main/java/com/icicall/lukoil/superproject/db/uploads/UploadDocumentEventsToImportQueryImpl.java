@@ -14,8 +14,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.util.Collection;
@@ -23,6 +25,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.tables.UploadDocumentEvents.UPLOAD_DOCUMENT_EVENTS;
+import static org.jooq.impl.DSL.falseCondition;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -40,11 +44,7 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
         val requiredDataTypes = dataTypes.stream()
                 .map(DataType::name)
                 .collect(Collectors.toList());
-        val requiredStatuses = List.of(UploadStatus.PARSED.name(),
-                UploadStatus.PROCESSING_ERROR.name());
-        val fptRequiredStatuses = List.of(UploadStatus.PARSING_ERROR);
-        val fptSearchTemplate = QueryUtils.getPatternToLikeCondition(".fpt");
-        val fileTypeOrder = when(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate), 1)
+        val fileTypeOrder = when(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(buildFptSearchTemplate()), 1)
                 .otherwise(0);
 
         return jooq.create()
@@ -67,10 +67,7 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                 .from(UPLOAD_DOCUMENT_EVENTS)
                 .where(UPLOAD_DOCUMENT_EVENTS.SOURCE.eq(UploadDocumentEventSource.OUTSIDE_LOAD.name())
                         .and(UPLOAD_DOCUMENT_EVENTS.SUSPENDED.isFalse())
-                        .and(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.in(requiredDataTypes))
-                        .and(UPLOAD_DOCUMENT_EVENTS.STATUS.in(requiredStatuses)
-                                .or(UPLOAD_DOCUMENT_EVENTS.STATUS.in(fptRequiredStatuses)
-                                        .and(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate)))))
+                        .and(buildDataTypeCondition(dataTypes)))
                 .orderBy(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.sortAsc(requiredDataTypes),
                         fileTypeOrder.asc(),
                         UPLOAD_DOCUMENT_EVENTS.OCCURRENCE_TIMESTAMP.asc())
@@ -92,5 +89,40 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                         .uploadDocumentHeaderId(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID))
                         .suspended(row.get(UPLOAD_DOCUMENT_EVENTS.SUSPENDED))
                         .build());
+    }
+
+    //TODO: move as application settings
+    private Condition buildDataTypeCondition(Collection<DataType> dataTypes) {
+        if (CollectionUtils.isEmpty(dataTypes)) {
+            return falseCondition();
+        }
+
+        val commonDataTypesFilter = dataTypes.stream()
+                .filter(d -> d != DataType.TN_ROUTE_TELEGRAM_RECEIPTS)
+                .map(DataType::name)
+                .collect(Collectors.toList());
+        val commonStatuses = List.of(UploadStatus.PARSED.name(),
+                UploadStatus.PROCESSING_ERROR.name());
+        val fptRequiredStatuses = List.of(UploadStatus.PARSING_ERROR);
+
+        Condition condition = noCondition();
+
+        if (!commonDataTypesFilter.isEmpty()) {
+            condition = condition.and(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.in(commonDataTypesFilter)
+                    .and(UPLOAD_DOCUMENT_EVENTS.STATUS.in(commonStatuses)
+                            .or(UPLOAD_DOCUMENT_EVENTS.STATUS.in(fptRequiredStatuses)
+                                    .and(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(buildFptSearchTemplate())))));
+        }
+
+        if (dataTypes.contains(DataType.TN_ROUTE_TELEGRAM_RECEIPTS)) {
+            condition = condition.or(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.eq(DataType.TN_ROUTE_TELEGRAM_RECEIPTS.name())
+                    .and(UPLOAD_DOCUMENT_EVENTS.STATUS.eq(UploadStatus.PARSED.name())));
+        }
+
+        return condition;
+    }
+
+    private String buildFptSearchTemplate() {
+        return QueryUtils.getPatternToLikeCondition(".fpt");
     }
 }
