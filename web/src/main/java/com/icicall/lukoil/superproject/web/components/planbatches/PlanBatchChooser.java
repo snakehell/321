@@ -14,6 +14,7 @@ import java.time.YearMonth;
 import java.util.Collections;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus.COMPLETE;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @FacesComponent(PlanBatchChooser.COMPONENT_TYPE)
@@ -49,6 +50,7 @@ public class PlanBatchChooser extends UINamingContainer {
                         ? Collections.emptyList()
                         : List.of(getPlanBatchType()))
                 .parentless(isParentless())
+                .readinessStatus(COMPLETE)
                 .build();
     }
 

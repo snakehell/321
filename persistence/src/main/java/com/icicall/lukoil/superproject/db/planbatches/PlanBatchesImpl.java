@@ -222,6 +222,10 @@ public class PlanBatchesImpl implements PlanBatches {
             condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(searchCriteria.getResourceOwner().getId()));
         }
 
+        if (searchCriteria.getReadinessStatus() != null) {
+            condition = condition.and(PLAN_BATCHES.READINESS_STATUS.eq(searchCriteria.getReadinessStatus().name()));
+        }
+
         return condition;
     }
 

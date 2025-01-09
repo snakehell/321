@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -64,4 +65,5 @@ public class PlanBatchSearchCriteria {
     String nominationPosition;
     List<TransferStatus> paymentAssignmentTransferStatuses;
     List<TransferStatus> routeTelegramTransferStatuses;
+    ReadinessStatus readinessStatus;
 }
