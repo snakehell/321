@@ -47,6 +47,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.util.Pair;
+import org.springframework.util.StringUtils;
 import processor.ExcelProcessor;
 
 import java.io.IOException;
@@ -534,8 +535,7 @@ public abstract class TransportationOrderPlacementProcessor {
                     .headLossCalculated(transportationOrder.isHeadLossCalculated())
                     .currentDate(getDateFormatter().format(LocalDate.now()))
                     .outgoingNumberFull(TransportationDocumentNumberBuilder
-                            .buildFullNumber(cargoType, transportationOrder, TRANSPORTATION_ORDER))
-                    .monthlyRequestNumber(transportationOrder.getMonthlyRequestNumber());
+                            .buildFullNumber(cargoType, transportationOrder, TRANSPORTATION_ORDER));
 
             setHeaderAdditionalFields(headerBuilder, transportationOrder, placementContext);
 
@@ -563,7 +563,8 @@ public abstract class TransportationOrderPlacementProcessor {
                 return "";
             }
 
-            return shippingPeriod.format(DateTimeFormatter.ofPattern("LLLL yyyy", new Locale("ru")));
+            return StringUtils.capitalize(
+                    shippingPeriod.format(DateTimeFormatter.ofPattern("LLLL yyyy", new Locale("ru"))));
         }
 
         protected abstract void setHeaderAdditionalFields(TransportationOrderPrintedFormHeaderInfoBuilder headerBuilder,
