@@ -249,26 +249,26 @@ public class TransshipmentActService {
             return RequestResult.buildFailureRequestResult(transshipmentActDto, validationMessage);
         }
 
-        TransshipmentActDto previous = get(transshipmentActDto.getId());
+        TransshipmentActDto stored = get(transshipmentActDto.getId());
         boolean needToUpAdditionalDocumentsVersion = transshipmentActAdditionalDocumentsChangesTracker.isModified(
                 transshipmentActAdditionalDocumentsChangesTracker.get(transshipmentActDto),
-                transshipmentActAdditionalDocumentsChangesTracker.get(previous));
+                transshipmentActAdditionalDocumentsChangesTracker.get(stored));
 
         if (needToUpAdditionalDocumentsVersion) {
             transshipmentActDto.setAdditionalDocumentsVersion(Instant.now());
         }
 
-        Approval currentApproval = getCurrentApprovalStatus(transshipmentActDto);
+        ApprovalStatus currentApprovalStatus = extractField(stored, TransshipmentActDto::getApprovalStatus);
+        ApprovalStatus changedApprovalStatus = transshipmentActDto.getApprovalStatus();
+        boolean statusChanged = currentApprovalStatus != changedApprovalStatus;
 
-        if (currentApproval == null
-                || currentApproval.getStatus() == null
-                || isStatusChanged(currentApproval.getStatus(), transshipmentActDto.getApprovalStatus())) {
+        if (statusChanged) {
             Instant currentTimestamp = Instant.now();
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
             transshipmentActDto.setAdditionalDocumentsVersion(currentTimestamp);
         }
 
-        boolean statusChangedToApproval = isStatusChangedToApproval(transshipmentActDto, currentApproval);
+        boolean statusChangedToApproval = statusChanged && changedApprovalStatus == ApprovalStatus.APPROVED;
         boolean everBeenApproved = hasEverBeenApproved(transshipmentActDto.getId());
 
         transshipmentActDto.setOperation(getTransshipmentActOperation(transshipmentActDto));
@@ -492,11 +492,6 @@ public class TransshipmentActService {
                                                 this::isEmptyPreviousTransshipmentAct);
     }
 
-    private boolean isStatusChangedToApproval(TransshipmentActDto transshipmentAct, Approval currentApproval) {
-        return transshipmentAct.getApprovalStatus() == ApprovalStatus.APPROVED
-                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT);
-    }
-
     private <T> boolean isAllPositionsMatchPredicate(TransshipmentActDto transshipmentAct,
                                                      Function<TransshipmentActPositionDto, T> mapper,
                                                      Predicate<T> predicate) {
@@ -670,21 +665,8 @@ public class TransshipmentActService {
         return operations.get(0);
     }
 
-    private Approval getCurrentApprovalStatus(TransshipmentActDto transshipmentAct) {
-        return Optional.ofNullable(transshipmentAct.getId())
-                .map(transshipmentActs::get)
-                .map(TransshipmentAct::getApproval)
-                .orElse(null);
-    }
-
     private boolean hasEverBeenApproved(UUID id) {
         return transshipmentActs.hasEverBeenApproved(id);
-    }
-
-    //TODO: code duplication, refactor
-    private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
-        return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
-                || (currentStatus == Approval.Status.APPROVED && changed != ApprovalStatus.APPROVED);
     }
 
     public Collection<TransshipmentActPosition> getRequestedEntities(@NonNull UUID integrationRequestId) {
