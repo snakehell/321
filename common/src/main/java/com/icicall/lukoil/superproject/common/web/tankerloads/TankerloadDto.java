@@ -44,6 +44,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     YearMonth planBatchTill;
     CounterpartyDto surveyor;
     boolean transferring;
+    Integer originalCertificatesNumber;
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.COMPLETE;
     @Builder.Default

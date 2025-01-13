@@ -198,6 +198,12 @@ public class Tankerload {
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<TankerloadComment> tankerloadComments = new ArrayList<>();
 
+    /**
+     * Количество оригиналов сертификата происхождения (для танкерных номинаций с типом груза = нефтепродукты).
+     */
+    @Column(name = "original_certificates_number")
+    Integer originalCertificatesNumber;
+
     public void setTankerloadComments(Collection<TankerloadComment> notes) {
         this.tankerloadComments.clear();
 
