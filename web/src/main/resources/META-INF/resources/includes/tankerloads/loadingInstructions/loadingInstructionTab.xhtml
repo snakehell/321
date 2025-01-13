@@ -1,16 +1,15 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:o="http://omnifaces.org/ui">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
 
-    <super:uploadedDocumentsTable id="uploadedLoadingInstructions"
-                                  styleClass="editor-block"
-                                  rendered="#{tankerloadEditor.tankerload.cargoType eq CargoType.OIL_PRODUCT}"/>
+    <ui:fragment rendered="#{tankerloadEditor.tankerload.cargoType eq CargoType.OIL_PRODUCT}">
+        <ui:include src="loadingInstructionsByOilProduct.xhtml"/>
+    </ui:fragment>
 
     <ui:fragment rendered="#{tankerloadEditor.tankerload.cargoType eq CargoType.OIL}">
-        <ui:include src="loadingInstructions.xhtml"/>
+        <ui:include src="loadingInstructionsByOil.xhtml"/>
     </ui:fragment>
 </ui:composition>

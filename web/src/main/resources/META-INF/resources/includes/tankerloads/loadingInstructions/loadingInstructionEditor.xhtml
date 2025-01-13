@@ -18,8 +18,8 @@
         <div class="card-content">
             <div class="card-title">
                 <p:commandLink type="button"
-                               process="loadingInstructions"
-                               update="loadingInstructions"
+                               process="loadingInstructionsByOil"
+                               update="loadingInstructionsByOil"
                                action="#{loadingInstructionEditor.close()}"
                                immediate="true"
                                class="btn-flat backward-button">
@@ -585,18 +585,18 @@
             <div class="card-action">
                 <p:remoteCommand name="closeLoadingInstructionEditor"
                                  actionListener="#{loadingInstructionEditor.close()}"
-                                 process="@this loadingInstructions"
-                                 update="loadingInstructions"
+                                 process="@this loadingInstructionsByOil"
+                                 update="loadingInstructionsByOil"
                                  partialSubmit="true"/>
                 <p:commandLink id="saveLoadingInstruction"
                                value="#{portalBundle['ok']}"
                                partialSubmit="true"
                                disabled="#{loadingInstructionEditor.saveButtonDisabled}"
-                               process="@this loadingInstructions"
+                               process="@this loadingInstructionsByOil"
                                action="#{loadingInstructionEditor.save()}"
                                rendered="#{accessLevels.canWrite()}"
                                styleClass="btn waves-effect waves-light"
-                               update="loadingInstructions">
+                               update="loadingInstructionsByOil">
                 </p:commandLink>
             </div>
         </div>
