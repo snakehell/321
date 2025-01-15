@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.transportationorders;
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrders;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -11,23 +10,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
-import org.jooq.DatePart;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.trunc;
 
 @Repository
 @Transactional(readOnly = true)
@@ -79,17 +74,13 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
-    public int getNextOutgoingNumber(CargoType cargoType, LocalDate shippingPeriod) {
+    public int getNextOutgoingNumber(@NonNull UUID transportationContractId) {
         val maxOutgoingNumberField = max(TRANSPORTATION_ORDERS.OUTGOING_NUMBER);
 
         var query = jooq.create()
                 .select(maxOutgoingNumberField)
                 .from(TRANSPORTATION_ORDERS)
-                .join(PLAN_BATCHES)
-                    .on(PLAN_BATCHES.ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
-                .where(PLAN_BATCHES.CARGO_TYPE.eq(cargoType.name())
-                        .and(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR)
-                                .eq(trunc(shippingPeriod, DatePart.YEAR))));
+                .where(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId));
 
         return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
                 .map(maxOutgoingNumber -> ++maxOutgoingNumber)
@@ -109,17 +100,17 @@ public class TransportationOrdersImpl implements TransportationOrders {
 
     @Override
     public Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                                 @NonNull LocalDate shippingPeriod) {
+                                                                 @NonNull UUID transportationContractId) {
+        val maxChangeNumber = max(TRANSPORTATION_ORDERS.CHANGE_NUMBER);
+
         val query = jooq.create()
-                .select(max(TRANSPORTATION_ORDERS.CHANGE_NUMBER)
-                        .as("max_change_number"))
+                .select(maxChangeNumber)
                 .from(TRANSPORTATION_ORDERS)
                 .where(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())
-                        .and(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR)
-                                .eq(trunc(shippingPeriod, DatePart.YEAR)))
+                        .and(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId))
                         .and(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)));
 
-        return query.fetchOptional("max_change_number", Integer.class);
+        return query.fetchOptional(maxChangeNumber, Integer.class);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

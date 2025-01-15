@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DATE_TIME_PATTERN_FILE_NAME;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
@@ -80,16 +81,15 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
     protected void saveAsCreation(TransportationOrderPlacementContext placementContext) {
         TransportationOrderPlacementConfig placementConfig = placementContext.getPlacementConfig();
         TransportationOrderDto transportationOrder = placementContext.getTransportationOrder();
+        UUID transportationContractId = transportationOrder.getTransportationContract().getId();
         PlanBatchDto planBatch = transportationOrder.getPlanBatch();
         ResourceBundle transportationOrderBundle = placementConfig.getTransportationOrderPlacementBundle();
 
-        int nextSerialNumber = transportationOrderService.getNextSerialNumber(
-                planBatch.getTransportationContract().getId());
+        int nextSerialNumber = transportationOrderService.getNextSerialNumber(transportationContractId);
         transportationOrder.setSerialNumber(nextSerialNumber);
         transportationOrder.setNumber(generateNumber(planBatch, transportationOrder, transportationOrderBundle));
 
-        int nextOutgoingNumber = transportationOrderService.getNextOutgoingNumber(
-                planBatch.getCargoType(), planBatch.getShippingPeriod());
+        int nextOutgoingNumber = transportationOrderService.getNextOutgoingNumber(transportationContractId);
         transportationOrder.setOutgoingNumber(nextOutgoingNumber);
         transportationOrder.setOutgoingNumberDate(LocalDate.now());
 

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
@@ -28,7 +29,8 @@ public class MultipleTransportationOrderWithLastChangeNumberFindQueryImpl
     Jooq jooq;
 
     @Override
-    public Optional<TransportationOrderDto> perform(@NonNull Integer outgoingNumber) {
+    public Optional<TransportationOrderDto> perform(@NonNull Integer outgoingNumber,
+                                                    @NonNull UUID transportationContractId) {
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
 
         var query = jooq.create()
@@ -38,8 +40,9 @@ public class MultipleTransportationOrderWithLastChangeNumberFindQueryImpl
                         TRANSPORTATION_ORDERS.SHIPPING_PERIOD,
                         TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(TRANSPORTATION_ORDERS)
-                .where(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)
-                        .and(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())))
+                .where(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())
+                        .and(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId))
+                        .and(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)))
                 .orderBy(TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
                 .limit(1);
 

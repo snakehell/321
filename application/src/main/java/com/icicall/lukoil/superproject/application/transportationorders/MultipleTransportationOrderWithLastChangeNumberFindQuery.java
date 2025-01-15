@@ -4,7 +4,8 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import lombok.NonNull;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public interface MultipleTransportationOrderWithLastChangeNumberFindQuery {
-    Optional<TransportationOrderDto> perform(@NonNull Integer outgoingNumber);
+    Optional<TransportationOrderDto> perform(@NonNull Integer outgoingNumber, @NonNull UUID transportationContractId);
 }
