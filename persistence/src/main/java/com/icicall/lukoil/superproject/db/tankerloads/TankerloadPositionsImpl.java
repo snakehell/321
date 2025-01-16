@@ -175,7 +175,8 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
     }
 
     private Condition buildCondition(@NonNull TransshipmentActDto transshipmentAct) {
-        Condition condition = TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name());
+        Condition condition = TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name())
+                .and(TANKERLOAD_POSITIONS.DELETED.isFalse());
 
         if (transshipmentAct.getCargoType() != null) {
             condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(transshipmentAct.getCargoType().name()));
