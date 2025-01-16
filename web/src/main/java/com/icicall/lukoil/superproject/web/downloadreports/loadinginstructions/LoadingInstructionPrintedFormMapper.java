@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 
-import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -42,7 +41,6 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.NullValueMappingStrategy;
 import org.mapstruct.NullValuePropertyMappingStrategy;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
@@ -104,9 +102,6 @@ import static java.util.Comparator.nullsLast;
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public abstract class LoadingInstructionPrintedFormMapper {
-
-    @Autowired
-    MaterialTechnicalResourceService mtrSerivce;
 
     @Mapping(target = "instr", source = "loadingInstruction.tankerload.departurePoint.name")
     @Mapping(target = "vesselRu", source = "loadingInstruction.tankerload",

@@ -38,6 +38,7 @@ import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAccepta
 import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningConditions;
+import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
@@ -136,6 +137,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     boolean isReadinessStatusDisabled;
 
+    @Getter
+    ActualLoadingInfo actualLoadingInfo = new ActualLoadingInfo();
+
     User userWithEnclosedInformation;
 
     @Override
@@ -204,18 +208,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillRelatedShipments() {
-        relatedShipments.clear();
-
-        if (CollectionUtils.isEmpty(tankerload.getTankerloadPositions())) {
-            return;
-        }
-
-        relatedShipments = tankerload.getTankerloadPositions().stream()
+        relatedShipments = tankerload.getTankerloadPositions()
+                .stream()
                 .map(p -> new RelatedShipment(p,
                         resolveTransshipmentActs(p.getId()),
                         tankerload.getCargoType()))
                 .sorted(Comparator.comparing(RelatedShipment::isManualRow))
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        recalculateActualLoadingInfo();
     }
 
     public void createEmptyTankerloadComment() {
@@ -378,7 +379,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                             ? masterTransshipmentAct.getDate()
                             : masterTransshipmentAct.getDeliveryDate());
 
-                    if (masterTransshipmentAct.getPositions().size() == 0) {
+                    if (masterTransshipmentAct.getPositions().isEmpty()) {
                         createTransshipmentActPosition(rs)
                                 .ifPresent(p -> masterTransshipmentAct.getPositions().add(p));
                     }
@@ -462,7 +463,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             }
 
             // Проверка на то, что все поля заполнены, либо поля не заполнены
-            if (emptyFieldNames.size() > 0 && emptyFieldNames.size() < 3) {
+            if (!emptyFieldNames.isEmpty() && emptyFieldNames.size() < 3) {
                 String errorMessage = messagesBundle.getString("fillFieldsToEnterFact");
                 ToastAssistant.showError(MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames)));
                 Faces.validationFailed();
@@ -532,6 +533,13 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             transshipmentAct.getAdditionalAmounts()
                     .add(amount);
         }
+    }
+
+    public void recalculateActualLoadingInfo() {
+        var items = relatedShipments.stream()
+                .filter(rs -> !rs.getTankerloadPosition().isDeleted());
+
+        actualLoadingInfo.recalculate(items);
     }
 
     private AmountDto buildAmount(BigDecimal volume, UomDto uom) {
@@ -706,7 +714,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL
                 && loadingInstructionEditor.isOpened()) {
 
-            loadingInstructionEditor.updateAllAvailablePlanBatches();
+            loadingInstructionEditor.fillAllAvailablePlanBatches();
         }
     }
 
@@ -753,34 +761,34 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .build();
     }
 
-    public BigDecimal getTotalNetShippedVolume() {
-        return relatedShipments.stream()
-                .map(RelatedShipment::getTankerloadPosition)
-                .filter(Objects::nonNull)
-                .filter(p -> !p.isDeleted())
-                .map(TankerloadPositionDto::getNetVolume)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class ActualLoadingInfo extends SummaryInfo<RelatedShipment> {
+        BigDecimal shippedGross = BigDecimal.ZERO;
+        BigDecimal shippedNet = BigDecimal.ZERO;
+        BigDecimal shippedBarrels = BigDecimal.ZERO;
+        BigDecimal netShippedVolume = BigDecimal.ZERO;
 
-    public BigDecimal getTotalShippedGross() {
-        return getTotal(RelatedShipment::getShippedGross);
-    }
+        protected ActualLoadingInfo() {
+            super();
+        }
 
-    public BigDecimal getTotalShippedNet() {
-        return getTotal(RelatedShipment::getShippedNet);
-    }
+        @Override
+        protected void resetValues() {
+            shippedGross = BigDecimal.ZERO;
+            shippedNet = BigDecimal.ZERO;
+            shippedBarrels = BigDecimal.ZERO;
+            netShippedVolume = BigDecimal.ZERO;
+        }
 
-    public BigDecimal getTotalShippedBarrels() {
-        return getTotal(RelatedShipment::getShippedBarrels);
-    }
-
-    private BigDecimal getTotal(Function<RelatedShipment, BigDecimal> mapper) {
-        return relatedShipments.stream()
-                .filter(p -> !p.getTankerloadPosition().isDeleted())
-                .map(mapper)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        @Override
+        protected void addItem(RelatedShipment item) {
+            shippedGross = sum(item, shippedGross, RelatedShipment::getShippedGross);
+            shippedNet = sum(item, shippedNet, RelatedShipment::getShippedNet);
+            shippedBarrels = sum(item, shippedBarrels, RelatedShipment::getShippedBarrels);
+            netShippedVolume = sum(item, netShippedVolume,
+                    rs -> extractField(rs.getTankerloadPosition(), TankerloadPositionDto::getNetVolume));
+        }
     }
 
     @Data

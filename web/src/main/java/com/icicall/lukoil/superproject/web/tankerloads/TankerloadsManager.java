@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
-import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
@@ -9,7 +8,6 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -31,7 +29,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDt
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
-import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
@@ -72,7 +69,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -95,7 +91,6 @@ public class TankerloadsManager implements Serializable {
     final UserService userService;
     final User user;
     final ResourceBundle messagesBundle;
-    final UomService uomService;
     final DataTableContextSorter dataTableContextSorter;
     final TankerloadOrderPositionSorter orderPositionSorter;
     final TankerloadsExcelExporter excelExporter;
@@ -188,17 +183,6 @@ public class TankerloadsManager implements Serializable {
             result.getMessages()
                     .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
-    }
-
-    public InspectionResult validateBeforeTankerloadEditing() {
-        InspectionResult result = InspectionResult.createEmpty();
-
-        Optional<Uom> uom = uomService.findByCode(KsssCodeConstants.Uom.TON);
-        if (uom.isEmpty()) {
-            result.addError(messagesBundle.getString("notFoundUomForTon"));
-        }
-
-        return result;
     }
 
     public ShipmentConditionDto getSeaShipmentCondition() {
