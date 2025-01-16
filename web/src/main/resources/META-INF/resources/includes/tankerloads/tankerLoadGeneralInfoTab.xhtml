@@ -222,9 +222,12 @@
                                        roles="#{[Role.INSPECTOR]}"
                                        styleClass="col s12 m3"/>
 
+            <c:set var="actualLoadingInfo"
+                   value="#{tankerloadEditor.actualLoadingInfo}"/>
+
             <i:inputText id="actualGrossLoadingVolume"
                          label="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
-                         value="#{tankerloadEditor.getTotalShippedGross()}"
+                         value="#{actualLoadingInfo.shippedGross}"
                          disabled="true"
                          styleClass="col s12 m3">
                 <f:converter for="input" converterId="super.amountConverter"/>
@@ -236,7 +239,7 @@
 
             <i:inputText id="actualNetLoadingVolume"
                          label="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                         value="#{tankerloadEditor.getTotalShippedNet()}"
+                         value="#{actualLoadingInfo.shippedNet}"
                          disabled="true"
                          styleClass="col s12 m3">
                 <f:converter for="input" converterId="super.amountConverter"/>
@@ -244,7 +247,7 @@
 
             <i:inputText id="actualLoadingVolumeBarrel"
                          label="#{applicationBundle['actualLoadingVolumeBarrel']}"
-                         value="#{tankerloadEditor.getTotalShippedBarrels()}"
+                         value="#{actualLoadingInfo.shippedBarrels}"
                          disabled="true"
                          styleClass="col s12 m3">
                 <f:converter for="input" converterId="super.amountConverter"/>
@@ -264,6 +267,15 @@
             <h:outputText value="#{applicationBundle['relatedShipments']}"
                           styleClass="editor-block-title"/>
         </div>
+
+        <p:remoteCommand name="updateActualLoadingInfo"
+                         process="@this"
+                         update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
+                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualGrossLoadingVolume
+                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualNetLoadingVolume
+                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualLoadingVolumeBarrel"
+                         actionListener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
+                         partialSubmit="true"/>
 
         <div class="row">
             <p:dataTable id="relatedShipmentsTable"
@@ -293,9 +305,9 @@
                     <p:commandLink
                             action="#{relatedShipment.removeRelatedShipment()}"
                             process="@this"
-                            update="relatedShipmentsTable"
                             rendered="#{accessLevels.canDelete()
                                         and relatedShipment.canDelete()}"
+                            oncomplete="updateActualLoadingInfo();"
                             partialSubmit="true"
                             styleClass="btn-flat">
                         <p:confirm header="#{portalBundle['deleteRecord']}"
@@ -368,6 +380,7 @@
                                  disabled="#{not relatedShipment.manualRow}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
+                                listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
                                 update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
                                 partialSubmit="true"/>
@@ -406,6 +419,7 @@
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
+                                listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
                                 update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualGrossLoadingVolume"
@@ -420,6 +434,7 @@
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
+                                listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
                                 update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualNetLoadingVolume"
@@ -434,6 +449,7 @@
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
+                                listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
                                 update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualLoadingVolumeBarrel"
@@ -456,7 +472,7 @@
                             <f:facet name="footer">
                                 <h:outputText id="totalNetShippedVolume"
                                               styleClass="value"
-                                              value="#{tankerloadEditor.totalNetShippedVolume}">
+                                              value="#{actualLoadingInfo.netShippedVolume}">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </f:facet>
@@ -468,7 +484,7 @@
                             <f:facet name="footer">
                                 <h:outputText id="totalShippedGross"
                                               styleClass="value"
-                                              value="#{tankerloadEditor.totalShippedGross}">
+                                              value="#{actualLoadingInfo.shippedGross}">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </f:facet>
@@ -478,7 +494,7 @@
                             <f:facet name="footer">
                                 <h:outputText id="totalShippedNet"
                                               styleClass="value"
-                                              value="#{tankerloadEditor.totalShippedNet}">
+                                              value="#{actualLoadingInfo.shippedNet}">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </f:facet>
@@ -488,7 +504,7 @@
                             <f:facet name="footer">
                                 <h:outputText id="totalShippedBarrels"
                                               styleClass="value"
-                                              value="#{tankerloadEditor.totalShippedBarrels}">
+                                              value="#{actualLoadingInfo.shippedBarrels}">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </f:facet>

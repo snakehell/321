@@ -127,8 +127,8 @@ public class LoadingInstructionEditor {
 
     public void prepare(TankerloadEditor.LoadingInstructionRow row) {
         this.row = row;
-        this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
-        this.allInstructionDocumentTypes = loadingInstructionDocumentTypes.getAll();
+        loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
+        allInstructionDocumentTypes = loadingInstructionDocumentTypes.getAll();
         opened = true;
         defaultCopiesNumber = null;
         loadingInstruction.sortUnloadPoints();
@@ -139,7 +139,7 @@ public class LoadingInstructionEditor {
         availableDocumentTypesCount = getAllAvailableDocumentTypes().size();
         sortDocuments();
         fillDetails();
-        updateAllAvailablePlanBatches();
+        fillAllAvailablePlanBatches();
         fillAddressees();
         fillExecutives();
         fillFreightConditions();
@@ -264,7 +264,7 @@ public class LoadingInstructionEditor {
         return Objects.equals(addressee, oldAddressee);
     }
 
-    public void updateAllAvailablePlanBatches() {
+    public void fillAllAvailablePlanBatches() {
         allAvailablePlanBatches.clear();
         allAvailablePlanBatches.addAll(tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction));
     }

@@ -58,7 +58,7 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .join(BUSINESS_OPERATIONS)
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
-                .leftJoin(SHIPMENT_CONDITIONS)
+                .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENT_CONDITIONS.ID.eq(BUSINESS_OPERATIONS.SHIPMENT_CONDITION_ID))
                 .where(buildCondition(loadingInstruction));
         return jooq.fetch(query, PlanBatch.class);

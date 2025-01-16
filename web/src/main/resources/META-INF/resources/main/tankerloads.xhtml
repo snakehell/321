@@ -526,7 +526,6 @@
                             <i:editorHandle
                                     editor="tankerloadEditorForm:tankerloadEditor"
                                     object="#{tankerloadsManager.get(reportItem.id)}"
-                                    inspectBeforeShow="#{tankerloadsManager.validateBeforeTankerloadEditing()}"
                                     parentComponent="tankerloadsContainer"
                                     afterSave="#{tankerloadsManager.update()}"
                                     renderAfterSave="tankerloadsForm"
@@ -559,7 +558,6 @@
                                     <i:editorHandle
                                             editor="tankerloadEditorForm:tankerloadEditor"
                                             object="#{tankerloadsManager.copy(reportItem.id)}"
-                                            inspectBeforeShow="#{tankerloadsManager.validateBeforeTankerloadEditing()}"
                                             parentComponent="tankerloadsContainer"
                                             afterSave="#{tankerloadsManager.update()}"
                                             renderAfterSave="tankerloadsForm"
