@@ -129,6 +129,7 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
         return selectOne()
                 .from(TANKERLOAD_POSITIONS)
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(materialId)));
+                        .and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(materialId))
+                        .andNot(TANKERLOAD_POSITIONS.DELETED));
     }
 }

@@ -126,7 +126,8 @@ class TankerloadsInfoView {
     }
 
     private static Condition addPositionsCondition(SearchCriteria searchCriteria) {
-        Condition condition = TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID);
+        Condition condition = TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                .andNot(TANKERLOAD_POSITIONS.DELETED);
 
         var positionsSubquery = selectOne()
                 .from(TANKERLOAD_POSITIONS);
@@ -177,6 +178,7 @@ class TankerloadsInfoView {
                 .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
             .join(MATERIAL_TECHNICAL_RESOURCES)
                 .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
-            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .andNot(TANKERLOAD_POSITIONS.DELETED);
     }
 }

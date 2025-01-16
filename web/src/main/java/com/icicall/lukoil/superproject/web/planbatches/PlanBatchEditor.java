@@ -6,6 +6,7 @@ import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
@@ -16,6 +17,7 @@ import com.icicall.lukoil.superproject.application.responsiblepersons.authoritie
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionWrapperService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderPlacementService;
@@ -88,6 +90,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
@@ -122,6 +125,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -138,7 +142,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
@@ -154,6 +157,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.OilTypes.
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.SUB_CONSIGNEE;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.EXPORT;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.INTERNAL;
@@ -164,6 +168,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.PURCHASING_BATCH;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.OVERWRITE;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static com.icicall.lukoil.superproject.web.utils.TankerNamingHelper.getTankerNameDto;
@@ -181,6 +186,7 @@ import static org.springframework.util.ObjectUtils.getDisplayString;
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
     final TankerloadService tankerloadService;
+    final TankerloadPositionWrapperService tankerloadPositionWrapperService;
     final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
@@ -314,7 +320,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     PlanBatchDto chosenPlanBatch;
 
     @Getter
-    final List<TankerloadPositionDto> planBatchTankerloadPositions = new ArrayList<>();
+    final List<TankerloadPositionWrapper> planBatchTankerloadPositions = new ArrayList<>();
 
     @Getter
     final List<TankerloadDto> availableTankerloads = new ArrayList<>();
@@ -388,7 +394,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Override
     public void save() {
         updatePlanBatchFields();
-        planBatchService.save(planBatch, planBatchTankerloadPositions);
+        RequestResult<PlanBatchDto> result = planBatchService.save(planBatch, extractElementFieldsToCollection(
+                planBatchTankerloadPositions, TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
+
+        if (result.isFailure()) {
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(org.springframework.util.StringUtils::hasText)
+                    .collect(Collectors.joining("<br/>"));
+            ToastAssistant.showError(messagesBundle.getString(messages));
+            Messages.addGlobalError(messages);
+        }
     }
 
     private void updatePlanBatchFields() {
@@ -768,14 +784,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         availableTankerloads.clear();
         planBatchTankerloadPositions.clear();
         if (planBatch.getId() != null) {
-            planBatchTankerloadPositions.addAll(getSavedTankerloadPositions());
+            planBatchTankerloadPositions.addAll(
+                    tankerloadPositionWrapperService.wrapPositions(getSavedTankerloadPositions()));
         } else {
-            planBatchTankerloadPositions.addAll(planBatch.getCopiedTankerloadPositions());
+            planBatchTankerloadPositions.addAll(planBatch.getCopiedTankerloadPositions()
+                    .stream()
+                    .map(p -> new TankerloadPositionWrapper(p, true, true))
+                    .collect(Collectors.toCollection(ArrayList::new)));
         }
 
         availableTankerloads.addAll(getAvailableTankerloads(planBatch));
         planBatchTankerloadPositions
                 .stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .map(TankerloadPositionDto::getTankerload)
                 .forEach(p -> {
                     if (!availableTankerloads.contains(p)) {
@@ -894,16 +915,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateTankerloadPositionsSalesContract(ContractDto salesContract) {
-        planBatchTankerloadPositions.forEach(p -> p.setSalesContract(salesContract));
+        planBatchTankerloadPositions.forEach(p -> p.getTankerloadPosition().setSalesContract(salesContract));
     }
 
     public void updateTankerloads() {
-        if (planBatchTankerloadPositions.size() > 0) {
-            ToastAssistant.showInfo(messagesBundle.getString("tankerloadsWereClearedDueToChangingConditions"));
+        if (planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .anyMatch(p -> !p.isDeleted())) {
+            ToastAssistant.showInfo(messagesBundle.getString("tankerloadPositionsWereDeletedDueToChangingConditions"));
         }
 
         availableTankerloads.clear();
-        planBatchTankerloadPositions.clear();
+        planBatchTankerloadPositions.removeIf(TankerloadPositionWrapper::isNewPosition);
+        planBatchTankerloadPositions.forEach(w -> {
+            w.getTankerloadPosition().setInitial(false);
+            w.deletePosition();
+        });
 
         availableTankerloads.addAll(getAvailableTankerloads(planBatch));
         if (planBatch.getId() != null) {
@@ -960,16 +987,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateSelectedTransportationOrder() {
+        List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
+                TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
+
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPreviewPlacementConfig())
                 .planBatch(planBatch)
-                .tankerloadPositions(planBatchTankerloadPositions);
+                .tankerloadPositions(positions);
 
         if (isPlanBatchHasTransportationOrders())  {
             dropPreviewTransportationOrderIfPresent();
 
             TransportationOrderDto lastSavedTransportationOrder = transportationOrders.get(0);
-            if (modifyDeterminer.isModified(planBatch, lastSavedTransportationOrder, planBatchTankerloadPositions)) {
+            if (modifyDeterminer.isModified(planBatch, lastSavedTransportationOrder, positions)) {
                 var placementContext = placementContextBuilder
                         .transportationOrderLastVersion(lastSavedTransportationOrder)
                         .build();
@@ -1261,6 +1291,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         tankerloadPositionActs = planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .map(p -> {
                     TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                             .planBatchId(planBatch.getId())
@@ -1484,8 +1515,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateTransportationOrder() {
+        List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
+                TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
         if (planBatch.getTransportationOrder() != null
-                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview(), planBatchTankerloadPositions)) {
+                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview(), positions)) {
             planBatch.setTransportationOrder(null);
         }
     }
@@ -1823,7 +1856,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             if ((planBatch.getPlanBatchType() == PURCHASING_BATCH
                     && planBatch.getBusinessOperation().getShipmentCondition().isRiver())
-                        || planBatch.getPlanBatchType().isOilProduct()) {
+                        || planBatch.getCargoType() == OIL_PRODUCT) {
 
                 // Обновляем список номинаций, если выбор грузопотока изменил поле
                 // "Пункт назначения", влияющее на связку номинаций с плановой партией
@@ -2143,7 +2176,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPlacementConfig())
                 .planBatch(planBatch)
-                .tankerloadPositions(planBatchTankerloadPositions);
+                .tankerloadPositions(extractElementFieldsToCollection(planBatchTankerloadPositions,
+                        TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
 
         if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
             placementContextBuilder.placementConfig(getPlacementConfig(OVERWRITE));
@@ -2169,7 +2203,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         var placementContext = TransportationOrderPlacementContext.builder()
                 .placementConfig(getDraftPlacementConfig())
                 .planBatch(planBatch)
-                .tankerloadPositions(planBatchTankerloadPositions)
+                .tankerloadPositions(extractElementFieldsToCollection(planBatchTankerloadPositions,
+                        TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new))
                 .build();
 
         val placementResult = transportationOrderPlacementService.buildDraft(placementContext);
@@ -2359,8 +2394,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return false;
         }
 
+        List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
+                TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
         return previewMode && selectedTransportationOrder.equals(lastOrderExceptPreview)
-                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview, planBatchTankerloadPositions)
+                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview, positions)
                 && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
     }
 
@@ -2396,6 +2433,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private <T> boolean isAnyTankerloadPositionMatchPredicate(Function<TankerloadPositionDto, T> mapper,
                                                               Predicate<T> predicate) {
         return planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
                 .map(mapper)
                 .anyMatch(predicate);
     }
@@ -2425,34 +2464,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .id(UUID.randomUUID())
                 .planBatch(planBatch)
                 .netVolume(volumeTon)
-                .initial(planBatchTankerloadPositions.isEmpty())
+                .initial(planBatchTankerloadPositions.stream()
+                        .map(TankerloadPositionWrapper::getTankerloadPosition)
+                        .allMatch(TankerloadPositionDto::isDeleted))
                 .material(material)
                 .salesContract(salesContract)
                 .tankerloadPositionShipmentStatus(status)
                 .build();
 
-        planBatchTankerloadPositions.add(tankerloadPosition);
+        planBatchTankerloadPositions.add(new TankerloadPositionWrapper(tankerloadPosition, true, true));
     }
 
-    public void removeTankerloadPosition(TankerloadPositionDto positionToRemove) {
-        planBatchTankerloadPositions.remove(positionToRemove);
-
-        if (positionToRemove.isInitial()) {
-            planBatchTankerloadPositions.stream()
-                    .max(Comparator.comparing((TankerloadPositionDto position) -> Optional.ofNullable(position)
-                                    .map(TankerloadPositionDto::getTankerload)
-                                    .map(TankerloadDto::getShippingDateSince)
-                                    .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
-                            .thenComparing(position -> Optional.ofNullable(position)
-                                    .map(TankerloadPositionDto::getTankerload)
-                                    .map(TankerloadDto::getShippingDateTill)
-                                    .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
-                            .thenComparing(TankerloadPositionDto::getNetVolume))
+    public void removeTankerloadPosition(TankerloadPositionWrapper positionToRemove) {
+        positionToRemove.deletePosition();
+        if (positionToRemove.getTankerloadPosition().isInitial()) {
+            tankerloadService.findInitialPosition(extractElementFieldsToCollection(planBatchTankerloadPositions,
+                            TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new))
                     .ifPresent(p -> p.setInitial(true));
+            positionToRemove.getTankerloadPosition().setInitial(false);
         }
     }
 
-    public boolean isLastTankerloadPosition(TankerloadPositionDto position) {
+    public boolean isLastTankerloadPosition(TankerloadPositionWrapper position) {
         return planBatchTankerloadPositions.indexOf(position) == planBatchTankerloadPositions.size() - 1;
     }
 
@@ -2466,6 +2499,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public BigDecimal getTotalNetShippedVolume() {
         return planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -3079,6 +3114,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return null;
     }
 
+    public String getRowStyleClass(TankerloadPositionDto position) {
+        if (position.isDeleted()) {
+            return "deleted";
+        }
+
+        return position.isInitial()
+                ? "initial-row"
+                : "";
+    }
+
     /**
      * Для поиска контракта.
      * Для контрактов с типом ММ передается только contractPositionId.
@@ -3097,6 +3142,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private boolean isPresentNullTankerloadInInitialTankerloadPosition() {
         return planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .filter(TankerloadPositionDto::isInitial)
                 .anyMatch(tankerloadPosition -> tankerloadPosition.getTankerload() == null);
     }

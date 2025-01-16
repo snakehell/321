@@ -183,7 +183,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                         .eq(1),
                 min(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS)).as(TANKERLOAD_POSITION_STATUS))
                 .from(TANKERLOAD_POSITIONS)
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                        .andNot(TANKERLOAD_POSITIONS.DELETED))
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
@@ -201,7 +202,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                     .on(OIL_TYPES.ID.eq(PLAN_BATCHES.OIL_TYPE_ID))
                 .leftJoin(CONTRACTS)
                     .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                        .andNot(TANKERLOAD_POSITIONS.DELETED))
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 

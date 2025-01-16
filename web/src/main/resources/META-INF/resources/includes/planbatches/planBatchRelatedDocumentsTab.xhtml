@@ -124,12 +124,14 @@
                              var="position"
                              rendered="#{planBatch.shipmentCondition.sea}"
                              tableStyleClass="if-data-table highlight"
+                             rowStyleClass="#{position.tankerloadPosition.deleted ? 'deleted' : ''}"
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
                               rendered="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled}">
                         <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                         object="#{planBatchEditor.getActByTankerloadPosition(position)}"
+                                        rendered="#{not (position.tankerloadPosition.deleted and empty position.transshipmentAct)}"
                                         parentComponent="planBatchEditorFormContainer"
                                         inspectBeforeShow="#{planBatchEditor.validateBeforeTransshipmentActEditing(position)}"
                                         afterSave="#{planBatchEditor.updateTankerloadPositionAct()}"

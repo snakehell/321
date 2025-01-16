@@ -34,6 +34,7 @@ import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrat
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -121,7 +122,17 @@ public class PlanBatchService {
     }
 
     @Transactional
-    public void save(PlanBatchDto planBatchDto, List<TankerloadPositionDto> positions) {
+    public RequestResult<PlanBatchDto> save(PlanBatchDto planBatchDto, List<TankerloadPositionDto> positions) {
+        List<UUID> deletedPositionIds = positions.stream()
+                .filter(TankerloadPositionDto::isDeleted)
+                .map(TankerloadPositionDto::getId)
+                .collect(Collectors.toList());
+
+        if (tankerloadService.hasLinkedTransshipmentActPositions(deletedPositionIds)) {
+            return RequestResult.buildFailureRequestResult(
+                    planBatchDto, "unableToDeleteRecordThereAreRelatedDocuments");
+        }
+
         PlanBatch previous = planBatchDto.getId() == null
                 ? null
                 : planBatches.get(planBatchDto.getId());
@@ -143,6 +154,8 @@ public class PlanBatchService {
 
         saveShippingDocument(savedPlanBatch, currentShippingDocument, planBatchDto.getShippingDocument());
         processTankerloadPositions(savedPlanBatch, positions);
+
+        return RequestResult.buildSuccessRequestResult(mapper.mapToDto(savedPlanBatch));
     }
 
     private void saveShippingDocument(PlanBatch planBatch,
@@ -172,14 +185,6 @@ public class PlanBatchService {
 
     private void processTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
         Set<UUID> tankerloadIds = new HashSet<>();
-        List<TankerloadPositionDto> savedPositions = getLinkedTankerloadPositionsToPlanBatch(savedPlanBatch.getId());
-
-        savedPositions.forEach(s -> {
-            if (!positionDtos.contains(s)) {
-                tankerloadIds.add(s.getTankerload().getId());
-                tankerloadPositions.remove(s.getId());
-            }
-        });
 
         positionDtos.stream()
                 .map(tankerloadPositionMapper::mapToEntity)
@@ -210,8 +215,12 @@ public class PlanBatchService {
         Set<UUID> tankerloadIds = new HashSet<>();
         getLinkedTankerloadPositionsToPlanBatch(planBatch.getId())
                 .forEach(lp -> {
-                    tankerloadIds.add(lp.getTankerload().getId());
-                    tankerloadPositions.remove(lp.getId());
+                    if (!lp.isDeleted()) {
+                        tankerloadIds.add(lp.getTankerload().getId());
+                        lp.setDeleted(true);
+                        lp.setBalance(false);
+                        lp.setInitial(false);
+                    }
                 });
 
         tankerloadService.exportTankerloads(tankerloadIds);
@@ -231,11 +240,11 @@ public class PlanBatchService {
         return RequestResult.buildSuccessRequestResult(planBatch);
     }
 
-    private List<TankerloadPositionDto> getLinkedTankerloadPositionsToPlanBatch(Integer planBatchId) {
+    private List<TankerloadPosition> getLinkedTankerloadPositionsToPlanBatch(Integer planBatchId) {
         TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .planBatchId(planBatchId)
                 .build();
-        return tankerloadService.getAllTankerloadPositions(searchCriteria);
+        return tankerloadPositions.getAll(searchCriteria);
     }
 
     public boolean hasPostedRequestStatuses(Integer id) {

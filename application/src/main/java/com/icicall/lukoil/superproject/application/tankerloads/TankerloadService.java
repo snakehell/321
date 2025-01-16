@@ -38,8 +38,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -98,9 +101,19 @@ public class TankerloadService {
      * @return Сохраненная номинация.
      */
     @Transactional
-    public TankerloadDto save(TankerloadDto tankerload,
+    public RequestResult<TankerloadDto> save(TankerloadDto tankerload,
                               List<TransshipmentActDto> actsToSave,
                               String userCompanyId) {
+        List<UUID> deletedPositionIds = tankerload.getTankerloadPositions()
+                .stream()
+                .filter(TankerloadPositionDto::isDeleted)
+                .map(TankerloadPositionDto::getId)
+                .collect(Collectors.toList());
+
+        if (hasLinkedTransshipmentActPositions(deletedPositionIds)) {
+            return RequestResult.buildFailureRequestResult(
+                    tankerload, "unableToDeleteRecordThereAreRelatedDocuments");
+        }
         processLoadingInstructions(tankerload);
         recalculateInitialSign(tankerload);
 
@@ -110,7 +123,7 @@ public class TankerloadService {
 
         exportTankerloads(List.of(savedTankerload.getId()));
 
-        return savedTankerload;
+        return RequestResult.buildSuccessRequestResult(savedTankerload);
     }
 
     @Transactional
@@ -160,8 +173,9 @@ public class TankerloadService {
     }
 
     private boolean hasLinkedDocuments(Tankerload tankerload) {
-        return !CollectionUtils.isEmpty(tankerload.getTankerloadPositions())
-                || !CollectionUtils.isEmpty(tankerload.getLoadingInstructions());
+        return tankerload.getTankerloadPositions()
+                .stream()
+                .anyMatch(p -> !p.isDeleted());
     }
 
     private void processLoadingInstructions(TankerloadDto tankerload) {
@@ -195,7 +209,7 @@ public class TankerloadService {
         }
 
         setInitialIfNecessary(linkedToPlanBatchPositions);
-        //TODO: add initial sign recalculation for mark deleted positions
+        processDeletedInitialPositions(linkedToPlanBatchPositions);
     }
 
     /**
@@ -205,6 +219,7 @@ public class TankerloadService {
      */
     private void setInitialIfNecessary(List<TankerloadPositionDto> linkedToPlanBatchPositions) {
         var planBatchIds = linkedToPlanBatchPositions.stream()
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getPlanBatch)
                 .map(PlanBatchDto::getId)
                 .collect(Collectors.toSet());
@@ -212,10 +227,69 @@ public class TankerloadService {
         var planBatchesWithoutInitial = getPlanBatchesWithoutInitialTankerloadPositions(planBatchIds);
 
         linkedToPlanBatchPositions.stream()
+                .filter(p -> !p.isDeleted())
                 .filter(p -> planBatchesWithoutInitial.contains(p.getPlanBatch().getId()))
                 .collect(Collectors.groupingBy(TankerloadPositionDto::getPlanBatch,
                         minBy(Comparator.comparing(TankerloadPositionDto::getBillOfLadingPlanNumber))))
                 .forEach((planBatch, position) -> position.ifPresent(p -> p.setInitial(true)));
+    }
+
+    private void processDeletedInitialPositions(List<TankerloadPositionDto> positions) {
+        List<Integer> planBatchIds = positions.stream()
+                .filter(TankerloadPositionDto::isInitial)
+                .filter(TankerloadPositionDto::isDeleted)
+                .map(TankerloadPositionDto::getPlanBatch)
+                .map(PlanBatchDto::getId)
+                .collect(Collectors.toList());
+
+        if (planBatchIds.isEmpty()) {
+            return;
+        }
+
+        Map<Integer, Set<TankerloadPositionDto>> planBatchPositionsMap = positions.stream()
+                .filter(p -> planBatchIds.contains(p.getPlanBatch().getId()))
+                .collect(Collectors.groupingBy(
+                        position -> position.getPlanBatch().getId(),
+                        Collectors.toCollection(HashSet::new)
+                ));
+
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchIds(planBatchIds)
+                .onlyActive(true)
+                .build();
+
+        // Изначально в мапе лежат позиции, у которых ПП имеет удаленную initial позицию.
+        // Далее из БД достаются все позиции, для таких ПП, и добавляются в мапу.
+        // Если встретится уже имеющаяся, то она не будет перезаписана,
+        // так как изначально в мапе лежат более актуальные позиции.
+        getAllTankerloadPositions(searchCriteria)
+                .forEach(p -> planBatchPositionsMap.get(p.getPlanBatch().getId()).add(p));
+
+        planBatchPositionsMap.values()
+                .forEach(candidates -> findInitialPosition(candidates)
+                        .ifPresent(position -> {
+                            position.setInitial(true);
+                            tankerloadPositions.add(tankerloadPositionMapper.mapToEntity(position));
+                        }));
+
+        positions.stream()
+                .filter(TankerloadPositionDto::isInitial)
+                .filter(TankerloadPositionDto::isDeleted)
+                .forEach(p -> p.setInitial(false));
+    }
+
+    public Optional<TankerloadPositionDto> findInitialPosition(Collection<TankerloadPositionDto> candidates) {
+        return candidates.stream()
+                .filter(p -> !p.isDeleted())
+                .max(Comparator.comparing((TankerloadPositionDto position) -> Optional.ofNullable(position)
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getShippingDateSince)
+                                .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparing(position -> Optional.ofNullable(position)
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getShippingDateTill)
+                                .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparing(TankerloadPositionDto::getNetVolume));
     }
 
     /**
@@ -290,5 +364,13 @@ public class TankerloadService {
             @NonNull Collection<Integer> planBatchIds) {
 
         return planBatchesWithoutInitialTankerloadPositionsQuery.perform(planBatchIds);
+    }
+
+    public boolean hasLinkedTransshipmentActPositions(@NonNull UUID tankerloadPositionId) {
+        return tankerloadPositions.hasLinkedTransshipmentActPositions(List.of(tankerloadPositionId));
+    }
+
+    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
+        return tankerloadPositions.hasLinkedTransshipmentActPositions(tankerloadPositionIds);
     }
 }

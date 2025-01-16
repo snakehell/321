@@ -130,6 +130,7 @@ public class ProductMovementsPrintedFormPositionsQueryImpl implements ProductMov
         LocalDate monthStart = searchCriteria.getMonth().atDay(1);
 
         return TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                .andNot(TANKERLOAD_POSITIONS.DELETED)
                 .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))

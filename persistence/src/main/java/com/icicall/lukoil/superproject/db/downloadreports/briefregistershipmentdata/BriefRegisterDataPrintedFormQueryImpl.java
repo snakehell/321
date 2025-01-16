@@ -236,6 +236,7 @@ public class BriefRegisterDataPrintedFormQueryImpl implements BriefRegisterShipm
                     PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION.name(),
                     PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()))
                 .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
+                .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true))
                 .and(buildRestrictionsCondition(searchCriteria))
             .groupBy(TRANSSHIPMENT_ACTS.ID);
     }

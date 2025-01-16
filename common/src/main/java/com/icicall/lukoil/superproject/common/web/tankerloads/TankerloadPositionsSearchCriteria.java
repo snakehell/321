@@ -6,9 +6,11 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
+import lombok.Singular;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -16,7 +18,8 @@ import java.util.UUID;
 public class TankerloadPositionsSearchCriteria {
     TankerDto tanker;
     RouteNodeDto transshipmentPoint;
-    Integer planBatchId;
+    @Singular(ignoreNullCollections = true)
+    Collection<Integer> planBatchIds;
     Boolean initial;
     UUID tankerloadId;
     CargoType cargoType;
@@ -25,4 +28,5 @@ public class TankerloadPositionsSearchCriteria {
     Boolean draft;
     UUID currentTankerloadPositionId;
     ReadinessStatus readinessStatus;
+    boolean onlyActive;
 }

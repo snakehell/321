@@ -33,6 +33,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
@@ -99,7 +100,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         volume.field(LOADING_INSTRUCTION_VOLUME),
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         cargoNames.field(CARGO_NAME),
-                        field(exists(checkTankerloadPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
+                        field(exists(checkPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
                         tankerName.field(TANKER_NAME_ENGLISH),
                         tankerName.field(TANKER_NAME_RU),
                         surveyors.NAME)
@@ -167,7 +168,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     private Select<? extends Record> buildLoadingInstructionVolumeInfo(@NotNull Field<UUID> loadingInstructionId) {
         return select(sum(TANKERLOAD_POSITIONS.NET_VOLUME).as(LOADING_INSTRUCTION_VOLUME))
                 .from(TANKERLOAD_POSITIONS)
-                .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId));
+                .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId))
+                    .andNot(TANKERLOAD_POSITIONS.DELETED);
     }
 
     private Select<? extends Record> buildUnloadPointsInfo() {
@@ -178,9 +180,13 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID));
     }
 
-    private Select<? extends Record> checkTankerloadPositionsExists(@NotNull Field<UUID> tankerload) {
+    private Select<? extends Record> checkPositionsExists(@NotNull Field<UUID> tankerloadId) {
         return selectOne()
                 .from(TANKERLOAD_POSITIONS)
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerload));
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID)
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloadId))
+                    .andNot(TANKERLOAD_POSITIONS.DELETED);
     }
 }

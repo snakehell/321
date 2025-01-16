@@ -118,4 +118,10 @@ public class TankerloadPosition {
     @Column(name = "tankerload_position_shipment_status")
     @Enumerated(EnumType.STRING)
     TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
+
+    /**
+     * Признак удаления.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted = false;
 }

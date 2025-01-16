@@ -26,6 +26,7 @@ public class ConvertTankerLoadToTankerLoadDtoStrategy
         exportDto.setDeleted(entity.isDeleted());
         exportDto.setPositions(entity.getTankerloadPositions()
                 .stream()
+                .filter(position -> !position.isDeleted())
                 .map(pos -> {
                     TankerLoadPositionDto positionExportDto = new TankerLoadPositionDto();
                     positionExportDto.setId(pos.getId());

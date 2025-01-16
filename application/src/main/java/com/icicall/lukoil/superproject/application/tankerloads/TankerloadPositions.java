@@ -13,8 +13,6 @@ import java.util.UUID;
 public interface TankerloadPositions {
     TankerloadPosition add(TankerloadPosition tankerload);
 
-    void remove(@NonNull UUID id);
-
     List<TankerloadPosition> getAll(@NonNull TankerloadPositionsSearchCriteria searchCriteria);
 
     Optional<TankerloadPosition> getSuitableTankerloadPosition(
@@ -23,4 +21,6 @@ public interface TankerloadPositions {
     Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentActDto transshipmentAct);
 
     Set<TankerloadPosition> getPositionsByTransshipmentAct(@NonNull UUID actId);
+
+    boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 }

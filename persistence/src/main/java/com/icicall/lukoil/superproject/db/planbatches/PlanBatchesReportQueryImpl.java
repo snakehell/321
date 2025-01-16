@@ -81,7 +81,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
-import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionWithLoadingInstructionsView.linkedTankerloadPositionsWithLoadingInstructions;
+import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionsWithTransshipmentActPositionsView.linkedTankerloadPositionsWithTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedTransshipmentActsView.linkedTransshipmentActs;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.HEAD_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
@@ -179,8 +179,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         DataFlow.ROUTE_TELEGRAMS)
                 .asTable("route_telegram_transfer_status");
 
-        val linkedTankerloadPositionsWithLoadingInstructions =
-                linkedTankerloadPositionsWithLoadingInstructions(PLAN_BATCHES.ID);
+        val linkedTankerloadPositionsWithTransshipmentActPositions =
+                linkedTankerloadPositionsWithTransshipmentActPositions(PLAN_BATCHES.ID);
         val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
@@ -265,7 +265,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         PLAN_BATCHES.DELETED,
                         PLAN_BATCH_CODES.VALUE,
                         field(exists(linkedPlanBatchesView)).as(HAS_LINKED_PLAN_BATCHES),
-                        field(exists(linkedTankerloadPositionsWithLoadingInstructions)
+                        field(exists(linkedTankerloadPositionsWithTransshipmentActPositions)
                                 .or(exists(linkedTransshipmentActsView)))
                                 .as(HAS_LINKED_DOCUMENTS),
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED),

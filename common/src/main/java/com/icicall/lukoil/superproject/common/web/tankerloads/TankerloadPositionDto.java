@@ -17,6 +17,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -38,9 +40,14 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
     boolean balance;
     ContractDto salesContract;
     TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
+    boolean deleted;
 
     public boolean isAssociatedWithBuyer(@NonNull CounterpartyDto buyer) {
         return planBatch != null
                 && buyer.equals(planBatch.getCustomer());
+    }
+
+    public boolean isNotLinkedWithDeletedPlanBatch() {
+        return !extractField(planBatch, PlanBatchDto::isDeleted, false);
     }
 }

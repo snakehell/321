@@ -46,6 +46,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
 
         var searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .planBatchId(initialPlanBatch.getId())
+                .onlyActive(true)
                 .build();
 
         planBatch.setCopiedTankerloadPositions(

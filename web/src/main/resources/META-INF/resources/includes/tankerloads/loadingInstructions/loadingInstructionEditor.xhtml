@@ -69,12 +69,12 @@
                                               styleClass="editor-block-title"/>
                             </div>
                             <div class="row">
-                                <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
+                                <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper"-->
                                 <p:dataTable id="detailsTable"
                                              value="#{loadingInstructionEditor.details}"
                                              var="detail"
                                              tableStyleClass="if-data-table highlight details-table"
-                                             rowStyleClass="#{loadingInstructionEditor.getRowStyleClass(detail)}"
+                                             rowStyleClass="#{loadingInstructionEditor.getRowStyleClass(detail.tankerloadPosition)}"
                                              emptyMessage="#{dataTableBundle['noData']}">
 
                                     <p:column styleClass="action">
@@ -93,12 +93,13 @@
 
                                     <p:column headerText="#{loadingInstructionsBundle['balance']}"
                                               styleClass="check-box">
-                                        <i:selectBooleanCheckbox value="#{detail.balance}"/>
+                                        <i:selectBooleanCheckbox value="#{detail.tankerloadPosition.balance}"
+                                                                 disabled="#{detail.tankerloadPosition.deleted}"/>
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['blNumber']} #{applicationBundle['asterisk']}"
                                               styleClass="number">
-                                        <i:inputText value="#{detail.billOfLadingPlanNumber}"
+                                        <i:inputText value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
                                                      required="true">
                                             <f:validateLongRange for="input" minimum="0"/>
                                         </i:inputText>
@@ -107,19 +108,19 @@
                                     <p:column headerText="#{loadingInstructionsBundle['telegram']} #{applicationBundle['asterisk']}"
                                               styleClass="long-text">
                                         <i:selectOneMenu id="telegram"
-                                                         value="#{detail.planBatch}"
+                                                         value="#{detail.tankerloadPosition.planBatch}"
                                                          required="true"
-                                                         disabled="#{loadingInstructionEditor.isExistingPosition(detail)}"
+                                                         disabled="#{loadingInstructionEditor.isExistingPosition(detail.tankerloadPosition)}"
                                                          converter="#{selectItemsIdentifiableConverter}">
                                             <f:selectItem itemLabel=""/>
-                                            <f:selectItems value="#{loadingInstructionEditor.isExistingPosition(detail)
-                                                                    ? [detail.planBatch]
+                                            <f:selectItems value="#{loadingInstructionEditor.isExistingPosition(detail.tankerloadPosition)
+                                                                    ? [detail.tankerloadPosition.planBatch]
                                                                     : loadingInstructionEditor.allAvailablePlanBatches}"
                                                            var="planBatch"
                                                            itemLabel="#{loadingInstructionEditor.getPlanBatchFormattedValue(planBatch)}"/>
                                             <p:ajax event="change"
                                                     process="telegram"
-                                                    listener="#{loadingInstructionEditor.onPlanBatchChange(detail)}"
+                                                    listener="#{loadingInstructionEditor.onPlanBatchChange(detail.tankerloadPosition)}"
                                                     update="telegram tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
                                                     partialSubmit="true"/>
                                         </i:selectOneMenu>
@@ -128,14 +129,14 @@
                                     <p:column headerText="#{loadingInstructionsBundle['resources']}"
                                               styleClass="short-text">
                                         <h:outputText id="resourses"
-                                                      value="#{detail.planBatch.producer.englishName}"/>
+                                                      value="#{detail.tankerloadPosition.planBatch.producer.englishName}"/>
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['quantityMT']} #{applicationBundle['asterisk']}"
                                               styleClass="amount no-overflow">
                                         <i:inputText id="quantity"
-                                                     value="#{detail.netVolume}"
-                                                     disabled="#{detail.planBatch eq null}"
+                                                     value="#{detail.tankerloadPosition.netVolume}"
+                                                     disabled="#{detail.tankerloadPosition.planBatch eq null}"
                                                      required="true">
                                             <f:validateLongRange for="input" minimum="0"/>
                                             <f:converter for="input" converterId="super.amountConverter"/>
@@ -148,17 +149,17 @@
 
                                     <p:column headerText="#{loadingInstructionsBundle['dogovor']}"
                                               styleClass="short-text">
-                                        <h:outputText value="#{detail.planBatch.purchaseContract.fullNumber}"/>
+                                        <h:outputText value="#{detail.tankerloadPosition.planBatch.purchaseContract.fullNumber}"/>
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['contract']}"
                                               styleClass="short-text">
-                                        <h:outputText value="#{detail.planBatch.salesContract.fullNumber}"/>
+                                        <h:outputText value="#{detail.tankerloadPosition.planBatch.salesContract.fullNumber}"/>
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['deliveryAcceptancePoint']}"
                                               styleClass="short-text">
-                                        <h:outputText value="#{detail.planBatch.departurePoint.name}"/>
+                                        <h:outputText value="#{detail.tankerloadPosition.planBatch.departurePoint.name}"/>
                                     </p:column>
 
                                     <p:column styleClass="action">
@@ -166,7 +167,7 @@
                                                 action="#{loadingInstructionEditor.removeDetail(detail)}"
                                                 process="@this"
                                                 update="detailsTable"
-                                                rendered="#{loadingInstructionEditor.canDeleteDetails}"
+                                                rendered="#{detail.canBeDeleted}"
                                                 partialSubmit="true"
                                                 styleClass="btn-flat">
                                             <p:confirm header="#{portalBundle['deleteRecord']}"
@@ -185,7 +186,7 @@
 
                                             <p:column styleClass="total amount">
                                                 <f:facet name="footer">
-                                                    <h:outputText value="#{loadingInstructionEditor.details.size()}"/>
+                                                    <h:outputText value="#{loadingInstructionEditor.totalCount}"/>
                                                 </f:facet>
                                             </p:column>
 

@@ -770,10 +770,6 @@ public class TransshipmentActService {
                 .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
 
-    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
-        return transshipmentActs.hasLinkedTransshipmentActPositions(tankerloadPositionIds);
-    }
-
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID id) {
         Collection<String> positionIds = transshipmentActs.get(id)
                 .getPositions()
