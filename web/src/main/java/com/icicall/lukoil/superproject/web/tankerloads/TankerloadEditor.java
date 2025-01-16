@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -54,6 +55,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -161,12 +163,21 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         processPositions();
         var actsToSave = processOutsideActs();
 
-        TankerloadDto savedTankerload = tankerloadService.save(tankerload,
+        RequestResult<TankerloadDto> result = tankerloadService.save(tankerload,
                 actsToSave,
                 userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
+        if (result.isFailure()) {
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(org.springframework.util.StringUtils::hasText)
+                    .collect(Collectors.joining("<br/>"));
+            ToastAssistant.showError(messagesBundle.getString(messages));
+            Messages.addGlobalError(messages);
+        }
+
         if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
-            uploadDocumentManager.saveWithEntityId(savedTankerload.getId());
+            uploadDocumentManager.saveWithEntityId(result.getEntity().getId());
         }
     }
 
@@ -523,10 +534,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
-    public void removeRelatedShipment(RelatedShipment relatedShipment) {
-        relatedShipments.remove(relatedShipment);
-    }
-
     private AmountDto buildAmount(BigDecimal volume, UomDto uom) {
         if (volume == null) {
             return null;
@@ -750,6 +757,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return relatedShipments.stream()
                 .map(RelatedShipment::getTankerloadPosition)
                 .filter(Objects::nonNull)
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -769,6 +777,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private BigDecimal getTotal(Function<RelatedShipment, BigDecimal> mapper) {
         return relatedShipments.stream()
+                .filter(p -> !p.getTankerloadPosition().isDeleted())
                 .map(mapper)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -869,8 +878,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
 
         public boolean hasLinkedTransshipmentAct() {
-            return masterTransshipmentAct != null
-                    && !CollectionUtils.isEmpty(masterTransshipmentAct.getPositions());
+            return transshipmentActs.stream()
+                    .map(TransshipmentActDto::getPositions)
+                    .flatMap(List::stream)
+                    .anyMatch(position -> !position.isDeleted());
         }
 
         public boolean isOnlyOneOutsideAct() {
@@ -884,6 +895,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     .flatMap(trAct -> trAct.getPositions().stream())
                     .filter(p -> !p.isDeleted()
                             && Objects.equals(p.getTankerloadPosition(), tankerloadPosition));
+        }
+
+        public void removeRelatedShipment() {
+            tankerloadPosition.setDeleted(true);
+            tankerloadPosition.setBalance(false);
+        }
+
+        public boolean canDelete() {
+            return !tankerloadPosition.isDeleted()
+                    && isManualRow()
+                    && !hasLinkedTransshipmentAct();
         }
     }
 

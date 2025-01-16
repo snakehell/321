@@ -376,13 +376,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
-    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
-        var query = selectFrom(TRANSSHIPMENT_ACT_POSITIONS)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.in(tankerloadPositionIds));
-        return jooq.create().fetchExists(query);
-    }
-
-    @Override
     @Transactional
     public void remove(@NonNull TransshipmentAct transshipmentAct) {
         entityManager.remove(transshipmentAct);

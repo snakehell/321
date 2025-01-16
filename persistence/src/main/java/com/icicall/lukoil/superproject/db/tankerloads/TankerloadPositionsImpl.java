@@ -17,14 +17,17 @@ import org.jooq.Select;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
@@ -37,6 +40,7 @@ import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.localDate;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -51,18 +55,6 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
     @Transactional
     public TankerloadPosition add(TankerloadPosition tankerload) {
         return entityManager.merge(tankerload);
-    }
-
-    @Override
-    @Transactional
-    public void remove(@NonNull UUID id) {
-        val entity = entityManager.find(TankerloadPosition.class, id);
-
-        if (entity == null) {
-            return;
-        }
-
-        entityManager.remove(entity);
     }
 
     @Override
@@ -142,8 +134,12 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterial().getId()));
         }
 
-        if (searchCriteria.getPlanBatchId() != null) {
-            condition = condition.and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
+        List<Integer> planBatchIds = searchCriteria.getPlanBatchIds()
+                .stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        if (!CollectionUtils.isEmpty(planBatchIds)) {
+            condition = condition.and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.in(planBatchIds));
         }
 
         if (searchCriteria.getTanker() != null) {
@@ -169,6 +165,10 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
 
         if (searchCriteria.getDraft() != null) {
             condition = condition.and(TANKERS.DRAFT.eq(searchCriteria.getDraft()));
+        }
+
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.andNot(TANKERLOAD_POSITIONS.DELETED);
         }
 
         return condition;
@@ -240,5 +240,16 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
         return new HashSet<>(jooq.fetch(query, TankerloadPosition.class));
+    }
+
+    @Override
+    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
+        return jooq.create()
+                .fetchExists(selectOne()
+                        .from(TANKERLOAD_POSITIONS)
+                        .join(TRANSSHIPMENT_ACT_POSITIONS)
+                            .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                        .where(TANKERLOAD_POSITIONS.ID.in(tankerloadPositionIds))
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
     }
 }

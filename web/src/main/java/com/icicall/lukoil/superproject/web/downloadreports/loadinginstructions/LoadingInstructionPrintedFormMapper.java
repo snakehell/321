@@ -630,6 +630,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .stream()
                 .filter(position -> position.getLoadingInstruction() != null)
                 .filter(position -> position.getLoadingInstruction().equals(loadingInstruction))
+                .filter(TankerloadPositionDto::isNotLinkedWithDeletedPlanBatch)
+                .filter(position -> !position.isDeleted())
                 .collect(Collectors.toList());
     }
 

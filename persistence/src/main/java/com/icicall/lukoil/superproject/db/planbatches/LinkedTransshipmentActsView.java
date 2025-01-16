@@ -14,6 +14,7 @@ public class LinkedTransshipmentActsView {
     public static Select<? extends Record> linkedTransshipmentActs(@NotNull Field<Integer> planBatchId) {
         return select()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(planBatchId));
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(planBatchId))
+                    .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED);
     }
 }

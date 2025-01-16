@@ -1224,6 +1224,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .currentTankerloadPositionId(currentTankerloadPositionId)
                 .readinessStatus(ReadinessStatus.COMPLETE)
                 .draft(false)
+                .onlyActive(true)
                 .build();
     }
 

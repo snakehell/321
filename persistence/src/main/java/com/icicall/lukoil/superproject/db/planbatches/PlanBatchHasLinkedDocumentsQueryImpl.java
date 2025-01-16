@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
-import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionWithLoadingInstructionsView.linkedTankerloadPositionsWithLoadingInstructions;
+import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionsWithTransshipmentActPositionsView.linkedTankerloadPositionsWithTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedTransshipmentActsView.linkedTransshipmentActs;
 import static org.jooq.impl.DSL.exists;
 
@@ -26,7 +26,7 @@ public class PlanBatchHasLinkedDocumentsQueryImpl implements PlanBatchHasLinkedD
 
     @Override
     public boolean perform(@NonNull Integer planBatchId) {
-        val linkedLoadingInstructions = linkedTankerloadPositionsWithLoadingInstructions(PLAN_BATCHES.ID);
+        val linkedTankerloadPositions = linkedTankerloadPositionsWithTransshipmentActPositions(PLAN_BATCHES.ID);
         val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
 
@@ -34,7 +34,7 @@ public class PlanBatchHasLinkedDocumentsQueryImpl implements PlanBatchHasLinkedD
                 .select()
                 .from(PLAN_BATCHES)
                 .where(PLAN_BATCHES.ID.eq(planBatchId)
-                        .and(exists(linkedLoadingInstructions)
+                        .and(exists(linkedTankerloadPositions)
                                 .or(exists(linkedTransshipmentActsView))
                                 .or(exists(linkedPlanBatchesView))));
         return jooq.create().fetchExists(query);

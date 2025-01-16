@@ -196,6 +196,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     private Condition buildCondition(@NonNull OperationSummarySearchCriteria searchCriteria) {
         return PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getMonth().atDay(1))
                 .andNot(PLAN_BATCHES.DELETED)
+                .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true))
                 .and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.in(COMMISSION_OIL_WITH_TRANSPORTATION.name(),
                         COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()))
                 .and(TRANSSHIPMENT_ACTS.ID.isNull()

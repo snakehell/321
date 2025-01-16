@@ -215,6 +215,7 @@ public class FullRegisterShipmentsDataPrintedFormQueryImpl implements FullRegist
 
     private Condition buildCondition(FullRegisterShipmentsDataSearchCriteria searchCriteria) {
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true))
                 .and(PLAN_BATCHES.CARGO_TYPE.eq(OIL.name())
                         .and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.ne(PlanBatchType.PURCHASING_BATCH.name())));
 

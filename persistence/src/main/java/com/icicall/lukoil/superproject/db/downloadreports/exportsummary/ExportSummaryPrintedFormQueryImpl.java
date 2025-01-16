@@ -162,6 +162,7 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
 
         return trunc(TRANSSHIPMENT_ACTS.DATE, DatePart.MONTH).eq(month)
                 .and(TANKERLOADS.DELETED.isFalse())
+                .andNot(TANKERLOAD_POSITIONS.DELETED)
                 .and(TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()))
                 .and(availableMtrClasses.field(CARGO_TYPE).in(CargoType.OIL.name(), CargoType.OIL_PRODUCT.name()))
                 .and(buildUserRestrictionCondition(searchCriteria.getUsername(),

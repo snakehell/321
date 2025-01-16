@@ -270,6 +270,7 @@
                          value="#{tankerloadEditor.relatedShipments}"
                          var="relatedShipment"
                          tableStyleClass="if-data-table highlight"
+                         rowStyleClass="#{relatedShipment.tankerloadPosition.deleted ? 'deleted' : ''}"
                          emptyMessage="#{dataTableBundle['noData']}">
 
                 <p:column styleClass="action"
@@ -290,12 +291,11 @@
                         </p:commandLink>
                     </f:facet>
                     <p:commandLink
-                            action="#{tankerloadEditor.removeRelatedShipment(relatedShipment)}"
+                            action="#{relatedShipment.removeRelatedShipment()}"
                             process="@this"
                             update="relatedShipmentsTable"
                             rendered="#{accessLevels.canDelete()
-                                        and relatedShipment.manualRow
-                                        and not relatedShipment.hasLinkedTransshipmentAct()}"
+                                        and relatedShipment.canDelete()}"
                             partialSubmit="true"
                             styleClass="btn-flat">
                         <p:confirm header="#{portalBundle['deleteRecord']}"

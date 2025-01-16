@@ -671,12 +671,12 @@
                                   styleClass="editor-block-title"/>
         </div>
         <div class="row">
-                <!--@elvariable id="tankerloadPosition" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
+            <!--@elvariable id="tankerloadData" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper"-->
                 <p:dataTable id="tankerloadPositionsTable"
                              value="#{planBatchEditor.planBatchTankerloadPositions}"
-                             var="tankerloadPosition"
+                             var="tankerloadData"
                              tableStyleClass="if-data-table highlight tankerload-positions-table"
-                             rowStyleClass="#{tankerloadPosition.initial ? 'initial-row' : ''}"
+                             rowStyleClass="#{planBatchEditor.getRowStyleClass(tankerloadData.tankerloadPosition)}"
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
@@ -695,9 +695,9 @@
                         </f:facet>
 
                         <p:commandLink
-                                action="#{planBatchEditor.removeTankerloadPosition(tankerloadPosition)}"
+                                action="#{planBatchEditor.removeTankerloadPosition(tankerloadData)}"
+                                rendered="#{accessLevels.canDelete() and tankerloadData.canBeDeleted}"
                                 process="@this"
-                                rendered="#{accessLevels.canDelete()}"
                                 update="tankerloadPositionsTable"
                                 partialSubmit="true"
                                 styleClass="btn-flat">
@@ -711,9 +711,9 @@
                         <i:selectOneMenu id="tankerload"
                                          hideNoSelectionOption="true"
                                          required="true"
-                                         value="#{tankerloadPosition.tankerload}"
+                                         value="#{tankerloadData.tankerloadPosition.tankerload}"
                                          converter="#{selectItemsIdentifiableConverter}"
-                                         disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadPosition)}"
+                                         disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadData)}"
                                          styleClass="col s12">
                             <f:selectItem itemLabel=""/>
                             <f:selectItems value="#{planBatchEditor.availableTankerloads}"
@@ -721,7 +721,7 @@
                                            itemLabel="#{planBatchEditor.getTankerloadInfoDisplay(tankerLoad)}"/>
                             <p:ajax event="change"
                                     process="@this tankerload"
-                                    listener="#{planBatchEditor.onTankerloadChange(tankerloadPosition)}"
+                                    listener="#{planBatchEditor.onTankerloadChange(tankerloadData.tankerloadPosition)}"
                                     update="@this tankerload
                                             planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                             planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint"
@@ -732,7 +732,7 @@
                     <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
                         styleClass="amount no-overflow">
                         <i:inputText id="netVolume"
-                                     value="#{tankerloadPosition.netVolume}"
+                                     value="#{tankerloadData.tankerloadPosition.netVolume}"
                                      required="true"
                                      styleClass="col s12">
                             <f:validateLongRange for="input" minimum="0"/>

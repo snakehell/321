@@ -183,7 +183,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
             .leftJoin(SHIPPING_DOCUMENTS)
                 .on(SHIPPING_DOCUMENTS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .andNot(TANKERLOAD_POSITIONS.DELETED);
     }
 
     private Select<? extends  Record> buildTransshipmentActs() {

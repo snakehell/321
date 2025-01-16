@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionWrapperService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -19,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper;
 import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
 import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningConditions;
@@ -54,6 +56,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.isFieldNull;
 import static java.util.Comparator.comparing;
@@ -67,6 +70,7 @@ import static java.util.Comparator.nullsLast;
 public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
+    final TankerloadPositionWrapperService tankerloadPositionWrapperService;
     final TransshipmentActService transshipmentActService;
     final LoadingInstructionUnloadPointEditor unloadPointEditor;
     final AvailableFreightConditions availableFreightConditions;
@@ -84,15 +88,13 @@ public class LoadingInstructionEditor {
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
     @Getter
-    List<TankerloadPositionDto> details = new ArrayList<>();
+    List<TankerloadPositionWrapper> details = new ArrayList<>();
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
     @Getter
     final List<PlanBatchDto> allAvailablePlanBatches = new ArrayList<>();
     @Getter
     boolean opened;
-    @Getter
-    boolean canDeleteDetails;
     int availableDocumentTypesCount;
 
     @Getter
@@ -209,14 +211,15 @@ public class LoadingInstructionEditor {
         details.clear();
         alreadyExistingPositions.clear();
 
-        details.addAll(
+        details.addAll(tankerloadPositionWrapperService.wrapPositions(
                 row.getLoadingInstruction().getTankerload().getTankerloadPositions()
-                .stream()
-                .filter(p -> p.isAssociatedWithBuyer(row.getBuyer()))
-                .collect(Collectors.toList()));
+                        .stream()
+                        .filter(p -> p.isAssociatedWithBuyer(row.getBuyer()))
+                        .collect(Collectors.toList())));
 
         if (loadingInstruction.getNumber() == null) {
             val groups = new ArrayList<>(details.stream()
+                    .map(TankerloadPositionWrapper::getTankerloadPosition)
                     .collect(Collectors.groupingBy(dto -> Arrays.asList(
                             dto.getPlanBatch().getProducer(),
                             dto.getPlanBatch().getPurchaseContract(),
@@ -225,24 +228,24 @@ public class LoadingInstructionEditor {
 
             for (List<TankerloadPositionDto> group : groups) {
                 details.stream()
+                        .map(TankerloadPositionWrapper::getTankerloadPosition)
                         .filter(group::contains)
                         .forEach(d -> d.setBillOfLadingPlanNumber(groups.indexOf(group) + 1));
             }
         }
 
-        details.sort(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
-                .thenComparing(TankerloadPositionDto::isBalance)
-                .thenComparing(pos ->
-                                extractField(pos.getPlanBatch().getShippingDocument(),
-                                        ShippingDocumentDto::getRouteTelegramNumber),
-                        nullsLast(naturalOrder())));
+        details.sort(comparing((TankerloadPositionWrapper wrapper) ->
+                        wrapper.getTankerloadPosition().getBillOfLadingPlanNumber(), nullsLast(Integer::compareTo))
+                .thenComparing(wrapper -> wrapper.getTankerloadPosition().isBalance())
+                .thenComparing(wrapper -> {
+                    TankerloadPositionDto position = wrapper.getTankerloadPosition();
+                    return extractField(
+                            position.getPlanBatch().getShippingDocument(),
+                            ShippingDocumentDto::getRouteTelegramNumber);
+                }, nullsLast(naturalOrder())));
 
-        alreadyExistingPositions.addAll(details);
-
-        canDeleteDetails = !transshipmentActService.hasLinkedTransshipmentActPositions(
-                details.stream()
-                        .map(TankerloadPositionDto::getId)
-                        .collect(Collectors.toList()));
+        alreadyExistingPositions.addAll(extractElementFieldsToCollection(details,
+                TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
     }
 
     private void fillAddressees() {
@@ -271,6 +274,7 @@ public class LoadingInstructionEditor {
 
         if (!details.isEmpty()) {
             List<TankerloadPositionDto> balanceDetails = details.stream()
+                    .map(TankerloadPositionWrapper::getTankerloadPosition)
                     .filter(TankerloadPositionDto::isBalance)
                     .collect(Collectors.toList());
 
@@ -284,7 +288,8 @@ public class LoadingInstructionEditor {
             if (balancedDetailOpt.isPresent()) {
                 TankerloadPositionDto balanceDetail = balancedDetailOpt.get();
                 boolean hasInvalidBlNumber = details.stream()
-                        .filter(d -> !d.isBalance())
+                        .map(TankerloadPositionWrapper::getTankerloadPosition)
+                        .filter(d -> !d.isBalance() && !d.isDeleted())
                         .anyMatch(d -> d.getBillOfLadingPlanNumber() > balanceDetail.getBillOfLadingPlanNumber());
 
                 if (hasInvalidBlNumber) {
@@ -388,6 +393,8 @@ public class LoadingInstructionEditor {
 
     private Stream<Integer> getDetailBlNumbersStream() {
         return details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getBillOfLadingPlanNumber);
     }
 
@@ -405,7 +412,7 @@ public class LoadingInstructionEditor {
             return;
         }
 
-        details.forEach(d -> d.setLoadingInstruction(loadingInstruction));
+        details.forEach(d -> d.getTankerloadPosition().setLoadingInstruction(loadingInstruction));
 
         TankerloadDto tankerload = loadingInstruction.getTankerload();
         List<LoadingInstructionDto> loadingInstructions = tankerload.getLoadingInstructions();
@@ -423,10 +430,15 @@ public class LoadingInstructionEditor {
     private void saveTankerloadPositions() {
         this.loadingInstruction.getTankerload().getTankerloadPositions()
                 .removeIf(alreadyExistingPositions::contains);
-        this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(details);
+        this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(extractElementFieldsToCollection(
+                details, TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
     }
 
     public String getRowStyleClass(TankerloadPositionDto position) {
+        if (position.isDeleted()) {
+            return "deleted";
+        }
+
         return position.getLoadingInstruction() == null
                 ? "unlinked-row"
                 : "";
@@ -492,26 +504,36 @@ public class LoadingInstructionEditor {
 
     public BigDecimal getTotalQuantity() {
         return details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public Long getTotalCount() {
+        return details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
+                .count();
+    }
+
     public void createEmptyDetail() {
-        details.add(TankerloadPositionDto.builder()
+        details.add(new TankerloadPositionWrapper(TankerloadPositionDto.builder()
                 .billOfLadingPlanNumber(getNextDetailNumber())
                 .loadingInstruction(loadingInstruction)
                 .tankerload(loadingInstruction.getTankerload())
                 .tankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.UNSPECIFIED)
-                .build());
+                .build(), true, true));
     }
 
-    public void removeDetail(TankerloadPositionDto detail) {
-        details.remove(detail);
+    public void removeDetail(TankerloadPositionWrapper detail) {
+        detail.deletePosition();
     }
 
     private Integer getNextDetailNumber() {
         return details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .map(TankerloadPositionDto::getBillOfLadingPlanNumber)
                 .filter(Objects::nonNull)
                 .max(Integer::compareTo)

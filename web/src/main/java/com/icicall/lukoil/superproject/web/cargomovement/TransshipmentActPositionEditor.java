@@ -356,6 +356,7 @@ public class TransshipmentActPositionEditor {
                     .cargoType(act.getCargoType())
                     .draft(false)
                     .readinessStatus(ReadinessStatus.COMPLETE)
+                    .onlyActive(true)
                     .build();
 
             availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));

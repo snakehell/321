@@ -32,6 +32,10 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     LoadingStatus loadingStatus;
     String surveyorName;
     boolean deleted;
+
+    /**
+     * Учитывает существование неудаленных позиций акта и неудаленных позиций номинации.
+     */
     boolean hasLinkedPositions;
 
     BigDecimal plannedGrossVolume;
@@ -49,6 +53,6 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     String cargo;
 
     public boolean canBeDeleted() {
-        return !deleted && !hasLinkedPositions && loadingInstructionId == null;
+        return !deleted && !hasLinkedPositions;
     }
 }
