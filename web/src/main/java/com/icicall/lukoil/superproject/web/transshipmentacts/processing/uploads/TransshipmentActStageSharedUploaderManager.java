@@ -341,6 +341,7 @@ public class TransshipmentActStageSharedUploaderManager {
                 .size(file.getSize())
                 .dataType(TRANSSHIPMENT_ACT_UPLOADS)
                 .uploadUsername(currentUser.getUsername())
+                .uploadUserCompanyCode(currentUser.getEnclosedInformation().getCompanyId())
                 .uploadTimestamp(uploadTimestamp)
                 .processedUsername(currentUser.getUsername())
                 .uploadDocumentHeaderId(UUID.randomUUID())
