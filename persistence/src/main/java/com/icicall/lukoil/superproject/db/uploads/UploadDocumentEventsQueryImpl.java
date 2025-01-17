@@ -59,6 +59,7 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         UPLOAD_DOCUMENT_EVENTS.DATA_TYPE,
                         UPLOAD_DOCUMENT_EVENTS.STATUS,
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_USERNAME,
+                        UPLOAD_DOCUMENT_EVENTS.UPLOAD_USER_COMPANY_CODE,
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP,
@@ -76,6 +77,7 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         .dataType(row.get(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE, dataTypeConverter))
                         .status(row.get(UPLOAD_DOCUMENT_EVENTS.STATUS, uploadDocumentStatusConverter))
                         .uploadUsername(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_USERNAME))
+                        .uploadUserCompanyCode(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_USER_COMPANY_CODE))
                         .uploadTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP))
                         .processedUsername(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME))
                         .processedTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP))
