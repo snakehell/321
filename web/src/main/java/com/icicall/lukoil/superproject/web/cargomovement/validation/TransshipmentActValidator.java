@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
@@ -144,6 +145,10 @@ public class TransshipmentActValidator {
                         List.of(transferringValidationResult));
             }
 
+            if (isNeedToFillTankerOrVehicleNumber(transshipmentAct)) {
+                return buildErrorMessage("needToFillTankerOrVehicleNumber");
+            }
+
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
                 if (!productOilPositionsHaveShipmentsOrSurplus(activePositions)) {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
@@ -223,6 +228,10 @@ public class TransshipmentActValidator {
                     return buildInfoMessage(
                             "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult));
                 }
+            }
+
+            if (isNeedToFillTankerOrVehicleNumber(transshipmentAct)) {
+                return buildInfoMessage("needToFillTankerOrVehicleNumber");
             }
         }
 
@@ -799,6 +808,22 @@ public class TransshipmentActValidator {
                 .stream()
                 .map(mapper)
                 .allMatch(predicate);
+    }
+
+    private boolean isNeedToFillTankerOrVehicleNumber(TransshipmentActDto act) {
+        boolean waterShipment = act.getShipmentCondition().getTransportationType() == TransportationType.WATER;
+        ActionType actionType = act.getActType().getActionType();
+
+        boolean needToFillTanker = waterShipment
+                && actionType != ActionType.RECEIPT
+                && act.getTanker() == null;
+
+        boolean needToFillVehicleNumber = !waterShipment
+                && !act.getShipmentCondition().isPipe()
+                && actionType != ActionType.RECEIPT
+                && StringUtils.isBlank(act.getVehicleNumber());
+
+        return needToFillTanker || needToFillVehicleNumber;
     }
 
     @EqualsAndHashCode
