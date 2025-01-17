@@ -35,6 +35,7 @@ public class UploadDocumentEventDto {
     String sourceHost;
     LocalDateTime occurrenceTimestamp;
     String uploadUsername;
+    String uploadUserCompanyCode;
     LocalDateTime uploadTimestamp;
     String processedUsername;
     LocalDateTime processedTimestamp;

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.uploads;
 
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
@@ -11,7 +12,6 @@ import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
@@ -47,7 +47,6 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_
 
 @Component
 @ViewScoped
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DocumentUploaderPopupManager {
 
@@ -68,6 +67,17 @@ public class DocumentUploaderPopupManager {
     @Getter
     List<FileUploadResult> uploadResults;
     List<DataType> availableDataTypes;
+
+    public DocumentUploaderPopupManager(UploadDocumentImporter uploadDocumentImporter,
+                                        FilesLoadingManager filesLoadingManager,
+                                        ResourceBundle messagesBundle,
+                                        User currentUser,
+                                        UserService userService) {
+        this.uploadDocumentImporter = uploadDocumentImporter;
+        this.filesLoadingManager = filesLoadingManager;
+        this.messagesBundle = messagesBundle;
+        this.currentUser = userService.build(currentUser.getId(), true);
+    }
 
     public List<DataType> getAvailableDataTypes() {
         if (availableDataTypes == null) {
@@ -106,6 +116,7 @@ public class DocumentUploaderPopupManager {
                         .size(file.getSize())
                         .dataType(dataType)
                         .uploadUsername(currentUser.getUsername())
+                        .uploadUserCompanyCode(currentUser.getEnclosedInformation().getCompanyId())
                         .uploadTimestamp(uploadTimestamp)
                         .processedUsername(currentUser.getUsername())
                         .uploadDocumentHeaderId(UUID.randomUUID())

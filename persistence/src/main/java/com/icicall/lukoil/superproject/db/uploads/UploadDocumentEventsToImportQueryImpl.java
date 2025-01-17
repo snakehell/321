@@ -56,6 +56,7 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                         UPLOAD_DOCUMENT_EVENTS.DATA_TYPE,
                         UPLOAD_DOCUMENT_EVENTS.STATUS,
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_USERNAME,
+                        UPLOAD_DOCUMENT_EVENTS.UPLOAD_USER_COMPANY_CODE,
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP,
@@ -83,6 +84,7 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                         .sourceHost(row.get(UPLOAD_DOCUMENT_EVENTS.SOURCE_HOST))
                         .occurrenceTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.OCCURRENCE_TIMESTAMP))
                         .uploadUsername(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_USERNAME))
+                        .uploadUserCompanyCode(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_USER_COMPANY_CODE))
                         .uploadTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP))
                         .processedUsername(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME))
                         .processedTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP))

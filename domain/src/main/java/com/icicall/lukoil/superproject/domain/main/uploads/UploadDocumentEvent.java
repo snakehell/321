@@ -118,6 +118,12 @@ public class UploadDocumentEvent {
     String uploadUsername;
 
     /**
+     * Компания-источник данных (код КССС компании пользователя, загрузившего данные).
+     */
+    @Column(name = "upload_user_company_code")
+    String uploadUserCompanyCode;
+
+    /**
      * Дата/время загрузки файла.
      */
     @Column(name = "upload_timestamp")

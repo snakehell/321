@@ -19,4 +19,5 @@ public class SearchCriteria {
     List<UploadStatus> eventStatuses;
     String dataTemplate;
     UUID uploadConfigurationId;
+    String userCompanyCode;
 }

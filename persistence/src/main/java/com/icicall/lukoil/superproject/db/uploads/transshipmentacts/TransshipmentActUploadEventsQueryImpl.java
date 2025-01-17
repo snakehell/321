@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageType;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.TransshipmentActUploadEventDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentStatusConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -24,14 +25,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
+import static com.icicall.lukoil.superproject.db.Tables.INSPECTOR_PERMISSIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_CONFIGURATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_DOCUMENT_CONTENTS;
 import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_DOCUMENT_EVENTS;
 import static com.icicall.lukoil.superproject.db.Tables.UPLOAD_DOCUMENT_STAGES;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.not;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -92,7 +99,23 @@ public class TransshipmentActUploadEventsQueryImpl implements TransshipmentActUp
     private Condition buildCondition(SearchCriteria searchCriteria,
                                      Field<LocalDateTime> processingTimestamp,
                                      Field<LocalDateTime> savingTimestamp) {
-        Condition condition = UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.eq(DataType.TRANSSHIPMENT_ACT_UPLOADS.name());
+        val userCompanyCode = searchCriteria.getUserCompanyCode();
+
+        Condition userCompanyInspector = exists(select(asterisk())
+                .from(COUNTERPARTIES)
+                .join(COUNTERPARTY_ROLES).on(COUNTERPARTIES.ID.eq(COUNTERPARTY_ROLES.COUNTERPARTY_ID))
+                .where(COUNTERPARTIES.CODE.eq(userCompanyCode)
+                        .and(COUNTERPARTY_ROLES.ROLE.eq(Role.INSPECTOR.name()))));
+
+        Condition inspectorHasPermissions = exists(select(asterisk())
+                .from(COUNTERPARTIES)
+                .join(INSPECTOR_PERMISSIONS).on(COUNTERPARTIES.ID.eq(INSPECTOR_PERMISSIONS.INSPECTOR_ID))
+                .where(COUNTERPARTIES.CODE.eq(userCompanyCode)));
+
+        Condition condition = UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.eq(DataType.TRANSSHIPMENT_ACT_UPLOADS.name())
+                .and(not(userCompanyInspector)
+                        .or(inspectorHasPermissions.and(
+                                UPLOAD_DOCUMENT_EVENTS.UPLOAD_USER_COMPANY_CODE.eq(userCompanyCode))));
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             val searchTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate().strip());

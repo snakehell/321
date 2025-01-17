@@ -9,6 +9,7 @@ import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -39,13 +40,17 @@ public class MailUploaderImpl implements MailUploader {
     UploadMessageService uploadMessageService;
     MessageProcessor messageProcessor;
     String host;
+    String senderCompanyCode;
 
     public MailUploaderImpl(UploadMessageService uploadMessageService,
                             MessageProcessor messageProcessor,
-                            MailConnectionConfigurationProperties properties) {
+                            MailConnectionConfigurationProperties properties,
+                            @Value("${icicall.super.mail.integration.sender.company.code}")
+                            String senderCompanyCode) {
         this.uploadMessageService = uploadMessageService;
         this.messageProcessor = messageProcessor;
         this.host = properties.getUri();
+        this.senderCompanyCode = com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(senderCompanyCode);
     }
 
     @Override
@@ -78,7 +83,8 @@ public class MailUploaderImpl implements MailUploader {
                     .uploadTimestamp(LocalDateTime.now())
                     .subject(message.getSubject())
                     .contentType(contentType)
-                    .size(message.getSize());
+                    .size(message.getSize())
+                    .senderCompanyCode(senderCompanyCode);
 
             if (contentType.contains("multipart")) {
                 handleMultipart((Multipart) message.getContent(), uploadMessageBuilder);

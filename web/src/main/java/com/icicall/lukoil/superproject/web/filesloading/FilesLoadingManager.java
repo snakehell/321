@@ -99,6 +99,7 @@ public class FilesLoadingManager {
 
         joiner.add("Status: " + getEnumDescriptionFromBundle(enumsBundle, dto.getStatus()));
         joiner.add("Upload username: " + dto.getUploadUsername());
+        joiner.add("Upload user company code: " + dto.getUploadUserCompanyCode());
 
         if (dto.getUploadTimestamp() != null) {
             joiner.add("Upload timestamp: " + dto.getUploadTimestamp().format(dateTimeFormatter));

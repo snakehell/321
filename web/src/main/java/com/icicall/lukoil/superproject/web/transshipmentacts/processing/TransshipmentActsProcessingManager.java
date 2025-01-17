@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.uploads.UploadConfigurationService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
@@ -121,6 +123,8 @@ public class TransshipmentActsProcessingManager {
         final WorkplaceFilter<Collection<UploadStatus>> eventStatusesFilter;
         final WorkplaceFilter<String> dataTemplateFilter;
 
+        final String userCompanyCode;
+
         String template;
         LocalDate processedFrom;
         LocalDate processedTo;
@@ -131,7 +135,9 @@ public class TransshipmentActsProcessingManager {
         String dataTemplate;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       UploadConfigurationFilterConverter uploadConfigurationFilterConverter) {
+                       UploadConfigurationFilterConverter uploadConfigurationFilterConverter,
+                       User currentUser,
+                       UserService userService) {
             this.workplaceSettings = workplaceSettings;
 
             templateFilter = WorkplaceFilter.ofString("templateFilter");
@@ -144,6 +150,9 @@ public class TransshipmentActsProcessingManager {
             eventStatusesFilter = WorkplaceFilter.ofEnumCollection("eventStatusesFilter",
                     UploadStatus.class);
             dataTemplateFilter = WorkplaceFilter.ofString("dataTemplateFilter");
+            userCompanyCode = userService.build(currentUser.getId(), true)
+                    .getEnclosedInformation()
+                    .getCompanyId();
 
             setFiltersValues();
         }
@@ -193,6 +202,7 @@ public class TransshipmentActsProcessingManager {
                     .uploadConfigurationId(uploadConfigurationId)
                     .eventStatuses(eventStatuses)
                     .dataTemplate(strip(dataTemplate))
+                    .userCompanyCode(userCompanyCode)
                     .build();
         }
     }

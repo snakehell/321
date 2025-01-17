@@ -22,6 +22,7 @@ public class UploadMessageDto {
     String subject;
     String contentType;
     Integer size;
+    String senderCompanyCode;
     @Setter
     Status status;
 
