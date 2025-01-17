@@ -145,8 +145,12 @@ public class TransshipmentActValidator {
                         List.of(transferringValidationResult));
             }
 
-            if (isNeedToFillTankerOrVehicleNumber(transshipmentAct)) {
-                return buildErrorMessage("needToFillTankerOrVehicleNumber");
+            if (isNeedToFillTanker(transshipmentAct)) {
+                return buildErrorMessage("needToFillTanker");
+            }
+
+            if (isNeedToFillVehicleNumber(transshipmentAct)) {
+                return buildErrorMessage("needToFillVehicleNumber");
             }
 
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
@@ -230,8 +234,12 @@ public class TransshipmentActValidator {
                 }
             }
 
-            if (isNeedToFillTankerOrVehicleNumber(transshipmentAct)) {
-                return buildInfoMessage("needToFillTankerOrVehicleNumber");
+            if (isNeedToFillTanker(transshipmentAct)) {
+                return buildInfoMessage("needToFillTanker");
+            }
+
+            if (isNeedToFillVehicleNumber(transshipmentAct)) {
+                return buildInfoMessage("needToFillVehicleNumber");
             }
         }
 
@@ -810,20 +818,17 @@ public class TransshipmentActValidator {
                 .allMatch(predicate);
     }
 
-    private boolean isNeedToFillTankerOrVehicleNumber(TransshipmentActDto act) {
-        boolean waterShipment = act.getShipmentCondition().getTransportationType() == TransportationType.WATER;
-        ActionType actionType = act.getActType().getActionType();
-
-        boolean needToFillTanker = waterShipment
-                && actionType != ActionType.RECEIPT
+    private boolean isNeedToFillTanker(TransshipmentActDto act) {
+        return act.getShipmentCondition().getTransportationType() == TransportationType.WATER
+                && act.getActType().getActionType() != ActionType.RECEIPT
                 && act.getTanker() == null;
+    }
 
-        boolean needToFillVehicleNumber = !waterShipment
+    private boolean isNeedToFillVehicleNumber(TransshipmentActDto act) {
+        return act.getShipmentCondition().getTransportationType() != TransportationType.WATER
                 && !act.getShipmentCondition().isPipe()
-                && actionType != ActionType.RECEIPT
+                && act.getActType().getActionType() != ActionType.RECEIPT
                 && StringUtils.isBlank(act.getVehicleNumber());
-
-        return needToFillTanker || needToFillVehicleNumber;
     }
 
     @EqualsAndHashCode
