@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -15,8 +14,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -105,24 +102,29 @@ public class TransportationOrderService {
         return transportationOrders.add(transportationOrder);
     }
 
+    /**
+     * Метод позволяет получить следующий номер изменения для корректирующихся заказов в рамках Множественного заказа.
+     * @param orders Корректирующиеся заказы.
+     * @return Максимальный номер изменения + 1, если по переданным параметрам был найден крайний номер изменения заказа
+     */
     public Optional<Integer> findNextChangeNumberWithinMultipleCorrection(List<TransportationOrderDto> orders) {
         var order = orders.stream()
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Empty transportation orders"));
 
         Integer outgoingNumber = order.getOutgoingNumber();
-        LocalDate shippingPeriod = order.getShippingPeriod().atDay(1);
+        UUID transportationContractId = order.getTransportationContract().getId();
 
-        return transportationOrders.findMaxChangeNumberFromRelatedOrder(outgoingNumber, shippingPeriod)
+        return transportationOrders.findMaxChangeNumberFromRelatedOrder(outgoingNumber, transportationContractId)
                         .map(changeNumber -> changeNumber + 1);
     }
 
-    public int getNextSerialNumber(UUID transportationContractId) {
+    public int getNextSerialNumber(@NonNull UUID transportationContractId) {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
-    public int getNextOutgoingNumber(CargoType cargoType, YearMonth shippingPeriod) {
-        return transportationOrders.getNextOutgoingNumber(cargoType, shippingPeriod.atDay(1));
+    public int getNextOutgoingNumber(@NonNull UUID transportationContractId) {
+        return transportationOrders.getNextOutgoingNumber(transportationContractId);
     }
 
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
@@ -141,11 +143,12 @@ public class TransportationOrderService {
      * поэтому требуется делать запрос в БД.
      *
      * @param outgoingNumber Номер исходящего письма (одинаковый для всех заказов)
+     * @param transportationContractId ID договора на транспортировку
      * @return Транспортный заказ, входящий во множественную выгрузку с последним номером изменения,
      *         иначе {@link Optional#empty()}.
      */
-    public Optional<TransportationOrderDto> findTransportationOrderWithPreviousChangeNumberByOutgoingNumber(
-            @NonNull Integer outgoingNumber) {
-        return multipleOrderWithLastChangeNumberFindQuery.perform(outgoingNumber);
+    public Optional<TransportationOrderDto> findTransportationOrderWithPreviousChangeNumberBy(
+            @NonNull Integer outgoingNumber, @NonNull UUID transportationContractId) {
+        return multipleOrderWithLastChangeNumberFindQuery.perform(outgoingNumber, transportationContractId);
     }
 }

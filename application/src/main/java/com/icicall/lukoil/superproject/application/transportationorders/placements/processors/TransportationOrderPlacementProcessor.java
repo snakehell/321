@@ -174,7 +174,7 @@ public abstract class TransportationOrderPlacementProcessor {
             return;
         }
 
-        throw new IllegalStateException("Unsupported operation while saving" + placementConfig.getOperationType());
+        throw new IllegalStateException("Unsupported operation while saving " + placementConfig.getOperationType());
     }
 
     protected abstract void saveAsCreation(TransportationOrderPlacementContext placementContext);

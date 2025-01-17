@@ -39,6 +39,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -102,11 +103,12 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
         LocalDate outgoingDate = LocalDate.now();
 
         for (TransportationOrderDto transportationOrder : placementContext.getTransportationOrders()) {
+            UUID transportationContractId = transportationOrder.getTransportationContract().getId();
             PlanBatchDto planBatch = transportationOrder.getPlanBatch();
 
             int nextSerialNumber = saved != null
                     ? saved.getSerialNumber() + 1
-                    : transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
+                    : transportationOrderService.getNextSerialNumber(transportationContractId);
 
             transportationOrder.setSerialNumber(nextSerialNumber);
             transportationOrder.setNumber(generateNumber(
@@ -114,8 +116,7 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
 
             Integer nextOutgoingNumber = saved != null
                     ? saved.getOutgoingNumber()
-                    : transportationOrderService.getNextOutgoingNumber(
-                    planBatch.getCargoType(), planBatch.getShippingPeriod());
+                    : transportationOrderService.getNextOutgoingNumber(transportationContractId);
 
             transportationOrder.setOutgoingNumber(nextOutgoingNumber);
             transportationOrder.setOutgoingNumberDate(outgoingDate);
@@ -135,8 +136,10 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
             nextChangeNumberOpt.ifPresentOrElse(transportationOrder::setChangeNumber,
                     () -> {
                         throw new NoSuchElementException(String.format(
-                                "No change number found with outgoing number %s and shipping period %s",
-                                transportationOrder.getOutgoingNumber(), transportationOrder.getShippingPeriod()));
+                                "No change number found with outgoing number %s and transportation contract id %s",
+                                transportationOrder.getOutgoingNumber(),
+                                transportationOrder.getTransportationContract().getId())
+                        );
                     });
 
             transportationOrderService.save(transportationOrder);
@@ -295,11 +298,12 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
                     .orElseThrow(() -> new IllegalStateException("Transportation order is not present"));
 
             var outgoingNumber = placedOrder.getOutgoingNumber();
+            var transportationContractId = placedOrder.getTransportationContract().getId();
             var changeNumber = placedOrder.getChangeNumber();
 
             return findTransportationOrderWithPreviousChangeNumber(placedOrders, changeNumber - 1)
-                    .or(() -> transportationOrderService
-                            .findTransportationOrderWithPreviousChangeNumberByOutgoingNumber(outgoingNumber))
+                    .or(() -> transportationOrderService.findTransportationOrderWithPreviousChangeNumberBy(
+                            outgoingNumber, transportationContractId))
                     .orElseThrow(() -> new IllegalStateException("Previous transportation order is not present"));
         }
 

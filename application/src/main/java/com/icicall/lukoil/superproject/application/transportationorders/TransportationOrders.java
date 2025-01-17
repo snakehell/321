@@ -1,11 +1,9 @@
 package com.icicall.lukoil.superproject.application.transportationorders;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.NonNull;
 
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,10 +18,10 @@ public interface TransportationOrders {
 
     int getNextSerialNumber(@NonNull UUID transportationContractId);
 
-    int getNextOutgoingNumber(CargoType cargoType, LocalDate shippingPeriod);
+    int getNextOutgoingNumber(@NonNull UUID transportationContractId);
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 
     Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                          @NonNull LocalDate shippingPeriod);
+                                                          @NonNull UUID transportationContractId);
 }
