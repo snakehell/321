@@ -694,7 +694,7 @@ public abstract class TransportationOrderPlacementProcessor {
                     transportationOrder,
                     t -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getCode),
                     ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                    .orElseGet(() -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getName, ""));
+                    .orElseGet(() -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getName));
 
             return consigneeNamingHelper.getConsigneeFullName(subConsignee, consignee);
         }
