@@ -368,6 +368,11 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
     private static class PositionGroup {
         private static final String PIPE_VEHICLE_NUMBER = "ТП";
 
+        //TODO: get rid
+        /**
+         * Временное поле для корректной группировки позиций актов по нефти.
+         */
+        String code;
         String order;
         Integer orderPosition;
         UUID material;
@@ -400,6 +405,12 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     transshipmentAct.getShipmentCondition().getTransportationType() == TransportationType.WATER;
 
             PositionGroup.PositionGroupBuilder builder = PositionGroup.builder();
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                builder.code(extractField(position.getCode(OUTBOUND),
+                        TransshipmentActPositionCode::getValue,
+                        position.getId().toString()));
+            }
 
             if (pipeTransportation) {
                 builder.vehicleNumber(PIPE_VEHICLE_NUMBER);
