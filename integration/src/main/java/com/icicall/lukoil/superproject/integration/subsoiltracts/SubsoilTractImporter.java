@@ -11,7 +11,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import static com.icicall.lukoil.superproject.integration.config.RabbitConfig.SUBSOIL_LICENCES_QUEUE;
+import static com.icicall.lukoil.superproject.integration.config.RabbitConfig.KSSS_SUBSOIL_TRACTS_QUEUE;
 
 @Slf4j
 @Component
@@ -23,7 +23,7 @@ public class SubsoilTractImporter {
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
 
-    @RabbitListener(queues = SUBSOIL_LICENCES_QUEUE)
+    @RabbitListener(queues = KSSS_SUBSOIL_TRACTS_QUEUE)
     public void doImport(SubsoilTractDto subsoilTract) {
         importer.importData(subsoilTract, importConfiguration);
     }

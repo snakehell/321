@@ -2,32 +2,56 @@ package com.icicall.lukoil.superproject.integration.subsoiltracts;
 
 import lombok.Value;
 
-import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
 
 /**
- * Данные по лицензионному участку.
+ * Данные по участку недропользования.
  */
 @Value
 public class SubsoilTractDto {
     /**
-     * Код НСИ лицензионного участка.
+     * Код КССС участка фонда недр или объекта водопользования.
      */
-    @NotNull(message = "Код НСИ лицензионного участка не указан")
-    Integer tractCode;
+    @NotNull(message = "Код КССС участка не указан")
+    Integer code;
 
     /**
-     * Название участка.
+     * Полное наименование участка фонда недр или объекта водопользования.
      */
-    @NotBlank(message = "Название участка не указано")
-    String tractName;
+    @NotBlank(message = "Полное наименование участка не указано")
+    String name;
 
     /**
-     * Данные по лицензии у лицензионного участка.
+     * Полное наименование участка фонда недр по гос. документам.
      */
-    @Valid
-    List<SubsoilLicenceDto> licences = new ArrayList<>();
+    @NotBlank(message = "Полное наименование участка по гос. документам не указано")
+    String fullDocName;
+
+    /**
+     * Начало работы лицензионного участка.
+     */
+    LocalDate startDate;
+
+    /**
+     * Окончание работы лицензионного участка.
+     */
+    LocalDate endDate;
+
+    /**
+     * Описание участка фонда недр.
+     */
+    String remark;
+
+    /**
+     * Сокращенное наименование участка.
+     */
+    @NotBlank(message = "Сокращенное наименование участка не указано")
+    String shortName;
+
+    /**
+     * Запись блокирована.
+     */
+    boolean blocked;
 }
