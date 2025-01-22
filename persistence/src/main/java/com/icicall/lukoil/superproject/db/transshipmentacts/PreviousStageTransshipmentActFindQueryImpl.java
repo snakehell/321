@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.PreviousStageTransshipmentActFindQuery;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -13,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +34,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ID;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerNameByDate;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.selectDistinct;
+import static org.jooq.impl.DSL.when;
 import static org.springframework.util.StringUtils.hasText;
 
 @Repository
@@ -38,13 +48,23 @@ import static org.springframework.util.StringUtils.hasText;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStageTransshipmentActFindQuery {
+    private static final Field<String> SHIPMENT_CONDITION_CODE = field("shipment_condition_code", String.class);
+    private static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
+    private static final Field<Integer> TANKER_ID = field("tanker_id", Integer.class);
+    private static final Field<UUID> PREVIOUS_ACT_ID = field("previous_act_id", UUID.class);
+
     Jooq jooq;
 
     @Override
     public Optional<PreviousStageTransshipmentActData> perform(@NonNull UUID transshipmentActPositionId) {
-        val previousActs = TRANSSHIPMENT_ACTS.as("previous_acts");
-        val previousActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("previous_act_positions");
-        val previousActTankerNameSubquery = getTankerNameByDate(previousActs.TANKER_ID, previousActs.DATE);
+        val previousActsData = buildPreviousActsData(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID,
+                TRANSSHIPMENT_ACTS.OPERATION,
+                TRANSSHIPMENT_ACTS.CARGO_TYPE,
+                TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID,
+                TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID,
+                TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID);
+        val previousActTankerNameSubquery = getTankerNameByDate(previousActsData.field(TANKER_ID),
+                previousActsData.field(DATE));
         val previousStageDispatchActs = TRANSSHIPMENT_ACTS.as("previous_stage_dispatch_acts");
         val previousStageDispatchActTankerNameSubquery =
                 getTankerNameByDate(previousStageDispatchActs.TANKER_ID, previousStageDispatchActs.DATE);
@@ -66,13 +86,13 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                         shipmentTankerNameSubquery.field(TANKER_NAME_RU),
                         shipmentTankerNameSubquery.field(TANKER_NAME_ID),
                         SHIPMENTS.TANKER_ID,
-                        previousActs.NUMBER,
-                        previousActs.DATE,
-                        SHIPMENT_CONDITIONS.CODE,
-                        previousActs.VEHICLE_NUMBER,
+                        previousActsData.field(DOCUMENT_NUMBER),
+                        previousActsData.field(DATE),
+                        previousActsData.field(SHIPMENT_CONDITION_CODE),
+                        previousActsData.field(VEHICLE_NUMBER),
                         previousActTankerNameSubquery.field(TANKER_NAME_RU),
                         previousActTankerNameSubquery.field(TANKER_NAME_ID),
-                        previousActs.TANKER_ID,
+                        previousActsData.field(TANKER_ID),
                         previousStageDispatchActs.NUMBER,
                         previousStageDispatchActs.DATE,
                         previousStageDispatchActShipmentCondition.CODE,
@@ -82,15 +102,9 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                         previousStageDispatchActs.TANKER_ID)
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .leftJoin(previousActs).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
-                .leftJoin(previousActPositions).on(previousActs.ID.eq(previousActPositions.ACT_ID)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID
-                                .isNotDistinctFrom(previousActPositions.SHIPMENT_ID))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID
-                                .isNotDistinctFrom(previousActPositions.PLAN_BATCH_ID)))
-                .leftJoin(SHIPMENT_CONDITIONS).on(previousActs.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .outerApply(previousActsData)
                 .leftJoin(previousStageDispatchActs)
-                    .on(previousActPositions.PREVIOUS_ACT_ID.eq(previousStageDispatchActs.ID))
+                    .on(previousActsData.field(PREVIOUS_ACT_ID).eq(previousStageDispatchActs.ID))
                 .leftJoin(previousStageDispatchActShipmentCondition)
                     .on(previousStageDispatchActs.SHIPMENT_CONDITION_ID
                             .eq(previousStageDispatchActShipmentCondition.ID))
@@ -114,13 +128,13 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val shipmentTankerNameId = r.get(shipmentTankerNameSubquery.field(TANKER_NAME_ID));
                     val shipmentTankerCode = r.get(SHIPMENTS.TANKER_ID);
 
-                    val previousActNumber = r.get(previousActs.NUMBER);
-                    val previousActDate = r.get(previousActs.DATE);
-                    val previousActShipmentConditionCode = r.get(SHIPMENT_CONDITIONS.CODE);
-                    val previousActVehicleNumber = r.get(previousActs.VEHICLE_NUMBER);
+                    val previousActNumber = r.get(previousActsData.field(DOCUMENT_NUMBER));
+                    val previousActDate = r.get(previousActsData.field(DATE));
+                    val previousActShipmentConditionCode = r.get(previousActsData.field(SHIPMENT_CONDITION_CODE));
+                    val previousActVehicleNumber = r.get(previousActsData.field(VEHICLE_NUMBER));
                     val previousActTankerName = r.get(previousActTankerNameSubquery.field(TANKER_NAME_RU));
                     val previousActTankerNameId = r.get(previousActTankerNameSubquery.field(TANKER_NAME_ID));
-                    val previousActTankerCode = r.get(previousActs.TANKER_ID);
+                    val previousActTankerCode = r.get(previousActsData.field(TANKER_ID));
 
                     val previousStageDispatchActNumber = r.get(previousStageDispatchActs.NUMBER);
                     val previousStageDispatchActDate = r.get(previousStageDispatchActs.DATE);
@@ -178,6 +192,47 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
 
                     return null;
                 });
+    }
+
+    //TODO: refactor after Murmansk chain
+    private Select<? extends Record> buildPreviousActsData(Field<UUID> transshipmentActId,
+                                                           Field<String> transshipmentActOperation,
+                                                           Field<String> transshipmentActCargoType,
+                                                           Field<UUID> transshipmentActPositionShipmentId,
+                                                           Field<UUID> transshipmentActPositionInventoryPositionId,
+                                                           Field<Integer> transshipmentActPositionPlanBatchId) {
+        val previousActs = TRANSSHIPMENT_ACTS.as("previous_acts");
+        val previousActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("previous_act_positions");
+
+        val oilProductJoinCondition = transshipmentActCargoType.eq(CargoType.OIL_PRODUCT.name())
+                .and(transshipmentActPositionShipmentId.isNotNull()
+                        .and(transshipmentActPositionShipmentId.eq(previousActPositions.SHIPMENT_ID))
+                        .or(transshipmentActPositionInventoryPositionId.isNotNull()
+                                .and(transshipmentActPositionInventoryPositionId
+                                        .eq(previousActPositions.INVENTORY_POSITION_ID))));
+
+        val oilJoinCondition = transshipmentActCargoType.notEqual(CargoType.OIL_PRODUCT.name())
+                .and(transshipmentActPositionPlanBatchId.eq(previousActPositions.PLAN_BATCH_ID));
+
+        val transshipmentActPositionsJoinCondition = previousActPositions.ACT_ID.eq(previousActs.ID)
+                .and(previousActPositions.DELETED.isFalse())
+                .and(oilProductJoinCondition.or(oilJoinCondition));
+
+        val needPreviousActId = transshipmentActOperation.eq(ActionType.DISPATCH.name())
+                .and(SHIPMENT_CONDITIONS.CODE.notEqual(PIPE));
+        val previousActId = when(needPreviousActId, previousActPositions.PREVIOUS_ACT_ID);
+
+        return selectDistinct(previousActs.ID.as(ID),
+                    previousActs.NUMBER.as(DOCUMENT_NUMBER),
+                    previousActs.DATE.as(DATE),
+                    SHIPMENT_CONDITIONS.CODE.as(SHIPMENT_CONDITION_CODE),
+                    previousActs.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
+                    previousActs.TANKER_ID.as(TANKER_ID),
+                    previousActId.as(PREVIOUS_ACT_ID))
+                .from(previousActPositions)
+                .join(previousActs).on(transshipmentActPositionsJoinCondition)
+                .join(SHIPMENT_CONDITIONS).on(previousActs.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .where(previousActs.ID.eq(transshipmentActId));
     }
 
     private boolean isWaterTransportation(String shipmentConditionCode) {
