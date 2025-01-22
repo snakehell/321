@@ -17,7 +17,7 @@ public class SubsoilTractSearchStrategy implements EntitySearchStrategy<SubsoilT
 
     @Override
     public SubsoilTract findCorrespondingEntity(SubsoilTractDto dto, Status.Builder<SubsoilTract> status) {
-        return service.findByCode(dto.getTractCode())
+        return service.findByCode(dto.getCode())
                 .orElse(null);
     }
 }

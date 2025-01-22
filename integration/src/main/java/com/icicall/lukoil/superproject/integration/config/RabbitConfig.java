@@ -30,7 +30,6 @@ public class RabbitConfig {
     private static final String KSSS_PRODUCTS_EXCHANGE = "ksss_products_exchange";
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
     private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
-    private static final String SUBSOIL_LICENCES_EXCHANGE = "subsoil_licences_exchange";
     private static final String CONTRACTS_EXCHANGE = "contracts_exchange";
 
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
@@ -44,7 +43,6 @@ public class RabbitConfig {
     public static final String TANKERLOADS_QUEUE =
             "super.integration_tankerloads_queue";
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
-    public static final String SUBSOIL_LICENCES_QUEUE = "super.subsoil_licences_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE =
             "super.integration_transshipment_act_additional_info_queue";
@@ -68,6 +66,7 @@ public class RabbitConfig {
 
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
+    public static final String KSSS_SUBSOIL_TRACTS_QUEUE = "super.ksss_subsoil_tracts_queue";
     public static final String KSSS_SUPPLY_DIRECTIONS_QUEUE = "super.ksss_supply_directions_queue";
     public static final String KSSS_PRODUCT_CLASSES_QUEUE = "super.ksss_product_classes_queue";
     public static final String KSSS_PRODUCTS_QUEUE = "super.ksss_products_queue";
@@ -226,19 +225,8 @@ public class RabbitConfig {
     }
 
     @Bean
-    public FanoutExchange subsoilLicencesExchange() {
-        return new FanoutExchange(SUBSOIL_LICENCES_EXCHANGE);
-    }
-
-    @Bean
-    public Queue subsoilLicencesQueue() {
-        return new Queue(SUBSOIL_LICENCES_QUEUE);
-    }
-
-    @Bean
-    public Binding subsoilTractsBinding(Queue subsoilLicencesQueue,
-                                        FanoutExchange subsoilLicencesExchange) {
-        return BindingBuilder.bind(subsoilLicencesQueue).to(subsoilLicencesExchange);
+    public Queue subsoilTractsQueue() {
+        return new Queue(KSSS_SUBSOIL_TRACTS_QUEUE);
     }
 
     @Bean

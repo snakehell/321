@@ -18,6 +18,8 @@ import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -45,19 +47,55 @@ public class SubsoilTract {
     UUID id = UUID.randomUUID();
 
     /**
-     * Наименование.
+     * Полное наименование участка недропользования.
      */
     @Column(name = "name", nullable = false)
     @NotBlank
     String name;
 
     /**
-     * Код НСИ.
+     * Код КССС участка недропользования.
      */
     @Column(name = "code", nullable = false, unique = true)
-    @NotBlank
+    @NotNull
     @EqualsAndHashCode.Include
     Integer code;
+
+    /**
+     * Полное наименование участка недропользования по гос. документам.
+     */
+    @Column(name = "full_doc_name")
+    String fullDocName;
+
+    /**
+     * Начало работы участка недропользования.
+     */
+    @Column(name = "start_date")
+    LocalDate startDate;
+
+    /**
+     * Окончание работы участка недропользования.
+     */
+    @Column(name = "end_date")
+    LocalDate endDate;
+
+    /**
+     * Описание участка недропользования.
+     */
+    @Column(name = "remark")
+    String remark;
+
+    /**
+     * Сокращенное наименование участка недропользования.
+     */
+    @Column(name = "short_name")
+    String shortName;
+
+    /**
+     * Запись блокирована.
+     */
+    @Column(name = "blocked")
+    Boolean blocked;
 
     /**
      * Лицензии на данном участке.

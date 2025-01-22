@@ -21,7 +21,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Участки недропользования плановой партии.
+ * Лицензионные участки плановой партии.
  */
 @Entity
 @Table(name = "plan_batch_subsoil_tract_volumes")
@@ -48,7 +48,7 @@ public class SubsoilTractVolume {
     PlanBatch planBatch;
 
     /**
-     * Участок недропользования.
+     * Лицензионный участок.
      */
     @ManyToOne
     @JoinColumn(name = "subsoil_tract_id", nullable = false)
