@@ -116,6 +116,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -205,8 +206,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 shipped.field(VALUE),
                 actsChain.field(SHIPMENT_ID),
                 actsChain.field(INVENTORY_POSITION_ID));
-        val loadingOrdersInfo = buildLoadingOrdersInfo(actsChain.field(ACT_ID));
-        val stampDatesInfo = buildStampDatesInfo(actsChain.field(ACT_ID));
+        val loadingOrdersInfo = buildLoadingOrdersInfo();
+        val stampDatesInfo = buildStampDatesInfo();
 
         val shoulderNumberField = cast(actsChain.field(SHOULDER_NUMBER), String.class);
         val defaultShoulderNumberField = inline(DEFAULT_SHOULDER_NUMBER).cast(String.class);
@@ -313,13 +314,15 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .leftJoin(INV_MTR)
                     .on(INVENTORY_POSITIONS.MATERIAL_ID.eq(INV_MTR.ID))
+                .leftJoin(loadingOrdersInfo)
+                    .on(actsChain.field(ACT_ID).eq(loadingOrdersInfo.field(ID)))
+                .leftJoin(stampDatesInfo)
+                    .on(actsChain.field(ACT_ID).eq(stampDatesInfo.field(ID)))
                 .outerApply(currentRequestStatus)
                 .outerApply(additionalDocumentsRequestStatus)
                 .outerApply(tankerName)
                 .outerApply(shipped)
                 .outerApply(remainsInfo)
-                .outerApply(loadingOrdersInfo)
-                .outerApply(stampDatesInfo)
                 .groupBy(actsChain.field(POSITION_ID),
                         actsChain.field(SHIPMENT_ID),
                         actsChain.field(INVENTORY_POSITION_ID),

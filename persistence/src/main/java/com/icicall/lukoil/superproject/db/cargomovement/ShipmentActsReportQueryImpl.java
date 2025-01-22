@@ -32,7 +32,6 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.extractChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
-import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.SHIPMENT_ID;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
@@ -111,8 +110,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     .on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
                 .join(COUNTERPARTIES)
                     .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
-                .leftJoin(receiptInfo)
-                    .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
+                .outerApply(receiptInfo)
                 .outerApply(tankerName)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,

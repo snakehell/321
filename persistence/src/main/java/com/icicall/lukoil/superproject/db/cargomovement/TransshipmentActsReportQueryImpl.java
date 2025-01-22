@@ -107,6 +107,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -176,13 +177,13 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transferStatusConverter = new TransferStatusConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
-        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
+        val deletionInfo = buildDeletionInfo();
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
                 .otherwise(TRANSSHIPMENT_ACTS.VALUE);
         val additionalVolumes = buildAdditionalVolume();
-        val loadingOrdersInfo = buildLoadingOrdersInfo(TRANSSHIPMENT_ACTS.ID);
-        val stampDatesInfo = buildStampDatesInfo(TRANSSHIPMENT_ACTS.ID);
+        val loadingOrdersInfo = buildLoadingOrdersInfo();
+        val stampDatesInfo = buildStampDatesInfo();
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
@@ -266,6 +267,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                 .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
+                .join(deletionInfo)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(deletionInfo.field(ID)))
                 .leftJoin(destinationPoint)
                     .on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(UOMS)
@@ -274,17 +277,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
                 .leftJoin(CONTRACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACTS.SALES_ORDER_POSITION_ID.eq(CONTRACT_POSITIONS.ID))
+                .leftJoin(loadingOrdersInfo)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(loadingOrdersInfo.field(ID)))
+                .leftJoin(stampDatesInfo)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(stampDatesInfo.field(ID)))
                 .outerApply(additionalVolumes)
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
                 .outerApply(previousShoulderDeviation)
                 .outerApply(tankerName)
-                .outerApply(loadingOrdersInfo)
-                .outerApply(stampDatesInfo)
                 .outerApply(currentRequestStatus)
                 .outerApply(actTankerloads)
                 .outerApply(additionalDocumentsRequestStatus)
-                .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,

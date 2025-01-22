@@ -43,8 +43,8 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.recalculationparams.RecalculationParamsView.buildVolumeWeightRecalcParams;
 import static com.icicall.lukoil.superproject.db.tables.BusinessOperations.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.buildActInPreviousActNumber;
@@ -67,7 +67,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SEDIMENTS_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
@@ -77,19 +76,11 @@ import static com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType.CO
 import static com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType.DISPATCH;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.DENSITY_15;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.DENSITY_20;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_SEDIMENTS;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_SULFUR;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_WATER;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
-import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.notExists;
@@ -221,27 +212,6 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
                         .and(not(isAgentPlanBatch)),
                         inline(OilQualityType.ACT.name()))
                 .when(isAgentPlanBatch, inline(OilQualityType.AGENT.name()));
-    }
-
-    private Select<? extends Record> buildVolumeWeightRecalcParams() {
-        return select(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID.as(ID),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(MASS_FRACTION_WATER.name()), VALUE)).as(WATER_MASS_PERCENTAGE),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(MASS_FRACTION_CHLORINE_SALTS.name()), VALUE)).as(CHLORINE_SALTS_MASS_PERCENTAGE),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(MASS_FRACTION_SEDIMENTS.name()), VALUE)).as(SEDIMENTS_MASS_PERCENTAGE),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(MASS_FRACTION_SULFUR.name()), VALUE)).as(SULFUR_MASS_PERCENTAGE),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(MASS_FRACTION_CHLORINE_SALTS_MG.name()), VALUE)).as(CHLORINE_SALTS_MASS_CONCENTRATION),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(DENSITY_20.name()), VALUE)).as(OIL_DENSITY_AT_20_DEGREES),
-                max(when(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE
-                        .eq(DENSITY_15.name()), VALUE)).as(OIL_DENSITY_AT_15_DEGREES)
-        )
-                .from(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS)
-                .groupBy(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID);
     }
 
     /**

@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -20,7 +22,6 @@ import org.jooq.Table;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,6 +51,7 @@ import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVEN
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
@@ -65,22 +67,25 @@ import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TransshipmentActQueriesUtils {
-    protected static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
-    protected static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
-    protected static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
+    static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
+    static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
+    static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
 
-    protected static Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
-        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
+    static Select<? extends Record> buildDeletionInfo() {
+        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
+                        .over().partitionBy(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).as(DELETED),
+                TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(ID))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
+                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID, TRANSSHIPMENT_ACT_POSITIONS.DELETED);
     }
 
-    protected static Select<? extends Record> buildTransshipmentInfo() {
+    static Select<? extends Record> buildTransshipmentInfo() {
         return buildTransshipmentInfo(false);
     }
 
-    protected static Select<? extends Record> buildTransshipmentInfo(boolean withActsInfo) {
+    static Select<? extends Record> buildTransshipmentInfo(boolean withActsInfo) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
@@ -168,17 +173,18 @@ public class TransshipmentActQueriesUtils {
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }
 
-    protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
-                                              Table<? extends Record> inspectorPermissions,
-                                              Table<? extends Record> availableMtrClasses,
-                                              Field<String> defaultStatus,
-                                              Function<Field<String>, Condition> shipmentsContractConditionBuilder,
-                                              Field<String> currentRequestStatus,
-                                              Field<String> additionalDocumentsTransferStatus,
-                                              Field<Boolean> deleted,
-                                              Field<String> marketInfo,
-                                              Field<BigDecimal> actVolume,
-                                              Field<BigDecimal> shippedVolume) {
+    static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+                                    Table<? extends Record> inspectorPermissions,
+                                    Table<? extends Record> availableMtrClasses,
+                                    Field<String> defaultStatus,
+                                    Function<Field<String>, Condition> shipmentsContractConditionBuilder,
+                                    Field<String> currentRequestStatus,
+                                    Field<String> additionalDocumentsTransferStatus,
+                                    Field<Boolean> deleted,
+                                    Field<String> marketInfo,
+                                    Field<BigDecimal> actVolume,
+                                    Field<BigDecimal> shippedVolume) {
+
         Condition condition = buildReportDataTypeCondition(searchCriteria.getReportDataType());
 
         if (searchCriteria.getUserCompanyId() != null) {
