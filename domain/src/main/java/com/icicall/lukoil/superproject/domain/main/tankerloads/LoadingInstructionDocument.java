@@ -13,7 +13,6 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
@@ -66,15 +65,13 @@ public class LoadingInstructionDocument {
      * Количество копий.
      */
     @Column(name = "copies_number", nullable = false)
-    @NotBlank
-    String copiesNumber;
+    int copiesNumber;
 
     /**
      * Количество оригиналов.
      */
     @Column(name = "originals_number", nullable = false)
-    @NotBlank
-    String originalsNumber;
+    int originalsNumber;
 
     /**
      * Подпись независимых экспертов. <br>

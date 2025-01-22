@@ -27,11 +27,14 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
@@ -79,6 +82,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.DEFAULT_ORIGINALS_NUMBER;
+import static com.icicall.lukoil.superproject.application.utils.Constants.WITHOUT_NUMBER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -927,6 +932,80 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             additionalDocument.setNumber(transshipmentActsBundle.getString("withoutNumber"));
             additionalDocument.setDate(additionalDocument.getStampDate());
         }
+
+        if (additionalDocument.getType() == AdditionalDocumentType.CERTIFICATE_OF_ORIGIN) {
+            long certificateOfOriginCount = transshipmentAct.getAdditionalDocuments()
+                    .stream()
+                    .map(AdditionalDocumentDto::getType)
+                    .filter(t -> t == AdditionalDocumentType.CERTIFICATE_OF_ORIGIN)
+                    .count();
+
+            if (certificateOfOriginCount > 1)  {
+                additionalDocument.setType(null);
+                toastResolver.show(buildErrorMessage("originalsCertificateAlreadyExists"));
+                Faces.validationFailed();
+                return;
+            }
+            setCertificateOfOriginDataToAdditionalDoc(additionalDocument);
+        }
+    }
+
+    private void setCertificateOfOriginDataToAdditionalDoc(AdditionalDocumentDto additionalDocument) {
+        additionalDocument.setOriginalsNumber(resolveOriginalsNumber());
+        additionalDocument.setDate(transshipmentAct.getDate());
+        additionalDocument.setNumber(WITHOUT_NUMBER);
+    }
+
+    private Integer resolveOriginalsNumber() {
+        val tankerloadPositions = transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .filter(t -> !t.isDeleted())
+                .collect(Collectors.toList());
+
+        Integer originalsNumber = null;
+
+        if (CollectionUtils.isEmpty(tankerloadPositions)) {
+            return DEFAULT_ORIGINALS_NUMBER;
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            val originalsNumbers = tankerloadPositions.stream()
+                    .map(TankerloadPositionDto::getLoadingInstruction)
+                    .filter(Objects::nonNull)
+                    .map(LoadingInstructionDto::getDocuments)
+                    .flatMap(Collection::stream)
+                    .filter(t -> t.getLoadingInstructionDocumentType().getInstructionType()
+                            == InstructionType.CERTIFICATE_OF_ORIGIN)
+                    .map(LoadingInstructionDocumentDto::getOriginalsNumber)
+                    .collect(Collectors.toSet());
+
+            if (originalsNumbers.size() == 1) {
+                val foundNumber = originalsNumbers.iterator().next();
+
+                if (foundNumber < 1) {
+                    return null;
+                }
+                originalsNumber = foundNumber;
+            }
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            val originalsNumbers = tankerloadPositions.stream()
+                    .map(TankerloadPositionDto::getTankerload)
+                    .map(TankerloadDto::getOriginalCertificatesNumber)
+                    .collect(Collectors.toSet());
+
+            if (originalsNumbers.size() == 1) {
+                originalsNumber = originalsNumbers.iterator().next();
+            }
+        }
+
+        return originalsNumber == null
+                ? DEFAULT_ORIGINALS_NUMBER
+                : originalsNumber;
     }
 
     public void onStampDateChange(AdditionalDocumentDto additionalDocument) {
@@ -940,7 +1019,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             availableAdditionalDocumentTypes = Arrays.asList(AdditionalDocumentType.values());
         } else {
             availableAdditionalDocumentTypes = Arrays.stream(AdditionalDocumentType.values())
-                    .filter(type -> type != AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE)
+                    .filter(type -> type != AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE
+                            && type != AdditionalDocumentType.CERTIFICATE_OF_ORIGIN)
                     .collect(Collectors.toList());
         }
     }

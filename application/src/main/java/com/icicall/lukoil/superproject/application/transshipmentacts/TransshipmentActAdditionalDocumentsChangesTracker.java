@@ -58,7 +58,8 @@ public class TransshipmentActAdditionalDocumentsChangesTracker implements Object
                     Objects.toString(document.getType(), ""),
                     Objects.toString(document.getNumber(), ""),
                     Objects.toString(document.getDate(), ""),
-                    Objects.toString(document.getStampDate(), ""));
+                    Objects.toString(document.getStampDate(), ""),
+                    Objects.toString(document.getOriginalsNumber(), ""));
         }
     }
 }

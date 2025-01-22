@@ -119,6 +119,18 @@
                 </i:datepicker>
             </p:column>
 
+            <p:column headerText="#{applicationBundle['originalsNumber']}">
+                <i:inputText id="originalsNumber"
+                             value="#{additionalDocument.originalsNumber}"
+                             required="#{additionalDocument.type == AdditionalDocumentType.CERTIFICATE_OF_ORIGIN}">
+                    <f:validateLongRange for="input" minimum="1" />
+                    <p:ajax event="change"
+                            process="@this"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:originalsNumber"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
             <p:column styleClass="action"
                       rendered="#{not cargoMovementEditor.approved and cargoMovementEditor.isPresentQualityCertificate()}">
                 <p:commandLink styleClass="btn-flat refresh-button"

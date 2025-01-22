@@ -19,7 +19,7 @@ public class LoadingInstructionDocumentDto implements Serializable, Identifiable
     UUID id;
     Short ordinalNumber;
     LoadingInstructionDocumentTypeDto loadingInstructionDocumentType;
-    String copiesNumber;
-    String originalsNumber;
+    int copiesNumber;
+    int originalsNumber;
     Boolean independentInspectorsCountersign;
 }

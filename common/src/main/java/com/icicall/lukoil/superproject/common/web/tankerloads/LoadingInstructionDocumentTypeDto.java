@@ -25,8 +25,8 @@ public class LoadingInstructionDocumentTypeDto implements Serializable, Identifi
     UUID id = UUID.randomUUID();
     String name;
     Short defaultOrdinalNumber;
-    String defaultCopiesNumber;
-    String defaultOriginalsNumber;
+    Integer defaultCopiesNumber;
+    Integer defaultOriginalsNumber;
     boolean binding;
     boolean activity;
     InstructionType instructionType;

@@ -474,6 +474,7 @@
                                                     process="@this"
                                                     update="originalsNumber"
                                                     partialSubmit="true"/>
+                                            <f:validateLongRange for="input" minimum="0"/>
                                         </i:inputText>
                                     </p:column>
 
@@ -490,6 +491,7 @@
                                                         update="defaultCopiesNumber
                                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionDocumentsTable"
                                                         partialSubmit="true"/>
+                                                <f:validateLongRange for="input" minimum="0"/>
                                             </i:inputText>
                                         </f:facet>
                                         <i:inputText id="copiesNumber"
@@ -499,6 +501,7 @@
                                                     process="@this"
                                                     update="copiesNumber"
                                                     partialSubmit="true"/>
+                                            <f:validateLongRange for="input" minimum="0"/>
                                         </i:inputText>
                                     </p:column>
 

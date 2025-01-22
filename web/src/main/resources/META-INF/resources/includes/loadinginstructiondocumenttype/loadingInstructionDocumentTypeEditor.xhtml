@@ -39,12 +39,16 @@
                 <i:inputText value="#{loadingInstructionDocumentType.defaultOriginalsNumber}"
                              label="#{applicationBundle['defaultOriginalsNumber']}"
                              required="true"
-                             styleClass="col s12 m4"/>
+                             styleClass="col s12 m4">
+                    <f:validateLongRange for="input" minimum="0"/>
+                </i:inputText>
 
                 <i:inputText value="#{loadingInstructionDocumentType.defaultCopiesNumber}"
                              label="#{applicationBundle['defaultCopiesNumber']}"
                              required="true"
-                             styleClass="col s12 m4"/>
+                             styleClass="col s12 m4">
+                    <f:validateLongRange for="input" minimum="0"/>
+                </i:inputText>
 
                 <i:inputText id="serialNumber"
                              value="#{loadingInstructionDocumentType.defaultOrdinalNumber}"

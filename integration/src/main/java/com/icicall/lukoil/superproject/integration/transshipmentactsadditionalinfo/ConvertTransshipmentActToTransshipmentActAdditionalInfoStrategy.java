@@ -25,7 +25,8 @@ public class ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy imp
                 .map(d -> new Document(getAdditionalDocumentTypeCode(d.getType()),
                         d.getNumber(),
                         d.getDate(),
-                        d.getStampDate()))
+                        d.getStampDate(),
+                        d.getOriginalsNumber()))
                 .collect(Collectors.toList()));
 
         return dto;
@@ -49,6 +50,7 @@ public class ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy imp
             case RU_INSPECTORATE_REPORT:    return "02";
             case QUALITY_CERTIFICATE:       return "03";
             case CARGO_MANIFEST_STAMP_DATE: return "04";
+            case CERTIFICATE_OF_ORIGIN:     return "05";
             default:    throw new IllegalArgumentException("Unexpected enum constant: " + additionalDocumentType);
         }
     }
