@@ -7,10 +7,13 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -45,21 +48,20 @@ import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 class ShipmentsInfoView {
-    protected static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
-    protected static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
+    static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
 
-    protected static Table<? extends Record> buildReceiptInfo() {
+    static Select<? extends Record> buildReceiptInfo() {
         return buildReceiptInfo(false);
     }
 
-    protected static Table<? extends Record> buildReceiptInfo(boolean withActsInfo) {
+    static Select<? extends Record> buildReceiptInfo(boolean withActsInfo) {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
 
         Collection<Field<?>> fields = new ArrayList<>();
-        fields.add(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID));
         fields.add(sum(convertedPositionAmount).as(RECEIPT_VALUE));
 
         Table<Record> nextActsInfo = TRANSSHIPMENT_ACT_POSITIONS
@@ -78,16 +80,16 @@ class ShipmentsInfoView {
 
         return select(fields)
                 .from(nextActsInfo)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
                                 .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
                                         .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue()))))
-                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
-                .asTable("receipt_info");
+                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID);
     }
 
-    protected static Field<BigDecimal> getReceiptValue(Table<? extends Record> receiptInfo) {
+    static Field<BigDecimal> getReceiptValue(Select<? extends Record> receiptInfo) {
         return coalesce(receiptInfo.field(RECEIPT_VALUE), BigDecimal.ZERO);
     }
 
@@ -99,7 +101,7 @@ class ShipmentsInfoView {
         return SHIPMENTS.REFINERY_ID::eq;
     }
 
-    protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+    static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
                                               Table<? extends Record> inspectorPermissions,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<BigDecimal> receiptValue) {

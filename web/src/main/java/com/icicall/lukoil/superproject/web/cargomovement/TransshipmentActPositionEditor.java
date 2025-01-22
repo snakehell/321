@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
@@ -20,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -49,7 +49,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 public class TransshipmentActPositionEditor {
     final TransshipmentActPositionCopyStrategy copyStrategy;
     final CargoMovementEditor cargoMovementEditor;
-    final UomService uomService;
+    final Uoms uoms;
     final ResourceBundle messagesBundle;
     final TankerloadService tankerloadService;
     final InventoryService inventoryService;
@@ -138,7 +138,7 @@ public class TransshipmentActPositionEditor {
         }
 
         if (volumeTonGross != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON_GROSS);
             position.getAdditionalAmounts()
                     .add(AmountDto.builder()
                             .value(volumeTonGross)
@@ -147,7 +147,7 @@ public class TransshipmentActPositionEditor {
         }
 
         if (volumeTonGost != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
             position.getAdditionalAmounts()
                     .add(AmountDto.builder()
                             .value(volumeTonGost)
@@ -156,7 +156,7 @@ public class TransshipmentActPositionEditor {
         }
 
         if (volumeBarrels != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.BARREL);
             position.getAdditionalAmounts()
                     .add(AmountDto.builder()
                             .value(volumeBarrels)
@@ -187,18 +187,18 @@ public class TransshipmentActPositionEditor {
             volumeTon = null;
             volumeTonUom = cargoMovementEditor.getVolumeTonUom();
         }
-        volumeTonGross = findAmount(KsssCodeConstants.Uom.TON_GROSS, null);
-        volumeTonGost = findAmount(KsssCodeConstants.Uom.TON, null);
-        volumeBarrels = findAmount(KsssCodeConstants.Uom.BARREL, null);
+        volumeTonGross = findAmount(KsssCodeConstants.Uom.TON_GROSS);
+        volumeTonGost = findAmount(KsssCodeConstants.Uom.TON);
+        volumeBarrels = findAmount(KsssCodeConstants.Uom.BARREL);
     }
 
-    private BigDecimal findAmount(String uomCode, BigDecimal defaultValue) {
+    private BigDecimal findAmount(String uomCode) {
         return position.getAdditionalAmounts()
                 .stream()
                 .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
                 .findFirst()
                 .map(AmountDto::getValue)
-                .orElse(defaultValue);
+                .orElse(null);
     }
 
     public boolean isNeedToRequiredVolumeTonGost() {
