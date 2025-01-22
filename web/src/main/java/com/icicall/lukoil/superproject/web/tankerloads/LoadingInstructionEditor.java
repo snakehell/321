@@ -102,7 +102,7 @@ public class LoadingInstructionEditor {
     LoadingInstructionDto loadingInstruction;
     @Getter
     @Setter
-    String defaultCopiesNumber;
+    Integer defaultCopiesNumber;
     @Getter
     @Setter
     boolean enableRepeatNumeration;

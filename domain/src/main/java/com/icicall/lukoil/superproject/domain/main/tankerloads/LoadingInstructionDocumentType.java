@@ -56,15 +56,15 @@ public class LoadingInstructionDocumentType {
      * Количество копий.
      */
     @Column(name = "default_copies_number", nullable = false)
-    @NotBlank
-    String defaultCopiesNumber;
+    @NotNull
+    Integer defaultCopiesNumber;
 
     /**
      * Количество оригиналов.
      */
     @Column(name = "default_originals_number", nullable = false)
-    @NotBlank
-    String defaultOriginalsNumber;
+    @NotNull
+    Integer defaultOriginalsNumber;
 
     /**
      * Обязательный документ.

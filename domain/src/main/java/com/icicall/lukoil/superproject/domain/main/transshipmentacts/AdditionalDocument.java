@@ -67,4 +67,10 @@ public class AdditionalDocument {
      */
     @Column(name = "stamp_date")
     LocalDate stampDate;
+
+    /**
+     * Количество оригиналов.
+     */
+    @Column(name = "originals_number")
+    Integer originalsNumber;
 }

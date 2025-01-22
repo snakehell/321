@@ -22,5 +22,10 @@ public enum AdditionalDocumentType {
     /**
      * Дата штампа для погрузочного поручения.
      */
-    CARGO_MANIFEST_STAMP_DATE
+    CARGO_MANIFEST_STAMP_DATE,
+
+    /**
+     * Сертификат происхождения.
+     */
+    CERTIFICATE_OF_ORIGIN
 }

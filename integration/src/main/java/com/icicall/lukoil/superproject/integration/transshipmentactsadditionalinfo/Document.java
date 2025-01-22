@@ -28,4 +28,9 @@ public class Document {
      * Дата штампа.
      */
     LocalDate stampDate;
+
+    /**
+     * Количество документов.
+     */
+    Integer numberOfDocuments;
 }

@@ -425,22 +425,21 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
         InstructionType documentType = document.getLoadingInstructionDocumentType().getInstructionType();
 
-        String originalsNumber = document.getOriginalsNumber();
+        Integer originalsNumber = document.getOriginalsNumber();
+        String originalsNumberDisplay = originalsNumber.toString();
 
         if (documentType == InstructionType.BILLS_OF_LADING) {
-            originalsNumber = String.format("%s/%s", originalsNumber, 3);
+            originalsNumberDisplay = String.format("%s/%s", originalsNumber, 3);
         }
 
         if (documentType == InstructionType.CERTIFICATE_OF_ORIGIN) {
-            int numberOriginals = Integer.parseInt(originalsNumber);
-
-            String wordNumber = numberOriginals == 1
+            String wordNumber = originalsNumber == 1
                     ? ONE
                     : TWO;
 
-            originalsNumber = numberOriginals < 3
-                ? String.format("%s(%s)", originalsNumber, wordNumber)
-                : originalsNumber;
+            originalsNumberDisplay = originalsNumber < 3
+                    ? String.format("%s(%s)", originalsNumberDisplay, wordNumber)
+                    : originalsNumberDisplay;
         }
 
         if (document.getIndependentInspectorsCountersign()) {
@@ -449,8 +448,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
         return DocumentaryInstructionItemPrintedForm.builder()
                 .documentName(documentName)
-                .originalsNumber(originalsNumber)
-                .copiesNumber(document.getCopiesNumber())
+                .originalsNumber(originalsNumberDisplay)
+                .copiesNumber(String.valueOf(document.getCopiesNumber()))
                 .independentInspectorsCountersign(document.getIndependentInspectorsCountersign())
                 .build();
     }
@@ -473,7 +472,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     private DistributionPrintedForm buildDistribution(LoadingInstructionDocumentDto document) {
-        int originalQuantity = Integer.parseInt(document.getOriginalsNumber());
+        int originalQuantity = document.getOriginalsNumber();
 
         String originals = originalQuantity == 1
                 ? "ONE COPY OF ALL DOCUMENTS"
