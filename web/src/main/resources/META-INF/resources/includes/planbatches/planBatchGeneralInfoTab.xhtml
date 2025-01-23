@@ -609,15 +609,15 @@
             <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
                                                  label="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.temporaryCustomCargoDeclaration}"
-                                                 contract="#{planBatch.salesContract}"
+                                                 contract="#{planBatch.commissionOilPlanBatch
+                                                                ? null
+                                                                : planBatch.salesContract}"
                                                  termType="#{DeclarationTermType.TEMPORARY}"
                                                  recipient="#{planBatch.customer}"
                                                  supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
                                                  submissionMonth="#{planBatch.shippingPeriod}"
                                                  rendered="#{planBatch.market eq Market.EXPORT
-                                                             and (planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                                  or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                                  or planBatchType.oilProduct)}"
+                                                             and (planBatch.commissionOilPlanBatch or planBatchType.oilProduct)}"
                                                  onChange="onTemporaryCustomCargoDeclarationChange()"
                                                  styleClass="col s12 m4"/>
 
@@ -642,13 +642,14 @@
             <super:customCargoDeclarationChooser id="fullCustomCargoDeclarationChooser"
                                                  label="#{applicationBundle['full']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.customCargoDeclaration}"
-                                                 contract="#{planBatch.salesContract}"
+                                                 contract="#{planBatch.commissionOilPlanBatch
+                                                                ? null
+                                                                : planBatch.salesContract}"
                                                  termType="#{DeclarationTermType.FULL}"
                                                  recipient="#{planBatch.customer}"
                                                  supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
                                                  submissionMonth="#{planBatch.shippingPeriod}"
-                                                 rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                             or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                                 rendered="#{planBatch.commissionOilPlanBatch}"
                                                  onChange="onFullCustomCargoDeclarationChange()"
                                                  styleClass="col s12 m4"/>
 
