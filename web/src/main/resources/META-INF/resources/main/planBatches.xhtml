@@ -1741,7 +1741,7 @@
                         <p:column id="paymentAssignmentStatus"
                                   headerText="#{applicationBundle['paymentAssignmentStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentStatus')}"
-                                  styleClass="image"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippingDocument.paymentOrderStatus}">
                             <i class="fa fa-money #{item.shippingDocument.paymentOrderStatus.styleClass}"
                                jsf:rendered="#{item.shippingDocument.paymentOrderStatus ne null}"/>
