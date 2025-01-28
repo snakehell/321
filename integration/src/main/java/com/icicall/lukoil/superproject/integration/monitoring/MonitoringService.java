@@ -42,13 +42,13 @@ public class MonitoringService {
             ImportStatusResult result = statusSupplier.get();
 
             if (result.isSuccess()) {
-                sendSuccessMonitoringEvent(dataFlowCode, message);
+                sendSuccessMonitoringEvent(dataFlowCode, message, monitoringItems.size());
             } else {
-                sendFailureMonitoringEvent(dataFlowCode, result.getMessage(), message);
+                sendFailureMonitoringEvent(dataFlowCode, result.getMessage(), message, monitoringItems.size());
             }
 
         } catch (Exception e) {
-            sendFailureMonitoringEvent(dataFlowCode, e, message);
+            sendFailureMonitoringEvent(dataFlowCode, e, message, monitoringItems.size());
             throw e;
         }
     }
@@ -65,7 +65,7 @@ public class MonitoringService {
         }
     }
 
-    private void sendSuccessMonitoringEvent(IntegrationDataFlowCode dataFlowCode, String message) {
+    private void sendSuccessMonitoringEvent(IntegrationDataFlowCode dataFlowCode, String message, int numberOfRecords) {
         sendIntegrationMonitoringEvent(
                 MonitoringEventDto.builder()
                         .timestamp(Instant.now())
@@ -73,13 +73,15 @@ public class MonitoringService {
                         .dataFlowCode(dataFlowCode)
                         .status(MonitoringEventDto.Status.SUCCESS)
                         .message(message)
+                        .numberOfRecords(numberOfRecords)
                         .build()
         );
     }
 
     private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
                                             String error,
-                                            String message) {
+                                            String message,
+                                            int numberOfRecords) {
 
         sendIntegrationMonitoringEvent(
                 MonitoringEventDto.builder()
@@ -88,6 +90,7 @@ public class MonitoringService {
                         .dataFlowCode(dataFlowCode)
                         .status(MonitoringEventDto.Status.FAILURE)
                         .message(message)
+                        .numberOfRecords(numberOfRecords)
                         .error(error)
                         .build()
         );
@@ -95,14 +98,15 @@ public class MonitoringService {
 
     private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
                                             Exception exception,
-                                            String message) {
+                                            String message,
+                                            int numberOfRecords) {
 
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         exception.printStackTrace(pw);
         String stackTrace = sw.toString();
 
-        sendFailureMonitoringEvent(dataFlowCode, stackTrace, message);
+        sendFailureMonitoringEvent(dataFlowCode, stackTrace, message, numberOfRecords);
     }
 
     private void sendIntegrationMonitoringEvent(MonitoringEventDto monitoringEvent) {
