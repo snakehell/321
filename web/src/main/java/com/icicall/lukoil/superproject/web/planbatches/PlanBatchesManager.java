@@ -33,7 +33,6 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
-import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -296,27 +295,6 @@ public class PlanBatchesManager implements Serializable {
     public void onCargoTypeChange() {
         filters.setMtrNode(null);
         filters.setOilType(null);
-    }
-
-    public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
-        if (planBatchId != null) {
-            return planBatchService.getPlanBatchRequestHistory(planBatchId);
-        }
-        return Collections.emptyList();
-    }
-
-    public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
-        if (transportationOrderId != null) {
-            return shippingDocumentIntegrationService.getPaymentAssignmentRequestHistory(transportationOrderId);
-        }
-        return Collections.emptyList();
-    }
-
-    public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
-        if (transportationOrderId != null) {
-            return shippingDocumentIntegrationService.getRouteTelegramRequestHistory(transportationOrderId);
-        }
-        return Collections.emptyList();
     }
 
     private String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {

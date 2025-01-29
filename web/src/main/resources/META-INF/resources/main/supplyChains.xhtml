@@ -8,6 +8,7 @@
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
@@ -94,7 +95,7 @@
 
                                 <div jsf:id="summaryRemainsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['deviationSlashRemainder']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['deviationOrRemainder']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.remains}"
                                                   styleClass="value">
@@ -104,7 +105,7 @@
 
                                 <div jsf:id="summaryRemainsBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['deviationSlashRemainder']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['deviationOrRemainder']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.remains}"
                                                   styleClass="value">
@@ -594,7 +595,9 @@
                                        value="#{item.chainGroup}"/>
 
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, chainGroup.chainGroupOperation)} #{chainGroup.number}"/>
-                                <h:outputText value=" (#{chainGroup.documentNumber} #{applicationBundle['sinceDate']} #{if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy')})"
+                                <h:outputText value=" (#{of:format2(messagesBundle['numberFromDateLabel'],
+                                                                                chainGroup.documentNumber,
+                                                                                if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy'))})"
                                               rendered="#{not empty chainGroup.documentNumber}"/>
                                 <h:outputText value=" (#{if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy')})"
                                               rendered="#{empty chainGroup.documentNumber}"/>
@@ -743,7 +746,7 @@
                         </p:column>
 
                         <p:column id="remains"
-                                  headerText="#{applicationBundle['deviationSlashRemainder']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['deviationOrRemainder']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.remains}">
@@ -752,7 +755,7 @@
                         </p:column>
 
                         <p:column id="percentRemains"
-                                  headerText="#{applicationBundle['deviationSlashRemainder']}, #{applicationBundle['percent']}"
+                                  headerText="#{applicationBundle['deviationOrRemainder']}, #{applicationBundle['percent']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('percentRemains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.percentRemains}">

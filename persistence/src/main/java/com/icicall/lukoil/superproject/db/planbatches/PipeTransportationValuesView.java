@@ -8,6 +8,7 @@ import org.jooq.Select;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.field;
@@ -56,8 +57,8 @@ public class PipeTransportationValuesView {
      */
     private static Field<BigDecimal> calculateLossCoefficient(Field<BigDecimal> headValue,
                                                               Field<BigDecimal> tailValue) {
-        return when(tailValue.eq(BigDecimal.ZERO), BigDecimal.valueOf(100))
-                .otherwise(cast(BigDecimal.valueOf(100), BigDecimal.class)
+        return when(tailValue.eq(BigDecimal.ZERO), HUNDRED)
+                .otherwise(cast(HUNDRED, BigDecimal.class)
                         .subtract(round(tailValue.divide(headValue), 6).multiply(100)));
     }
 }

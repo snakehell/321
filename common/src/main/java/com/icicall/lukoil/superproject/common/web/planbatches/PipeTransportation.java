@@ -5,6 +5,8 @@ import lombok.val;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
+
 public interface PipeTransportation {
     /**
      * Голова - количество на входе в трубу.
@@ -28,10 +30,10 @@ public interface PipeTransportation {
         }
 
         if (quantityOut.signum() == 0) {
-            return BigDecimal.valueOf(100);
+            return HUNDRED;
         }
 
-        return BigDecimal.valueOf(100).subtract(
+        return HUNDRED.subtract(
                 quantityOut.divide(quantityIn, 6, RoundingMode.HALF_UP)
                         .movePointRight(2));
     }

@@ -64,7 +64,7 @@ import static java.util.Comparator.naturalOrder;
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SupplyChainsManager {
+public class SupplyChainsManager implements Serializable {
 
     final SupplyChainsService service;
     final TransshipmentActService transshipmentActService;

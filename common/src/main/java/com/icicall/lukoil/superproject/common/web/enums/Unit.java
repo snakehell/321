@@ -7,6 +7,8 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
+
 /**
  * Размерность.
  */
@@ -17,7 +19,7 @@ public enum Unit {
     /**
      * (100 т-км) за 100 тонно-километров.
      */
-    TKM_100(BigDecimal.valueOf(100)),
+    TKM_100(HUNDRED),
 
     /**
      * (1 т-км) за 1 тонно-километр.
@@ -27,7 +29,7 @@ public enum Unit {
     /**
      * (100 т) за 100 тонн.
      */
-    T_100(BigDecimal.valueOf(100)),
+    T_100(HUNDRED),
 
     /**
      * (1 т) За 1 тонну.
