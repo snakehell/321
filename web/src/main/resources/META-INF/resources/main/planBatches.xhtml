@@ -1284,7 +1284,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1303,7 +1303,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.paymentAssignmentTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.paymentAssignmentTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPaymentAssignmentRequestHistory(item.shippingDocument.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getPaymentAssignmentRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.paymentAssignmentTransferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1321,7 +1321,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.routeTelegramTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.routeTelegramTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getRouteTelegramRequestHistory(item.shippingDocument.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getRouteTelegramRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.routeTelegramTransferStatus.styleClass}"/>
                             </i:popupHandle>

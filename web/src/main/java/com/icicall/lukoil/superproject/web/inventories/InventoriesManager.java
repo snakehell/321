@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
@@ -96,13 +95,6 @@ public class InventoriesManager implements Serializable {
 
     public InventoryDto get(@NonNull UUID id) {
         return inventoryService.get(id);
-    }
-
-    public Collection<RequestHistory> getInventoryRequestHistory(UUID inventoryId) {
-        if (inventoryId != null) {
-            return inventoryService.getInventoryRequestHistory(inventoryId);
-        }
-        return Collections.emptyList();
     }
 
     public void delete(UUID inventoryId) {

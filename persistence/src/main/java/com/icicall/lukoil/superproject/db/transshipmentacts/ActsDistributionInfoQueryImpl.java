@@ -38,6 +38,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
@@ -381,7 +382,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
      */
     private Field<BigDecimal> calculateExpectedTailVolume(Field<BigDecimal> lossCoefficient) {
         return round(TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(
-                (cast(BigDecimal.valueOf(100), BigDecimal.class).subtract(lossCoefficient)))
+                (cast(HUNDRED, BigDecimal.class).subtract(lossCoefficient)))
                 .divide(100), 3);
     }
 

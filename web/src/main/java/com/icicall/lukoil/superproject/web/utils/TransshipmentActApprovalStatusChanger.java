@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
@@ -27,7 +28,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 @Component
 @ViewScoped
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TransshipmentActApprovalStatusChanger {
+public class TransshipmentActApprovalStatusChanger implements Serializable {
     final TransshipmentActValidator transshipmentActValidator;
     final TransshipmentActService transshipmentActService;
     final TransshipmentActValidatorToastResolver toastResolver;
