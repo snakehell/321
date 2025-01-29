@@ -287,7 +287,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes(TRANSSHIPMENT_ACT_POSITIONS.ID);
 
-        val deletionInfo = buildDeletionInfo();
+        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
 
         val transshipmentInfo = buildTransshipmentInfo();
 
@@ -366,8 +366,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .join(deletionInfo)
-                    .on(TRANSSHIPMENT_ACTS.ID.eq(deletionInfo.field(ID)))
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .outerApply(currentRequestStatus)
@@ -412,6 +410,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(SHIPMENT_DEPARTURE_STATIONS.ID.eq(SHIPMENTS.DEPARTURE_STATION_ID))
                 .leftJoin(recalculationParams)
                     .on(recalculationParams.field(ID).eq(TRANSSHIPMENT_ACTS.ID))
+                .crossApply(deletionInfo)
                 .outerApply(additionalVolumes)
                 .outerApply(tankerName)
                 .outerApply(shipmentTankerName)
