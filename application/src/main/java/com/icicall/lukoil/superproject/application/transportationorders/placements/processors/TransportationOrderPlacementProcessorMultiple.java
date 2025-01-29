@@ -102,6 +102,8 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
         TransportationOrder saved = null;
         LocalDate outgoingDate = LocalDate.now();
 
+        Integer firstGeneratedSerialNumber = null;
+
         for (TransportationOrderDto transportationOrder : placementContext.getTransportationOrders()) {
             UUID transportationContractId = transportationOrder.getTransportationContract().getId();
             PlanBatchDto planBatch = transportationOrder.getPlanBatch();
@@ -110,15 +112,15 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
                     ? saved.getSerialNumber() + 1
                     : transportationOrderService.getNextSerialNumber(transportationContractId);
 
+            if (firstGeneratedSerialNumber == null) {
+                firstGeneratedSerialNumber = nextSerialNumber;
+            }
+
             transportationOrder.setSerialNumber(nextSerialNumber);
             transportationOrder.setNumber(generateNumber(
                     planBatch, transportationOrder, placementConfig.getTransportationOrderPlacementBundle()));
 
-            Integer nextOutgoingNumber = saved != null
-                    ? saved.getOutgoingNumber()
-                    : transportationOrderService.getNextOutgoingNumber(transportationContractId);
-
-            transportationOrder.setOutgoingNumber(nextOutgoingNumber);
+            transportationOrder.setOutgoingNumber(firstGeneratedSerialNumber);
             transportationOrder.setOutgoingNumberDate(outgoingDate);
 
             saved = transportationOrderService.save(transportationOrder);

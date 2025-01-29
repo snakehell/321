@@ -123,10 +123,6 @@ public class TransportationOrderService {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
-    public int getNextOutgoingNumber(@NonNull UUID transportationContractId) {
-        return transportationOrders.getNextOutgoingNumber(transportationContractId);
-    }
-
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
         return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
                 .map(transportationOrderMapper::mapToDto);

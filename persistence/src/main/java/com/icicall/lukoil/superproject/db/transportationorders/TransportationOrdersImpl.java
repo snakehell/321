@@ -74,20 +74,6 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
-    public int getNextOutgoingNumber(@NonNull UUID transportationContractId) {
-        val maxOutgoingNumberField = max(TRANSPORTATION_ORDERS.OUTGOING_NUMBER);
-
-        var query = jooq.create()
-                .select(maxOutgoingNumberField)
-                .from(TRANSPORTATION_ORDERS)
-                .where(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId));
-
-        return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
-                .map(maxOutgoingNumber -> ++maxOutgoingNumber)
-                .orElse(1);
-    }
-
-    @Override
     public Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
         val query = jooq.create()
                 .selectFrom(TRANSPORTATION_ORDERS)

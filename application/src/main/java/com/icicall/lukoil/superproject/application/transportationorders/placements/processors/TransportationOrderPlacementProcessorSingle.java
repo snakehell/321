@@ -89,8 +89,7 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
         transportationOrder.setSerialNumber(nextSerialNumber);
         transportationOrder.setNumber(generateNumber(planBatch, transportationOrder, transportationOrderBundle));
 
-        int nextOutgoingNumber = transportationOrderService.getNextOutgoingNumber(transportationContractId);
-        transportationOrder.setOutgoingNumber(nextOutgoingNumber);
+        transportationOrder.setOutgoingNumber(nextSerialNumber);
         transportationOrder.setOutgoingNumberDate(LocalDate.now());
 
         transportationOrderService.save(
