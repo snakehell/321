@@ -269,7 +269,16 @@ public class TankerloadService {
                 .forEach(candidates -> findInitialPosition(candidates)
                         .ifPresent(position -> {
                             position.setInitial(true);
-                            tankerloadPositions.add(tankerloadPositionMapper.mapToEntity(position));
+
+                            // Сохраняем только в случае, если найденная initial-позиция
+                            // не относится к сохраняемой номинации, поскольку:
+                            // 1. Позиции текущей номинации автоматически обновляются при сохранении самой номинации.
+                            // 2. Попытка перепривязки позиции к несуществующему объекту в БД
+                            // (например, к новой инструкции) может вызвать ошибку.
+                            // 3. Позиции, не относящиеся к текущей номинации, должны быть обновлены отдельно.
+                            if (!positions.contains(position)) {
+                                tankerloadPositions.add(tankerloadPositionMapper.mapToEntity(position));
+                            }
                         }));
 
         positions.stream()
