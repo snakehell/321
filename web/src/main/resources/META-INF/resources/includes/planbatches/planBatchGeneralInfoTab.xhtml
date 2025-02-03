@@ -566,11 +566,17 @@
                              update="scheduleOwnerChooser"
                              partialSubmit="true"/>
 
-            <i:inputText label="#{applicationBundle['monthlyRequestNumber']}"
+            <i:inputText id="monthlyRequestNumber"
+                         label="#{applicationBundle['monthlyRequestNumber']}"
                          value="#{planBatch.monthlyRequestNumber}"
                          rendered="#{planBatch.businessOperation.transportable}"
                          required="#{planBatchEditor.complete}"
-                         styleClass="col s12 m3"/>
+                         styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        update="monthlyRequestNumber"
+                        partialSubmit="true"/>
+            </i:inputText>
 
             <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['ccd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
@@ -768,6 +774,29 @@
                     </p:columnGroup>
                 </p:dataTable>
         </div>
+
+        <div class="row" jsf:rendered="#{planBatchEditor.renderedExportScheduleFields}">
+            <i:datepicker id="exportScheduleChangeDate"
+                          value="#{planBatch.exportScheduleChangeDate}"
+                          label="#{applicationBundle['dateChangeExportSchedule']}"
+                          styleClass="col s12 m6">
+                <p:ajax event="change"
+                        process="@this"
+                        update="exportScheduleChangeDate"
+                        partialSubmit="true"/>
+            </i:datepicker>
+
+            <i:inputText id="exportScheduleChangeNumber"
+                         value="#{planBatch.exportScheduleChangeNumber}"
+                         label="#{applicationBundle['numberChangeExportSchedule']}"
+                         styleClass="col s12 m6">
+                <p:ajax event="change"
+                        process="@this"
+                        update="exportScheduleChangeNumber"
+                        partialSubmit="true"/>
+            </i:inputText>
+        </div>
+
         <div class="row">
             <i:selectOneMenu id="status"
                              value="#{planBatch.readinessStatus}"
@@ -789,7 +818,8 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:monthlyRequestNumber"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>

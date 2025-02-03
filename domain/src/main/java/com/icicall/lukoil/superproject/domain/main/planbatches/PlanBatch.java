@@ -493,6 +493,18 @@ public class PlanBatch {
     @Column(name = "monthly_request_number")
     String monthlyRequestNumber;
 
+    /**
+     * Дата изменения экспортного графика.
+     */
+    @Column(name = "export_schedule_change_date")
+    LocalDate exportScheduleChangeDate;
+
+    /**
+     * Номер изменения экспортного графика.
+     */
+    @Column(name = "export_schedule_change_number")
+    String exportScheduleChangeNumber;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 

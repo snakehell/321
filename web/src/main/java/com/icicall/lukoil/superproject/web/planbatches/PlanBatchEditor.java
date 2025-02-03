@@ -157,6 +157,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.OilTypes.
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.SUB_CONSIGNEE;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.EXPORT;
@@ -2171,6 +2172,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
+        if (!isCorrectlyFilledExportScheduleFields()) {
+            ToastAssistant.showError(messagesBundle.getString("incorrectFilledExportScheduleFields"));
+            return;
+        }
+
         updatePlanBatchFields();
 
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
@@ -2198,6 +2204,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void unloadTransportationOrderDraft() throws IOException {
+        if (!isCorrectlyFilledExportScheduleFields()) {
+            ToastAssistant.showError(messagesBundle.getString("incorrectFilledExportScheduleFields"));
+            return;
+        }
+
         updatePlanBatchFields();
 
         var placementContext = TransportationOrderPlacementContext.builder()
@@ -2213,6 +2224,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), List.of(planBatch));
 
         clickHiddenDownloadButton();
+    }
+
+    private boolean isCorrectlyFilledExportScheduleFields() {
+        if ((planBatch.getExportScheduleChangeDate() == null
+                && StringUtils.isBlank(planBatch.getExportScheduleChangeNumber()))
+                || planBatch.getExportScheduleChangeDate() != null
+                    && !StringUtils.isBlank(planBatch.getExportScheduleChangeNumber())) {
+            return true;
+        }
+
+        return false;
     }
 
     private TransportationOrderPlacementConfig getPlacementConfig() {
@@ -3145,6 +3167,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .filter(TankerloadPositionDto::isInitial)
                 .anyMatch(tankerloadPosition -> tankerloadPosition.getTankerload() == null);
+    }
+
+    public boolean isRenderedExportScheduleFields() {
+        return planBatch != null
+                && planBatch.getBusinessOperation().isTransportable()
+                && planBatch.getCargoType() == OIL
+                && planBatch.getMarket() == EXPORT;
     }
 
     @Getter
