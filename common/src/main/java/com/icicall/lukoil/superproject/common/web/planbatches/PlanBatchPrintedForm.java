@@ -73,6 +73,7 @@ public class PlanBatchPrintedForm {
     BigDecimal sumNetGost;
     BigDecimal astm;
     BigDecimal valueBar;
+    TransferStatus freightCostsStatus;
 
     @SuppressWarnings("unused")
     public String dateFormat(LocalDate date) {
