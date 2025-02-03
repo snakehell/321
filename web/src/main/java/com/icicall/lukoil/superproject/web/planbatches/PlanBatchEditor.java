@@ -1477,7 +1477,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillTransportationContract() {
-        if (planBatch.getId() == null && planBatch.getTransportationContract() == null) {
+        if (planBatch.getId() == null) {
             updateTransportationContract();
         }
     }
