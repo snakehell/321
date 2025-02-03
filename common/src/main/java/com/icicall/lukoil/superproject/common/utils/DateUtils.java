@@ -130,6 +130,7 @@ public final class DateUtils {
         DD("dd"),
         YY("yy"),
         DAY_MONTH("dd.MM"),
+        DAY_MONTH_WORD_YEAR("dd MMMM yyyy"),
         MONTH_YEAR("MM-yyyy"),
         MONTH_YEAR_FULL("LLLL yyyy"),
         MONTH_YEAR_FULL_WITH_UNDERSCORE("LLLL_yyyy"),

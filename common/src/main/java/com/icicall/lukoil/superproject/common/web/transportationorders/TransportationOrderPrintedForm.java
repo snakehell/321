@@ -75,10 +75,28 @@ public class TransportationOrderPrintedForm {
     String executivePhoneNumber = DEFAULT_VALUE;
 
     /**
-     * Минимальное количество строк для корректной работы области печати.
+     * Минимальное количество строк для корректной работы области печати для Нефти внутренний рынок.
      */
     @Builder.Default
-    int singleTemplateDefaultRows = 40;
+    int singleTemplateOilInternalRows = 44;
+
+    /**
+     * Минимальное количество строк для корректной работы области печати для Нефти экспорт.
+     */
+    @Builder.Default
+    int singleTemplateOilExportRows = 42;
+
+    /**
+     * Минимальное количество строк для корректной работы области печати для НП внутренний рынок.
+     */
+    @Builder.Default
+    int singleTemplateOilProductInternalRows = 46;
+
+    /**
+     * Минимальное количество строк для корректной работы области печати для НП экспорт.
+     */
+    @Builder.Default
+    int singleTemplateOilProductExportRows = 43;
 
     /**
      * Минимальное количество колонок для корректной работы области печати.
@@ -236,13 +254,13 @@ public class TransportationOrderPrintedForm {
         String ccd = DEFAULT_VALUE;
 
         /**
-         * Прочие условия (пока остаются пустыми).
+         * Прочие условия.
          */
         @Builder.Default
         String conditions = DEFAULT_VALUE;
 
         /**
-         * Примечания (пока остаются пустыми).
+         * Примечания.
          */
         @Builder.Default
         String notes = DEFAULT_VALUE;
@@ -305,6 +323,12 @@ public class TransportationOrderPrintedForm {
     @Value
     @Builder
     public static class TransportationOrderPrintedFormHeaderInfo {
+        /**
+         * Основная информация в заголовке печатной формы.
+         */
+        @Builder.Default
+        String mainHeaderInfo;
+
         /**
          * Номер плановой партии.
          */

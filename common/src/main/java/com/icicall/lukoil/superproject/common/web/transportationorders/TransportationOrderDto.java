@@ -82,6 +82,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String refineryConfirmationSignatoryLastName;
     String refineryConfirmationAuthorityDocumentNumber;
     LocalDate refineryConfirmationAuthorityDocumentDate;
+    LocalDate exportScheduleChangeDate;
+    String exportScheduleChangeNumber;
 
 
     public String getOrderSignatoryFormattedName() {

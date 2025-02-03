@@ -5,8 +5,10 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -22,18 +24,25 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.temporal.IsoFields;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DATE_TIME_PATTERN_FILE_NAME;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DAY_MONTH_WORD_YEAR;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
@@ -170,7 +179,6 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
 
         }
 
-
         @Override
         protected TransportationOrderDto getTransportationOrder(TransportationOrderPlacementContext placementContext) {
             return placementContext.getTransportationOrder();
@@ -199,28 +207,147 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
                                                        TransportationOrderPlacementContext placementContext) {
             return BigDecimal.ZERO;
         }
+
+        /**
+         * Метод позволяет получить текст для заголовка печатной форме для Нефти Экспорт.
+         */
+        @Override
+        protected String getMainHeaderInfo(TransportationOrderPlacementContext placementContext) {
+            TransportationOrderPlacementConfig placementConfig = placementContext.getPlacementConfig();
+            TransportationOrderDto transportationOrder = placementContext.getTransportationOrder();
+            PlanBatchDto planBatch = placementContext.getPlanBatch();
+
+            ResourceBundle placementBundle = placementConfig.getTransportationOrderPlacementBundle();
+
+            String cargoType = placementConfig.getEnumDescriptionFromBundle()
+                    .apply(placementConfig.getTransportationOrderPlacementBundle(), planBatch.getCargoType())
+                    .toLowerCase();
+
+            String headerInfoTemplate = planBatch.getCargoType() == CargoType.OIL
+                    ? "mainHeaderInfoOilPrintedForm"
+                    : "mainHeaderInfoOilProductPrintedForm";
+
+            String mainHeaderInfo = MessageFormat.format(
+                    placementBundle.getString(headerInfoTemplate),
+                    transportationOrder.getConsignor().getName(),
+                    cargoType,
+                    buildShippingPeriod(transportationOrder.getShippingPeriod())
+            );
+
+            return Stream.of(mainHeaderInfo, getApprovedScheduleInfo(planBatch, placementBundle))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(" ", "", "."));
+        }
+
+        /**
+         * Метод предоставляет возможность получить информацию по утвержденному экспортному графику.
+         */
+        private String getApprovedScheduleInfo(PlanBatchDto planBatch, ResourceBundle placementBundle) {
+
+            if (!planBatch.getBusinessOperation().isTransportable()
+                    || planBatch.getCargoType() != CargoType.OIL
+                    || planBatch.getMarket() != Market.EXPORT) {
+                return null;
+            }
+
+            YearMonth shippingPeriod = planBatch.getShippingPeriod();
+
+            String approvedScheduleHeader =
+                    MessageFormat.format(placementBundle.getString("approvedScheduleHeaderInfoPrintedForm"),
+                            getQuarter(shippingPeriod),
+                            String.valueOf(shippingPeriod.getYear())
+                    );
+
+            String changedScheduleInfo = getChangedScheduleInfo(
+                    planBatch.getExportScheduleChangeDate(),
+                    planBatch.getExportScheduleChangeNumber(),
+                    placementBundle
+            );
+
+            if (!StringUtils.hasText(changedScheduleInfo)) {
+                return approvedScheduleHeader;
+            }
+
+            return String.format("%s %s", approvedScheduleHeader, changedScheduleInfo);
+        }
+
+        private String getQuarter(YearMonth shippingPeriod) {
+            ResourceBundle romanNumeralsBundle =
+                    ResourceBundle.getBundle("com.icicall.lukoil.superproject.common.RomanNumerals");
+
+            return romanNumeralsBundle.getString(String.valueOf(shippingPeriod.get(IsoFields.QUARTER_OF_YEAR)));
+        }
+
+        /**
+         * Метод предоставляет возможность получить информацию по измененному экспортному графику.
+         */
+        private String getChangedScheduleInfo(LocalDate exportScheduleChangeDate,
+                                              String exportScheduleChangeNumber,
+                                              ResourceBundle placementBundle) {
+            if (exportScheduleChangeDate == null || !StringUtils.hasText(exportScheduleChangeNumber)) {
+                return null;
+            }
+
+            return MessageFormat.format(placementBundle.getString("changedScheduleHeaderInfoPrintedForm"),
+                    DateUtils.getDateFormatter(DAY_MONTH_WORD_YEAR).format(exportScheduleChangeDate),
+                    exportScheduleChangeNumber);
+        }
     }
 
     protected final class TransportationOrderExcelDocumentBuilderSingle
             extends TransportationOrderExcelDocumentBuilder {
-        private static final String SINGLE_OIL_PRODUCT_TEMPLATE_PATH =
-                "/exceltemplates/transportationOrderOilProductTemplate.xlsx";
-        private static final String SINGLE_OIL_TEMPLATE_PATH =
-                "/exceltemplates/transportationOrderOilTemplate.xlsx";
+
+        private static final String SINGLE_OIL_PRODUCT_INTERNAL_TEMPLATE_PATH =
+                "/exceltemplates/transportationOrderOilProductInternalTemplate.xlsx";
+        private static final String SINGLE_OIL_PRODUCT_EXPORT_TEMPLATE_PATH =
+                "/exceltemplates/transportationOrderOilProductExportTemplate.xlsx";
+        private static final String SINGLE_OIL_INTERNAL_TEMPLATE_PATH =
+                "/exceltemplates/transportationOrderOilInternalTemplate.xlsx";
+        private static final String SINGLE_OIL_EXPORT_TEMPLATE_PATH =
+                "/exceltemplates/transportationOrderOilExportTemplate.xlsx";
 
         @Override
         protected String getTemplatePath(TransportationOrderPlacementContext placementContext) {
-            return placementContext.getPrintedForm().getCargoType() == CargoType.OIL
-                    ? SINGLE_OIL_TEMPLATE_PATH
-                    : SINGLE_OIL_PRODUCT_TEMPLATE_PATH;
+            PlanBatchDto planBatch = placementContext.getPlanBatch();
+            CargoType cargoType = planBatch.getCargoType();
+
+            switch (cargoType) {
+                case OIL: return planBatch.getMarket() == Market.INTERNAL
+                        ? SINGLE_OIL_INTERNAL_TEMPLATE_PATH
+                        : SINGLE_OIL_EXPORT_TEMPLATE_PATH;
+                case OIL_PRODUCT: return planBatch.getMarket() == Market.INTERNAL
+                        ? SINGLE_OIL_PRODUCT_INTERNAL_TEMPLATE_PATH
+                        : SINGLE_OIL_PRODUCT_EXPORT_TEMPLATE_PATH;
+                default: throw new IllegalStateException("There is no printed form for cargo type " + cargoType);
+            }
         }
 
         @Override
         protected Pair<Integer, Integer> getPrintAreaRangeSettings(
                 TransportationOrderPlacementContext placementContext) {
             TransportationOrderPrintedForm printedForm = placementContext.getPrintedForm();
+            PlanBatchDto planBatch = placementContext.getPlanBatch();
 
-            return Pair.of(printedForm.getSingleTemplateDefaultRows(), printedForm.getSingleTemplateDefaultCols());
+            int additionalRows = hiddenRowProcessor.getAdditionalRows(planBatch, printedForm.getItem());
+
+            boolean isInternalMarket = planBatch.getMarket() == Market.INTERNAL;
+            CargoType cargoType = planBatch.getCargoType();
+
+            if (cargoType == CargoType.OIL) {
+                int defaultRows = isInternalMarket
+                        ? printedForm.getSingleTemplateOilInternalRows()
+                        : printedForm.getSingleTemplateOilExportRows();
+
+                return Pair.of(defaultRows + additionalRows, printedForm.getSingleTemplateDefaultCols());
+            } else if (cargoType == CargoType.OIL_PRODUCT) {
+                int defaultRows = isInternalMarket
+                        ? printedForm.getSingleTemplateOilProductInternalRows()
+                        : printedForm.getSingleTemplateOilProductExportRows();
+
+                return Pair.of(defaultRows + additionalRows, printedForm.getSingleTemplateDefaultCols());
+            }
+
+            throw new IllegalStateException("Not applicable for the cargo type " + cargoType);
         }
     }
 

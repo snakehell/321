@@ -73,7 +73,9 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 extractField(tankerload, TankerloadDto::getShippingDateTill),
                 planBatch.getNote(),
                 extractField(planBatch.getCompoundType(), Enum::name),
-                planBatch.getMonthlyRequestNumber()
+                planBatch.getMonthlyRequestNumber(),
+                planBatch.getExportScheduleChangeDate(),
+                planBatch.getExportScheduleChangeNumber()
         );
     }
 
@@ -99,7 +101,9 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 lastOrder.getShippingDateTill(),
                 lastOrder.getNotes(),
                 extractField(lastOrder.getCompoundType(), Enum::name),
-                lastOrder.getMonthlyRequestNumber()
+                lastOrder.getMonthlyRequestNumber(),
+                lastOrder.getExportScheduleChangeDate(),
+                lastOrder.getExportScheduleChangeNumber()
         );
     }
 
@@ -147,5 +151,7 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
         String notes;
         String conditions;
         String monthlyRequestNumber;
+        LocalDate exportScheduleChangeDate;
+        String exportScheduleChangeNumber;
     }
 }

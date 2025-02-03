@@ -365,6 +365,14 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
                     .getTransportationOrderWithPreviousMaterialQuantity()
                     .get(transportationOrder.getPreviousTransportationOrder());
         }
+
+        /**
+         * Для множественного Заказа не требуется.
+         */
+        @Override
+        protected String getMainHeaderInfo(TransportationOrderPlacementContext placementContext) {
+            return null;
+        }
     }
 
     protected final class TransportationOrderExcelDocumentBuilderMultiple
