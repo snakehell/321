@@ -130,6 +130,12 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                         .asTable("route_telegram_transfer_status");
+        val currentFreightCostsRequestStatus =
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.FREIGHT_COSTS)
+                        .asTable("freight_costs_transfer_status");
         val licenseAreaNames = buildLicenseAreaNames(PLAN_BATCHES.ID);
         val actualLoadingData = buildActualLoadingDataFromPlanBatch();
         val actsNumbers = buildActsNumber();
@@ -204,7 +210,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         sumVolumeBarrel.field(VALUE),
                         sumVolumeNetGost.field(VALUE),
                         sumVolumeNetGostWhenAstm.field(VALUE),
-                        tankerName.field(TANKER_NAME_ENGLISH))
+                        tankerName.field(TANKER_NAME_ENGLISH),
+                        currentFreightCostsRequestStatus.field(STATUS))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
@@ -268,6 +275,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .outerApply(sumVolumeNetGostWhenAstm)
                 .outerApply(tankerName)
                 .outerApply(lastUnloadedOrdersTable)
+                .outerApply(currentFreightCostsRequestStatus)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         lastUnloadedOrdersTable,
@@ -359,6 +367,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .sumNetGost(netGost)
                     .astm(r.get(sumVolumeNetAstm.field(VALUE)))
                     .valueBar(r.get(sumVolumeBarrel.field(VALUE)))
+                    .freightCostsStatus(r.get(currentFreightCostsRequestStatus.field(STATUS), transferStatusConverter))
                     .build();
         });
     }

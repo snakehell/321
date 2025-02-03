@@ -96,6 +96,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesToFreightCostsView.getFreightCosts;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
@@ -137,6 +138,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             = field("acceptance_to_commission_count", Integer.class);
     private static final Field<BigDecimal> NET_VOLUME = field("net_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
+    private static final Field<Boolean> FREIGHT_COSTS_EXPORT_AVAILABLE =
+            field("freight_costs_export_available", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
     private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
@@ -181,8 +184,19 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         val linkedTankerloadPositionsWithTransshipmentActPositions =
                 linkedTankerloadPositionsWithTransshipmentActPositions(PLAN_BATCHES.ID);
+        val currentFreightCostsRequestStatus =
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.FREIGHT_COSTS)
+                        .asTable("freight_costs_transfer_status");
         val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
+        val freightCostsManualExportAvailable = getFreightCosts(PLAN_BATCHES.ID,
+                currentPaymentAssignmentRequestStatus,
+                currentRouteTelegramRequestStatus,
+                currentRequestStatus,
+                acceptedVolume.field(NET_VOLUME));
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
@@ -193,6 +207,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
                         currentPaymentAssignmentRequestStatus.field(STATUS),
                         currentRouteTelegramRequestStatus.field(STATUS),
+                        currentFreightCostsRequestStatus.field(STATUS),
                         PLAN_BATCHES.INTEGRATION_VERSION,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.NAME,
@@ -271,7 +286,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED),
                         tankerName.field(TANKER_NAME_ENGLISH),
                         tankerName.field(TANKER_NAME_RU),
-                        PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS)
+                        PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS,
+                        field(exists(freightCostsManualExportAvailable)).as(FREIGHT_COSTS_EXPORT_AVAILABLE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS)
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -332,6 +348,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
+                .outerApply(currentFreightCostsRequestStatus)
                 .outerApply(pipeTransportationValues)
                 .outerApply(acceptanceToCommissionActsInfo)
                 .outerApply(tankerName)
@@ -374,6 +391,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     lastUnloadedOrdersTable,
                     currentPaymentAssignmentRequestStatus,
                     currentRouteTelegramRequestStatus,
+                    currentFreightCostsRequestStatus,
                     pipeTransportationValues,
                     initialTankerload,
                     List.of(subsoilTractsVolumesWithLicenceByPlanBatchId));
@@ -393,6 +411,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> lastUnloadOrders,
                                        Table<? extends Record> currentPaymentAssignmentRequestStatus,
                                        Table<? extends Record> currentRouteTelegramRequestStatus,
+                                       Table<? extends Record> freightCostsRequestStatus,
                                        Select<? extends Record> pipeTransportationValues,
                                        TankerloadDto initialTankerload,
                                        List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
@@ -405,6 +424,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         String planBatchLinkOutboundCode = row.get(PLAN_BATCH_CODES.VALUE);
         boolean hasLinkedPlanBatches = row.get(HAS_LINKED_PLAN_BATCHES);
         boolean hasLinkedOtherDocuments = row.get(HAS_LINKED_DOCUMENTS);
+        Boolean freightCostsManualExportAvailable = row.get(FREIGHT_COSTS_EXPORT_AVAILABLE);
 
         val quantityOut = row.get(pipeTransportationValues.field(TAIL_VALUE));
         val reconciliationRouteTelegramMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS);
@@ -421,6 +441,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         row.get(currentPaymentAssignmentRequestStatus.field(STATUS), transferStatusConverter))
                 .routeTelegramTransferStatus(
                         row.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
+                .freightCostsTransferStatus(
+                        row.get(freightCostsRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(PRODUCER.NAME))
                 .resourceOwner(row.get(RESOURCE_OWNER.NAME))
@@ -461,6 +483,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .reconciliationActualStatus(reconciliationActualStatus)
                 .initialTankerload(initialTankerload)
                 .modified(row.get(MODIFIED))
+                .freightCostsManualExportAvailable(freightCostsManualExportAvailable)
                 .build();
     }
 

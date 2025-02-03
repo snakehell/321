@@ -51,6 +51,11 @@ public class RequestHistoryProvider {
         return getRequestHistory(inventoryId, inventoryService::getInventoryRequestHistory);
     }
 
+    public Collection<RequestHistory> getFreightCostsRequestHistory(UUID transportationOrderId) {
+        return getRequestHistory(transportationOrderId,
+                shippingDocumentIntegrationService::getFreightCostsRequestHistory);
+    }
+
     private <I> Collection<RequestHistory> getRequestHistory(I id, Function<I, Collection<RequestHistory>> provider) {
         return Optional.ofNullable(id)
                 .map(provider)

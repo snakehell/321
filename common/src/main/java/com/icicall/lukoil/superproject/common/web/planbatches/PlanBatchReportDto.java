@@ -42,6 +42,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     TransferStatus transferStatus;
     TransferStatus paymentAssignmentTransferStatus;
     TransferStatus routeTelegramTransferStatus;
+    TransferStatus freightCostsTransferStatus;
     PlanBatchType planBatchType;
     String producerName;
     String resourceOwner;
@@ -83,6 +84,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     boolean hasLinkedDocuments;
     boolean possibleToSendPlanBatchLinks;
     boolean modified;
+    Boolean freightCostsManualExportAvailable;
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;
