@@ -14,6 +14,7 @@ public class MonitoringEventDto {
     Status status;
     Instant timestamp;
     String message;
+    Integer numberOfRecords;
     String error;
 
     public enum Type {

@@ -9,6 +9,7 @@ import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchToExportFreightCostsQuery;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementService;
@@ -33,13 +34,13 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
-import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
@@ -67,6 +68,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
@@ -115,6 +117,7 @@ public class PlanBatchesManager implements Serializable {
     final AvailableCargoTypes availableCargoTypes;
     final LocaleController localeController;
     final TransportationOrderNamingHelper transportationOrderNamingHelper;
+    final PlanBatchToExportFreightCostsQuery planBatchToExportFreightCostsQuery;
 
     @Getter
     final Filters filters;
@@ -298,27 +301,6 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
-    public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
-        if (planBatchId != null) {
-            return planBatchService.getPlanBatchRequestHistory(planBatchId);
-        }
-        return Collections.emptyList();
-    }
-
-    public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
-        if (transportationOrderId != null) {
-            return shippingDocumentIntegrationService.getPaymentAssignmentRequestHistory(transportationOrderId);
-        }
-        return Collections.emptyList();
-    }
-
-    public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
-        if (transportationOrderId != null) {
-            return shippingDocumentIntegrationService.getRouteTelegramRequestHistory(transportationOrderId);
-        }
-        return Collections.emptyList();
-    }
-
     private String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
@@ -409,6 +391,20 @@ public class PlanBatchesManager implements Serializable {
 
     public void exportRouteTelegram(UUID transportationOrderId) {
         shippingDocumentIntegrationService.exportRouteTelegram(transportationOrderId);
+    }
+
+    @Transactional
+    public void exportFreightCosts(Integer planBatchId) {
+        List<ShippingDocument> shippingDocumentsToExportFreightCosts =
+                planBatchToExportFreightCostsQuery.perform(planBatchId);
+
+        if (CollectionUtils.isEmpty(shippingDocumentsToExportFreightCosts)) {
+            ToastAssistant.showError(messagesBundle.getString("freightCostsExportConditionsAreNotFollowed"));
+            return;
+        }
+
+        shippingDocumentsToExportFreightCosts.forEach(
+                s -> shippingDocumentIntegrationService.exportFreightCosts(s, true));
     }
 
     public void delete(Integer planBatchId) {

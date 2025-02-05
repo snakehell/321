@@ -195,7 +195,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
-                                           listener="#{requestHistoryPopup.prepare(inventoriesManager.getInventoryRequestHistory(item.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getInventoryRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>

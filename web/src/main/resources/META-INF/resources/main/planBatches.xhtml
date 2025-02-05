@@ -1268,6 +1268,16 @@
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and item.transportable
+                                                        and item.freightCostsManualExportAvailable}">
+                                    <p:commandLink value="#{applicationBundle['freightCosts']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportFreightCosts(item.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
                             </i:dropdown>
                         </p:column>
 
@@ -1284,7 +1294,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1303,7 +1313,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.paymentAssignmentTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.paymentAssignmentTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPaymentAssignmentRequestHistory(item.shippingDocument.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getPaymentAssignmentRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.paymentAssignmentTransferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1321,9 +1331,28 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.routeTelegramTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.routeTelegramTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getRouteTelegramRequestHistory(item.shippingDocument.id))}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getRouteTelegramRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.routeTelegramTransferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="freightCostsTransferStatus"
+                                  displayPriority="#{columnOrderController.getColumnNumber('freightCostsTransferStatus')}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.freightCostsTransferStatus}">
+                            <f:facet name="header">
+                                <h:outputText value="#{applicationBundle['freightCostsShort']}"
+                                              title="#{applicationBundle['transferStatus']} #{applicationBundle['freightCostsShort']} #{applicationBundle['toLukoil']}">
+                                </h:outputText>
+                            </f:facet>
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.freightCostsTransferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.freightCostsTransferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getFreightCostsRequestHistory(item.shippingDocument.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.freightCostsTransferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 
@@ -1741,7 +1770,7 @@
                         <p:column id="paymentAssignmentStatus"
                                   headerText="#{applicationBundle['paymentAssignmentStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentStatus')}"
-                                  styleClass="image"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippingDocument.paymentOrderStatus}">
                             <i class="fa fa-money #{item.shippingDocument.paymentOrderStatus.styleClass}"
                                jsf:rendered="#{item.shippingDocument.paymentOrderStatus ne null}"/>

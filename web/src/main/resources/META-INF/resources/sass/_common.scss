@@ -119,30 +119,38 @@ table {
     }
   }
 
-  .deleted,
-  .deleted:hover {
-    td {
-      background-color: #ffe0e0 !important;
-    }
-  }
-
-  .even-row {
-    td {
-      background-color: #f5f5f5 !important;
-    }
-  }
-
   &.hidden-thead-table > thead {
     display: none;
   }
-}
 
-.table-with-sticky-elements.highlight tbody {
-  tr:hover td {
-    background-color: #f9f9f9 !important;
+  tr {
+    &.even-row {
+      td {
+        background-color: #f5f5f5;
+      }
+    }
+
+    &.deleted,
+    &.deleted:hover {
+      td {
+        background-color: #ffe0e0;
+      }
+    }
   }
-  tr.deleted:hover td {
-    background-color: #ffe0e0 !important;
+
+  &.highlight {
+    tr {
+      &:hover {
+        td {
+          background-color: #f9f9f9;
+        }
+      }
+      &.deleted:hover {
+        td {
+          background-color: #ffe0e0;
+        }
+      }
+    }
   }
 }
 

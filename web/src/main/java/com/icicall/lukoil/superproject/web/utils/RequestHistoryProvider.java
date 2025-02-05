@@ -1,5 +1,8 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import lombok.AccessLevel;
@@ -9,28 +12,53 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RequestHistoryProvider {
     TransshipmentActService transshipmentActService;
+    PlanBatchService planBatchService;
+    ShippingDocumentIntegrationService shippingDocumentIntegrationService;
+    InventoryService inventoryService;
 
-    //TODO: transfer here other methods to get statuses
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
-        if (transshipmentActId != null) {
-            return transshipmentActService.getTransshipmentActRequestHistory(transshipmentActId);
-        }
-
-        return Collections.emptyList();
+        return getRequestHistory(transshipmentActId, transshipmentActService::getTransshipmentActRequestHistory);
     }
 
     public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID transshipmentActId) {
-        if (transshipmentActId != null) {
-            return transshipmentActService.getAdditionalDocumentsRequestHistory(transshipmentActId);
-        }
+        return getRequestHistory(transshipmentActId, transshipmentActService::getAdditionalDocumentsRequestHistory);
+    }
 
-        return Collections.emptyList();
+    public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
+        return getRequestHistory(planBatchId, planBatchService::getPlanBatchRequestHistory);
+    }
+
+    public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
+        return getRequestHistory(transportationOrderId,
+                shippingDocumentIntegrationService::getPaymentAssignmentRequestHistory);
+    }
+
+    public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
+        return getRequestHistory(transportationOrderId,
+                shippingDocumentIntegrationService::getRouteTelegramRequestHistory);
+    }
+
+    public Collection<RequestHistory> getInventoryRequestHistory(UUID inventoryId) {
+        return getRequestHistory(inventoryId, inventoryService::getInventoryRequestHistory);
+    }
+
+    public Collection<RequestHistory> getFreightCostsRequestHistory(UUID transportationOrderId) {
+        return getRequestHistory(transportationOrderId,
+                shippingDocumentIntegrationService::getFreightCostsRequestHistory);
+    }
+
+    private <I> Collection<RequestHistory> getRequestHistory(I id, Function<I, Collection<RequestHistory>> provider) {
+        return Optional.ofNullable(id)
+                .map(provider)
+                .orElseGet(Collections::emptyList);
     }
 }

@@ -37,6 +37,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -451,7 +452,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                       TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
                       sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE).as(RECEIPT_ACTS_POSITIONS_VALUE),
                       sum((TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(100))
-                              .div(cast(BigDecimal.valueOf(100), BigDecimal.class)
+                              .div(cast(HUNDRED, BigDecimal.class)
                                       .sub(pipeTransportationValues.field(LOSS_COEFFICIENT))))
                               .as(RECEIPT_ACTS_POSITIONS_HEAD_VALUE))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)

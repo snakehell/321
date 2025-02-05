@@ -97,6 +97,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
@@ -954,8 +955,8 @@ public class TransshipmentActService {
                         // Считаем предполагаемый объем позиции "на хвосте" по формуле:
                         // [Объем позиции] * (100 - [Расчетный коэффициент потерь]) / 100
                         BigDecimal expectedTailPositionVolume = position.getAmount().getValue()
-                                .multiply((BigDecimal.valueOf(100).subtract(d.getLossCoefficient())))
-                                .divide(BigDecimal.valueOf(100), 3, RoundingMode.HALF_UP);
+                                .multiply((HUNDRED.subtract(d.getLossCoefficient())))
+                                .divide(HUNDRED, 3, RoundingMode.HALF_UP);
 
                         // Записываем остаток к распределению позиции "на голове" как предполагаемый объем "хвоста"
                         // - сумма["Масса нетто, т" позиций из следующих актов с такой же отгрузкой]

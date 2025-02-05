@@ -1499,7 +1499,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 return;
         }
 
-        ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
+        List<ContractDto> transportationContracts = contractService.getAll(ContractSearchCriteria.builder()
                         .contractType(ContractType.MM)
                         .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
                         .division(division)
@@ -1507,12 +1507,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .endDate(planBatch.getShippingPeriod().atEndOfMonth())
                         .skipDeleted(true)
                         .onlyActive(true)
-                        .build())
-                .stream()
-                .findFirst()
-                .orElse(null);
+                        .build());
 
-        planBatch.setTransportationContract(transportationContract);
+        if (transportationContracts.size() == 1) {
+            planBatch.setTransportationContract(transportationContracts.get(0));
+        } else {
+            planBatch.setTransportationContract(null);
+        }
     }
 
     private void updateTransportationOrder() {

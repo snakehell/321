@@ -3,8 +3,6 @@ package com.icicall.lukoil.superproject.db;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
-
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constants {
     /**
@@ -37,5 +35,4 @@ public class Constants {
     public static final int DEFAULT_SHOULDER_NUMBER = 1;
     public static final int DEFAULT_GROUP_NUMBER = 0;
     public static final int DEFAULT_STEP = 0;
-    public static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 }
