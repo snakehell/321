@@ -397,10 +397,10 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
 
             return placementConfig.isCreation()
                     ? Pair.of(
-                            printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                            printedForm.getMultipleTemplateCreationRowsCount(),
                             printedForm.getMultipleTemplateCreationDefaultCols())
                     : Pair.of(
-                            printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                            printedForm.getMultipleTemplateCorrectionRowsCount(),
                             printedForm.getMultipleTemplateCorrectionDefaultCols());
         }
     }
