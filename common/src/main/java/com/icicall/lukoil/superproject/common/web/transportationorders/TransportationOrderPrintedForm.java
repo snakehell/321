@@ -105,10 +105,16 @@ public class TransportationOrderPrintedForm {
     int singleTemplateDefaultCols = 3;
 
     /**
-     * Минимальное количество строк для корректной работы области печати.
+     * Минимальное количество строк для корректной работы области печати создания множественного заказа.
      */
     @Builder.Default
-    int multipleTemplateDefaultRows = 34;
+    int multipleTemplateCreationDefaultRows = 31;
+
+    /**
+     * Минимальное количество строк для корректной работы области печати корректировки множественного заказа.
+     */
+    @Builder.Default
+    int multipleTemplateCorrectionDefaultRows = 33;
 
     /**
      * Минимальное количество колонок для корректной работы области печати.
@@ -122,6 +128,26 @@ public class TransportationOrderPrintedForm {
      */
     @Builder.Default
     int multipleTemplateCorrectionDefaultCols = 7;
+
+    /**
+     * Метод для корректного отображения области печати создания множественного заказа.
+     */
+    public int getMultipleTemplateCreationRowsCount() {
+        return (int) (multipleTemplateCreationDefaultRows + items.size() + items.stream()
+                .map(TransportationOrderPrintedFormItem::getMaterial)
+                .distinct()
+                .count());
+    }
+
+    /**
+     * Метод для корректного отображения области печати корректировки множественного заказа.
+     */
+    public int getMultipleTemplateCorrectionRowsCount() {
+        return (int) (multipleTemplateCorrectionDefaultRows + items.size() + items.stream()
+                .map(TransportationOrderPrintedFormItem::getMaterial)
+                .distinct()
+                .count());
+    }
 
     @Value
     @Builder
