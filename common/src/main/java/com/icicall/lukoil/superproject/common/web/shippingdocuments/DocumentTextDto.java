@@ -1,11 +1,13 @@
 package com.icicall.lukoil.superproject.common.web.shippingdocuments;
 
+import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 @Value
+@Builder
 public class DocumentTextDto {
     Type type;
     String name;
@@ -18,6 +20,10 @@ public class DocumentTextDto {
          * Задание на платеж.
          */
         PAYMENT_ASSIGNMENT,
+        /**
+         * Изменение тарифов.
+         */
+        PAYMENT_ASSIGNMENT_TARIFF_CHANGES,
         /**
          * Маршрутное поручение.
          */

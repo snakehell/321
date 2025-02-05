@@ -176,7 +176,7 @@ public class MailReceiverConfig {
 
     @Bean
     @InboundChannelAdapter(value = "emails",
-            poller = @Poller(fixedDelay = "${icicall.super.mail.integration.poller.delay}", maxMessagesPerPoll = "100"))
+            poller = @Poller(fixedDelay = "${icicall.super.mail.integration.poller.delay}", maxMessagesPerPoll = "50"))
     public MessageSource<Object> fileReadingMessageSource(MailReceiver mailReceiver) {
         return new MailReceivingMessageSource(mailReceiver);
     }

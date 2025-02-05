@@ -122,11 +122,11 @@ public class UploadDocumentSendNotificationEventListener {
         }
 
         if (dataType == DataType.TN_PAYMENT_DOCUMENT && fileType == FileType.FPT) {
-            if (fileName.toLowerCase().contains("dp_pay")) {
-                return NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED;
-            }
-
             return NotifyTypeConstants.PAYMENT_ASSIGNMENT_RECEIVED;
+        }
+
+        if (dataType == DataType.TN_DP_PAY && fileType == FileType.FPT) {
+            return NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED;
         }
 
         if (dataType == DataType.TN_REMOV_ZP || dataType == DataType.TN_REMOV) {

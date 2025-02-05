@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
 import com.icicall.lukoil.superproject.application.shippingdocuments.paymentdocuments.PaymentDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
-import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySaveStrategy;
@@ -21,10 +21,18 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDocumentsData> {
     PaymentDocumentService paymentDocumentService;
+    ShippingDocuments shippingDocuments;
 
     @Override
-    public PaymentDocumentsData save(PaymentDocumentsData entity,
-                                               UploadResult.Builder<PaymentDocumentsData> status) {
+    public PaymentDocumentsData save(PaymentDocumentsData entity, UploadResult.Builder<PaymentDocumentsData> status) {
+        ShippingDocument shippingDocument = entity.getShippingDocument();
+
+        //TODO: refactor
+        if (entity.getPaymentDocuments().isEmpty() && entity.getPaymentAssignmentDate() != null) {
+            shippingDocument.setPaymentAssignmentDate(entity.getPaymentAssignmentDate());
+            shippingDocument = shippingDocuments.add(shippingDocument);
+        }
+
         buildToDelete(entity).forEach(paymentDocumentService::remove);
 
         List<PaymentDocument> updated = entity.getUpdated()
@@ -32,8 +40,7 @@ public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDo
                 .map(paymentDocumentService::save)
                 .collect(Collectors.toList());
 
-        ShippingDocument shippingDocument = entity.getShippingDocument();
-        shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.PAYMENT_ASSIGNMENT);
+        shippingDocument.getTexts().removeIf(d -> entity.getPaymentDocuments().contains(d));
         shippingDocument.getTexts().addAll(updated);
 
         return new PaymentDocumentsData(shippingDocument, updated, entity.getUploadDocuments());

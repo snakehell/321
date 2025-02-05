@@ -11,12 +11,12 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
@@ -37,7 +37,6 @@ public class MailImportService {
     UploadDocumentEventsToImportQuery uploadDocumentEventsToImportQuery;
     UploadDocumentImporter importer;
 
-    @Transactional
     @Async("mailImporterExecutor")
     public void processImport() {
         List<UploadDocumentEventDto> uploadDocumentEvents = uploadDocumentEventsToImportQuery.perform(geDataTypes());
@@ -55,6 +54,7 @@ public class MailImportService {
                 TN_SERVICE,
                 TN_SERVICE_PAYMENTS,
                 TN_PAYMENT_DOCUMENT,
+                TN_DP_PAY,
                 TN_MPDOC,
                 TN_DOP_MP,
                 TN_REMOV_ZP,

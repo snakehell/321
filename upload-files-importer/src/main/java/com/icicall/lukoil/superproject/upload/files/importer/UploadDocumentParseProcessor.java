@@ -32,6 +32,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static org.springframework.util.StringUtils.getFilename;
@@ -131,9 +132,24 @@ public class UploadDocumentParseProcessor {
             DataType dataType = uploadDocumentEventDto.getDataType();
 
             if (dataType == TN_PAYMENT_DOCUMENT) {
+                Collection<PaymentDocument> documents =
+                        DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class);
+                documents.removeIf(d -> Boolean.TRUE.equals(d.getTariffChanges()));
                 return uploadConfigurationService.buildFptUploadConfigurations(
                         uploadDocumentEventDto.getDataType(),
-                        DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class),
+                        documents,
+                        PaymentAssignmentDocumentDto.Fields.text,
+                        PaymentAssignmentDocumentDto.Fields.documentTypeId,
+                        () -> (T) new PaymentAssignmentDocumentDto(shippingDocument.getExternalCode()));
+            }
+
+            if (dataType == TN_DP_PAY) {
+                Collection<PaymentDocument> documents =
+                        DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class);
+                documents.removeIf(d -> !Boolean.TRUE.equals(d.getTariffChanges()));
+                return uploadConfigurationService.buildFptUploadConfigurations(
+                        uploadDocumentEventDto.getDataType(),
+                        documents,
                         PaymentAssignmentDocumentDto.Fields.text,
                         PaymentAssignmentDocumentDto.Fields.documentTypeId,
                         () -> (T) new PaymentAssignmentDocumentDto(shippingDocument.getExternalCode()));

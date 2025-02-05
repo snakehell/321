@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType.INTEGRATION_REQUEST;
@@ -70,15 +71,18 @@ public class UploadDocumentSendIntegrationRequestEventListener {
         if (dataType == TN_DOP_MP) {
             return TN_MPDOC;
         }
+        if (dataType == TN_DP_PAY) {
+            return TN_PAYMENT_DOCUMENT;
+        }
         return dataType;
     }
 
     private List<DataType> processedDataTypes() {
-        return List.of(TN_PAYMENT_DOCUMENT, TN_MPDOC, TN_DOP_MP);
+        return List.of(TN_PAYMENT_DOCUMENT, TN_DP_PAY, TN_MPDOC, TN_DOP_MP);
     }
 
     private boolean isMultipleEventAllowed(@NonNull DataType dataType, @NonNull String fileName) {
         return TN_DOP_MP == dataType
-                || (TN_PAYMENT_DOCUMENT == dataType && fileName.toLowerCase().contains("dp_pay"));
+                || (TN_DP_PAY == dataType && fileName.toLowerCase().contains("fpt"));
     }
 }

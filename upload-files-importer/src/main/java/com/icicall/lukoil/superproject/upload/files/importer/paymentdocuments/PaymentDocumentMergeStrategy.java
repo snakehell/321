@@ -16,15 +16,20 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_REQUIRED_FIELD;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentMergeStrategy
         implements DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
+    ResourceBundle filesImporterMessagesBundle;
 
     @Override
     public void merge(Collection<PaymentAssignmentDocumentDto> dto,
@@ -32,13 +37,14 @@ public class PaymentDocumentMergeStrategy
                       UploadResult.Builder<PaymentDocumentsData> status) {
         dto.forEach(paymentAssignmentDocumentDto -> {
             PaymentDocument paymentDocument = entity.find(paymentAssignmentDocumentDto);
-            map(paymentDocument, paymentAssignmentDocumentDto, entity);
+            map(paymentDocument, paymentAssignmentDocumentDto, entity, status);
         });
     }
 
     private void map(PaymentDocument paymentDocument,
                      PaymentAssignmentDocumentDto dto,
-                     PaymentDocumentsData entity) {
+                     PaymentDocumentsData entity,
+                     UploadResult.Builder<PaymentDocumentsData> status) {
         if (StringUtils.hasText(dto.getText())) {
             //TODO: refactor
             extractText("(РАСЧ.*СЧ[ЕЁ]Т:|ACCOUNT №)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setBankAccount);
@@ -58,9 +64,19 @@ public class PaymentDocumentMergeStrategy
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
-            LocalDate createDate = ConversionUtils.convertUploadedToDate(dto.getCreateDate());
-            if (createDate != null) {
-                paymentDocument.setCreateDate(createDate);
+            Optional<LocalDate> createDate = Optional.of(dto)
+                    .map(PaymentAssignmentDocumentDto::getCreateDate)
+                    .map(ConversionUtils::convertUploadedToDate);
+
+            if (createDate.isEmpty()) {
+                status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                        PaymentAssignmentDocumentDto.Fields.createDate,
+                        null,
+                        format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
+                                PaymentAssignmentDocumentDto.Fields.createDate));
+            } else {
+                entity.setPaymentAssignmentDate(createDate.get());
+                paymentDocument.setCreateDate(createDate.get());
             }
 
             LocalDate modifiedDate = ConversionUtils.convertUploadedToDate(dto.getChangeDate());
