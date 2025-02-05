@@ -59,18 +59,25 @@ public class TransshipmentActApprovalStatusChanger implements Serializable {
 
     private boolean isPassedValidation(TransshipmentActDto transshipmentAct) {
         var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
-        var validationMessage = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
+        var validationMessages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
-        if (!validationMessage.isEmpty()) {
-            validationMessage.setOuterTransshipmentActNumber(transshipmentAct.getNumber());
-            toastResolver.show(validationMessage);
+        if (CollectionUtils.isEmpty(validationMessages)) {
+            return true;
+        }
 
-            if (validationMessage.isError()) {
-                Faces.validationFailed();
+        for (var message : validationMessages) {
+            if (!message.isEmpty()) {
+                message.setOuterTransshipmentActNumber(transshipmentAct.getNumber());
+                toastResolver.show(message);
+
+                if (message.isError()) {
+                    Faces.validationFailed();
+                    return false;
+                }
             }
         }
 
-        return !validationMessage.isError();
+        return true;
     }
 
     private void processValidationMessage(RequestResult<TransshipmentActDto> requestResult) {

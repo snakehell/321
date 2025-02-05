@@ -44,6 +44,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -91,22 +92,26 @@ public class TransshipmentActValidator {
     ShipmentService shipmentService;
     ResourceBundle applicationBundle;
 
-    public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
+    public List<TransshipmentActValidatorMessage> validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
         TransshipmentActDto transshipmentAct = holder.getTransshipmentAct();
+        List<TransshipmentActValidatorMessage> messages = new ArrayList<>();
 
         if (isEmptyPositions(transshipmentAct)) {
-            return buildErrorMessage("needAtLeastOnePositionInDocument");
+            messages.add(buildErrorMessage("needAtLeastOnePositionInDocument"));
+            return messages;
         }
 
         if (isAllPositionsDeleted(transshipmentAct)) {
             if (transshipmentActService.hasLinkedDocuments(transshipmentAct.getId())) {
-                return buildErrorMessage("unableToDeleteRecordThereAreRelatedDocuments");
+                messages.add(buildErrorMessage("unableToDeleteRecordThereAreRelatedDocuments"));
+                return messages;
             }
-            return TransshipmentActValidatorMessage.empty();
+            return messages;
         }
 
         if (!allPositionsHaveVolume(transshipmentAct)) {
-            return buildErrorMessage("needToFillVolumeForAllPositionsInTransshipmentAct");
+            messages.add(buildErrorMessage("needToFillVolumeForAllPositionsInTransshipmentAct"));
+            return messages;
         }
 
         var activePositions = transshipmentAct.getPositions()
@@ -120,130 +125,160 @@ public class TransshipmentActValidator {
                 && !isSameNominationPositions(activePositions)
                 && (transshipmentAct.isApproved() || isOutside)) {
 
-            return buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition");
+            messages.add(buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition"));
+            return messages;
         }
 
-        if (isOutside) {
-            return TransshipmentActValidatorMessage.empty();
-        }
-
-        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
-            if (productOilPositionsHaveBothShipmentsAndSurplus(activePositions)) {
-                return buildErrorMessage("bothShipmentsAndSurplusAreFilled");
+        if (!isOutside) {
+            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                if (productOilPositionsHaveBothShipmentsAndSurplus(activePositions)) {
+                    messages.add(buildErrorMessage("bothShipmentsAndSurplusAreFilled"));
+                    return messages;
+                }
             }
 
-            if (isExistsAct(transshipmentAct)) {
-                return buildInfoMessage("primaryDocumentAlreadyExist",
-                        List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate())));
-            }
-        }
+            if (transshipmentAct.isApproved()) {
+                String transferringValidationResult = validateTransferring(transshipmentAct);
+                if (!StringUtils.isBlank(transferringValidationResult)) {
+                    messages.add(buildErrorMessage("previousDocumentsHaveNotBeenExported",
+                            List.of(transferringValidationResult)));
+                    return messages;
+                }
 
-        if (transshipmentAct.isApproved()) {
-            String transferringValidationResult = validateTransferring(transshipmentAct);
-            if (!StringUtils.isBlank(transferringValidationResult)) {
-                return buildErrorMessage("previousDocumentsHaveNotBeenExported",
-                        List.of(transferringValidationResult));
+                if (isNeedToFillTanker(transshipmentAct)) {
+                    messages.add(buildErrorMessage("needToFillTanker"));
+                    return messages;
+                }
+
+                if (isNeedToFillVehicleNumber(transshipmentAct)) {
+                    messages.add(buildErrorMessage("needToFillVehicleNumber"));
+                    return messages;
+                }
+
+                if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                    if (!productOilPositionsHaveShipmentsOrSurplus(activePositions)) {
+                        messages.add(buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct"));
+                        return messages;
+                    }
+
+                    SupplyConditionDto supplyCondition = transshipmentAct.getSalesContractSupplyCondition();
+                    boolean tankerloadRequired = supplyCondition == null
+                            || List.of(FOB, CFR).contains(supplyCondition.getCode());
+
+                    if (isSeaShipment(transshipmentAct)
+                            && tankerloadRequired
+                            && !isFilledWithSameTankerloadPositions(activePositions)) {
+                        messages.add(buildErrorMessage("allBillOfLadingPositionsMushReferToOnlyOneTankerloadPosition"));
+                        return messages;
+                    }
+
+                    if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
+                        messages.add(buildErrorMessage("massNetNotEqualToValueDocumentMassNet"));
+                        return messages;
+                    }
+
+                    if (!isAllPositionsHaveUniqueFields(activePositions)) {
+                        messages.add(buildErrorMessage("allPositionsMustBeUnique"));
+                        return messages;
+                    }
+
+                    var errorMessage = isAllPositionsCorrespondingWithPreviousAct(activePositions);
+                    if (!errorMessage.isEmpty()) {
+                        messages.add(errorMessage);
+                        return messages;
+                    }
+
+                    if (isExceedSurplusVolume(activePositions)) {
+                        messages.add(buildErrorMessage("sumOfDocumentVolumesExceedsVolumeSurplus"));
+                        return messages;
+                    }
+
+                    if (hasDeletedShipments(activePositions)) {
+                        messages.add(buildErrorMessage("allPositionsMustContainNonDeletedShipments"));
+                        return messages;
+                    }
+                }
+
+                if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                    if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation(activePositions)) {
+                        messages.add(buildErrorMessage("thereAreDifferentBusinessOperationsInPlanBatches"));
+                        return messages;
+                    }
+
+                    if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
+                        messages.add(buildErrorMessage("allPositionsMustHaveUniquePlanBatches"));
+                        return messages;
+                    }
+
+                    if (!isPresentAnyPrimaryPosition(activePositions)) {
+                        messages.add(buildErrorMessage("oneOfPositionsMustBePrimary"));
+                        return messages;
+                    }
+
+                    if (isSeaShipment(transshipmentAct)
+                            && isPresentAnyCommissionOilPlanBatchWithTransportation(activePositions)
+                            && !isAllPositionsHaveMassGost(activePositions)) {
+
+                        messages.add(buildErrorMessage("needToFillMassGostForAllPositionsInTransshipmentAct"));
+                        return messages;
+                    }
+
+                    val planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
+                    if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
+                        messages.add(buildErrorMessage(
+                                "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult)));
+                        return messages;
+                    }
+                }
             }
 
-            if (isNeedToFillTanker(transshipmentAct)) {
-                return buildErrorMessage("needToFillTanker");
-            }
+            if (!transshipmentAct.isApproved()) {
+                if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                        && isAmountValueNotEqualDocumentValue(
+                                transshipmentAct.getDocumentValue(), holder.getAmount())) {
 
-            if (isNeedToFillVehicleNumber(transshipmentAct)) {
-                return buildErrorMessage("needToFillVehicleNumber");
+                    messages.add(buildInfoMessage("massNetNotEqualToValueDocumentMassNet"));
+                }
+
+                if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                    val planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
+
+                    if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
+                        messages.add(buildInfoMessage(
+                                "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult)));
+                    }
+                }
+
+                if (isNeedToFillTanker(transshipmentAct)) {
+                    messages.add(buildInfoMessage("needToFillTanker"));
+                }
+
+                if (isNeedToFillVehicleNumber(transshipmentAct)) {
+                    messages.add(buildInfoMessage("needToFillVehicleNumber"));
+                }
             }
 
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
-                if (!productOilPositionsHaveShipmentsOrSurplus(activePositions)) {
-                    return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
-                }
-
-                SupplyConditionDto supplyCondition = transshipmentAct.getSalesContractSupplyCondition();
-                boolean tankerloadRequired = supplyCondition == null
-                        || List.of(FOB, CFR).contains(supplyCondition.getCode());
-
-                if (isSeaShipment(transshipmentAct)
-                        && tankerloadRequired
-                        && !isFilledWithSameTankerloadPositions(activePositions)) {
-                    return buildErrorMessage("allBillOfLadingPositionsMushReferToOnlyOneTankerloadPosition");
-                }
-
-                if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
-                    return buildErrorMessage("massNetNotEqualToValueDocumentMassNet");
-                }
-
-                if (!isAllPositionsHaveUniqueFields(activePositions)) {
-                    return buildErrorMessage("allPositionsMustBeUnique");
-                }
-
-                var errorMessage = isAllPositionsCorrespondingWithPreviousAct(activePositions);
-                if (!errorMessage.isEmpty()) {
-                    return errorMessage;
-                }
-
-                if (isExceedSurplusVolume(activePositions)) {
-                    return buildErrorMessage("sumOfDocumentVolumesExceedsVolumeSurplus");
-                }
-
-                if (hasDeletedShipments(activePositions)) {
-                    return buildErrorMessage("allPositionsMustContainNonDeletedShipments");
-                }
-            }
-
-            if (transshipmentAct.getCargoType() == CargoType.OIL) {
-                if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation(activePositions)) {
-                    return buildErrorMessage("thereAreDifferentBusinessOperationsInPlanBatches");
-                }
-
-                if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
-                    return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
-                }
-
-                if (!isPresentAnyPrimaryPosition(activePositions)) {
-                    return buildErrorMessage("oneOfPositionsMustBePrimary");
-                }
-
-                if (isSeaShipment(transshipmentAct)
-                        && isPresentAnyCommissionOilPlanBatchWithTransportation(activePositions)
-                        && !isAllPositionsHaveMassGost(activePositions)) {
-
-                    return buildErrorMessage("needToFillMassGostForAllPositionsInTransshipmentAct");
-                }
-
-                String planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
-                if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
-                    return buildErrorMessage(
-                            "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult));
+                if (isExistsAct(transshipmentAct)) {
+                    messages.add(buildInfoMessage("primaryDocumentAlreadyExist",
+                            List.of(transshipmentAct.getNumber(),
+                                    getDateFormatter().format(transshipmentAct.getDate()))));
                 }
             }
         }
 
-        if (!transshipmentAct.isApproved()) {
-            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                    && isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
-
-                return buildInfoMessage("massNetNotEqualToValueDocumentMassNet");
-            }
-
-            if (transshipmentAct.getCargoType() == CargoType.OIL) {
-                String planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
-
-                if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
-                    return buildInfoMessage(
-                            "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult));
-                }
-            }
-
-            if (isNeedToFillTanker(transshipmentAct)) {
-                return buildInfoMessage("needToFillTanker");
-            }
-
-            if (isNeedToFillVehicleNumber(transshipmentAct)) {
-                return buildInfoMessage("needToFillVehicleNumber");
-            }
+        if (isNecessaryToCheckCertificateOfOriginData(transshipmentAct)) {
+            messages.add(buildInfoMessage("necessaryToCheckCertificateOfOriginData",
+                    List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate()))));
         }
 
-        return TransshipmentActValidatorMessage.empty();
+        return messages;
+    }
+
+    private boolean isNecessaryToCheckCertificateOfOriginData(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.isApproved()
+                && !isAllPositionsDeleted(transshipmentAct)
+                && transshipmentActService.matchesCertificateOfOriginTypeCondition(transshipmentAct);
     }
 
     private boolean productOilPositionsHaveBothShipmentsAndSurplus(List<TransshipmentActPositionDto> activePositions) {
@@ -671,7 +706,7 @@ public class TransshipmentActValidator {
                 // Проверка на соответствие того, что ХО = 102020, Тип документа = Прием на комиссию/Коносамент
                 if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
-                        || actType.isBillOfLading())) {
+                        || actType.isBillOfLading(false))) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 102030,
@@ -696,7 +731,7 @@ public class TransshipmentActValidator {
                 // Проверка на соответствие того, что ХО = 302020,
                 // Тип документа = Акт приема-сдачи в трубу/Коносамент
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && (actType.isPipeDispatch() || actType.isBillOfLading())) {
+                        && (actType.isPipeDispatch() || actType.isBillOfLading(false))) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302030,
@@ -717,7 +752,7 @@ public class TransshipmentActValidator {
                 }
                 // Проверка на соответствие того, что ХО = 102020, Тип документа = Коносамент
                 if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && actType.isBillOfLading()) {
+                        && actType.isBillOfLading(false)) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 102030,
@@ -738,7 +773,7 @@ public class TransshipmentActValidator {
                 }
                 // Проверка на соответствие того, что ХО = 302020, Тип документа = Коносамент
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
-                        && actType.isBillOfLading()) {
+                        && actType.isBillOfLading(false)) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302030,
@@ -764,7 +799,7 @@ public class TransshipmentActValidator {
             if (EXPORT_NOT_TRANSPORTABLE_COM_OIL_SEA_BO.equals(businessOperation.getCode())
                     && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
                     || isAcceptanceActOfFirstShoulder(actType, previousAct)
-                    || actType.isBillOfLading())) {
+                    || actType.isBillOfLading(false))) {
                 return true;
             }
             // Проверка на соответствие того, что ХО = 102060,

@@ -745,7 +745,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private TransshipmentActDto generateManualTransshipmentAct() {
         TransshipmentActTypeDto actType = transshipmentActTypes.getValues()
                 .stream()
-                .filter(TransshipmentActTypeDto::isOutsideBillOfLading)
+                .filter(type -> type.isBillOfLading(true))
                 .reduce((first, second) -> {
                     throw new IllegalStateException("Several suitable act types was found");
                 })

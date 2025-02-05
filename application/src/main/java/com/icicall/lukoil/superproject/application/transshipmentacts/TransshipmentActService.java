@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -42,6 +43,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
@@ -49,6 +51,10 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
@@ -95,6 +101,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.WITHOUT_NUMBER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
@@ -287,6 +294,10 @@ public class TransshipmentActService {
                 getActUndeletedPositions(transshipmentActDto)
                         .forEach(p -> p.setPreviousTransshipmentAct(pipeAcceptanceAct));
             }
+
+            if (!everBeenApproved && isNecessaryToCreateCertificateOfOriginAdditionalDocument(transshipmentActDto)) {
+                createCertificateOfOriginAdditionalDocument(transshipmentActDto);
+            }
         }
 
         // Если тип документа Коносамент по Нефти - получаем связанные с ним
@@ -329,6 +340,89 @@ public class TransshipmentActService {
             }
         }
         return RequestResult.buildSuccessRequestResult(saved);
+    }
+
+    private boolean isNecessaryToCreateCertificateOfOriginAdditionalDocument(TransshipmentActDto transshipmentAct) {
+        boolean certificateOfOriginAdditionalDocumentExists = transshipmentAct.getAdditionalDocuments()
+                .stream()
+                .map(AdditionalDocumentDto::getType)
+                .anyMatch(AdditionalDocumentType.CERTIFICATE_OF_ORIGIN::equals);
+
+        return !certificateOfOriginAdditionalDocumentExists
+                && matchesCertificateOfOriginTypeCondition(transshipmentAct);
+    }
+
+    public boolean matchesCertificateOfOriginTypeCondition(TransshipmentActDto act) {
+        return act != null
+                && act.getCargoType() != CargoType.GAS_CONDENSATE
+                && act.getActType().isBillOfLading();
+    }
+
+    private void createCertificateOfOriginAdditionalDocument(TransshipmentActDto transshipmentAct) {
+        Integer originalsNumber = resolveOriginalsNumber(transshipmentAct);
+
+        if (originalsNumber == null) {
+            return;
+        }
+
+        AdditionalDocumentDto additionalDocument = AdditionalDocumentDto.builder()
+                .type(AdditionalDocumentType.CERTIFICATE_OF_ORIGIN)
+                .number(WITHOUT_NUMBER)
+                .date(transshipmentAct.getDate())
+                .originalsNumber(originalsNumber)
+                .build();
+
+        transshipmentAct.getAdditionalDocuments().add(additionalDocument);
+    }
+
+    public Integer resolveOriginalsNumber(TransshipmentActDto transshipmentAct) {
+        val tankerloadPositions = transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .filter(t -> !t.isDeleted())
+                .collect(Collectors.toList());
+
+        Integer originalsNumber = null;
+
+        if (CollectionUtils.isEmpty(tankerloadPositions)) {
+            return null;
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            val originalsNumbers = tankerloadPositions.stream()
+                    .map(TankerloadPositionDto::getLoadingInstruction)
+                    .filter(Objects::nonNull)
+                    .map(LoadingInstructionDto::getDocuments)
+                    .flatMap(Collection::stream)
+                    .filter(t -> t.getLoadingInstructionDocumentType().getInstructionType()
+                            == InstructionType.CERTIFICATE_OF_ORIGIN)
+                    .map(LoadingInstructionDocumentDto::getOriginalsNumber)
+                    .collect(Collectors.toSet());
+
+            if (originalsNumbers.size() == 1) {
+                val foundNumber = originalsNumbers.iterator().next();
+
+                if (foundNumber < 1) {
+                    return null;
+                }
+                originalsNumber = foundNumber;
+            }
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            val originalsNumbers = tankerloadPositions.stream()
+                    .map(TankerloadPositionDto::getTankerload)
+                    .map(TankerloadDto::getOriginalCertificatesNumber)
+                    .collect(Collectors.toSet());
+
+            if (originalsNumbers.size() == 1) {
+                originalsNumber = originalsNumbers.iterator().next();
+            }
+        }
+
+        return originalsNumber;
     }
 
     private String validate(TransshipmentActDto transshipmentAct, String userCompanyId) {
