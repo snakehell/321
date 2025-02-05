@@ -1,9 +1,9 @@
-package com.icicall.lukoil.superproject.common.web.enums;
+package com.icicall.lukoil.superproject.common.subsoillicences;
 
 /**
  * Статусы активности лицензий.
  */
-public enum LicenceStatus {
+public enum SubsoilLicenceStatus {
     /**
      * Действующая.
      */

@@ -1,11 +1,9 @@
 package com.icicall.lukoil.superproject.common.subsoillicences;
 
-import com.icicall.lukoil.superproject.common.web.enums.SubsoilLicenceType;
-
 public interface SubsoilLicenceContent {
-    Integer getNumber();
+    String getNumber();
 
     String getSeries();
 
-    SubsoilLicenceType getType();
+    String getKind();
 }

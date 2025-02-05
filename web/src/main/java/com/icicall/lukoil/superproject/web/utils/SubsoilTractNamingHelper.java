@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceDto;
+import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceStatus;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
-import com.icicall.lukoil.superproject.common.web.enums.LicenceStatus;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -18,17 +18,13 @@ import javax.faces.view.ViewScoped;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.ResourceBundle;
 import java.util.function.Predicate;
-
-import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 
 @Component
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SubsoilTractNamingHelper {
-    ResourceBundle enumsBundle;
 
     public String getTractName(SubsoilTractDto subsoilTract) {
         if (subsoilTract == null) {
@@ -46,27 +42,28 @@ public class SubsoilTractNamingHelper {
         }
 
         return Optionals.firstNonEmpty(
-                () -> getByMaxAdditionEndDate(subsoilTract.getSubsoilLicences(),
-                        subsoilLicence -> subsoilLicence.getStatus() == LicenceStatus.ACTIVE),
-                () -> getByMaxAdditionEndDate(subsoilTract.getSubsoilLicences(), subsoilLicence -> true))
+                () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(),
+                        subsoilLicence -> subsoilLicence.getStatus() == SubsoilLicenceStatus.ACTIVE),
+                () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(), subsoilLicence -> true))
                 .orElse(null);
     }
 
-    private Optional<SubsoilLicenceDto> getByMaxAdditionEndDate(@NonNull List<SubsoilLicenceDto> subsoilLicences,
-                                                               Predicate<SubsoilLicenceDto> statusFilter) {
+    private Optional<SubsoilLicenceDto> getByMaxEndDate(@NonNull List<SubsoilLicenceDto> subsoilLicences,
+                                                        Predicate<SubsoilLicenceDto> statusFilter) {
         return subsoilLicences.stream()
                 .filter(statusFilter)
-                .max(Comparator.comparing(SubsoilLicenceDto::getAdditionEndDate));
+                .max(Comparator.comparing(SubsoilLicenceDto::getEndDate,
+                        Comparator.nullsFirst(Comparator.naturalOrder())));
     }
 
     public String formatSubsoilTractWithLicence(SubsoilTractContent subsoilTract,
                                                  SubsoilLicenceContent subsoilLicence) {
         return subsoilLicence == null || !StringUtils.hasText(subsoilLicence.getSeries())
                 ? subsoilTract.getName()
-                : String.format("%s (%s%d%s)",
+                : String.format("%s (%s%s%s)",
                     subsoilTract.getName(),
                     subsoilLicence.getSeries(),
                     subsoilLicence.getNumber(),
-                    getEnumDescriptionFromBundle(enumsBundle, subsoilLicence.getType()));
+                    subsoilLicence.getKind());
     }
 }

@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.enums.SubsoilLicenceType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -173,15 +172,15 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         String subsoilTractName;
         @Getter
         BigDecimal subsoilTractVolume;
-        Integer subsoilTractLicenceNumber;
+        String subsoilTractLicenceNumber;
         String subsoilTractLicenceSeries;
-        SubsoilLicenceType subsoilTractLicenceType;
+        String subsoilTractLicenceType;
 
         public String getName() {
             return subsoilTractName;
         }
 
-        public Integer getNumber() {
+        public String getNumber() {
             return subsoilTractLicenceNumber;
         }
 
@@ -189,7 +188,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
             return subsoilTractLicenceSeries;
         }
 
-        public SubsoilLicenceType getType() {
+        public String getKind() {
             return subsoilTractLicenceType;
         }
     }
