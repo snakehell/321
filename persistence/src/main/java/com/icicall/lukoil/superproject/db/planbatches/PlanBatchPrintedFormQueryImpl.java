@@ -148,6 +148,10 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
 
+        val transferStatusConverter = new TransferStatusConverter();
+        val planBatchTypeConverter = new PlanBatchTypeConverter();
+        val marketConverter = new MarketConverter();
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
@@ -285,10 +289,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         currentRouteTelegramRequestStatus.field(STATUS)));
 
         return query.fetch(r -> {
-            val transferStatusConverter = new TransferStatusConverter();
-            val planBatchTypeConverter = new PlanBatchTypeConverter();
-            val marketConverter = new MarketConverter();
-
             LocalDate actualLoadingDate = r.get(actualLoadingData.field(LOADING_DATE));
             BigDecimal netGost = r.get(sumVolumeNetGost.field(VALUE)) == null
                     ? r.get(sumVolumeNetGostWhenAstm.field(VALUE))

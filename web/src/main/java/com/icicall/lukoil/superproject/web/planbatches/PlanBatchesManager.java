@@ -108,7 +108,6 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final ShippingDocumentIntegrationService shippingDocumentIntegrationService;
-    final ResourceBundle enumsBundle;
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter dataTableContextSorter;
     final CounterpartyService counterpartyService;
@@ -824,10 +823,10 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             paymentAssignmentTransferStatuses = new ArrayList<>(workplaceSettings
                     .getFilterValue(paymentAssignmentTransferStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             routeTelegramTransferStatuses = new ArrayList<>(workplaceSettings
                     .getFilterValue(routeTelegramTransferStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
         }
 
         public void save() {

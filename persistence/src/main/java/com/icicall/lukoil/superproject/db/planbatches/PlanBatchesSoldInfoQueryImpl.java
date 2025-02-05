@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -88,11 +87,11 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
     public PlanBatchSoldInfo getSoldInfo(@NonNull PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val positionsPlanBatch = getPositionsPlanBatch(availableMtrClasses, searchCriteria);
-        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val gostAmount = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gost_amount");
         val grossAmount = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross_amount");
-        val positionAct = TRANSSHIPMENT_ACTS.as("transshipment_act_for_position");
         val prevAct = TRANSSHIPMENT_ACTS.as("prev_act");
+
+        val acts = buildActs(searchCriteria);
 
         val convertedNetAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
@@ -104,45 +103,35 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                         sum(gostAmount.VALUE).as(SOLD_GOST),
                         sum(grossAmount.VALUE).as(SOLD_GROSS))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(positionAct)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(positionAct.ID))
-                .join(shipmentConditionsRestriction)
-                .on(positionAct.SHIPMENT_CONDITION_ID
-                        .eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
+                .join(acts)
+                    .on(acts.field(TRANSSHIPMENT_ACTS.ID).eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
                 .join(UOMS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                .on(positionAct.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .join(positionsPlanBatch)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(positionsPlanBatch.field(PLAN_BATCHES.ID)))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(positionsPlanBatch.field(PLAN_BATCHES.ID)))
                 .leftJoin(prevAct)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(prevAct.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(prevAct.ID))
                 .leftJoin(SHIPMENTS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(INVENTORY_POSITIONS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                 .leftJoin(INVENTORIES)
-                .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
+                    .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
                 .leftJoin(gostAmount)
-                .on(gostAmount.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                        .and(gostAmount.UOM_ID.eq(select(UOMS.ID)
-                                .from(UOMS)
-                                .where(UOMS.CODE.eq(TON)))))
+                    .on(gostAmount.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(gostAmount.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(TON)))))
                 .leftJoin(grossAmount)
-                .on(grossAmount.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                        .and(grossAmount.UOM_ID.eq(select(UOMS.ID)
-                                .from(UOMS)
-                                .where(UOMS.CODE.eq(TON_GROSS)))))
+                    .on(grossAmount.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(grossAmount.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(TON_GROSS)))))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                        .and(positionAct.CARGO_TYPE.eq(CargoType.OIL.name()))
-                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
-                        .and(buildDateCondition(searchCriteria, positionAct))
-                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
-                        .and(notExists(buildActInPreviousActNumber(positionAct.ID)))
                         .and(buildPositionsUserRestrictionCondition(searchCriteria,
                                 positionsPlanBatch,
-                                prevAct,
-                                positionAct)))
+                                prevAct.TRANSSHIPMENT_POINT_ID,
+                                acts.field(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))))
                 .fetchOne(r -> {
                     BigDecimal volumeNet = Optional.ofNullable(r.get(SOLD_NET))
                             .orElse(BigDecimal.ZERO);
@@ -157,18 +146,18 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                 });
     }
 
-    private Condition buildDateCondition(PlanBatchSearchCriteria searchCriteria, TransshipmentActs acts) {
+    private Condition buildDateCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (searchCriteria.getShippingPeriod() != null) {
 
-            condition = condition.and(acts.DATE
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE
                     .between(searchCriteria.getShippingPeriod().atDay(1),
                             searchCriteria.getShippingPeriod().atEndOfMonth()));
         } else if (searchCriteria.getShippingMonthSince() != null
                 && searchCriteria.getShippingMonthTill() != null) {
 
-            condition = condition.and(acts.DATE
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE
                     .between(searchCriteria.getShippingMonthSince().atDay(1),
                             searchCriteria.getShippingMonthTill().atEndOfMonth()));
         }
@@ -178,8 +167,8 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
 
     private Condition buildPositionsUserRestrictionCondition(PlanBatchSearchCriteria searchCriteria,
                                                              Select<? extends Record> planBatch,
-                                                             TransshipmentActs prevAct,
-                                                             TransshipmentActs positionAct) {
+                                                             Field<UUID> prevTransshipmentPoint,
+                                                             Field<UUID> actDestinationPoint) {
         String username = searchCriteria.getUsername();
 
         return buildUserRestrictionCondition(
@@ -191,11 +180,11 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                 UserRestrictionType.PRODUCER)
                 .and(permittedRouteNodeCondition(
                         searchCriteria.getUsername(),
-                        coalesce(prevAct.TRANSSHIPMENT_POINT_ID,
+                        coalesce(prevTransshipmentPoint,
                                 SHIPMENTS.DEPARTURE_STATION_ID,
                                 planBatch.field(PLAN_BATCHES.DEPARTURE_POINT_ID),
                                 INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                        positionAct.DESTINATION_POINT_ID
+                        actDestinationPoint
                 ));
     }
 
@@ -223,30 +212,30 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                 PLAN_BATCHES.DEPARTURE_POINT_ID)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS)
-                .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
+                    .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
-                .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                    .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
-                .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .leftJoin(PURCHASE_CONTRACTS)
-                .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
+                    .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS)
-                .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
                 .leftJoin(SHIPPING_DOCUMENTS)
-                .on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
+                    .on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(SALES_PLACES)
-                .on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                    .on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .leftJoin(ENLARGED_DIRECTIONS)
-                .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
+                    .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
-                .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
-                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(lastUnloadedOrders)
+                .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
                 .where(buildCondition(searchCriteria,
@@ -256,5 +245,23 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                         currentRequestStatus.field(STATUS),
                         currentPaymentAssignmentRequestStatus.field(STATUS),
                         currentRouteTelegramRequestStatus.field(STATUS)));
+    }
+
+    private Select<? extends Record> buildActs(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
+
+        return select(TRANSSHIPMENT_ACTS.ID,
+                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
+                .from(TRANSSHIPMENT_ACTS)
+                .join(shipmentConditionsRestriction)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
+                            .eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
+                .where(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL.name())
+                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
+                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
+                        .and(buildDateCondition(searchCriteria))
+                        .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID))));
     }
 }
