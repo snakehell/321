@@ -208,7 +208,7 @@
                               sortBy="#{position.volume}"
                               styleClass="amount">
                         <i:inputText value="#{position.volume}"
-                                     rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
+                                     rendered="#{not planBatchEditor.commissionOilWithTransportationBySea}"
                                      disabled="true">
                             <f:converter for="input" converterId="super.amountConverter"/>
                             <p:ajax event="change"
@@ -217,7 +217,7 @@
                                     partialSubmit="true"/>
                         </i:inputText>
                         <h:outputText value="#{position.volume}"
-                                      rendered="#{planBatchEditor.commissionOilWithTransportationBySea()}"
+                                      rendered="#{planBatchEditor.commissionOilWithTransportationBySea}"
                                       styleClass="value"/>
                     </p:column>
 

@@ -14,7 +14,10 @@ public class LinkedPlanBatchesView {
     public static Select<? extends Record> linkedPlanBatches(@NotNull Field<Integer> planBatchId) {
         return select()
                 .from(RELATED_PLAN_BATCHES)
-                .where(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(planBatchId)
-                        .or(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID.eq(planBatchId)));
+                .where(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(planBatchId))
+                .union(select()
+                        .from(RELATED_PLAN_BATCHES)
+                        .where(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID.eq(planBatchId))
+                );
     }
 }
