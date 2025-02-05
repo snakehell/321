@@ -39,6 +39,8 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Mapping(target = "parentPlanBatches", ignore = true)
     @Mapping(target = "transportationOrderAuthorityDocument", ignore = true)
     @Mapping(target = "refineryConfirmationAuthorityDocument", ignore = true)
+    @Mapping(target = "exportScheduleChangeDate", ignore = true)
+    @Mapping(target = "exportScheduleChangeNumber", ignore = true)
     public abstract PlanBatchDto copy(PlanBatchDto source);
 
     @AfterMapping
