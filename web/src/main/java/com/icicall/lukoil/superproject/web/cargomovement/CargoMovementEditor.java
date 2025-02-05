@@ -27,14 +27,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
@@ -82,7 +79,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.application.utils.Constants.DEFAULT_ORIGINALS_NUMBER;
 import static com.icicall.lukoil.superproject.application.utils.Constants.WITHOUT_NUMBER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
@@ -253,13 +249,20 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
 
         var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon, volumeTonUom);
-        var message = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
+        var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
-        if (!message.isEmpty()) {
-            toastResolver.show(message);
+        if (CollectionUtils.isEmpty(messages)) {
+            return;
+        }
 
-            if (message.isError()) {
-                Faces.validationFailed();
+        for (var message : messages) {
+            if (!message.isEmpty()) {
+                toastResolver.show(message);
+
+                if (message.isError()) {
+                    Faces.validationFailed();
+                    break;
+                }
             }
         }
     }
@@ -951,61 +954,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void setCertificateOfOriginDataToAdditionalDoc(AdditionalDocumentDto additionalDocument) {
-        additionalDocument.setOriginalsNumber(resolveOriginalsNumber());
+        additionalDocument.setOriginalsNumber(transshipmentActService.resolveOriginalsNumber(transshipmentAct));
         additionalDocument.setDate(transshipmentAct.getDate());
         additionalDocument.setNumber(WITHOUT_NUMBER);
-    }
-
-    private Integer resolveOriginalsNumber() {
-        val tankerloadPositions = transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
-                .map(TransshipmentActPositionDto::getTankerloadPosition)
-                .filter(Objects::nonNull)
-                .filter(t -> !t.isDeleted())
-                .collect(Collectors.toList());
-
-        Integer originalsNumber = null;
-
-        if (CollectionUtils.isEmpty(tankerloadPositions)) {
-            return DEFAULT_ORIGINALS_NUMBER;
-        }
-
-        if (transshipmentAct.getCargoType() == CargoType.OIL) {
-            val originalsNumbers = tankerloadPositions.stream()
-                    .map(TankerloadPositionDto::getLoadingInstruction)
-                    .filter(Objects::nonNull)
-                    .map(LoadingInstructionDto::getDocuments)
-                    .flatMap(Collection::stream)
-                    .filter(t -> t.getLoadingInstructionDocumentType().getInstructionType()
-                            == InstructionType.CERTIFICATE_OF_ORIGIN)
-                    .map(LoadingInstructionDocumentDto::getOriginalsNumber)
-                    .collect(Collectors.toSet());
-
-            if (originalsNumbers.size() == 1) {
-                val foundNumber = originalsNumbers.iterator().next();
-
-                if (foundNumber < 1) {
-                    return null;
-                }
-                originalsNumber = foundNumber;
-            }
-        }
-
-        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
-            val originalsNumbers = tankerloadPositions.stream()
-                    .map(TankerloadPositionDto::getTankerload)
-                    .map(TankerloadDto::getOriginalCertificatesNumber)
-                    .collect(Collectors.toSet());
-
-            if (originalsNumbers.size() == 1) {
-                originalsNumber = originalsNumbers.iterator().next();
-            }
-        }
-
-        return originalsNumber == null
-                ? DEFAULT_ORIGINALS_NUMBER
-                : originalsNumber;
     }
 
     public void onStampDateChange(AdditionalDocumentDto additionalDocument) {
