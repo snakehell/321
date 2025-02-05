@@ -83,7 +83,7 @@
                      rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
-        <i:inputText label="#{applicationBundle['notes']}"
+        <i:inputText label="#{applicationBundle['note']}"
                      value="#{selectedOrder.notes}"
                      disabled="true"
                      rendered="#{selectedOrder.notes ne null}"

@@ -177,7 +177,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transferStatusConverter = new TransferStatusConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
-        val deletionInfo = buildDeletionInfo();
+        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
                 .otherwise(TRANSSHIPMENT_ACTS.VALUE);
@@ -267,8 +267,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                 .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
-                .join(deletionInfo)
-                    .on(TRANSSHIPMENT_ACTS.ID.eq(deletionInfo.field(ID)))
                 .leftJoin(destinationPoint)
                     .on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(UOMS)
@@ -281,6 +279,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACTS.ID.eq(loadingOrdersInfo.field(ID)))
                 .leftJoin(stampDatesInfo)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(stampDatesInfo.field(ID)))
+                .crossApply(deletionInfo)
                 .outerApply(additionalVolumes)
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)

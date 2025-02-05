@@ -363,4 +363,16 @@ public class TransportationOrder {
      */
     @Column(name = "ref_confirmation_authority_document_date")
     LocalDate refineryConfirmationAuthorityDocumentDate;
+
+    /**
+     * Дата изменения экспортного графика.
+     */
+    @Column(name = "export_schedule_change_date")
+    LocalDate exportScheduleChangeDate;
+
+    /**
+     * Номер изменения экспортного графика.
+     */
+    @Column(name = "export_schedule_change_number")
+    String exportScheduleChangeNumber;
 }

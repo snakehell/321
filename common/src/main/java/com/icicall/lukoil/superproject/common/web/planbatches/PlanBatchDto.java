@@ -120,6 +120,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     Instant integrationVersion;
     CounterpartyDto seller;
     String monthlyRequestNumber;
+    LocalDate exportScheduleChangeDate;
+    String exportScheduleChangeNumber;
 
     @Override
     public String getEntityId() {

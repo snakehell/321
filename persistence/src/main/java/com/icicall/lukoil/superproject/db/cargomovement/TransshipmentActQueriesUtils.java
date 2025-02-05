@@ -22,6 +22,7 @@ import org.jooq.Table;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -79,6 +80,12 @@ public class TransshipmentActQueriesUtils {
                 TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(ID))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID, TRANSSHIPMENT_ACT_POSITIONS.DELETED);
+    }
+
+    static Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
+        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
     }
 
     static Select<? extends Record> buildTransshipmentInfo() {

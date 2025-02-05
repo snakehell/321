@@ -73,7 +73,11 @@ public class PlanBatchesModifiedView {
                 .and(nullableEquals(TANKERLOADS.SHIPPING_DATE_TILL, TRANSPORTATION_ORDERS.SHIPPING_DATE_TILL))
                 .and(nullableEquals(PLAN_BATCHES.NOTE, TRANSPORTATION_ORDERS.NOTES))
                 .and(nullableEquals(PLAN_BATCHES.COMPOUND_TYPE, TRANSPORTATION_ORDERS.COMPOUND_TYPE))
-                .and(nullableEquals(PLAN_BATCHES.MONTHLY_REQUEST_NUMBER, TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER));
+                .and(nullableEquals(PLAN_BATCHES.MONTHLY_REQUEST_NUMBER, TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER))
+                .and(nullableEquals(PLAN_BATCHES.EXPORT_SCHEDULE_CHANGE_DATE,
+                        TRANSPORTATION_ORDERS.EXPORT_SCHEDULE_CHANGE_DATE))
+                .and(nullableEquals(PLAN_BATCHES.EXPORT_SCHEDULE_CHANGE_NUMBER,
+                        TRANSPORTATION_ORDERS.EXPORT_SCHEDULE_CHANGE_NUMBER));
     }
 
     private static <T> Condition nullableEquals(Field<T> field1, Field<T> field2) {

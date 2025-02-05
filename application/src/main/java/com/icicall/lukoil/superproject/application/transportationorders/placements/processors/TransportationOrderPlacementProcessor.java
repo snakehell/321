@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transportationorders.placements.processors;
 
+import com.icicall.lukoil.superproject.application.downloadreports.excelutils.AutoRowHeightMergeCell;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
@@ -45,6 +46,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jxls.builder.xls.XlsCommentAreaBuilder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.util.Pair;
 import org.springframework.util.StringUtils;
@@ -400,6 +402,8 @@ public abstract class TransportationOrderPlacementProcessor {
                             planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getNumber))
                     .refineryConfirmationAuthorityDocumentDate(extractField(
                             planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
+                    .exportScheduleChangeDate(planBatch.getExportScheduleChangeDate())
+                    .exportScheduleChangeNumber(planBatch.getExportScheduleChangeNumber())
                     .planBatch(planBatch);
 
             if (placementConfig.isDraft()) {
@@ -527,6 +531,7 @@ public abstract class TransportationOrderPlacementProcessor {
                     .toLowerCase();
 
             var headerBuilder = TransportationOrderPrintedFormHeaderInfo.builder()
+                    .mainHeaderInfo(getMainHeaderInfo(placementContext))
                     .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                     .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                     .consignor(transportationOrder.getConsignor().getName())
@@ -541,6 +546,8 @@ public abstract class TransportationOrderPlacementProcessor {
 
             builder.headerInfo(headerBuilder.build());
         }
+
+        protected abstract String getMainHeaderInfo(TransportationOrderPlacementContext placementContext);
 
         protected abstract TransportationOrderDto getTransportationOrder(
                 TransportationOrderPlacementContext placementContext);
@@ -558,7 +565,7 @@ public abstract class TransportationOrderPlacementProcessor {
                     .build();
         }
 
-        private String buildShippingPeriod(YearMonth shippingPeriod) {
+        protected final String buildShippingPeriod(YearMonth shippingPeriod) {
             if (shippingPeriod == null) {
                 return "";
             }
@@ -619,9 +626,9 @@ public abstract class TransportationOrderPlacementProcessor {
                     .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                     .portPositionNumber(transportationOrder.getPortPositionNumber())
                     .shippingDateSince(extractField(transportationOrder.getShippingDateSince(),
-                            date -> getDateFormatter().format(date), ""))
+                            date -> getDateFormatter().format(date)))
                     .shippingDateTill(extractField(transportationOrder.getShippingDateTill(),
-                            date -> getDateFormatter().format(date), ""))
+                            date -> getDateFormatter().format(date)))
                     .export(transportationOrder.getMarket() == Market.EXPORT)
                     .sea(transportationOrder.getPlanBatch().getShipmentCondition().isSea())
                     .notes(transportationOrder.getNotes())
@@ -701,11 +708,16 @@ public abstract class TransportationOrderPlacementProcessor {
     }
 
     protected abstract class TransportationOrderExcelDocumentBuilder {
+        protected PrintAreaHiddenRowProcessor hiddenRowProcessor = new PrintAreaHiddenRowProcessor();
+
         protected final byte[] buildExcelDocument(TransportationOrderPlacementContext placementContext)
                 throws IOException {
             Map<String, Object> data = new HashMap<>();
             data.put("report", placementContext.getPrintedForm());
             data.put("dateFormatter", DateUtils.getDateFormatter());
+
+            XlsCommentAreaBuilder.addCommandMapping(
+                    "autoRowHeightWithMergeCell", AutoRowHeightMergeCell.class);
 
             ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(placementContext));
             Pair<Integer, Integer> printAreaSetting = getPrintAreaRangeSettings(placementContext);
@@ -722,6 +734,60 @@ public abstract class TransportationOrderPlacementProcessor {
 
         protected abstract Pair<Integer, Integer> getPrintAreaRangeSettings(
                 TransportationOrderPlacementContext placementContext);
+
+        protected final class PrintAreaHiddenRowProcessor {
+            int getAdditionalRows(PlanBatchDto planBatch,
+                                  TransportationOrderPrintedForm.TransportationOrderPrintedFormItem item) {
+                int result = 0;
+
+                if (isVisibleExporter(planBatch, item)) {
+                    result++;
+                }
+
+                if (isVisibleTankerloadInfo(planBatch, item)) {
+                    result++;
+                }
+
+                if (isVisibleConditions(planBatch, item)) {
+                    result++;
+                }
+
+                if (isVisibleNotes(item)) {
+                    result++;
+                }
+
+                return result;
+            }
+
+            private boolean isVisibleExporter(PlanBatchDto planBatch,
+                                              TransportationOrderPrintedForm.TransportationOrderPrintedFormItem item) {
+                return planBatch.getMarket() == Market.EXPORT
+                        && planBatch.getCargoType() == CargoType.OIL
+                        && StringUtils.hasText(item.getExporter());
+            }
+
+            private boolean isVisibleTankerloadInfo(
+                    PlanBatchDto planBatch,
+                    TransportationOrderPrintedForm.TransportationOrderPrintedFormItem item) {
+                return planBatch.getMarket() == Market.EXPORT
+                        && StringUtils.hasText(item.getShippingDateSince())
+                        && StringUtils.hasText(item.getShippingDateTill());
+            }
+
+            private boolean isVisibleConditions(
+                    PlanBatchDto planBatch,
+                    TransportationOrderPrintedForm.TransportationOrderPrintedFormItem item) {
+                if (planBatch.getCargoType() != CargoType.OIL) {
+                    return false;
+                }
+
+                return StringUtils.hasText(item.getConditions());
+            }
+
+            private boolean isVisibleNotes(TransportationOrderPrintedForm.TransportationOrderPrintedFormItem item) {
+                return StringUtils.hasText(item.getNotes());
+            }
+        }
     }
 
     protected abstract class TransportationOrderExcelDocumentFileNameBuilder {
