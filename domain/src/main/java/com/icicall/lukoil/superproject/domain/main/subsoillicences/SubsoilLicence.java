@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.subsoillicences;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
-import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
 import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -25,7 +24,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Лицензия на использование недр.
+ * Лицензии (Справочник КССС "Лицензии").
  */
 @Entity
 @Table(name = "subsoil_licences")
@@ -44,68 +43,47 @@ public class SubsoilLicence {
     UUID id = UUID.randomUUID();
 
     /**
-     * Код лицензии в ИС «Недропользование 2».
+     * Код КССС лицензии.
      */
-    @Column(name = "external_id", nullable = false)
+    @Column(name = "code", nullable = false, unique = true)
     @NotNull
-    Integer externalId;
-
-    /**
-     * Код НСИ лицензии.
-     */
-    @Column(name = "code", nullable = false)
-    @NotNull
+    @EqualsAndHashCode.Include
     Integer code;
 
     /**
-     * Общество-недропользователя из справочника компаний.
+     * Отображаемое наименование.
+     */
+    @Column(name = "name", nullable = false)
+    @NotBlank
+    String name;
+
+    /**
+     * Компания, получившая лицензию.
      */
     @ManyToOne
-    @JoinColumn(name = "right_holder_id")
-    Counterparty rightHolder;
+    @JoinColumn(name = "company_id")
+    Counterparty company;
 
     /**
-     * Код общества исторического.
+     * Статус лицензии.
      */
-    @Column(name = "historical_right_holder_code")
-    Integer historicalRightHolderCode;
-
-    /**
-     * Номер лицензии.
-     */
-    @Column(name = "number", nullable = false)
-    @NotNull
-    Integer number;
-
-    /**
-     * Серия лицензии.
-     */
-    @Column(name = "series", nullable = false)
-    @NotNull
-    String series;
-
-    /**
-     * Код вида лицензии.
-     */
-    @Column(name = "type", nullable = false)
+    @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
+    SubsoilLicenceStatus status;
+
+    /**
+     * Тип лицензии.
+     */
+    @Column(name = "type")
+    @Enumerated(EnumType.STRING)
     SubsoilLicenceType type;
 
     /**
-     * Лицензионный участок.
+     * Дата заключения лицензионного договора.
      */
-    @ManyToOne
-    @JoinColumn(name = "tract_id", nullable = false)
-    @NotNull
-    SubsoilTract subsoilTract;
-
-    /**
-     * Название участка по лицензии.
-     */
-    @Column(name = "tract_licence_name", nullable = false)
-    @NotBlank
-    String tractLicenceName;
+    @Column(name = "conclusion_date")
+    LocalDate conclusionDate;
 
     /**
      * Дата начала (по лицензионному соглашению).
@@ -117,22 +95,53 @@ public class SubsoilLicence {
     /**
      * Дата окончания (по лицензионному соглашению).
      */
-    @Column(name = "end_date", nullable = false)
-    @NotNull
+    @Column(name = "end_date")
     LocalDate endDate;
 
     /**
-     * Дата окончания (с учетом дополнений).
+     * Описание лицензии.
      */
-    @Column(name = "addition_end_date", nullable = false)
-    @NotNull
-    LocalDate additionEndDate;
+    @Column(name = "remark")
+    String remark;
 
     /**
-     * Статус лицензии.
+     * Участок недропользования.
      */
-    @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
+    @ManyToOne
+    @JoinColumn(name = "tract_id", nullable = false)
     @NotNull
-    LicenceStatus status;
+    SubsoilTract subsoilTract;
+
+    /**
+     * Индекс серии лицензии.
+     */
+    @Column(name = "series", nullable = false)
+    @NotBlank
+    String series;
+
+    /**
+     * Номер лицензии.
+     */
+    @Column(name = "number", nullable = false)
+    @NotBlank
+    String number;
+
+    /**
+     * Вид лицензии.
+     */
+    @Column(name = "kind", nullable = false)
+    @NotBlank
+    String kind;
+
+    /**
+     * Запись блокирована.
+     */
+    @Column(name = "blocked")
+    Boolean blocked;
+
+    /**
+     * Дата завершения лицензионного договора согласно бланку лицензии.
+     */
+    @Column(name = "document_end_date")
+    LocalDate documentEndDate;
 }

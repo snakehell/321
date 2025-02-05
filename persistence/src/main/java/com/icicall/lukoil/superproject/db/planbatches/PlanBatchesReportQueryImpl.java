@@ -28,7 +28,7 @@ import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
+import com.icicall.lukoil.superproject.domain.main.subsoillicences.SubsoilLicenceStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -586,14 +586,14 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                                              Field<String> licenceSeries,
                                                              Field<Integer> licenceNumber,
                                                              Field<String> licenceType) {
-        val statusPriority = when(SUBSOIL_LICENCES.STATUS.eq(LicenceStatus.ACTIVE.name()), 1).otherwise(0);
+        val statusPriority = when(SUBSOIL_LICENCES.STATUS.eq(SubsoilLicenceStatus.ACTIVE.name()), 1).otherwise(0);
 
         return select(SUBSOIL_LICENCES.SERIES.as(licenceSeries),
                     SUBSOIL_LICENCES.NUMBER.as(licenceNumber),
-                    SUBSOIL_LICENCES.TYPE.as(licenceType))
+                    SUBSOIL_LICENCES.KIND.as(licenceType))
                 .from(SUBSOIL_LICENCES)
                 .where(SUBSOIL_LICENCES.TRACT_ID.eq(subsoilTractId))
-                .orderBy(statusPriority.desc(), SUBSOIL_LICENCES.ADDITION_END_DATE.desc())
+                .orderBy(statusPriority.desc(), SUBSOIL_LICENCES.END_DATE.desc().nullsLast())
                 .limit(1);
     }
 

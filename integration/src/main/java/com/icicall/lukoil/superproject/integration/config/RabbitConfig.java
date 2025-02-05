@@ -66,6 +66,7 @@ public class RabbitConfig {
 
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
+    public static final String KSSS_SUBSOIL_LICENCES_QUEUE = "super.ksss_subsoil_licences_queue";
     public static final String KSSS_SUBSOIL_TRACTS_QUEUE = "super.ksss_subsoil_tracts_queue";
     public static final String KSSS_SUPPLY_DIRECTIONS_QUEUE = "super.ksss_supply_directions_queue";
     public static final String KSSS_PRODUCT_CLASSES_QUEUE = "super.ksss_product_classes_queue";
@@ -222,6 +223,11 @@ public class RabbitConfig {
     @Bean
     public Queue shipmentsQueue() {
         return new Queue(SHIPMENTS_QUEUE);
+    }
+
+    @Bean
+    public Queue subsoilLicencesQueue() {
+        return new Queue(KSSS_SUBSOIL_LICENCES_QUEUE);
     }
 
     @Bean

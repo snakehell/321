@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.domain.main.enums;
+package com.icicall.lukoil.superproject.domain.main.subsoillicences;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -14,49 +15,49 @@ import java.util.Optional;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Getter
-public enum LicenceStatus {
+public enum SubsoilLicenceStatus {
     /**
      * Действующая.
      */
-    ACTIVE("559272"),
+    ACTIVE("1"),
 
     /**
      * Приостановлена.
      */
-    SUSPENDED("559273"),
+    SUSPENDED("2"),
 
     /**
      * Завершилась.
      */
-    ENDED("6390213"),
+    ENDED("3"),
 
     /**
      * Прекращенная.
      */
-    TERMINATED("559275"),
+    TERMINATED("4"),
 
     /**
      * Предлагаемая.
      */
-    PROPOSED("2187116"),
+    PROPOSED("5"),
 
     /**
      * Заявленная.
      */
-    STATED("2187118"),
+    STATED("6"),
 
     /**
      * Объект интереса.
      */
-    INTEREST_OBJECT("2187155");
+    INTEREST_OBJECT("7");
 
-    private static final List<LicenceStatus> VALUES = List.of(values());
+    private static final List<SubsoilLicenceStatus> VALUES = List.of(values());
 
     String code;
 
-    public static Optional<LicenceStatus> find(String code) {
+    public static Optional<SubsoilLicenceStatus> find(String code) {
         return VALUES.stream()
-                .filter(v -> v.getCode().equalsIgnoreCase(code))
+                .filter(v -> Objects.equals(v.getCode(), code))
                 .findAny();
     }
 }

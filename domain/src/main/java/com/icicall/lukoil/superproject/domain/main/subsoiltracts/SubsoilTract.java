@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Участок недропользования.
+ * Участок недропользования (Справочник КССС "Участки фонда недр").
  */
 @Entity
 @Table(name = "subsoil_tracts")

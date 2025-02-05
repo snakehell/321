@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,5 +23,11 @@ public class SubsoilTractDto implements Serializable, Identifiable<UUID>, Subsoi
     UUID id;
     String name;
     Integer code;
+    String fullDocName;
+    LocalDate startDate;
+    LocalDate endDate;
+    String remark;
+    String shortName;
+    Boolean blocked;
     List<SubsoilLicenceDto> subsoilLicences;
 }

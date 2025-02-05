@@ -7,7 +7,7 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
- * Данные по участку недропользования.
+ * Участок недропользования (Справочник КССС "Участки фонда недр").
  */
 @Value
 public class SubsoilTractDto {
