@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -53,6 +54,7 @@ public class MailUploaderImpl implements MailUploader {
         this.senderCompanyCode = com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip(senderCompanyCode);
     }
 
+    @Async("messageAttachmentUploadExecutor")
     @Override
     public void upload(MimeMessage message) {
         UploadMessageDto.UploadMessageDtoBuilder uploadMessageBuilder = UploadMessageDto.builder();

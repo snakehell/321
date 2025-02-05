@@ -24,7 +24,6 @@ import net.sf.sevenzipjbinding.SevenZip;
 import net.sf.sevenzipjbinding.simple.ISimpleInArchiveItem;
 import net.sf.sevenzipjbinding.util.ByteArrayStream;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -69,7 +68,7 @@ public class MessageProcessor {
                 put("service", List.of(DataType.TN_SERVICE));
                 put("servpay", List.of(DataType.TN_SERVICE_PAYMENTS));
                 put("paydoc", List.of(DataType.TN_PAYMENT_DOCUMENT));
-                put("dp_pay", List.of(DataType.TN_PAYMENT_DOCUMENT));
+                put("dp_pay", List.of(DataType.TN_DP_PAY));
                 put("mpdoc", List.of(DataType.TN_MPDOC));
                 put("dop_mp", List.of(DataType.TN_DOP_MP));
                 put("remov_zp", List.of(DataType.TN_REMOV_ZP));
@@ -84,7 +83,6 @@ public class MessageProcessor {
     }
 
     @Transactional
-    @Async("messageAttachmentUploadExecutor")
     public void process(UploadMessageDto message) {
         message.setStatus(UploadMessageDto.Status.SUCCESS);
         uploadMessageService.saveOrUpdate(message);
@@ -100,7 +98,6 @@ public class MessageProcessor {
     }
 
     @Transactional
-    @Async("messageAttachmentUploadExecutor")
     public void processFailure(UploadMessageDto message) {
         message.setStatus(UploadMessageDto.Status.FAILURE);
         uploadMessageService.saveOrUpdate(message);

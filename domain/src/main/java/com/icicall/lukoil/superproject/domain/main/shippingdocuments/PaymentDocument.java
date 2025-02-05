@@ -61,6 +61,12 @@ public class PaymentDocument extends DocumentText {
     @Column(name = "bic")
     String bic;
 
+    /**
+     * Признак изменения тарифов.
+     */
+    @Column(name = "tariff_changes")
+    Boolean tariffChanges = false;
+
     @Override
     public Type getType() {
         return Type.PAYMENT_ASSIGNMENT;

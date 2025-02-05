@@ -41,6 +41,11 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsFirst;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.maxBy;
 import static java.util.stream.Collectors.toList;
 
 @Component
@@ -142,7 +147,16 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
     }
 
     private Collection<PaymentDocument> findPaymentDocuments(ShippingDocument shippingDocument) {
-        return DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class);
+        return DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class)
+                .stream()
+                .collect(groupingBy(PaymentDocument::getDocumentTypeId,
+                        maxBy(comparing(PaymentDocument::getTariffChanges, nullsFirst(naturalOrder()))
+                                .thenComparing(PaymentDocument::getCreateDate))))
+                .values()
+                .stream()
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(toList());
     }
 
     private String findPaymentAssignmentCode(@NotNull ShippingDocument shippingDocument,

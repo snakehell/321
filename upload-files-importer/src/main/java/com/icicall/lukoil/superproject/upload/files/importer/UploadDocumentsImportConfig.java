@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchSt
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentassignmentremovaldocuments.PaymentAssignmentRemovalDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentCorrectionDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
@@ -52,6 +53,11 @@ public class UploadDocumentsImportConfig {
     EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentSearchStrategy;
     DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentMergeStrategy;
     EntitySaveStrategy<PaymentDocumentsData> paymentDocumentSaveStrategy;
+    EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
+            paymentCorrectionDocumentSearchStrategy;
+    DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
+            paymentCorrectionDocumentMergeStrategy;
+    EntitySaveStrategy<PaymentCorrectionDocumentsData> paymentCorrectionDocumentSaveStrategy;
     EntitySearchStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
             routeTelegramDocumentSearchStrategy;
     DtoMergeStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
@@ -110,6 +116,15 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 paymentDocumentMergeStrategy,
                 paymentDocumentSaveStrategy);
+    }
+
+    public Config<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
+            paymentCorrectionDocumentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                paymentCorrectionDocumentSearchStrategy,
+                () -> null,
+                paymentCorrectionDocumentMergeStrategy,
+                paymentCorrectionDocumentSaveStrategy);
     }
 
     public Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>

@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -222,9 +223,8 @@ public class UploadDocumentImporter {
     }
 
     private boolean isSysErrors(Collection<UploadResult<?>> uploadResults) {
-        return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<?>>emptyList())
-                .stream()
-                .allMatch(s -> s.getStatus() == UploadStatus.SYS_ERROR);
+        return !CollectionUtils.isEmpty(uploadResults)
+                && uploadResults.stream().allMatch(s -> s.getStatus() == UploadStatus.SYS_ERROR);
     }
 
     private boolean hasErrors(Collection<UploadResult<?>> uploadResults) {

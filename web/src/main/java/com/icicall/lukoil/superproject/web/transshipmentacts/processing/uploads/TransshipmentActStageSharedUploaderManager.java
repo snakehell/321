@@ -626,9 +626,10 @@ public class TransshipmentActStageSharedUploaderManager {
     }
 
     private <T> boolean isSysErrors(Collection<UploadResult<T>> uploadResults) {
-        return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<T>>emptyList())
-                .stream()
-                .allMatch(s -> s.getStatus() == UploadStatus.SYS_ERROR);
+        return !CollectionUtils.isEmpty(uploadResults)
+                && uploadResults
+                        .stream()
+                        .allMatch(s -> s.getStatus() == UploadStatus.SYS_ERROR);
     }
 
     private <T> boolean allErrors(Collection<UploadResult<T>> uploadResults) {

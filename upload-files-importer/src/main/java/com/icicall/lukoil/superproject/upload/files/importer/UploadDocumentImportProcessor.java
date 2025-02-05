@@ -28,6 +28,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.impl.UploadDocument
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentassignmentremovaldocuments.PaymentAssignmentRemovalDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentCorrectionDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
@@ -151,6 +152,26 @@ public class UploadDocumentImportProcessor {
                                     PaymentDocumentsData::getUploadDocuments))
                             .shippingDocument(ObjectUtils.extractField(status.getObject(),
                                     PaymentDocumentsData::getShippingDocument))
+                            .messages(status.getMessages())
+                            .build());
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
+        } else if (dataType == DataType.TN_DP_PAY) {
+            Config<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData> config =
+                    importConfigFactory.paymentCorrectionDocumentImportConfiguration();
+
+            UploadResult<PaymentCorrectionDocumentsData> status =
+                    importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
+            uploadResults.add(status);
+
+            ProcessingStatusUtils.fillProcessingStatus(data, status);
+
+            importCompleteEventBuilder.uploadEntity(
+                    UploadEntity.builder()
+                            .uploadStatus(status.getStatus())
+                            .uploadDocuments(ObjectUtils.extractField(status.getObject(),
+                                    PaymentCorrectionDocumentsData::getUploadDocuments))
+                            .shippingDocument(ObjectUtils.extractField(status.getObject(),
+                                    PaymentCorrectionDocumentsData::getShippingDocument))
                             .messages(status.getMessages())
                             .build());
             eventPublisher.publishEvent(importCompleteEventBuilder.build());

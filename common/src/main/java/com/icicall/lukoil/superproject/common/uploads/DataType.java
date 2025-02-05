@@ -107,6 +107,22 @@ public enum DataType {
     },
 
     /**
+     * Изменение тарифов.
+     * Содержит текст документа «Задание на платеж» в формате ASCII и атрибуты документа.
+     */
+    TN_DP_PAY {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) PaymentAssignmentDocumentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new PaymentAssignmentDocumentDto();
+        }
+    },
+
+    /**
      * Маршрутное поручение.
      * Содержит текст документа «Маршрутное поручение» в формате ASCII и атрибуты документа.
      */
