@@ -40,7 +40,6 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
@@ -394,16 +393,10 @@ public class PlanBatchesManager implements Serializable {
 
     @Transactional
     public void exportFreightCosts(Integer planBatchId) {
-        List<ShippingDocument> shippingDocumentsToExportFreightCosts =
-                planBatchToExportFreightCostsQuery.perform(planBatchId);
-
-        if (CollectionUtils.isEmpty(shippingDocumentsToExportFreightCosts)) {
-            ToastAssistant.showError(messagesBundle.getString("freightCostsExportConditionsAreNotFollowed"));
-            return;
-        }
-
-        shippingDocumentsToExportFreightCosts.forEach(
-                s -> shippingDocumentIntegrationService.exportFreightCosts(s, true));
+        planBatchToExportFreightCostsQuery.perform(planBatchId)
+                .ifPresentOrElse(sd -> shippingDocumentIntegrationService.exportFreightCosts(sd, true),
+                        () -> ToastAssistant.showError(
+                                messagesBundle.getString("freightCostsExportConditionsAreNotFollowed")));
     }
 
     public void delete(Integer planBatchId) {
