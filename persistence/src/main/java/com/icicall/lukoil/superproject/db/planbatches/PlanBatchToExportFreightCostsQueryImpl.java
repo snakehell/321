@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -35,7 +35,7 @@ public class PlanBatchToExportFreightCostsQueryImpl implements PlanBatchToExport
     Jooq jooq;
 
     @Override
-    public List<ShippingDocument> perform(Integer planBatchId) {
+    public Optional<ShippingDocument> perform(Integer planBatchId) {
         final var receiptVolume = field("receipt_volume", BigDecimal.class);
         final var receiptSuccessfullyTransferred = field("receipt_successfully_transferred", Boolean.class);
         final var receiptVolumeValues = buildReceiptVolume(
@@ -73,6 +73,6 @@ public class PlanBatchToExportFreightCostsQueryImpl implements PlanBatchToExport
                 .crossApply(currentPaymentAssignmentRequestStatus)
                 .crossApply(currentRouteTelegramRequestStatus)
                 .where(condition);
-        return jooq.fetch(query, ShippingDocument.class);
+        return jooq.fetchOptional(query, ShippingDocument.class);
     }
 }
