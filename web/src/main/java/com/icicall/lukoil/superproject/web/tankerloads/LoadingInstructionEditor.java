@@ -117,7 +117,6 @@ public class LoadingInstructionEditor {
     @Getter
     final List<CargoAcceptanceTypeDto> selectableCargoAcceptanceTypes = new ArrayList<>();
 
-    final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     ResponsiblePersonDto oldAddressee;
     ResponsiblePersonDto oldExecutive;
 
@@ -209,7 +208,6 @@ public class LoadingInstructionEditor {
 
     private void fillDetails() {
         details.clear();
-        alreadyExistingPositions.clear();
 
         details.addAll(tankerloadPositionWrapperService.wrapPositions(
                 row.getLoadingInstruction().getTankerload().getTankerloadPositions()
@@ -243,9 +241,6 @@ public class LoadingInstructionEditor {
                             position.getPlanBatch().getShippingDocument(),
                             ShippingDocumentDto::getRouteTelegramNumber);
                 }, nullsLast(naturalOrder())));
-
-        alreadyExistingPositions.addAll(extractElementFieldsToCollection(details,
-                TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
     }
 
     private void fillAddressees() {
@@ -428,10 +423,11 @@ public class LoadingInstructionEditor {
     }
 
     private void saveTankerloadPositions() {
+        List<TankerloadPositionDto> positions = extractElementFieldsToCollection(
+                details, TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
         this.loadingInstruction.getTankerload().getTankerloadPositions()
-                .removeIf(alreadyExistingPositions::contains);
-        this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(extractElementFieldsToCollection(
-                details, TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
+                .removeIf(positions::contains);
+        this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(positions);
     }
 
     public String getRowStyleClass(TankerloadPositionDto position) {
@@ -564,7 +560,8 @@ public class LoadingInstructionEditor {
     }
 
     public boolean isExistingPosition(TankerloadPositionDto tankerloadPosition) {
-        return alreadyExistingPositions.contains(tankerloadPosition);
+        return loadingInstruction.getTankerload().getTankerloadPositions()
+                .contains(tankerloadPosition);
     }
 
     public void onPlanBatchChange(TankerloadPositionDto detail) {

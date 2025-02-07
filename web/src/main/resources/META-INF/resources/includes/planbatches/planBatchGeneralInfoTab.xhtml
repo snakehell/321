@@ -677,102 +677,101 @@
             <h:outputText value="#{applicationBundle['tankerloads']}"
                                   styleClass="editor-block-title"/>
         </div>
+
         <div class="row">
             <!--@elvariable id="tankerloadData" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper"-->
-                <p:dataTable id="tankerloadPositionsTable"
-                             value="#{planBatchEditor.planBatchTankerloadPositions}"
-                             var="tankerloadData"
-                             tableStyleClass="if-data-table highlight tankerload-positions-table"
-                             rowStyleClass="#{planBatchEditor.getRowStyleClass(tankerloadData.tankerloadPosition)}"
-                             emptyMessage="#{dataTableBundle['noData']}">
+            <p:dataTable id="tankerloadPositionsTable"
+                         value="#{planBatchEditor.planBatchTankerloadPositions}"
+                         var="tankerloadData"
+                         tableStyleClass="if-data-table highlight tankerload-positions-table"
+                         rowStyleClass="#{planBatchEditor.getRowStyleClass(tankerloadData.tankerloadPosition)}"
+                         emptyMessage="#{dataTableBundle['noData']}">
 
-                    <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() or accessLevels.canDelete()}">
-                        <f:facet name="header">
-                            <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
-                                           rendered="#{accessLevels.canWrite()}"
-                                           process="tankerloadPositionsTable
-                                                    planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu"
-                                           update="tankerloadPositionsTable"
-                                           partialSubmit="true"
-                                           styleClass="btn-flat"
-                                           title="#{applicationBundle['addTankerLoadPosition']}">
-                                <i class="fa fa-plus-circle"/>
-                            </p:commandLink>
-                        </f:facet>
-
-                        <p:commandLink
-                                action="#{planBatchEditor.removeTankerloadPosition(tankerloadData)}"
-                                rendered="#{accessLevels.canDelete() and tankerloadData.canBeDeleted}"
-                                process="@this"
-                                update="tankerloadPositionsTable"
-                                partialSubmit="true"
-                                styleClass="btn-flat">
-                            <p:confirm header="#{portalBundle['deleteRecord']}"
-                                       message="#{portalBundle['deleteConfirmation']}"/>
-                            <i class="fa fa-trash-o"/>
+                <p:column styleClass="action"
+                          rendered="#{accessLevels.canWrite() or accessLevels.canDelete()}">
+                    <f:facet name="header">
+                        <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
+                                       rendered="#{accessLevels.canWrite()}"
+                                       process="tankerloadPositionsTable
+                                                planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu"
+                                       update="tankerloadPositionsTable"
+                                       partialSubmit="true"
+                                       styleClass="btn-flat"
+                                       title="#{applicationBundle['addTankerLoadPosition']}">
+                            <i class="fa fa-plus-circle"/>
                         </p:commandLink>
-                    </p:column>
+                    </f:facet>
 
-                    <p:column headerText="#{applicationBundle['tankerload']} #{applicationBundle['asterisk']}">
-                        <i:selectOneMenu id="tankerload"
-                                         hideNoSelectionOption="true"
-                                         required="true"
-                                         value="#{tankerloadData.tankerloadPosition.tankerload}"
-                                         converter="#{selectItemsIdentifiableConverter}"
-                                         disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadData)}"
-                                         styleClass="col s12">
-                            <f:selectItem itemLabel=""/>
-                            <f:selectItems value="#{planBatchEditor.availableTankerloads}"
-                                           var="tankerLoad"
-                                           itemLabel="#{planBatchEditor.getTankerloadInfoDisplay(tankerLoad)}"/>
-                            <p:ajax event="change"
-                                    process="@this tankerload"
-                                    listener="#{planBatchEditor.onTankerloadChange(tankerloadData.tankerloadPosition)}"
-                                    update="@this tankerload
-                                            planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
-                                            planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint"
-                                    partialSubmit="true"/>
-                        </i:selectOneMenu>
-                    </p:column>
+                    <p:commandLink action="#{planBatchEditor.removeTankerloadPosition(tankerloadData)}"
+                                   rendered="#{accessLevels.canDelete() and tankerloadData.canBeDeleted}"
+                                   process="@this"
+                                   update="tankerloadPositionsTable"
+                                   partialSubmit="true"
+                                   styleClass="btn-flat">
+                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                   message="#{portalBundle['deleteConfirmation']}"/>
+                        <i class="fa fa-trash-o"/>
+                    </p:commandLink>
+                </p:column>
 
-                    <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
-                        styleClass="amount no-overflow">
-                        <i:inputText id="netVolume"
-                                     value="#{tankerloadData.tankerloadPosition.netVolume}"
+                <p:column headerText="#{applicationBundle['tankerload']} #{applicationBundle['asterisk']}">
+                    <i:selectOneMenu id="tankerload"
+                                     hideNoSelectionOption="true"
                                      required="true"
+                                     value="#{tankerloadData.tankerloadPosition.tankerload}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadData)}"
                                      styleClass="col s12">
-                            <f:validateLongRange for="input" minimum="0"/>
-                            <f:converter for="input" converterId="super.amountConverter"/>
-                            <p:ajax event="change"
-                                    process="@this"
-                                    update="@this netVolume planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
-                                    partialSubmit="true"/>
-                        </i:inputText>
-                    </p:column>
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{planBatchEditor.availableTankerloads}"
+                                       var="tankerLoad"
+                                       itemLabel="#{planBatchEditor.getTankerloadInfoDisplay(tankerLoad)}"/>
+                        <p:ajax event="change"
+                                process="@this tankerload"
+                                listener="#{planBatchEditor.onTankerloadChange(tankerloadData.tankerloadPosition)}"
+                                update="@this tankerload
+                                        planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
+                                        planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint"
+                                partialSubmit="true"/>
+                    </i:selectOneMenu>
+                </p:column>
 
-                    <p:columnGroup type="footer">
-                        <p:row>
+                <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
+                    styleClass="amount no-overflow">
+                    <i:inputText id="netVolume"
+                                 value="#{tankerloadData.tankerloadPosition.netVolume}"
+                                 required="true"
+                                 styleClass="col s12">
+                        <f:validateLongRange for="input" minimum="0"/>
+                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                update="@this netVolume planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                                partialSubmit="true"/>
+                    </i:inputText>
+                </p:column>
 
-                            <p:column styleClass="total"
-                                      colspan="#{accessLevels.canWrite() or accessLevels.canDelete() ? 2 : 1}">
-                                <f:facet name="footer">
-                                    <h:outputText value="#{applicationBundle['total']}:"/>
-                                </f:facet>
-                            </p:column>
+                <p:columnGroup type="footer">
+                    <p:row>
+                        <p:column styleClass="total"
+                                  colspan="#{accessLevels.canWrite() or accessLevels.canDelete() ? 2 : 1}">
+                            <f:facet name="footer">
+                                <h:outputText value="#{applicationBundle['total']}:"/>
+                            </f:facet>
+                        </p:column>
 
-                            <p:column styleClass="total amount">
-                                <f:facet name="footer">
-                                    <h:outputText id="totalNetShippedVolume"
-                                                  styleClass="value"
-                                                  value="#{planBatchEditor.totalNetShippedVolume}">
-                                        <f:converter converterId="super.amountConverter"/>
-                                    </h:outputText>
-                                </f:facet>
-                            </p:column>
-                        </p:row>
-                    </p:columnGroup>
-                </p:dataTable>
+                        <p:column styleClass="total amount">
+                            <f:facet name="footer">
+                                <h:outputText id="totalNetShippedVolume"
+                                              styleClass="value"
+                                              value="#{planBatchEditor.totalNetShippedVolume}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </f:facet>
+                        </p:column>
+                    </p:row>
+                </p:columnGroup>
+            </p:dataTable>
         </div>
 
         <div class="row" jsf:rendered="#{planBatchEditor.renderedExportScheduleFields}">
