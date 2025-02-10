@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
@@ -20,6 +21,7 @@ import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -134,10 +136,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .outerApply(statusInfo)
                 .outerApply(planBatchesInfo)
                 .outerApply(instructionsInfo)
-                .where(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
-                        .and(TANKERLOADS.DELETED.isFalse())
-                        .and(TANKERLOADS.PLAN_BATCH_TILL.between(
-                                searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1))))
+                .where(buildCondition(searchCriteria, actualLoadingData.field(LOADING_DATE)))
                 .orderBy(ROUTE_NODES.ENGLISH_NAME,
                         ROUTE_NODES.NAME,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
@@ -176,6 +175,41 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .stream()
                 .map(this::convert)
                 .collect(Collectors.toList());
+    }
+
+    private Condition buildCondition(@NonNull PortShipmentsSearchCriteria searchCriteria,
+                                     @NonNull Field<LocalDate> loadingDate) {
+
+        Condition condition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
+                .and(TANKERLOADS.DELETED.isFalse());
+
+        condition = condition.and(buildDateCondition(searchCriteria, loadingDate));
+
+        return condition;
+    }
+
+    private Condition buildDateCondition(@NonNull PortShipmentsSearchCriteria searchCriteria,
+                                         @NonNull Field<LocalDate> loadingDate) {
+
+        LocalDate sincePeriod = searchCriteria.getSincePeriod().atDay(1);
+        LocalDate tillPeriodLastDay = searchCriteria.getTillPeriod().atEndOfMonth();
+        LocalDate tillPeriodFirstDay = searchCriteria.getTillPeriod().atDay(1);
+
+        Condition actualLoadingDataCondition = loadingDate.isNotNull()
+                .and(loadingDate.between(sincePeriod, tillPeriodLastDay));
+
+        Condition notTransferringNoActualLoadingDateCondition = loadingDate.isNull()
+                .and(TANKERLOADS.TRANSFERRING.isFalse())
+                .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(tillPeriodLastDay))
+                .and(TANKERLOADS.SHIPPING_DATE_TILL.ge(sincePeriod));
+
+        Condition transferringNoActualLoadingDateCondition = loadingDate.isNull()
+                .and(TANKERLOADS.TRANSFERRING.isTrue())
+                .and(TANKERLOADS.PLAN_BATCH_SINCE.le(tillPeriodFirstDay))
+                .and(TANKERLOADS.PLAN_BATCH_TILL.ge(sincePeriod));
+
+        return actualLoadingDataCondition.or(notTransferringNoActualLoadingDateCondition)
+                .or(transferringNoActualLoadingDateCondition);
     }
 
     private static Select<? extends Record> buildTankerloadPositionsStatusInfo() {
