@@ -52,8 +52,7 @@ public class SubsoilTractNamingHelper {
                                                         Predicate<SubsoilLicenceDto> statusFilter) {
         return subsoilLicences.stream()
                 .filter(statusFilter)
-                .max(Comparator.comparing(SubsoilLicenceDto::getEndDate,
-                        Comparator.nullsFirst(Comparator.naturalOrder())));
+                .max(Comparator.comparing(SubsoilLicenceDto::getEndDate));
     }
 
     public String formatSubsoilTractWithLicence(SubsoilTractContent subsoilTract,

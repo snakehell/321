@@ -593,7 +593,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     SUBSOIL_LICENCES.KIND.as(licenceType))
                 .from(SUBSOIL_LICENCES)
                 .where(SUBSOIL_LICENCES.TRACT_ID.eq(subsoilTractId))
-                .orderBy(statusPriority.desc(), SUBSOIL_LICENCES.END_DATE.desc().nullsLast())
+                .orderBy(statusPriority.desc(), SUBSOIL_LICENCES.END_DATE.desc())
                 .limit(1);
     }
 
