@@ -58,6 +58,7 @@ public class SubsoilLicenceDto {
     /**
      * Дата завершения лицензионного договора.
      */
+    @NotNull(message = "Дата завершения лицензионного договора не указана")
     LocalDate endDate;
 
     /**

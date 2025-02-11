@@ -95,7 +95,8 @@ public class SubsoilLicence {
     /**
      * Дата окончания (по лицензионному соглашению).
      */
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
+    @NotNull
     LocalDate endDate;
 
     /**
