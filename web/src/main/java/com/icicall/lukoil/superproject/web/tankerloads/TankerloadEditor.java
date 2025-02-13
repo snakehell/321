@@ -941,6 +941,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             if (loadingInstruction != null) {
                 return loadingInstruction.getTankerload().getTankerloadPositions()
                         .stream()
+                        .filter(p -> !p.isDeleted())
                         .filter(p -> p.getPlanBatch() != null)
                         .filter(p -> p.getPlanBatch().isCommissionOilPlanBatch())
                         .filter(p -> p.getPlanBatch().getCustomer().equals(buyer))
