@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement.validation;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -90,6 +91,7 @@ public class TransshipmentActValidator {
     PlanBatchService planBatchService;
     InventoryService inventoryService;
     ShipmentService shipmentService;
+    TransportHubService transportHubService;
     ResourceBundle applicationBundle;
 
     public List<TransshipmentActValidatorMessage> validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
@@ -153,6 +155,12 @@ public class TransshipmentActValidator {
                 if (isNeedToFillVehicleNumber(transshipmentAct)) {
                     messages.add(buildErrorMessage("needToFillVehicleNumber"));
                     return messages;
+                }
+
+                if (!isValidTransshipmentPointInPreviousDocuments(transshipmentAct, activePositions)) {
+                    messages.add(buildErrorMessage(
+                            "transshipmentPointOfCurrentAndPreviousDocumentsMustBeLocatedAtSameTransportHubUnit")
+                    );
                 }
 
                 if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
@@ -255,6 +263,12 @@ public class TransshipmentActValidator {
 
                 if (isNeedToFillVehicleNumber(transshipmentAct)) {
                     messages.add(buildInfoMessage("needToFillVehicleNumber"));
+                }
+
+                if (!isValidTransshipmentPointInPreviousDocuments(transshipmentAct, activePositions)) {
+                    messages.add(buildInfoMessage(
+                            "transshipmentPointOfCurrentAndPreviousDocumentsMustBeLocatedAtSameTransportHubUnit")
+                    );
                 }
             }
 
@@ -864,6 +878,49 @@ public class TransshipmentActValidator {
                 && !act.getShipmentCondition().isPipe()
                 && act.getActType().getActionType() != ActionType.RECEIPT
                 && StringUtils.isBlank(act.getVehicleNumber());
+    }
+
+    /**
+     * Метод позволяет провалидировать узел операции сохраняемого документа.
+     * <br>
+     * Проверка успешна в двух случаях:<br>
+     *  - Узлы операции сохраняемого акта и предыдущих документов входят в один транспортный хаб<br>
+     *  - Если узлы не входят в хаб, то узлы операции предыдущих документов должны быть равны узлу сохраняемого акта.
+     * @param act Сохраняемый акт
+     * @param activePositions Неудаленные позиции сохраняемого акта
+     * @return true, если узел операции соответствует предыдущим документам, иначе false
+     */
+    private boolean isValidTransshipmentPointInPreviousDocuments(TransshipmentActDto act,
+                                                                 List<TransshipmentActPositionDto> activePositions) {
+        if (!isNeedToValidateTransshipmentPoint(act, activePositions)) {
+            return true;
+        }
+
+        Set<UUID> transshipmentPointIds = activePositions.stream()
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .filter(Objects::nonNull)
+                .map(TransshipmentActDto::getTransshipmentPoint)
+                .map(RouteNodeDto::getId)
+                .collect(Collectors.toSet());
+
+        transshipmentPointIds.add(act.getTransshipmentPoint().getId());
+
+        // Если в коллекции 1 ID, то это значит, что узлы операции предыдущих документов равны узлу сохраняемого акта.
+        if (transshipmentPointIds.size() == 1) {
+            return true;
+        }
+
+        return transportHubService.findTransportRouteNodes(transshipmentPointIds).size() == 1;
+    }
+
+    private boolean isNeedToValidateTransshipmentPoint(TransshipmentActDto act,
+                                                       List<TransshipmentActPositionDto> activePositions) {
+        if (act.getActType().getActionType() != ActionType.DISPATCH) {
+            return false;
+        }
+
+        return activePositions.stream()
+                .anyMatch(pos -> pos.getPreviousTransshipmentAct() != null);
     }
 
     @EqualsAndHashCode
