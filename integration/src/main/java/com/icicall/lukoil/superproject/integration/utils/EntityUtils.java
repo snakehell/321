@@ -61,8 +61,18 @@ public class EntityUtils {
         }
     }
 
+    //TODO: get rid
     public Boolean resolveDeletedSign(Boolean deleted) {
-        return Boolean.TRUE.equals(deleted)
+        return convertSign(deleted);
+    }
+
+    /**
+     * Метод преобразования булевых переменных к виду:
+     * true - поле с признаком в сообщении присутствует;
+     * false/null - поле с признаком в сообщении отсутствует.
+     */
+    public Boolean convertSign(Boolean sign) {
+        return Boolean.TRUE.equals(sign)
                 ? true
                 : null;
     }

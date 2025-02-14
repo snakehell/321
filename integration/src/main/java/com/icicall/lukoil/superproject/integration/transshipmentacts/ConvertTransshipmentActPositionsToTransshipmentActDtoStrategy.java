@@ -522,7 +522,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
             }
 
-            builder.routeChangeIndicator(position.getRouteChangeIndicator())
+            builder.routeChangeIndicator(EntityUtils.convertSign(position.getRouteChangeIndicator()))
                     .uom(position.getAmount().getUom().getId())
                     .uomCode(position.getAmount().getUom().getCode())
                     .containerNumber(position.getContainerNumber());

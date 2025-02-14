@@ -87,10 +87,16 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
-                                 label="#{applicationBundle['contract']}"
-                                 disabled="true"
-                                 styleClass="col s12 #{cargoMovementEditor.seaShipment ? 'm3' : 'm6'}"/>
+                    <i:inputText id="positionCcd"
+                                 label="#{applicationBundle['ccd']}"
+                                 value="#{position.customsCargoDeclaration}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 #{cargoMovementEditor.seaShipment ? 'm3' : 'm6'}">
+                        <p:ajax event="change"
+                                process="@this positionCcd"
+                                update="positionCcd"
+                                partialSubmit="true"/>
+                    </i:inputText>
 
                     <i:inputText value="#{position.planBatch.consignee.name}"
                                  label="#{applicationBundle['consignee']}"
@@ -109,16 +115,17 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText id="positionCcd"
-                                 label="#{applicationBundle['ccd']}"
-                                 value="#{position.customsCargoDeclaration}"
-                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                 styleClass="col s12 m6">
-                        <p:ajax event="change"
-                                process="@this positionCcd"
-                                update="positionCcd"
-                                partialSubmit="true"/>
-                    </i:inputText>
+                    <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
+                                 label="#{applicationBundle['contract']}"
+                                 disabled="true"
+                                 styleClass="col s12 m3"/>
+
+                    <i:selectBooleanCheckbox id="positionRouteChangeIndicator"
+                                             value="#{position.routeChangeIndicator}"
+                                             label="#{applicationBundle['routeChangeIndicator']}"
+                                             disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                             styleClass="col s12 m3">
+                    </i:selectBooleanCheckbox>
                 </div>
 
                 <div class="row" jsf:id="transshipmentActPositionVolumeEditor">
@@ -207,7 +214,8 @@
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
                                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalCcd">
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalCcd
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:routeChangeIndicator">
                 </p:commandLink>
             </div>
         </div>
