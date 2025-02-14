@@ -105,7 +105,19 @@
                                    contractType="#{ContractType.SO}"
                                    value="#{transshipmentAct.salesOrder}"
                                    disabled="#{cargoMovementEditor.approved}"
-                                   styleClass="col s12 m6"/>
+                                   styleClass="col s12 m3"/>
+
+            <i:selectBooleanCheckbox id="routeChangeIndicator"
+                                     value="#{cargoMovementEditor.routeChangeIndicator}"
+                                     label="#{applicationBundle['routeChangeIndicator']}"
+                                     disabled="#{cargoMovementEditor.routeChangeIndicatorDisabled}"
+                                     styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{cargoMovementEditor.onGeneralRouteChangeIndicatorChange()}"
+                        update="@this @([id*='positionsTable'], [id*='positionRouteChangeIndicator'])"
+                        partialSubmit="true"/>
+            </i:selectBooleanCheckbox>
 
             <super:wrapper id="transshipmentActByOil" rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
                 <ui:include src="fields/transshipmentActByOil.xhtml"/>

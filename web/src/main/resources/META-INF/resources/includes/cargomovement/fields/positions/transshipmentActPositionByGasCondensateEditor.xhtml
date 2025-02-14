@@ -85,9 +85,16 @@
                                  label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted}"
                                  required="true"
-                                 styleClass="col s12 m6">
+                                 styleClass="col s12 m3">
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
+
+                    <i:selectBooleanCheckbox id="positionRouteChangeIndicator"
+                                             value="#{position.routeChangeIndicator}"
+                                             label="#{applicationBundle['routeChangeIndicator']}"
+                                             disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                             styleClass="col s12 m3">
+                    </i:selectBooleanCheckbox>
                 </div>
             </div>
 
@@ -107,7 +114,8 @@
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalCcd">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalCcd
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:routeChangeIndicator">
                 </p:commandLink>
             </div>
         </div>

@@ -190,6 +190,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     ContractDataDto salesContract;
     @Getter
     List<LinkedCustomCargoDeclarationDto> linkedCustomCargoDeclarations = new ArrayList<>();
+    @Getter
+    @Setter
+    Boolean routeChangeIndicator;
     User userWithEnclosedInformation;
 
     TransshipmentActPositionEditor positionEditor;
@@ -324,6 +327,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         planBatch = null;
         customsCargoDeclaration = null;
         tankerloadPosition = null;
+        routeChangeIndicator = null;
 
         if (transshipmentAct.getCargoType() != CargoType.OIL
                 && isSinglePositionField(TransshipmentActPositionDto::getPlanBatch)) {
@@ -339,6 +343,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 && isSinglePositionField(TransshipmentActPositionDto::getTankerloadPosition)) {
 
             tankerloadPosition = getGeneralField(TransshipmentActPositionDto::getTankerloadPosition);
+        }
+
+        if (isSinglePositionField(TransshipmentActPositionDto::getRouteChangeIndicator)) {
+            routeChangeIndicator = getGeneralField(TransshipmentActPositionDto::getRouteChangeIndicator);
         }
     }
 
@@ -924,6 +932,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 || isNoActivePositionsPresent();
     }
 
+    public boolean isRouteChangeIndicatorDisabled() {
+        return transshipmentAct == null
+                || isApproved()
+                || isNoActivePositionsPresent();
+    }
+
     private boolean isNoActivePositionsPresent() {
         return activePositionsStream()
                 .findAny()
@@ -1292,5 +1306,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .value(value)
                 .uom(uom)
                 .build();
+    }
+
+    public void onGeneralRouteChangeIndicatorChange() {
+        updatePositions(p -> p.setRouteChangeIndicator(routeChangeIndicator));
     }
 }
