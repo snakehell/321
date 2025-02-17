@@ -43,12 +43,12 @@ public class ProducerMailingNotificationProcessor extends DefaultMailingNotifica
 
         return mailing.getMailingSubscribers()
                 .stream()
+                .filter(MailingSubscriberDto::isEnabled)
                 .filter(subscriber -> userRepresentationService.findByUsername(subscriber.getUsername())
                         .map(UserRepresentationUtils::getCompanyId)
                         .filter(s -> s.equalsIgnoreCase(producerCode))
                         .isPresent())
                 .map(MailingSubscriberDto::getEmail)
                 .collect(Collectors.toList());
-
     }
 }
