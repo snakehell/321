@@ -26,6 +26,7 @@ class UploadActGroupKey {
     boolean dynamicNumber;
     BigDecimal actAmountTotal;
     UomDto tonUom;
+    boolean enabledDestinationPointCheck;
 
     boolean isValid() {
         return (StringUtils.hasText(number) || dynamicNumber)
@@ -43,23 +44,32 @@ class UploadActGroupKey {
                 convertedData.isEnabledDrainActUpdates(),
                 convertedData.isEnabledFullDrain(),
                 null,
-                convertedData.getTonUom());
+                convertedData.getTonUom(),
+                false);
     }
 
     static UploadActGroupKey buildLoadKey(ConvertedData convertedData) {
         BigDecimal actAmountTotal = convertedData.getLoadingAmountTotal() != null
                 ? convertedData.getLoadingAmountTotal().multiply(convertedData.getConversionRate())
                 : null;
+        String loadingDestinationPointCode = convertedData.isEnabledDestinationPointCheck()
+                ? null
+                : convertedData.getLoadingDestinationPointCode();
+        RouteNodeDto loadingDestinationPoint = convertedData.isEnabledDestinationPointCheck()
+                ? null
+                : convertedData.getLoadingDestinationPoint();
+
         return new UploadActGroupKey(DISPATCH,
                 convertedData.getLoadingActNumber(),
                 convertedData.getLoadingActDate(),
                 convertedData.getLoadingShipmentCondition(),
-                convertedData.getLoadingDestinationPointCode(),
-                convertedData.getLoadingDestinationPoint(),
+                loadingDestinationPointCode,
+                loadingDestinationPoint,
                 convertedData.getLoadingVehicleNumber(),
                 convertedData.isEnabledLoadingActUpdates(),
                 false,
                 actAmountTotal,
-                convertedData.getTonUom());
+                convertedData.getTonUom(),
+                convertedData.isEnabledDestinationPointCheck());
     }
 }

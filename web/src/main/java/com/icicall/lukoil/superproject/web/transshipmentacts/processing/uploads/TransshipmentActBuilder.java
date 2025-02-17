@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -27,6 +28,10 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.INCORRECT_ACT_DESTINATION_POINT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_DESTINATION_POINT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.TOO_MANY_DESTINATION_POINTS_FOR_ACT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_DESTINATION_POINT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_PORT;
 import static java.text.MessageFormat.format;
@@ -50,7 +55,8 @@ public class TransshipmentActBuilder {
         return new TransshipmentActSaved(entity);
     }
 
-    public TransshipmentActSaved buildFull(UploadAct uploadAct) {
+    public TransshipmentActSaved buildFull(UploadAct uploadAct,
+                                           UploadActsDestinationPointValidator destinationPointValidator) {
         TransshipmentActDto entity = uploadAct.create();
         final TransshipmentActSaved actSaved = new TransshipmentActSaved(entity);
         final UploadResult.Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
@@ -67,17 +73,42 @@ public class TransshipmentActBuilder {
             RouteNodeDto destinationPoint = uploadAct.getDestinationPoint();
 
             if (destinationPoint == null
-                    && uploadAct.getDestinationPointCode() != null
-                    && SEA.equals(entity.getShipmentCondition().getCode())) {
+                    && uploadAct.getDestinationPointCode() != null) {
+                String pattern;
+                if (SEA.equals(entity.getShipmentCondition().getCode())) {
+                    pattern = filesImporterMessagesBundle.getString(UNKNOWN_PORT);
+                } else {
+                    pattern = filesImporterMessagesBundle.getString(UNKNOWN_DESTINATION_POINT);
+                }
 
-                status.addWarning(format(filesImporterMessagesBundle.getString(UNKNOWN_PORT),
-                        uploadAct.getDestinationPointCode()));
+                status.addWarning(format(pattern, uploadAct.getDestinationPointCode()));
             }
 
             entity.setDestinationPoint(destinationPoint);
 
             fillTanker(entity, uploadAct);
             fillVehicleNumber(entity, uploadAct);
+        }
+
+        if (destinationPointValidator.isRequiredDestinationPointMissing(uploadAct)) {
+            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
+                    filesImporterMessagesBundle.getString(REQUIRED_DESTINATION_POINT));
+        }
+
+        if (destinationPointValidator.isMultipleDestinationPoints(uploadAct, true)) {
+            val messageDetails = format(filesImporterMessagesBundle.getString("formattedShipmentData"),
+                    uploadAct.getVehicleNumber(),
+                    uploadAct.getNumber(),
+                    DateUtils.getDateFormatter().format(uploadAct.getDate()));
+
+            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                    format(filesImporterMessagesBundle.getString(INCORRECT_ACT_DESTINATION_POINT), messageDetails));
+        }
+
+        if (destinationPointValidator.isMultipleDestinationPoints(uploadAct, false)) {
+            status.addWarning(format(filesImporterMessagesBundle.getString(TOO_MANY_DESTINATION_POINTS_FOR_ACT),
+                    uploadAct.getNumber(),
+                    DateUtils.getDateFormatter().format(uploadAct.getDate())));
         }
 
         return actSaved;

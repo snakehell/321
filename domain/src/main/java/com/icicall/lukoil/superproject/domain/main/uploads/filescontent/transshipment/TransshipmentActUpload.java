@@ -180,10 +180,16 @@ public class TransshipmentActUpload extends UploadDocumentContent {
     String departurePortCode;
 
     /**
-     * Порт назначения.
+     * Порт назначения (наименование).
      */
     @Column(name = "destination_port_code")
     String destinationPortCode;
+
+    /**
+     * Код пункта назначения (knote).
+     */
+    @Column(name = "destination_point_knote")
+    String destinationPointKnote;
 
     /**
      * Код КССС материала.
@@ -263,8 +269,14 @@ public class TransshipmentActUpload extends UploadDocumentContent {
     String enabledLoadingActUpdates;
 
     /**
-     * Признак слива заводской отгрузки в полном объеме.
+     * Признак слива заводской отгрузки в полном объеме (по умолчанию неактивен).
      */
     @Column(name = "enabled_full_drain")
     String enabledFullDrain;
+
+    /**
+     * Признак активности проверки пункта назначения актов отгрузки (по умолчанию неактивен).
+     */
+    @Column(name = "enabled_destination_point_check")
+    String enabledDestinationPointCheck;
 }

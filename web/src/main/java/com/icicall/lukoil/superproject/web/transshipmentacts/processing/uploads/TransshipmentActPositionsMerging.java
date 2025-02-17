@@ -129,6 +129,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
 
     @Override
     public void merge(UploadAct uploadAct,
+                      UploadActsDestinationPointValidator destinationPointValidator,
                       ShipmentsHandler shipmentsHandler,
                       List<PreprocessedPositionWrapper> preprocessedPositions,
                       String userCompanyId,
@@ -143,7 +144,8 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         Set<UUID> remainsFailedActs = new HashSet<>();
         Map<ActKey, TransshipmentActSaved> createdActs = new HashMap<>();
 
-        val modifyingActs = merge(uploadAct, shipmentsHandler, remainsFailedActs, createdActs, userName);
+        val modifyingActs =
+                merge(uploadAct, destinationPointValidator, shipmentsHandler, remainsFailedActs, createdActs, userName);
 
         modifyingActs.forEach(act -> {
             if (!uploadAct.isMarkedInspectorPermissionViolation()) {
@@ -169,6 +171,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
     }
 
     private Collection<ModifyingAct> merge(UploadAct uploadAct,
+                                           UploadActsDestinationPointValidator destinationPointValidator,
                                            ShipmentsHandler shipmentsHandler,
                                            Set<UUID> remainsFailedActs,
                                            Map<ActKey, TransshipmentActSaved> createdActs,
@@ -211,8 +214,13 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
 
         Map<UUID, ModifyingAct> modifiedActs = new HashMap<>();
 
-        positions.forEach(p -> mergePosition(
-                uploadAct, p, shipmentsHandler, remainsFailedActs, createdActs, modifiedActs));
+        positions.forEach(p -> mergePosition(uploadAct,
+                p,
+                destinationPointValidator,
+                shipmentsHandler,
+                remainsFailedActs,
+                createdActs,
+                modifiedActs));
 
         val modifyingActs = modifiedActs.values();
         modifyingActs.removeIf(Objects::isNull);
@@ -399,6 +407,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
 
     private void mergePosition(UploadAct uploadAct,
                                UploadActPosition uploadActPosition,
+                               UploadActsDestinationPointValidator destinationPointValidator,
                                ShipmentsHandler shipmentsHandler,
                                Set<UUID> remainsFailedActs,
                                Map<ActKey, TransshipmentActSaved> createdActs,
@@ -442,6 +451,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                     uploadActPosition,
                     shipment,
                     positionAmount,
+                    destinationPointValidator,
                     shipmentsHandler,
                     createdActs,
                     modifiedActs,
@@ -466,6 +476,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                                                        UploadActPosition uploadActPosition,
                                                        ShipmentDto shipment,
                                                        BigDecimal positionAmount,
+                                                       UploadActsDestinationPointValidator destinationPointValidator,
                                                        ShipmentsHandler shipmentsHandler,
                                                        Map<ActKey, TransshipmentActSaved> createdActs,
                                                        Map<UUID, ModifyingAct> modifiedActs,
@@ -495,7 +506,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         processingPosition.setPositionAmount(positionAmount);
         processingPosition.setTonUom(uploadActPosition.getTonUom());
 
-        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct);
+        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
         TransshipmentActDto entity = saved.getTransshipmentAct();
         processingPosition.setAct(entity);
         UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
@@ -1137,13 +1148,6 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
             return saved;
         };
         return find(acts, key, actSupplier);
-    }
-
-    private TransshipmentActSaved buildEmpty(UploadAct uploadAct) {
-        TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct);
-        saved = uploadAct.addSaved(saved);
-        saved.addPosition(TransshipmentActPositionSaved.empty());
-        return saved;
     }
 
     private Collection<TransshipmentActDto> findReceipts(String shipmentCode,

@@ -15,7 +15,14 @@ public class RouteNodeSearchCriteria {
      */
     CounterpartyLinkSearchCondition counterpartyLinkSearchCondition;
     String nameOrKnoteTemplate;
+    /**
+     * Строка поиска по коду КССС (по точному совпадению, регистрозависимый).
+     */
     String code;
+    /**
+     * Строка поиска по коду knote (по точному совпадению, регистронезависимый).
+     */
+    String knote;
     TransportationType transportationType;
     CargoType cargoType;
     /**

@@ -18,14 +18,14 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.data.util.Optionals;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Objects;
@@ -33,6 +33,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TRANSSHIPMENT_ACTS_UPLOADS;
 
 @Component
 @RequiredArgsConstructor
@@ -47,25 +48,29 @@ public class TransshipmentActUploadDtoConverter {
 
     public Collection<ConvertedData> convert(Collection<TransshipmentActUploadDto> transshipmentActUploadDtos) {
         Cache<String, UomDto> uoms = new Cache<>(uomService::getByCode);
-        Cache<String, ShipmentConditionDto> shipmentConditions = new Cache<>(shipmentConditionService::getByCode);
+        Cache<String, ShipmentConditionDto> shipmentConditions = new Cache<>(
+                k -> shipmentConditionService.findByCode(k, TRANSSHIPMENT_ACTS_UPLOADS)
+                        .orElseGet(() -> shipmentConditionService.getByCode(k)));
         Cache<Pair<RouteNodeDto, String>, RouteNodeDto> transportHubUnits =
                 new Cache<>(pair ->
                         transportHubService.findTransshipmentUnitFor(pair.getFirst(), pair.getSecond(), OIL_PRODUCT)
                                 .orElse(pair.getFirst()));
-        Cache<String, RouteNodeDto> ports = new Cache<>(name -> routeNodeService.find(RouteNodeSearchCriteria.builder()
-                        .transportationType(TransportationType.WATER)
-                        .name(name)
-                        .onlyActive(true)
-                        .build())
-                .orElse(null));
-        Cache<String, RouteNodeDto> routeNodes = new Cache<>(code -> routeNodeService.findDtoByCode(code).orElse(null));
+        Cache<RouteNodeSearchParams, RouteNodeDto> routeNodes = new Cache<>(
+                searchParams -> routeNodeService.find(RouteNodeSearchCriteria.builder()
+                            .name(searchParams.getValue(RouteNodeSearchParams.Type.NAME))
+                            .knote(searchParams.getValue(RouteNodeSearchParams.Type.KNOTE))
+                            .code(searchParams.getValue(RouteNodeSearchParams.Type.CODE))
+                            .transportationType(searchParams.getTransportationType())
+                            .onlyActive(true)
+                            .build())
+                        .orElse(null));
         Cache<String, MaterialTechnicalResourceNodeDto> materials =
                 new Cache<>(code -> mtrService.findByCode(code).orElse(null));
 
         return Optional.ofNullable(transshipmentActUploadDtos)
                 .orElseGet(Collections::emptyList)
                 .stream()
-                .map(dto -> convertDto(dto, uoms, shipmentConditions, transportHubUnits, ports, routeNodes, materials))
+                .map(dto -> convertDto(dto, uoms, shipmentConditions, transportHubUnits, routeNodes, materials))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
@@ -74,78 +79,88 @@ public class TransshipmentActUploadDtoConverter {
                                      Cache<String, UomDto> uoms,
                                      Cache<String, ShipmentConditionDto> shipmentConditions,
                                      Cache<Pair<RouteNodeDto, String>, RouteNodeDto> transportHubUnits,
-                                     Cache<String, RouteNodeDto> ports,
-                                     Cache<String, RouteNodeDto> routeNodes,
+                                     Cache<RouteNodeSearchParams, RouteNodeDto> routeNodes,
                                      Cache<String, MaterialTechnicalResourceNodeDto> materials) {
         boolean enabledFifo = UploadUtils.extractBoolean(dto.getEnabledFifo(), false);
 
+        val convertedDataBuilder = ConvertedData.builder()
+                .dto(dto)
+                .enabledFifo(enabledFifo);
+
         Optional<UomDto> tonUom = uoms.find(KsssCodeConstants.Uom.TON);
-        Optional<UomDto> uom = Optional.ofNullable(dto.getUomCode())
+
+        Optional.ofNullable(dto.getUomCode())
                 .map(String::strip)
                 .flatMap(uoms::find)
-                .or(() -> tonUom);
+                .or(() -> tonUom)
+                .ifPresent(convertedDataBuilder::uom);
+
         Optional<ShipmentConditionDto> shipmentCondition = Optional.ofNullable(dto.getShipmentConditionCode())
                 .map(String::strip)
                 .flatMap(shipmentConditions::find);
 
-        Optional<BigDecimal> drainActAmount = ConversionUtils.convertToBigDecimal(dto.getDrainAmount());
-        LocalDate drainTillDate = ConversionUtils.convertUploadedToDate(dto.getDrainTillDate());
         Optional<ShipmentConditionDto> drainShipmentCondition = Optional.ofNullable(dto.getDrainShipmentConditionCode())
                 .map(String::strip)
                 .flatMap(shipmentConditions::find)
                 .or(() -> shipmentCondition);
 
-        String loadingActNumber = extractLoadingActNumber(dto);
-        Optional<BigDecimal> loadingActAmount = ConversionUtils.convertToBigDecimal(dto.getLoadingAmount());
         Optional<ShipmentConditionDto> loadingShipmentCondition =
                 Optional.ofNullable(dto.getLoadingShipmentConditionCode())
                         .map(String::strip)
                         .flatMap(shipmentConditions::find);
 
-        Optional<RouteNodeDto> loadingTransshipmentPointToReceipt = Optional.ofNullable(dto.getTransshipmentPointCode())
+        Optional.ofNullable(dto.getTransshipmentPointCode())
                 .map(StringUtils::strip)
                 .filter(p -> enabledFifo)
                 .filter(p -> drainShipmentCondition.isPresent())
+                .map(p -> new RouteNodeSearchParams(p, RouteNodeSearchParams.Type.CODE))
                 .flatMap(routeNodes::find)
-                .flatMap(p -> transportHubUnits.find(Pair.of(p, drainShipmentCondition.get().getCode())));
+                .flatMap(p -> transportHubUnits.find(Pair.of(p, drainShipmentCondition.get().getCode())))
+                .ifPresent(convertedDataBuilder::loadingTransshipmentPointToReceipt);
 
-        Optional<RouteNodeDto> loadingDestinationPoint = Optional.ofNullable(dto.getDestinationPortCode())
-                .map(StringUtils::strip)
-                .flatMap(ports::find);
-        Optional<MaterialTechnicalResourceNodeDto> loadingMaterial =
-                Optional.ofNullable(StringUtils.strip(dto.getMaterialCode()))
-                        .flatMap(materials::find);
+        Optionals.firstNonEmpty(
+                () -> Optional.ofNullable(dto.getDestinationPortCode())
+                        .map(StringUtils::strip)
+                        .map(s -> new RouteNodeSearchParams(s,
+                                RouteNodeSearchParams.Type.NAME,
+                                TransportationType.WATER)),
+                () -> Optional.ofNullable(dto.getDestinationPointKnote())
+                        .map(StringUtils::strip)
+                        .filter(s -> loadingShipmentCondition.isPresent())
+                        .map(s -> new RouteNodeSearchParams(s,
+                                RouteNodeSearchParams.Type.KNOTE,
+                                loadingShipmentCondition.get().getTransportationType())))
+                .ifPresent(p -> {
+                    convertedDataBuilder.loadingDestinationPointCode(p.getValue());
+                    convertedDataBuilder.loadingDestinationPoint(routeNodes.find(p).orElse(null));
+                });
 
-        String tankerName = extractTankerName(dto);
+        Optional.ofNullable(StringUtils.strip(dto.getMaterialCode()))
+                .flatMap(materials::find)
+                .ifPresent(convertedDataBuilder::loadingMaterial);
 
-        boolean enabledDrainActUpdates = UploadUtils.extractBoolean(dto.getEnabledDrainActUpdates(), true);
-        boolean enabledLoadingActUpdates = UploadUtils.extractBoolean(dto.getEnabledLoadingActUpdates(), true);
-        boolean enabledFullDrain = UploadUtils.extractBoolean(dto.getEnabledFullDrain(), false);
+        ConversionUtils.convertToBigDecimal(dto.getDrainAmount())
+                .ifPresent(convertedDataBuilder::drainActAmount);
 
-        return ConvertedData.builder()
-                .dto(dto)
-                .enabledFifo(enabledFifo)
-                .shipmentCondition(shipmentCondition.orElse(null))
+        ConversionUtils.convertToBigDecimal(dto.getLoadingAmount())
+                .ifPresent(convertedDataBuilder::loadingActAmount);
+
+        return convertedDataBuilder
                 .tonUom(tonUom.orElse(null))
-                .uom(uom.orElse(null))
-                .drainActDate(ConversionUtils.convertUploadedToDate(dto.getDrainActDate()))
-                .drainActAmount(drainActAmount.orElse(null))
-                .drainTillDate(drainTillDate)
+                .shipmentCondition(shipmentCondition.orElse(null))
                 .drainShipmentCondition(drainShipmentCondition.orElse(null))
-                .enabledDrainActUpdates(enabledDrainActUpdates)
-                .enabledFullDrain(enabledFullDrain)
-                .loadingActDate(ConversionUtils.convertUploadedToDate(dto.getLoadingActDate()))
-                .loadingActNumber(loadingActNumber)
-                .loadingActAmount(loadingActAmount.orElse(null))
                 .loadingShipmentCondition(loadingShipmentCondition.orElse(null))
-                .loadingTransshipmentPointToReceipt(loadingTransshipmentPointToReceipt.orElse(null))
-                .loadingDestinationPointCode(dto.getDestinationPortCode())
-                .loadingDestinationPoint(loadingDestinationPoint.orElse(null))
-                .loadingMaterial(loadingMaterial.orElse(null))
-                .enabledLoadingActUpdates(enabledLoadingActUpdates)
+                .drainActDate(ConversionUtils.convertUploadedToDate(dto.getDrainActDate()))
+                .drainTillDate(ConversionUtils.convertUploadedToDate(dto.getDrainTillDate()))
+                .enabledDrainActUpdates(UploadUtils.extractBoolean(dto.getEnabledDrainActUpdates(), true))
+                .enabledFullDrain(UploadUtils.extractBoolean(dto.getEnabledFullDrain(), false))
+                .loadingActDate(ConversionUtils.convertUploadedToDate(dto.getLoadingActDate()))
+                .loadingActNumber(extractLoadingActNumber(dto))
+                .enabledLoadingActUpdates(UploadUtils.extractBoolean(dto.getEnabledLoadingActUpdates(), true))
                 .cargoManifestStampDate(ConversionUtils.convertUploadedToDate(dto.getCargoManifestStampDate()))
                 .loadingOrderDate(ConversionUtils.convertUploadedToDate(dto.getLoadingInstructionDate()))
-                .tankerName(tankerName)
+                .tankerName(extractTankerName(dto))
+                .enabledDestinationPointCheck(UploadUtils.extractBoolean(dto.getEnabledDestinationPointCheck(), false))
                 .build();
     }
 
@@ -187,5 +202,36 @@ public class TransshipmentActUploadDtoConverter {
             consignmentNumber = consignmentNumber.substring(0, idx);
         }
         return StringUtils.strip(consignmentNumber);
+    }
+
+    @Value
+    private static class RouteNodeSearchParams {
+        Type type;
+        String value;
+        TransportationType transportationType;
+
+        RouteNodeSearchParams(String value, Type type) {
+            this.value = value;
+            this.type = type;
+            transportationType = null;
+        }
+
+        RouteNodeSearchParams(String value, Type type, TransportationType transportationType) {
+            this.value = value;
+            this.type = type;
+            this.transportationType = transportationType;
+        }
+
+        String getValue(Type type) {
+            return this.type == type
+                    ? value
+                    : null;
+        }
+
+        enum Type {
+            NAME,
+            KNOTE,
+            CODE
+        }
     }
 }

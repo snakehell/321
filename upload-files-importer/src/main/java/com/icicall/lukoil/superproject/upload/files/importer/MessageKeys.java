@@ -35,8 +35,12 @@ public final class MessageKeys {
     public static final String RECEIPT_DATE_IS_AFTER_DISPATCH_ACT = "receiptDateIsAfterDispatchAct";
     public static final String THERE_IS_NO_NOMINATION_FOR_TANKER = "thereIsNoNominationForTanker";
     public static final String UNKNOWN_PORT = "unknownPort";
+    public static final String UNKNOWN_DESTINATION_POINT = "unknownDestinationPoint";
     public static final String UNKNOWN_VEHICLE_NUMBER = "unknownVehicleNumber";
     public static final String TRANSSHIPMENT_ACTS_UPDATES_DISABLED = "transshipmentActsUpdatesDisabled";
     public static final String INCORRECT_ACT_POSITION_AMOUNT = "incorrectActPositionAmount";
     public static final String RECEIPT_INCORRECT_PROCESSED = "receiptIncorrectProcessed";
+    public static final String REQUIRED_DESTINATION_POINT = "requiredDestinationPoint";
+    public static final String INCORRECT_ACT_DESTINATION_POINT = "incorrectActDestinationPoint";
+    public static final String TOO_MANY_DESTINATION_POINTS_FOR_ACT = "tooManyDestinationPointsForAct";
 }

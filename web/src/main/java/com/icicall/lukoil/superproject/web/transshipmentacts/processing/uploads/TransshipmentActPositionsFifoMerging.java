@@ -98,6 +98,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
 
     @Override
     public void merge(UploadAct uploadAct,
+                      UploadActsDestinationPointValidator destinationPointValidator,
                       ShipmentsHandler shipmentsHandler,
                       List<PreprocessedPositionWrapper> preprocessedPositions,
                       String userCompanyId,
@@ -121,7 +122,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
 
         val loadingAmount = convertedData.getLoadingActAmount();
         if (loadingAmount == null) {
-            TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct);
+            TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
             saved.getImportStatusBuilder()
                     .addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
                             Fields.loadingAmount,
@@ -139,7 +140,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                 .findFirst();
         //TODO: get rid
         if (foundTransshipmentPoint.isEmpty()) {
-            TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct);
+            TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
             saved.getImportStatusBuilder()
                     .addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
                             "transshipmentPoint",
@@ -156,6 +157,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                 .orElseGet(foundTransshipmentPoint::get);
 
         buildProcessingPositions(uploadAct,
+                destinationPointValidator,
                 preprocessedPositions,
                 convertedData,
                 transshipmentPoint,
@@ -198,10 +200,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
         for (ConvertedData convertedData : uploadAct.getSource()) {
             if (isDuplicate(convertedData, verifier)) {
                 if (status == null) {
-                    TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct);
-                    saved.addPosition(TransshipmentActPositionSaved.empty());
-                    saved = uploadAct.addSaved(saved);
-                    status = saved.getImportStatusBuilder();
+                    status = buildEmpty(uploadAct).getImportStatusBuilder();
                 }
 
                 String messageDetails = format(
@@ -218,6 +217,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
     }
 
     private void buildProcessingPositions(UploadAct uploadAct,
+                                          UploadActsDestinationPointValidator destinationPointValidator,
                                           List<PreprocessedPositionWrapper> preprocessedPositions,
                                           ConvertedData convertedData,
                                           RouteNodeDto transshipmentPoint,
@@ -225,7 +225,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                                           Set<UUID> remainsFailedActs,
                                           String userName,
                                           String userCompanyId) {
-        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct);
+        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
         TransshipmentActDto entity = saved.getTransshipmentAct();
 
         entity.setTransshipmentPoint(transshipmentPoint);
@@ -270,7 +270,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
         }
         while (remainAmount.isContinueSelection()) {
             createAct(uploadAct,
-                    transshipmentActBuilder.buildFull(uploadAct),
+                    transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator),
                     preprocessedPositions,
                     convertedData,
                     transshipmentPoint,
@@ -438,7 +438,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                                                 extractField(ep.getShipment(), ShipmentDto::getCcd)))
                                 .filter(p -> Objects.equals(
                                         extractField(p.getPreviousTransshipmentAct(), TransshipmentActDto::getId),
-                                        extractField(p.getPreviousTransshipmentAct(), TransshipmentActDto::getId)))
+                                        extractField(ep.getPreviousTransshipmentAct(), TransshipmentActDto::getId)))
                                 .filter(p -> Objects.equals(p.getShipment(), ep.getShipment())
                                         || Objects.equals(
                                                 p.getInventoryPositionSurplus(),

@@ -12,5 +12,10 @@ public enum ExternalEncodingDictionaryBelonging {
     /**
      * Минэнерго.
      */
-    MINENERGO
+    MINENERGO,
+
+    /**
+     * Загрузка актов перевалки.
+     */
+    TRANSSHIPMENT_ACTS_UPLOADS
 }

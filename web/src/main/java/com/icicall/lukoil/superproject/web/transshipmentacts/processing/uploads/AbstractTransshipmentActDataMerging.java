@@ -138,4 +138,11 @@ abstract class AbstractTransshipmentActDataMerging implements TransshipmentActDa
                 .uom(uom)
                 .build();
     }
+
+    protected UploadAct.TransshipmentActSaved buildEmpty(UploadAct uploadAct) {
+        UploadAct.TransshipmentActSaved saved = transshipmentActBuilder.build(uploadAct);
+        saved = uploadAct.addSaved(saved);
+        saved.addPosition(UploadAct.TransshipmentActPositionSaved.empty());
+        return saved;
+    }
 }

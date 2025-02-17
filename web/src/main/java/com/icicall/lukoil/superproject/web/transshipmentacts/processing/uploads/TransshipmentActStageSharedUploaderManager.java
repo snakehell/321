@@ -47,6 +47,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -81,7 +82,7 @@ import static java.util.stream.Collectors.toSet;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Slf4j
-public class TransshipmentActStageSharedUploaderManager {
+public class TransshipmentActStageSharedUploaderManager implements Serializable {
     final UploadDocumentParser uploadDocumentParser;
     final TransshipmentActUploadDtoConverter uploadDtoConverter;
     final TransshipmentActPositionsMerging transshipmentActPositionsMerging;
@@ -403,6 +404,7 @@ public class TransshipmentActStageSharedUploaderManager {
         Collection<UploadResult<TransshipmentActDto>> importResults = new ArrayList<>();
 
         final ShipmentsHandler shipmentsHandler = new ShipmentsHandler();
+        final UploadActsDestinationPointValidator destinationPointValidator = new UploadActsDestinationPointValidator();
         final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
         fillPreprocessedPositions(preprocessedPositions, enabledFifo);
 
@@ -419,15 +421,19 @@ public class TransshipmentActStageSharedUploaderManager {
                 .filter(e -> e.getKey().isValid())
                 .map(e -> new UploadAct(e.getKey(), e.getValue(), receiptActs))
                 .sorted(receiptComparator)
-                .peek(data -> {
-                    transshipmentActDataMergeHelper.merge(data,
-                            shipmentsHandler,
-                            Collections.emptyList(),
-                            currentUser.getEnclosedInformation().getCompanyId(),
-                            currentUser.getUsername());
-                    data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
-                })
                 .collect(toList());
+
+        destinationPointValidator.configure(receipts);
+
+        receipts.forEach(data -> {
+            transshipmentActDataMergeHelper.merge(data,
+                    destinationPointValidator,
+                    shipmentsHandler,
+                    Collections.emptyList(),
+                    currentUser.getEnclosedInformation().getCompanyId(),
+                    currentUser.getUsername());
+            data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
+        });
 
         Collection<UploadAct> dispatches = Collections.emptyList();
 
@@ -443,15 +449,19 @@ public class TransshipmentActStageSharedUploaderManager {
                     .filter(e -> e.getKey().isValid())
                     .map(e -> new UploadAct(e.getKey(), e.getValue(), dispatchActs, receipts))
                     .sorted(dispatchComparator)
-                    .peek(data -> {
-                        transshipmentActDataMergeHelper.merge(data,
-                                shipmentsHandler,
-                                preprocessedPositions,
-                                currentUser.getEnclosedInformation().getCompanyId(),
-                                currentUser.getUsername());
-                        data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
-                    })
                     .collect(toList());
+
+            destinationPointValidator.configure(dispatches);
+
+            dispatches.forEach(data -> {
+                transshipmentActDataMergeHelper.merge(data,
+                        destinationPointValidator,
+                        shipmentsHandler,
+                        preprocessedPositions,
+                        currentUser.getEnclosedInformation().getCompanyId(),
+                        currentUser.getUsername());
+                data.getSaved().forEach(act -> importResults.add(act.getImportStatus()));
+            });
 
             if (!dispatchActs.isActsMatchInspectorPermissions()) {
                 dispatchActs.cleanActs();

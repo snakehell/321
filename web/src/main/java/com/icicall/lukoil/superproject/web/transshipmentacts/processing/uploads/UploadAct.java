@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.Value;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,13 +49,11 @@ public class UploadAct {
     @Getter(value = AccessLevel.PACKAGE)
     final ShipmentConditionDto shipmentCondition;
     @Getter(value = AccessLevel.PACKAGE)
-    final String destinationPointCode;
-    @Getter(value = AccessLevel.PACKAGE)
-    final RouteNodeDto destinationPoint;
-    @Getter(value = AccessLevel.PACKAGE)
     final String vehicleNumber;
     @Getter(value = AccessLevel.PACKAGE)
     final boolean enabledActUpdates;
+    @Getter(value = AccessLevel.PACKAGE)
+    final boolean enabledDestinationPointCheck;
     @Getter(value = AccessLevel.PACKAGE)
     final BigDecimal actAmountTotal;
     @Getter(value = AccessLevel.PACKAGE)
@@ -63,6 +62,8 @@ public class UploadAct {
     final Collection<ConvertedData> source;
     @Getter(value = AccessLevel.PACKAGE)
     List<TransshipmentActSaved> saved;
+    final String destinationPointCode;
+    final RouteNodeDto destinationPoint;
     final Map<UUID, UUID> transshipmentActDataMapping;
     //TODO: refactor
     final Collection<TransshipmentActDto> foundTransshipmentActs;
@@ -88,6 +89,7 @@ public class UploadAct {
         destinationPointCode = actGroup.getDestinationPointCode();
         destinationPoint = actGroup.getDestinationPoint();
         enabledActUpdates = actGroup.isEnabledActUpdates();
+        enabledDestinationPointCheck = actGroup.isEnabledDestinationPointCheck();
         vehicleNumber = actGroup.getVehicleNumber();
         actAmountTotal = actGroup.getActAmountTotal();
         tonUom = actGroup.getTonUom();
@@ -98,6 +100,28 @@ public class UploadAct {
         foundTransshipmentActs = new HashSet<>();
         transshipmentActDataMapping = new HashMap<>();
         saved = new ArrayList<>();
+    }
+
+    String getDestinationPointCode() {
+        if (enabledDestinationPointCheck) {
+            return source.stream()
+                    .filter(d -> StringUtils.hasText(d.getLoadingDestinationPointCode()))
+                    .findFirst()
+                    .map(ConvertedData::getLoadingDestinationPointCode)
+                    .orElse(null);
+        }
+        return destinationPointCode;
+    }
+
+    RouteNodeDto getDestinationPoint() {
+        if (enabledDestinationPointCheck) {
+            return source.stream()
+                    .filter(d -> StringUtils.hasText(d.getLoadingDestinationPointCode()))
+                    .findFirst()
+                    .map(ConvertedData::getLoadingDestinationPoint)
+                    .orElse(null);
+        }
+        return destinationPoint;
     }
 
     List<UploadActPosition> buildPositions() {
