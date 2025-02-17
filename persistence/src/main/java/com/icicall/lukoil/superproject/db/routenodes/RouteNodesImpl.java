@@ -126,6 +126,10 @@ public class RouteNodesImpl implements RouteNodes {
             condition = condition.and(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getKnote())) {
+            condition = condition.and(ROUTE_NODES.KNOTE.equalIgnoreCase(searchCriteria.getKnote().strip()));
+        }
+
         if (searchCriteria.getCounterpartyLinkSearchCondition() != null) {
             if (searchCriteria.getCounterpartyLinkSearchCondition().isAddable()) {
                 condition = condition.and(exists(buildCounterpartyCondition(searchCriteria

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.shipmentconditions;
 
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import lombok.AccessLevel;
@@ -24,6 +25,12 @@ public class ShipmentConditionService {
 
     public Optional<ShipmentCondition> findByCode(String code) {
         return shipmentConditions.findByCode(code);
+    }
+
+    public Optional<ShipmentConditionDto> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        return shipmentConditions.findByCode(code, externalEncodingDictionaryBelonging)
+                .map(mapper::mapToDto);
     }
 
     public List<ShipmentConditionDto> getAll() {

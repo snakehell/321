@@ -47,6 +47,11 @@ class ConvertedData {
     @Getter
     boolean enabledLoadingActUpdates;
     /**
+     * Признак активности проверки пункта назначения актов отгрузки.
+     */
+    @Getter
+    boolean enabledDestinationPointCheck;
+    /**
      * Узел операции по умолчанию (настройка конфигурации загрузки).
      */
     @Getter

@@ -45,7 +45,7 @@ import static java.util.Comparator.reverseOrder;
 @Component
 @ViewScoped
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TransshipmentActsProcessingManager {
+public class TransshipmentActsProcessingManager implements Serializable {
     final TransshipmentActUploadService transshipmentActUploadService;
     final UploadDocumentService uploadDocumentService;
     final DataTableContextSorter dataTableContextSorter;

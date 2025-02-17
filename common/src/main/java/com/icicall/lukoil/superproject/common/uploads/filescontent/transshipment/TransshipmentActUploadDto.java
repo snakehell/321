@@ -183,10 +183,16 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
     String departurePortCode;
 
     /**
-     * Порт назначения.
+     * Порт назначения (наименование).
      */
     @TemplateField(value = Fields.destinationPortCode)
     String destinationPortCode;
+
+    /**
+     * Код пункта назначения (knote).
+     */
+    @TemplateField(value = Fields.destinationPointKnote)
+    String destinationPointKnote;
 
     /**
      * Код КССС материала.
@@ -261,6 +267,12 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
     String enabledFullDrain;
 
     /**
+     * Признак активности проверки пункта назначения актов отгрузки.
+     */
+    @TemplateField(Fields.enabledDestinationPointCheck)
+    String enabledDestinationPointCheck;
+
+    /**
      * Проверяет все поля объекта, за исключением полей родителя (в т.ч. id),
      * при необходимости сравнить по id, необходимо использовать equals.
       */
@@ -292,6 +304,7 @@ public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto 
                 && Objects.equals(loadingContainerNumber, act.getLoadingContainerNumber())
                 && Objects.equals(departurePortCode, act.getDeparturePortCode())
                 && Objects.equals(destinationPortCode, act.getDestinationPortCode())
+                && Objects.equals(destinationPointKnote, act.getDestinationPointKnote())
                 && Objects.equals(materialCode, act.getMaterialCode())
                 && Objects.equals(resourceOwnerCode, act.getResourceOwnerCode())
                 && Objects.equals(transportLeg, act.getTransportLeg())

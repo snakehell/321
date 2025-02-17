@@ -62,7 +62,7 @@ public class ExternalEncodingDictionary {
     /**
      * Вид справочника.
      */
-    @Column(name = "document_type", nullable = true)
+    @Column(name = "document_type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     ExternalEncodingDictionaryDocumentType documentType;
@@ -70,7 +70,7 @@ public class ExternalEncodingDictionary {
     /**
      * Код справочника.
      */
-    @Column(name = "dictionary_code", nullable = true)
+    @Column(name = "dictionary_code", nullable = false)
     @NotBlank
     String dictionaryCode;
 }
