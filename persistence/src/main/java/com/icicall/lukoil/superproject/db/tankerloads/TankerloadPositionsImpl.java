@@ -253,4 +253,18 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                         .where(TANKERLOAD_POSITIONS.ID.in(tankerloadPositionIds))
                             .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
     }
+
+    @Override
+    public Set<UUID> getTankerloadPositionIdsWithLinkedTransshipmentActPositions(
+            @NonNull List<UUID> tankerloadPositionIds) {
+        val query = jooq.create()
+                .selectDistinct(TANKERLOAD_POSITIONS.ID)
+                .from(TANKERLOAD_POSITIONS)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .where(TANKERLOAD_POSITIONS.ID.in(tankerloadPositionIds)
+                        .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
+
+        return new HashSet<>(query.fetch(TANKERLOAD_POSITIONS.ID, UUID.class));
+    }
 }

@@ -5,11 +5,14 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -22,8 +25,22 @@ public class TankerloadPositionWrapperService {
     public List<TankerloadPositionWrapper> wrapPositions(List<TankerloadPositionDto> positions) {
         List<TankerloadPositionWrapper> positionsWrapper = new ArrayList<>();
 
-        positions.forEach(p -> positionsWrapper.add(new TankerloadPositionWrapper(p,
-                !p.isDeleted() && !tankerloadService.hasLinkedTransshipmentActPositions(p.getId()), false)));
+        List<UUID> tankerloadPositionIds = positions.stream()
+                .map(TankerloadPositionDto::getId)
+                .collect(Collectors.toList());
+
+        val positionIdsWithLinkedTransshipmentActPositions =
+                tankerloadService.getTankerloadPositionIdsWithLinkedTransshipmentActPositions(tankerloadPositionIds);
+
+        positions.forEach(p -> {
+            boolean canBeDeleted = !p.isDeleted()
+                    && !positionIdsWithLinkedTransshipmentActPositions.contains(p.getId());
+
+            positionsWrapper.add(new TankerloadPositionWrapper(p,
+                    canBeDeleted,
+                    canBeDeleted && p.getLoadingInstruction() == null,
+                    false));
+        });
 
         return positionsWrapper;
     }

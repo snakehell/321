@@ -61,6 +61,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
                     p.setId(UUID.randomUUID());
                     p.setPlanBatch(planBatch);
                     p.setNetVolume(null);
+                    p.setLoadingInstruction(null);
                 })
                 .collect(Collectors.toList());
 

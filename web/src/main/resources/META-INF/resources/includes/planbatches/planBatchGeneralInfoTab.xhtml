@@ -345,7 +345,9 @@
                 <f:converter for="input" converterId="super.amountConverter"/>
                 <p:ajax event="change"
                         process="@this"
-                        update="volumeTon"
+                        listener="#{planBatchEditor.onVolumeTonChange}"
+                        update="volumeTon
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                         partialSubmit="true"/>
             </i:inputText>
 
@@ -720,7 +722,7 @@
                                      required="true"
                                      value="#{tankerloadData.tankerloadPosition.tankerload}"
                                      converter="#{selectItemsIdentifiableConverter}"
-                                     disabled="#{accessLevels.canWrite() and not planBatchEditor.isLastTankerloadPosition(tankerloadData)}"
+                                     disabled="#{not tankerloadData.canBeEdited}"
                                      styleClass="col s12">
                         <f:selectItem itemLabel=""/>
                         <f:selectItems value="#{planBatchEditor.availableTankerloads}"
@@ -741,6 +743,7 @@
                     <i:inputText id="netVolume"
                                  value="#{tankerloadData.tankerloadPosition.netVolume}"
                                  required="true"
+                                 disabled="#{not tankerloadData.canBeEdited}"
                                  styleClass="col s12">
                         <f:validateLongRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>

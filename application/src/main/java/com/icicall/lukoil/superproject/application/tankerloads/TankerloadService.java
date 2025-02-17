@@ -375,11 +375,12 @@ public class TankerloadService {
         return planBatchesWithoutInitialTankerloadPositionsQuery.perform(planBatchIds);
     }
 
-    public boolean hasLinkedTransshipmentActPositions(@NonNull UUID tankerloadPositionId) {
-        return tankerloadPositions.hasLinkedTransshipmentActPositions(List.of(tankerloadPositionId));
-    }
-
     public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
         return tankerloadPositions.hasLinkedTransshipmentActPositions(tankerloadPositionIds);
+    }
+
+    public Set<UUID> getTankerloadPositionIdsWithLinkedTransshipmentActPositions(
+            @NonNull List<UUID> tankerloadPositionIds) {
+        return tankerloadPositions.getTankerloadPositionIdsWithLinkedTransshipmentActPositions(tankerloadPositionIds);
     }
 }

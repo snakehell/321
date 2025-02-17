@@ -67,6 +67,14 @@ table.plan-batches {
   }
 
   table.tankerload-positions-table {
+    td, th {
+      &.amount {
+        min-width: 200px;
+        max-width: 200px;
+        width: 200px;
+      }
+    }
+
     .initial-row {
       td {
         background-color: #c8fdc8;

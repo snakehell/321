@@ -23,4 +23,6 @@ public interface TankerloadPositions {
     Set<TankerloadPosition> getPositionsByTransshipmentAct(@NonNull UUID actId);
 
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
+
+    Set<UUID> getTankerloadPositionIdsWithLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 }
