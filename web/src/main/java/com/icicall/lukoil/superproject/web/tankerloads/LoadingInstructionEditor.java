@@ -520,7 +520,7 @@ public class LoadingInstructionEditor {
                 .loadingInstruction(loadingInstruction)
                 .tankerload(loadingInstruction.getTankerload())
                 .tankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.UNSPECIFIED)
-                .build(), true, true));
+                .build(), true, true, true));
     }
 
     public void removeDetail(TankerloadPositionWrapper detail) {

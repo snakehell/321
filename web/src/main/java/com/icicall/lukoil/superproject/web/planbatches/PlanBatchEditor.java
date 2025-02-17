@@ -767,7 +767,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         } else {
             planBatchTankerloadPositions.addAll(planBatch.getCopiedTankerloadPositions()
                     .stream()
-                    .map(p -> new TankerloadPositionWrapper(p, true, true))
+                    .map(p -> new TankerloadPositionWrapper(p, true, true, true))
                     .collect(Collectors.toCollection(ArrayList::new)));
         }
 
@@ -781,6 +781,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         availableTankerloads.add(p);
                     }
                 });
+
+        planBatchTankerloadPositions.sort(Comparator.comparing(
+                wrapper -> wrapper.getTankerloadPosition().getTankerload().getShippingDateSince(),
+                nullsLast(naturalOrder())));
     }
 
     private void updatePurchaseContractData() {
@@ -2444,7 +2448,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .tankerloadPositionShipmentStatus(status)
                 .build();
 
-        planBatchTankerloadPositions.add(new TankerloadPositionWrapper(tankerloadPosition, true, true));
+        planBatchTankerloadPositions.add(new TankerloadPositionWrapper(tankerloadPosition, true, true, true));
     }
 
     public void removeTankerloadPosition(TankerloadPositionWrapper positionToRemove) {
@@ -2455,10 +2459,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .ifPresent(p -> p.setInitial(true));
             positionToRemove.getTankerloadPosition().setInitial(false);
         }
-    }
-
-    public boolean isLastTankerloadPosition(TankerloadPositionWrapper position) {
-        return planBatchTankerloadPositions.indexOf(position) == planBatchTankerloadPositions.size() - 1;
     }
 
     public void onTankerloadChange(TankerloadPositionDto position) {
@@ -3083,6 +3083,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && planBatch.getBusinessOperation().isTransportable()
                 && planBatch.getCargoType() == OIL
                 && planBatch.getMarket() == EXPORT;
+    }
+
+    public void onVolumeTonChange() {
+        updateNetVolumeInTankerloadPositions();
+    }
+
+    private void updateNetVolumeInTankerloadPositions() {
+        val editableTankerloadPositions = planBatchTankerloadPositions.stream()
+                .filter(TankerloadPositionWrapper::isCanBeEdited)
+                .collect(Collectors.toList());
+
+        int editableTankerloadPositionsQuantity = editableTankerloadPositions.size();
+
+        if (editableTankerloadPositionsQuantity != 1) {
+            if (editableTankerloadPositionsQuantity > 1) {
+                ToastAssistant.showInfo(messagesBundle.getString("needCheckMassNetToBeShippedOnTanker"));
+            }
+
+            return;
+        }
+
+        editableTankerloadPositions.stream()
+                .findAny()
+                .ifPresent(wrapperPos -> wrapperPos.getTankerloadPosition().setNetVolume(volumeTon));
     }
 
     @Getter

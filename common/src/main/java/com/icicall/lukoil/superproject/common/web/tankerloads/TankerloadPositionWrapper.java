@@ -14,11 +14,13 @@ public class TankerloadPositionWrapper implements Serializable {
 
     TankerloadPositionDto tankerloadPosition;
     boolean canBeDeleted;
+    boolean canBeEdited;
     boolean newPosition;
 
     public void deletePosition() {
         tankerloadPosition.setDeleted(true);
         tankerloadPosition.setBalance(false);
         setCanBeDeleted(false);
+        setCanBeEdited(false);
     }
 }
