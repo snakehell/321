@@ -38,7 +38,13 @@
                          process="@this material"
                          actionListener="#{cargoMovementEditor.onMaterialChange()}"
                          ignoreComponentNotFound="true"
-                         update="material positionsTable tanker tankerloadPosition transshipmentActChooser generalTankerloadPosition"
+                         update="material
+                                 positionsTable
+                                 tanker
+                                 tankerloadPosition
+                                 transshipmentActChooser
+                                 generalTankerloadPosition
+                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint"
                          partialSubmit="true"/>
 
         <super:planBatchChooser id="generalPlanBatchChooser"
@@ -75,6 +81,7 @@
                          update="tanker
                                  tankerloadPosition
                                  generalTankerloadPosition
+                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                  positionsTable"
                          partialSubmit="true"/>
 
@@ -140,7 +147,8 @@
                     update="generalTankerloadPosition
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionsTable
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition
-                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker"
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint"
                     listener="#{cargoMovementEditor.onGeneralTankerloadPositionChange()}"
                     partialSubmit="true"/>
         </i:selectOneMenu>

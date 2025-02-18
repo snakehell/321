@@ -78,7 +78,7 @@
                                     label="#{applicationBundle['operationPoint']}"
                                     value="#{transshipmentAct.transshipmentPoint}"
                                     required="true"
-                                    disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields() or cargoMovementEditor.approved}"
+                                    disabled="#{cargoMovementEditor.approved}"
                                     onChange="onOperationPointChange()"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
@@ -86,11 +86,17 @@
 
             <p:remoteCommand name="onOperationPointChange"
                              process="@this operationPoint"
-                             actionListener="#{cargoMovementEditor.onValidationFieldChange()}"
+                             actionListener="#{cargoMovementEditor.onOperationPointChange()}"
                              ignoreComponentNotFound="true"
                              update="operationPoint
                                      transshipmentActByOil:tankerloadPosition
-                                     transshipmentActByOilProduct:tankerloadPosition"
+                                     transshipmentActByOil:generalTankerloadPosition
+                                     transshipmentActByOil:tanker
+                                     transshipmentActByOil:positionsTable
+                                     transshipmentActByOilProduct:tankerloadPosition
+                                     transshipmentActByOilProduct:generalTankerloadPosition
+                                     transshipmentActByOilProduct:tanker
+                                     transshipmentActByOilProduct:positionsTable"
                              partialSubmit="true"/>
 
             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
