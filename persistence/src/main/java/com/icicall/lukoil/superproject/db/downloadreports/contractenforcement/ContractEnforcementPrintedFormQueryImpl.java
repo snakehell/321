@@ -19,9 +19,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -36,6 +43,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.divide;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
@@ -55,10 +63,16 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.DAF_CODE;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_DESCRIPTION;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_EXTERNAL_CODE;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.OUTSIDE_BILL_OF_LADING_COUNTRY_CODE;
+import static org.jooq.impl.DSL.any;
+import static org.jooq.impl.DSL.arrayAggDistinct;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.notExists;
@@ -98,6 +112,16 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
 
     private static final Field<Boolean> IS_OUTSIDE = field("is_outside", Boolean.class);
 
+    private static final Field<Integer> UNIQUE_CONTRACTS_COUNT = field("unique_contracts_count", Integer.class);
+
+    private static final Field<String[]> SAME_CONTRACT_GROUP = field("same_contract_group", String[].class);
+
+    private static final Field<Integer> SAME_CONTRACTS_COUNT = field("same_contracts_count", Integer.class);
+
+    private static final Field<String> CONTRACT_NUMBER = field("contract_number", String.class);
+
+    private static final Field<Boolean> IS_DAF = field("is_daf", Boolean.class);
+
     private static final int SCALE = 9;
 
     private static final BigDecimal DIVISOR = BigDecimal.valueOf(1000);
@@ -118,12 +142,15 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
 
         val unitedArabEmirates = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("united_arab_emirates");
 
+        val pipeSupplyConditionCode = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("pipe_supply_condition_code");
+
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val convertedNetAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
 
         val actsInfo = select(SUPPLY_CONDITIONS.NAME.as(SUPPLY_CONDITION_NAME),
+                        field(SUPPLY_CONDITIONS.CODE.eq(pipeSupplyConditionCode.VALUE)).as(IS_DAF),
                         convertedNetAmount.as(NET_MASS_IN_TONS),
                         externalEncodingDictionariesForShipmentCondition.DESCRIPTION
                                 .as(SHIPMENT_CONDITION_DESCRIPTION),
@@ -138,7 +165,8 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                                 .as(ROUTE_NODE_EXTERNAL_CODE),
                         TRANSSHIPMENT_ACT_TYPES.OUTSIDE.as(IS_OUTSIDE),
                         TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.as(ACTION_TYPE),
-                        SHIPMENT_CONDITIONS.CODE.as(CODE))
+                        SHIPMENT_CONDITIONS.CODE.as(CODE),
+                        coalesce(CONTRACTS.PARENT_CONTRACT_NUMBER, CONTRACTS.FULL_NUMBER).as(CONTRACT_NUMBER))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
@@ -159,6 +187,8 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .on(otherPortDescription.TYPE.eq(MISSING_MINENERGO_PORT_DESCRIPTION.name()))
                 .join(unitedArabEmirates)
                     .on(unitedArabEmirates.TYPE.eq(OUTSIDE_BILL_OF_LADING_COUNTRY_CODE.name()))
+                .join(pipeSupplyConditionCode)
+                    .on(pipeSupplyConditionCode.TYPE.eq(DAF_CODE.name()))
                 .leftJoin(PLAN_BATCHES)
                     .on(PLAN_BATCHES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID))
                 .leftJoin(BUSINESS_OPERATIONS)
@@ -181,22 +211,49 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .on(externalEncodingDictionariesForRouteNode.DICTIONARY_CODE.eq(ROUTE_NODES.CODE)
                             .and(externalEncodingDictionariesForRouteNode.DOCUMENT_TYPE.eq(ROUTE_NODE.name()))
                             .and(externalEncodingDictionariesForRouteNode.BELONGING.eq(MINENERGO.name())))
+                .leftJoin(CONTRACTS)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
                 .where(buildCondition(searchCriteria)
                         .and(buildRestrictionsCondition(searchCriteria)));
 
-        val contractInfoQuery = jooq.create()
+        val sameContractGroupsQuery = jooq.create()
+                .select(actsInfo.field(CONTRACT_NUMBER),
+                        arrayAggDistinct(actsInfo.field(SUPPLY_CONDITION_NAME))
+                                .orderBy(actsInfo.field(SUPPLY_CONDITION_NAME)).as(SAME_CONTRACT_GROUP))
+                .from(actsInfo)
+                .where(not(IS_OUTSIDE))
+                .groupBy(actsInfo.field(CONTRACT_NUMBER))
+                .having(countDistinct(actsInfo.field(SUPPLY_CONDITION_NAME)).gt(1));
+
+        val noteInfoQuery = jooq.create()
+                .select(sameContractGroupsQuery.field(SAME_CONTRACT_GROUP),
+                        count().as(SAME_CONTRACTS_COUNT))
+                .from(sameContractGroupsQuery)
+                .groupBy(sameContractGroupsQuery.field(SAME_CONTRACT_GROUP));
+
+        val contractPartialInfoQuery = jooq.create()
                 .select(actsInfo.field(SUPPLY_CONDITION_NAME),
+                        countDistinct(actsInfo.field(CONTRACT_NUMBER)).as(UNIQUE_CONTRACTS_COUNT),
                         sum(actsInfo.field(NET_MASS_IN_TONS)).as(NET_MASS_IN_TONS))
                 .from(actsInfo)
                 .where(not(IS_OUTSIDE))
                 .groupBy(actsInfo.field(SUPPLY_CONDITION_NAME))
                 .orderBy(actsInfo.field(SUPPLY_CONDITION_NAME));
 
+        val contractInfoQuery = jooq.create()
+                .select(asterisk())
+                .from(contractPartialInfoQuery)
+                .leftJoin(noteInfoQuery)
+                    .on(contractPartialInfoQuery.field(SUPPLY_CONDITION_NAME)
+                            .eq(any(noteInfoQuery.field(SAME_CONTRACT_GROUP))));
+
         val transportTypeInfoQuery = jooq.create()
                 .select(actsInfo.field(SHIPMENT_CONDITION_DESCRIPTION),
                         actsInfo.field(SHIPMENT_CONDITION_EXTERNAL_CODE),
                         sum(when(not(IS_OUTSIDE), actsInfo.field(NET_MASS_IN_TONS))).as(MASS_BEFORE),
-                        sum(when(ACTION_TYPE.eq(DISPATCH.name()), actsInfo.field(NET_MASS_IN_TONS))).as(MASS_AFTER))
+                        sum(when(CODE.eq(SEA).and(ACTION_TYPE.eq(DISPATCH.name()))
+                                        .or(CODE.eq(PIPE).and(IS_DAF)),
+                                actsInfo.field(NET_MASS_IN_TONS))).as(MASS_AFTER))
                 .from(actsInfo)
                 .groupBy(actsInfo.field(SHIPMENT_CONDITION_DESCRIPTION),
                         actsInfo.field(SHIPMENT_CONDITION_EXTERNAL_CODE))
@@ -283,13 +340,37 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
     }
 
     private List<ContractEnforcementPrintedForm.ContractInfo> convertContractInfo(Select<? extends Record> query) {
-        return query.fetch(r -> {
-            BigDecimal mass = r.get(NET_MASS_IN_TONS);
-            return ContractEnforcementPrintedForm.ContractInfo.builder()
-                    .supplyConditionName(r.get(SUPPLY_CONDITION_NAME))
-                    .mass(divide(mass, DIVISOR, SCALE))
-                    .build();
-        });
+        List<? extends Record> fetchedQuery = query.fetch();
+
+        Map<String, List<ContractEnforcementPrintedForm.ContractInfo.DescriptionGroup>> groupedIntersections =
+                fetchedQuery.stream()
+                        .collect(Collectors.groupingBy(
+                                r -> r.get(SUPPLY_CONDITION_NAME),
+                                Collectors.mapping(r -> {
+                                    if (r.get(SAME_CONTRACT_GROUP) == null) {
+                                        return null;
+                                    }
+                                    Set<String> groupedConditions = new HashSet<>(
+                                            Arrays.asList(r.get(SAME_CONTRACT_GROUP))
+                                    );
+                                    Integer contractCount = r.get(SAME_CONTRACTS_COUNT);
+                                    return new ContractEnforcementPrintedForm.ContractInfo.DescriptionGroup(
+                                            contractCount, groupedConditions);
+                                }, Collectors.toList())
+                        ));
+
+        return new ArrayList<>(fetchedQuery.stream()
+                .collect(Collectors.toMap(
+                        r -> r.get(SUPPLY_CONDITION_NAME),
+                        r -> ContractEnforcementPrintedForm.ContractInfo.builder()
+                                .supplyConditionName(r.get(SUPPLY_CONDITION_NAME))
+                                .shipmentsCount(r.get(UNIQUE_CONTRACTS_COUNT))
+                                .mass(divide(r.get(NET_MASS_IN_TONS), DIVISOR, SCALE))
+                                .descriptionGroups(groupedIntersections.get(r.get(SUPPLY_CONDITION_NAME)))
+                                .build(),
+                        (a, b) -> a
+                ))
+                .values());
     }
 
     private List<ContractEnforcementPrintedForm.TransportTypeInfo> convertTransportTypeInfo(
