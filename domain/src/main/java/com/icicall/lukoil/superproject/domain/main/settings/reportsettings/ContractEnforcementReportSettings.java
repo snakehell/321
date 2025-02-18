@@ -34,6 +34,7 @@ public class ContractEnforcementReportSettings {
     public enum Type {
         OUTSIDE_BILL_OF_LADING_COUNTRY_CODE,
         MISSING_MINENERGO_PORT_DESCRIPTION,
-        MISSING_MINENERGO_PORT_EXTERNAL_CODE
+        MISSING_MINENERGO_PORT_EXTERNAL_CODE,
+        DAF_CODE
     }
 }

@@ -7,6 +7,10 @@ import lombok.Value;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertMonthToVerbal;
 
@@ -85,7 +89,7 @@ public class ContractEnforcementPrintedForm {
         String supplyConditionName;
 
         /**
-         * Пока не заполняется (Предполагается количество уникальных рамочных контрактов, использованных в партиях).
+         * Количество уникальных значений номеров контрактов сбытовых/агентских, указанных в плановых партиях.
          */
         Integer shipmentsCount;
 
@@ -96,9 +100,40 @@ public class ContractEnforcementPrintedForm {
         BigDecimal mass;
 
         /**
-         * Пока не заполняется (Предполагается выводить количество контрактов, имеющих поставки по нескольким базисам).
+         * Количество уникальных пересечений контрактов для каждого базиса поставки с отличными базисами.
          */
-        String description;
+        List<DescriptionGroup> descriptionGroups;
+
+        public String getDescription() {
+            ResourceBundle printedFormBundle = ResourceBundle.getBundle(
+                    "com.icicall.lukoil.superproject.common.ContractEnforcementPrintedForm");
+            String descriptionPattern = printedFormBundle.getString("descriptionPattern");
+
+            return descriptionGroups.stream()
+                    .filter(Objects::nonNull)
+                    .map(pair -> {
+                        int contractsCount = pair.getContractsCount();
+                        Set<String> group = pair.getGroup();
+                        String formattedGroup = String.join(", ", group);
+                        int groupSize = group.size();
+                        return String.format(descriptionPattern, contractsCount, formattedGroup, groupSize);
+                    })
+                    .collect(Collectors.joining(", "));
+        }
+
+        @Value
+        public static class DescriptionGroup {
+
+            /**
+             * Количество общих контрактов.
+             */
+            Integer contractsCount;
+
+            /**
+             * Перечисление названий условий поставки, пересекающихся по общим контрактам.
+             */
+            Set<String> group;
+        }
     }
 
     @Value
