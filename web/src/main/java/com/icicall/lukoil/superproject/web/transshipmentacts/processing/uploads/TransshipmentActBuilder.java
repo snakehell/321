@@ -28,8 +28,8 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.EMPTY_DESTINATION_POINT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.INCORRECT_ACT_DESTINATION_POINT;
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_DESTINATION_POINT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.TOO_MANY_DESTINATION_POINTS_FOR_ACT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_DESTINATION_POINT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
@@ -90,9 +90,8 @@ public class TransshipmentActBuilder {
             fillVehicleNumber(entity, uploadAct);
         }
 
-        if (destinationPointValidator.isRequiredDestinationPointMissing(uploadAct)) {
-            status.addError(UploadResult.Category.MISSING_REQUIRED_FIELDS,
-                    filesImporterMessagesBundle.getString(REQUIRED_DESTINATION_POINT));
+        if (destinationPointValidator.isDestinationPointMissing(uploadAct)) {
+            status.addWarning(filesImporterMessagesBundle.getString(EMPTY_DESTINATION_POINT));
         }
 
         if (destinationPointValidator.isMultipleDestinationPoints(uploadAct, true)) {

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.springframework.util.StringUtils;
 
@@ -19,6 +20,7 @@ class UploadActGroupKey {
     String number;
     LocalDate date;
     ShipmentConditionDto shipmentCondition;
+    @EqualsAndHashCode.Exclude
     String destinationPointCode;
     RouteNodeDto destinationPoint;
     String vehicleNumber;
@@ -71,5 +73,12 @@ class UploadActGroupKey {
                 actAmountTotal,
                 convertedData.getTonUom(),
                 convertedData.isEnabledDestinationPointCheck());
+    }
+
+    @EqualsAndHashCode.Include
+    String getDestinationPointCodeForEquals() {
+        return destinationPointCode == null
+                ? null
+                : destinationPointCode.toLowerCase();
     }
 }

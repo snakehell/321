@@ -40,7 +40,7 @@ public final class MessageKeys {
     public static final String TRANSSHIPMENT_ACTS_UPDATES_DISABLED = "transshipmentActsUpdatesDisabled";
     public static final String INCORRECT_ACT_POSITION_AMOUNT = "incorrectActPositionAmount";
     public static final String RECEIPT_INCORRECT_PROCESSED = "receiptIncorrectProcessed";
-    public static final String REQUIRED_DESTINATION_POINT = "requiredDestinationPoint";
+    public static final String EMPTY_DESTINATION_POINT = "emptyDestinationPoint";
     public static final String INCORRECT_ACT_DESTINATION_POINT = "incorrectActDestinationPoint";
     public static final String TOO_MANY_DESTINATION_POINTS_FOR_ACT = "tooManyDestinationPointsForAct";
 }

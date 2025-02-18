@@ -5,77 +5,89 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.util.Pair;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Objects;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.joining;
-import static java.util.stream.Collectors.toSet;
 
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 class UploadActsDestinationPointValidator {
-    Collection<ActData> uploadActsDestinationPoints;
+    Map<Pair<String, String>, Collection<UploadActData>> uploadActsData = Collections.emptyMap();
 
     void configure(Collection<UploadAct> uploadActs) {
-        uploadActsDestinationPoints = uploadActs.stream()
+        uploadActsData = new HashMap<>();
+
+        uploadActs.stream()
                 .filter(a -> a.getOperation() == Operation.DISPATCH)
                 .filter(UploadAct::isEnabledDestinationPointCheck)
-                .map(ActData::new)
-                .collect(toSet());
+                .forEach(uploadAct -> {
+                    Collection<UploadActData> uploadActData =
+                            uploadActsData.computeIfAbsent(buildActData(uploadAct), k -> new ArrayList<>());
+                    uploadActData.stream()
+                            .filter(a -> a.isSameVehicle(uploadAct.getVehicleNumber()))
+                            .findFirst()
+                            .orElseGet(() -> {
+                                UploadActData created = new UploadActData(uploadAct);
+                                uploadActData.add(created);
+                                return created;
+                            })
+                            .addDestinationPoints(uploadAct);
+                });
     }
 
-    boolean isRequiredDestinationPointMissing(UploadAct uploadAct) {
+    boolean isDestinationPointMissing(UploadAct uploadAct) {
         return uploadAct.getOperation() == Operation.DISPATCH
                 && uploadAct.isEnabledDestinationPointCheck()
                 && !StringUtils.hasText(uploadAct.getDestinationPointCode());
     }
 
     boolean isMultipleDestinationPoints(UploadAct uploadAct, boolean includeVehicleNumber) {
-        return uploadActsDestinationPoints.stream()
-                .filter(i -> i.isSame(uploadAct, includeVehicleNumber))
-                .flatMap(i -> i.getDestinationPoints(includeVehicleNumber))
+        Collection<UploadActData> uploadActData =
+                uploadActsData.getOrDefault(buildActData(uploadAct), Collections.emptyList());
+
+        boolean multipleDestinationPoints = uploadActData.stream()
+                .filter(a -> !includeVehicleNumber || a.isSameVehicle(uploadAct.getVehicleNumber()))
+                .flatMap(a -> a.getDestinationPoints().stream())
                 .distinct()
                 .count() > 1;
+
+        return (includeVehicleNumber || uploadActData.size() > 1)
+                && multipleDestinationPoints;
+    }
+
+    private Pair<String, String> buildActData(UploadAct uploadAct) {
+        return Pair.of(String.valueOf(uploadAct.getNumber()), String.valueOf(uploadAct.getDate()));
     }
 
     @Value
-    private static class ActData {
-        String number;
-        LocalDate date;
+    private static class UploadActData {
         String vehicleNumber;
         Set<String> destinationPoints;
 
-        ActData(UploadAct uploadAct) {
-            number = uploadAct.getNumber();
-            date = uploadAct.getDate();
-            vehicleNumber = uploadAct.getVehicleNumber();
-            destinationPoints = uploadAct.getSource()
+        UploadActData(UploadAct uploadAct) {
+            vehicleNumber = String.valueOf(uploadAct.getVehicleNumber()).toLowerCase();
+            destinationPoints = new HashSet<>();
+        }
+
+        boolean isSameVehicle(String vehicleNumber) {
+            return this.vehicleNumber.equals(String.valueOf(vehicleNumber).toLowerCase());
+        }
+
+        void addDestinationPoints(UploadAct uploadAct) {
+            uploadAct.getSource()
                     .stream()
-                    .map(ConvertedData::getLoadingDestinationPointCode)
-                    .collect(toSet());
-        }
-
-        boolean isSame(UploadAct uploadAct, boolean includeVehicleNumber) {
-            return Objects.equals(number, uploadAct.getNumber())
-                    && Objects.equals(date, uploadAct.getDate())
-                    && (!includeVehicleNumber
-                            || Objects.equals(vehicleNumber, uploadAct.getVehicleNumber()));
-        }
-
-        Stream<String> getDestinationPoints(boolean includeVehicleNumber) {
-            if (includeVehicleNumber) {
-                return destinationPoints.stream();
-            }
-
-            return Stream.of(destinationPoints.stream()
-                    .map(String::valueOf)
-                    .sorted()
-                    .collect(joining("", vehicleNumber, "")));
+                    .map(s -> s.getLoadingDestinationPointCode() == null
+                            ? null
+                            : s.getLoadingDestinationPointCode().toLowerCase())
+                    .distinct()
+                    .forEach(destinationPoints::add);
         }
     }
 }
