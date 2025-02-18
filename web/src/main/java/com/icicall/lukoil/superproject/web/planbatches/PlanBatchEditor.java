@@ -798,6 +798,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .customerId(customer.getId())
                     .customerNameTemplate(customer.getName())
                     .contractType(ContractType.MM)
+                    .tradeDocumentTypes(getTradeDocumentTypes())
                     .cargoType(planBatch.getCargoType())
                     .skipDeleted(true)
                     .contractVersion(ContractVersion.LATEST_AGREEMENT)
@@ -1361,6 +1362,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (isAgentPlanBatch()) {
             return List.of(TradeDocumentType.SERVICES);
         }
+
+        if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+            return List.of(TradeDocumentType.RAW_MATERIALS);
+        }
+
+        if (planBatch.isCommissionOilPlanBatch()) {
+            return List.of(TradeDocumentType.SHIPMENT, TradeDocumentType.COMMISSION_AGENT);
+        }
+
         return null;
     }
 
