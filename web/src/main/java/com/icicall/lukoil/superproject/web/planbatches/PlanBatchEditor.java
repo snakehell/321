@@ -785,6 +785,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatchTankerloadPositions.sort(Comparator.comparing(
                 wrapper -> wrapper.getTankerloadPosition().getTankerload().getShippingDateSince(),
                 nullsLast(naturalOrder())));
+
+        availableTankerloads.sort(Comparator.comparing(TankerloadDto::getShippingDateSince, nullsLast(naturalOrder())));
     }
 
     private void updatePurchaseContractData() {
@@ -921,6 +923,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .filter(t -> !availableTankerloads.contains(t))
                     .collect(Collectors.toList()));
         }
+
+        availableTankerloads.sort(Comparator.comparing(TankerloadDto::getShippingDateSince, nullsLast(naturalOrder())));
     }
 
     private List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
@@ -3090,23 +3094,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateNetVolumeInTankerloadPositions() {
-        val editableTankerloadPositions = planBatchTankerloadPositions.stream()
-                .filter(TankerloadPositionWrapper::isCanBeEdited)
+        val activeTankerloadPositions = planBatchTankerloadPositions.stream()
+                .filter(wrapped -> !wrapped.getTankerloadPosition().isDeleted())
                 .collect(Collectors.toList());
 
-        int editableTankerloadPositionsQuantity = editableTankerloadPositions.size();
+        int activeTankerloadPositionsQuantity = activeTankerloadPositions.size();
 
-        if (editableTankerloadPositionsQuantity != 1) {
-            if (editableTankerloadPositionsQuantity > 1) {
-                ToastAssistant.showInfo(messagesBundle.getString("needCheckMassNetToBeShippedOnTanker"));
-            }
-
-            return;
+        if (activeTankerloadPositionsQuantity == 1 && activeTankerloadPositions.get(0).isCanBeEdited()) {
+            activeTankerloadPositions.get(0).getTankerloadPosition().setNetVolume(volumeTon);
+        } else if (activeTankerloadPositionsQuantity >= 1) {
+            ToastAssistant.showInfo(messagesBundle.getString("needCheckMassNetToBeShippedOnTanker"));
         }
-
-        editableTankerloadPositions.stream()
-                .findAny()
-                .ifPresent(wrapperPos -> wrapperPos.getTankerloadPosition().setNetVolume(volumeTon));
     }
 
     @Getter

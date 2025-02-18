@@ -48,8 +48,8 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
                 .select(TANKERLOADS.asterisk())
                 .from(TANKERLOADS)
                 .outerApply(actualLoadingData)
-                .where(buildCondition(searchCriteria, actualLoadingData))
-                .orderBy(TANKERLOADS.SHIPPING_DATE_SINCE);
+                .where(buildCondition(searchCriteria, actualLoadingData));
+
         return jooq.fetch(query, Tankerload.class);
     }
 
