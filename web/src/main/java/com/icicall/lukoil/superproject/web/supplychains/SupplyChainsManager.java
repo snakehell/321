@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.web.supplychains;
 
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -22,6 +24,10 @@ import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
+import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
@@ -40,6 +46,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -70,6 +77,9 @@ public class SupplyChainsManager implements Serializable {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
     final ResourceBundle messagesBundle;
+    final TransshipmentActValidator transshipmentActValidator;
+    final UserService userService;
+
     @Getter
     final Filters filters;
 
@@ -85,6 +95,15 @@ public class SupplyChainsManager implements Serializable {
     @Getter
     @Setter
     boolean allSelected;
+
+    TransshipmentActValidatorToastResolver toastResolver;
+    User userWithEnclosedInformation;
+
+    @PostConstruct
+    private void init() {
+        toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
+        userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
+    }
 
     public void update() {
         items = service.getReports(filters.toSearchCriteria());
@@ -206,10 +225,38 @@ public class SupplyChainsManager implements Serializable {
         }
 
         List<UUID> selectedIds = getSelectedStream()
+                .sorted(Comparator.comparing(SupplyChainReportDto::getDocumentNumber, naturalOrder()))
                 .map(SupplyChainReportDto::getActId)
                 .collect(Collectors.toList());
 
-        RequestStatus requestStatus = transshipmentActService.markDeleted(selectedIds);
+        List<UUID> unableToApprove = new ArrayList<>();
+
+        selectedIds.forEach(id -> {
+            if (transshipmentActService.hasEverBeenIntegrated(id)) {
+                TransshipmentActDto transshipmentAct = transshipmentActService.get(id);
+                transshipmentAct.getPositions()
+                        .forEach(p -> p.setDeleted(true));
+                transshipmentAct.setApprovalStatus(ApprovalStatus.APPROVED);
+
+                var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
+                var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
+
+                for (var message : messages) {
+                    if (!message.isEmpty()) {
+                        toastResolver.show(message);
+
+                        if (message.isError()) {
+                            unableToApprove.add(id);
+                        }
+                    }
+                }
+            }
+        });
+
+        selectedIds.removeAll(unableToApprove);
+
+        RequestStatus requestStatus = transshipmentActService.markDeleted(
+                selectedIds, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         displayErrorMessageIfFailureRequestStatus(requestStatus);
     }
@@ -294,6 +341,8 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<Boolean> showChildFilter;
         final WorkplaceFilter<String> shoulderNumberFilter;
 
+        final User currentUser;
+
         LocalDate sinceDate;
         LocalDate tillDate;
         String contractNumber;
@@ -323,6 +372,7 @@ public class SupplyChainsManager implements Serializable {
         String shoulderNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        CounterpartyFilterConverter manufacturerFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
@@ -331,6 +381,7 @@ public class SupplyChainsManager implements Serializable {
                        RouteNodeFilterConverter routeNodeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
+            this.currentUser = currentUser;
 
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");

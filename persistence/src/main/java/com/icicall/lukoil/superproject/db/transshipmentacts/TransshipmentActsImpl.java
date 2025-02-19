@@ -36,12 +36,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.integration.requests.DataFlow.ACTS;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.POSTED;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -56,6 +60,7 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
 
@@ -386,6 +391,19 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         var query = selectFrom(TRANSSHIPMENT_ACTS_AUD)
                 .where(TRANSSHIPMENT_ACTS_AUD.ID.eq(id)
                         .and(TRANSSHIPMENT_ACTS_AUD.APPROVAL_STATUS.eq(ApprovalStatus.APPROVED.name())));
+        return jooq.create().fetchExists(query);
+    }
+
+    @Override
+    public boolean hasEverBeenIntegrated(@NonNull UUID id) {
+        var query = select()
+                .from(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES)
+                .join(INTEGRATION_REQUESTS)
+                    .on(INTEGRATION_REQUESTS.ID
+                            .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
+                .where(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.eq(String.valueOf(id))
+                        .and(INTEGRATION_REQUESTS.DATA_FLOW.eq(ACTS.name()))
+                        .and(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.STATUS.eq(POSTED.name())));
         return jooq.create().fetchExists(query);
     }
 

@@ -28,6 +28,10 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
+import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
@@ -70,6 +74,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
@@ -88,6 +93,8 @@ public class CargoMovementManager implements Serializable {
     final ResourceBundle messagesBundle;
     final CargoMovementExcelExporter excelExporter;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
+    final TransshipmentActValidator transshipmentActValidator;
+    final UserService userService;
 
 
     @Getter
@@ -112,6 +119,8 @@ public class CargoMovementManager implements Serializable {
     boolean viewIsCreated = false;
 
     CargoMovementPrintedForm printedForm;
+    TransshipmentActValidatorToastResolver toastResolver;
+    User userWithEnclosedInformation;
 
     @PostConstruct
     private void init() {
@@ -119,6 +128,8 @@ public class CargoMovementManager implements Serializable {
         selectedInfo = new CargoMovementSummaryInfo(CargoMovementReportDto::isSelected, filters);
         viewIsCreated = true;
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
+        toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
+        userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
     }
 
     public void update() {
@@ -260,13 +271,34 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void delete(UUID transshipmentActId) {
-        RequestStatus result = transshipmentActService.markDeleted(transshipmentActId);
+        if (transshipmentActService.hasEverBeenIntegrated(transshipmentActId)) {
+            TransshipmentActDto transshipmentAct = transshipmentActService.get(transshipmentActId);
+            transshipmentAct.getPositions()
+                    .forEach(p -> p.setDeleted(true));
+            transshipmentAct.setApprovalStatus(APPROVED);
+
+            var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
+            var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
+
+            for (var message : messages) {
+                if (!message.isEmpty()) {
+                    toastResolver.show(message);
+
+                    if (message.isError()) {
+                        return;
+                    }
+                }
+            }
+        }
+
+        RequestStatus result = transshipmentActService.markDeleted(
+                transshipmentActId, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         displayErrorMessageIfFailureRequestStatus(result);
     }
 
     public void approveSelectedDocuments() {
-        changeSelectedReportApprovalStatus(ApprovalStatus.APPROVED);
+        changeSelectedReportApprovalStatus(APPROVED);
     }
 
     public void moveSelectedDocumentsToDraft() {
@@ -296,6 +328,7 @@ public class CargoMovementManager implements Serializable {
 
     public void markDeletedSelectedDocuments() {
         var documentIds = getSelected()
+                .sorted(Comparator.comparing(CargoMovementReportDto::getNumber, naturalOrder()))
                 .map(CargoMovementReportDto::getId)
                 .collect(Collectors.toList());
 
@@ -304,7 +337,33 @@ public class CargoMovementManager implements Serializable {
             return;
         }
 
-        RequestStatus requestStatus = transshipmentActService.markDeleted(documentIds);
+        List<UUID> unableToApprove = new ArrayList<>();
+        documentIds.forEach(id -> {
+            if (transshipmentActService.hasEverBeenIntegrated(id)) {
+                TransshipmentActDto transshipmentAct = transshipmentActService.get(id);
+                transshipmentAct.getPositions()
+                        .forEach(p -> p.setDeleted(true));
+                transshipmentAct.setApprovalStatus(APPROVED);
+
+                var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
+                var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
+
+                for (var message : messages) {
+                    if (!message.isEmpty()) {
+                        toastResolver.show(message);
+
+                        if (message.isError()) {
+                            unableToApprove.add(id);
+                        }
+                    }
+                }
+            }
+        });
+
+        documentIds.removeAll(unableToApprove);
+
+        RequestStatus requestStatus = transshipmentActService.markDeleted(
+                documentIds, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         displayErrorMessageIfFailureRequestStatus(requestStatus);
     }
@@ -319,7 +378,7 @@ public class CargoMovementManager implements Serializable {
                 .anyMatch(actReport -> actReport.getApprovalStatus() == approvalStatus);
 
         if (isPresentAnyDocumentWithDesiredStatus) {
-            if (approvalStatus == ApprovalStatus.APPROVED) {
+            if (approvalStatus == APPROVED) {
                 ToastAssistant.showError(messagesBundle.getString("allSelectedDocumentsMustBeDraft"));
             } else {
                 ToastAssistant.showError(messagesBundle.getString("allSelectedDocumentsMustBeApproved"));

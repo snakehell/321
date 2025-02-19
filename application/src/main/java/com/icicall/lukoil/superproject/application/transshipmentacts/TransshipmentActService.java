@@ -86,6 +86,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -264,6 +265,16 @@ public class TransshipmentActService {
 
         if (needToUpAdditionalDocumentsVersion) {
             transshipmentActDto.setAdditionalDocumentsVersion(Instant.now());
+        }
+
+        boolean storedActIsDeleted = extractField(stored, p -> p.getPositions()
+                .stream()
+                .allMatch(TransshipmentActPositionDto::isDeleted), false);
+
+        if (isActDeleted(transshipmentActDto) && !storedActIsDeleted
+                && hasEverBeenIntegrated(transshipmentActDto.getId())) {
+
+            transshipmentActDto.setApprovalStatus(ApprovalStatus.APPROVED);
         }
 
         ApprovalStatus currentApprovalStatus = extractField(stored, TransshipmentActDto::getApprovalStatus);
@@ -764,6 +775,10 @@ public class TransshipmentActService {
         return transshipmentActs.hasEverBeenApproved(id);
     }
 
+    public boolean hasEverBeenIntegrated(@NonNull UUID id) {
+        return transshipmentActs.hasEverBeenIntegrated(id);
+    }
+
     public Collection<TransshipmentActPosition> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedPositionsFindQuery.perform(integrationRequestId);
     }
@@ -970,8 +985,61 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public RequestStatus markDeleted(@NonNull UUID id) {
-        return markDeleted(List.of(id));
+    public RequestStatus markDeleted(@NonNull List<UUID> ids, @NonNull String userCompanyId) {
+        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
+
+        Set<String> errors = new HashSet<>();
+
+        var acts = transshipmentActs.getActs(TransshipmentActSearchCriteria.builder().ids(ids).build());
+
+        List<TransshipmentAct> unableToDelete = new ArrayList<>();
+
+        for (TransshipmentAct transshipmentAct : acts) {
+            if (transshipmentAct.getApproval().getStatus() != Approval.Status.DRAFT) {
+
+                unableToDelete.add(transshipmentAct);
+                requestStatusBuilder.withMessage(
+                        "unableToDeleteApprovedDocument", List.of(transshipmentAct.getNumber()));
+            }
+
+            if (isActDeleted(transshipmentAct)) {
+
+                unableToDelete.add(transshipmentAct);
+                requestStatusBuilder.withMessage(
+                        "unableToDeleteDeletedDocument", List.of(transshipmentAct.getNumber()));
+            }
+
+            if (hasLinkedDocuments(transshipmentAct.getId())) {
+
+                unableToDelete.add(transshipmentAct);
+                requestStatusBuilder.withMessage(
+                        "unableToDeleteLinkedDocument", List.of(transshipmentAct.getNumber()));
+            }
+        }
+
+        acts.removeAll(unableToDelete);
+
+        acts.forEach(act -> {
+            TransshipmentActDto dto = mapper.mapToDto(act);
+            dto.getPositions().forEach(p -> p.setDeleted(true));
+            RequestResult<TransshipmentActDto> result = save(dto, userCompanyId);
+            if (result.isFailure()) {
+                Optional.ofNullable(result.getMessages()).ifPresent(errors::addAll);
+            }
+        });
+
+        errors.forEach(requestStatusBuilder::withMessage);
+
+        if (!CollectionUtils.isEmpty(errors) || !CollectionUtils.isEmpty(unableToDelete)) {
+            return requestStatusBuilder.failure().build();
+        }
+
+        return requestStatusBuilder.success().build();
+    }
+
+    @Transactional
+    public RequestStatus markDeleted(@NonNull UUID id, @NonNull String userCompanyId) {
+        return markDeleted(List.of(id), userCompanyId);
     }
 
     /**
@@ -986,7 +1054,7 @@ public class TransshipmentActService {
                 .allMatch(TransshipmentActPosition::isDeleted);
     }
 
-    private boolean isActDeleted(TransshipmentActDto transshipmentAct) {
+    public boolean isActDeleted(TransshipmentActDto transshipmentAct) {
         return transshipmentAct.getPositions()
                 .stream()
                 .allMatch(TransshipmentActPositionDto::isDeleted);

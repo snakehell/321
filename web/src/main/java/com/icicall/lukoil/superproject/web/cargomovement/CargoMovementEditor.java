@@ -82,6 +82,7 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.application.utils.Constants.WITHOUT_NUMBER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
+import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
@@ -114,6 +115,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      * Поле хранит статус на момент открытия редактора.
      */
     ApprovalStatus previousStatus;
+
+    /**
+     * Поле показывает, был ли передан текущий документ в S/4 на момент открытия редактора.
+     */
+    boolean hasEverBeenIntegrated;
 
     /**
      * Поле показывает указан ли текущий документ в поле "Номер предыдущего плеча".
@@ -211,6 +217,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
         this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
         userWithEnclosedInformation = userService.build(currentUser.getId(), true);
+        hasEverBeenIntegrated = transshipmentActService.hasEverBeenIntegrated(transshipmentAct.getId());
 
         fillVolumes();
         fillVolumeWeightRecalculationParams();
@@ -250,6 +257,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             toastResolver.show(buildErrorMessage("savePositionBeforeParent"));
             Faces.validationFailed();
         }
+
+        setApprovedIfDeletion();
 
         var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon, volumeTonUom);
         var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
@@ -991,7 +1000,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public boolean isApproved() {
-        return previousStatus == ApprovalStatus.APPROVED;
+        return previousStatus == APPROVED;
     }
 
     /**
@@ -1020,8 +1029,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      *                           {@code number} и {@code date} у {@link AdditionalDocumentDto}
      */
     public void updateQualityParamsByTransshipmentAct(AdditionalDocumentDto additionalDocument) {
-        if (transshipmentAct.getApprovalStatus() == ApprovalStatus.APPROVED
-                || transshipmentAct.getCargoType() != CargoType.OIL) {
+        if (transshipmentAct.getApprovalStatus() == APPROVED || transshipmentAct.getCargoType() != CargoType.OIL) {
             return;
         }
 
@@ -1310,5 +1318,24 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void onGeneralRouteChangeIndicatorChange() {
         updatePositions(p -> p.setRouteChangeIndicator(routeChangeIndicator));
+    }
+
+    public boolean isApprovalStatusDisabled(ApprovalStatus approvalStatus) {
+        return approvalStatus == APPROVED
+                && transshipmentAct != null
+                && transshipmentActService.isActDeleted(transshipmentAct)
+                && !hasEverBeenIntegrated;
+    }
+
+    private void setApprovedIfDeletion() {
+        UUID id = transshipmentAct.getId();
+        TransshipmentActDto savedAct = transshipmentActService.get(id);
+        if (transshipmentActService.isActDeleted(transshipmentAct)
+                && (savedAct == null
+                    || !transshipmentActService.isActDeleted(savedAct))
+                && transshipmentActService.hasEverBeenIntegrated(id)) {
+
+            transshipmentAct.setApprovalStatus(APPROVED);
+        }
     }
 }

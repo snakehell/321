@@ -108,6 +108,13 @@ public class TransshipmentActValidator {
                 messages.add(buildErrorMessage("unableToDeleteRecordThereAreRelatedDocuments"));
                 return messages;
             }
+
+            if (transshipmentAct.getApprovalStatus() == ApprovalStatus.APPROVED
+                    && !transshipmentActService.hasEverBeenIntegrated(transshipmentAct.getId())) {
+
+                messages.add(buildErrorMessage("unableTransferringRecordsToApprovedStatusBeforeFirstIntegration"));
+                return messages;
+            }
             return messages;
         }
 
