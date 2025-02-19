@@ -40,6 +40,8 @@ public interface TransshipmentActs {
 
     boolean hasEverBeenApproved(@NonNull UUID id);
 
+    boolean hasEverBeenIntegrated(@NonNull UUID id);
+
     boolean isExists(TransshipmentActSearchCriteria searchCriteria);
 
     Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds);

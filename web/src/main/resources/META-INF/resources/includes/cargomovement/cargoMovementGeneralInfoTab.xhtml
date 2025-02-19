@@ -133,12 +133,14 @@
         </div>
 
         <div class="row">
-            <i:selectOneMenu value="#{transshipmentAct.approvalStatus}"
+            <i:selectOneMenu id="approvalStatus"
+                             value="#{transshipmentAct.approvalStatus}"
                              label="#{applicationBundle['status']}"
                              required="true"
                              styleClass="col s12 m6">
                 <f:selectItems value="#{ApprovalStatus.values()}"
                                var="approvalStatus"
+                               itemDisabled="#{cargoMovementEditor.isApprovalStatusDisabled(approvalStatus)}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
                 <p:ajax event="change"
                         process="@this"
