@@ -420,6 +420,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(),
+                        buildSalesContractNumberCondition(),
+                        buildPurchaseContractNumberCondition(),
                         currentRequestStatus.field(ACT_INTEGRATION_STATUS),
                         additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
@@ -431,8 +433,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     }
 
     /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю контракта для печатной формы
-     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * Данный метод добавлен из-за разницы в фильтрации по полю контракт для печатной формы
+     * и для отчета в рм Движение грузов ("Нефтепродукты"). Возвращаемая функция создает необходимый
      * condition с участием отформатированной для likeIgnoreCase строки pattern.
      */
     private Function<Field<String>, Condition> buildShipmentsContractNumberCondition() {
@@ -442,6 +444,40 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
+    }
+
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
+     * и для отчета в рм Движение грузов (Груз отличен от "Нефтепродукты"). Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<Field<String>, Condition> buildSalesContractNumberCondition() {
+        return pattern -> exists(selectOne()
+                .from(CONTRACTS)
+                .join(PLAN_BATCHES)
+                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(coalesce(CONTRACTS.PARENT_CONTRACT_NUMBER, CONTRACTS.FULL_NUMBER).likeIgnoreCase(pattern))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
+    }
+
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
+     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<Field<String>, Condition> buildPurchaseContractNumberCondition() {
+        return pattern -> exists(selectOne()
+                .from(CONTRACTS)
+                .join(PLAN_BATCHES)
+                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.PURCHASE_CONTRACT_ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(coalesce(CONTRACTS.PARENT_CONTRACT_NUMBER, CONTRACTS.FULL_NUMBER).likeIgnoreCase(pattern))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
     }
 

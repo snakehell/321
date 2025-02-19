@@ -55,4 +55,6 @@ public class CargoMovementSearchCriteria {
     LocalDate shipmentDateSince;
     LocalDate shipmentDateTill;
     String contractNumberTemplate;
+    String salesContractNumberTemplate;
+    String purchaseContractNumberTemplate;
 }
