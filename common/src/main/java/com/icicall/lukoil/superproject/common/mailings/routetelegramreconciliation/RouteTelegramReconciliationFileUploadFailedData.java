@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.NonNull;
 import lombok.Value;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +23,11 @@ public class RouteTelegramReconciliationFileUploadFailedData {
      * Наименование файла.
      */
     String fileName;
+
+    /**
+     * Дата и время загрузки.
+     */
+    LocalDateTime uploadDateTime;
 
     /**
      * Тип груза.

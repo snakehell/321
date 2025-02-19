@@ -20,6 +20,8 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.util.CollectionUtils;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +70,7 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
                             customSubjectMailingNotificationProcessor.process(buildMailingNotificationEvent(
                                     uploadFailedData.getNotifyType(),
                                     uploadFailedData.getFileName(),
+                                    uploadFailedData.getUploadDateTime(),
                                     uploadFailedData.getCargoType(),
                                     entry.getKey(),
                                     entry.getValue())));
@@ -76,6 +79,7 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
 
     private CustomSubjectMailingNotificationEvent buildMailingNotificationEvent(@NonNull String notifyType,
                                                                                 @NonNull String fileName,
+                                                                                @NonNull LocalDateTime uploadDateTime,
                                                                                 CargoType cargoType,
                                                                                 @NonNull MessageType messageType,
                                                                                 List<String> messages) {
@@ -89,7 +93,8 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
             public Map<String, Object> getFtlParameters() {
                 Map<String, Object> parameters = new HashMap<>();
 
-                parameters.put("description", buildDescription(messageType, cargoType, fileName, messages));
+                parameters.put(
+                        "description", buildDescription(messageType, cargoType, fileName, uploadDateTime, messages));
                 parameters.put("details", buildDetails(messageType, messages));
 
                 return parameters;
@@ -105,19 +110,24 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
     private String buildDescription(MessageType messageType,
                                     CargoType cargoType,
                                     String fileName,
+                                    LocalDateTime uploadDateTime,
                                     List<String> messages) {
         val pattern = bundle.getString(messageType.name() + ".description");
+        val uploadDateTimeDetail = uploadDateTime == null
+                ? null
+                : DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss").format(uploadDateTime);
 
         if (messageType == MessageType.DUPLICATE_ROWS) {
             return format(pattern,
                     fileName,
+                    uploadDateTimeDetail,
                     StringUtils.join(", ", messages));
         }
 
         val cargoTypeDetail = cargoType == null
                 ? ""
                 : bundle.getString(cargoType.name());
-        return format(pattern, fileName, cargoTypeDetail);
+        return format(pattern, fileName, cargoTypeDetail, uploadDateTimeDetail);
     }
 
     private String buildDetails(MessageType messageType, List<String> messages) {

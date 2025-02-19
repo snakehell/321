@@ -37,6 +37,7 @@ public class RouteTelegramReconciliationImportCompleteEventListener {
                     new RouteTelegramReconciliationFileUploadFailedData(
                             ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED,
                             event.getFileName(),
+                            event.getUploadTimestamp(),
                             event.getCargoType(),
                             event.getResults()
                     );
