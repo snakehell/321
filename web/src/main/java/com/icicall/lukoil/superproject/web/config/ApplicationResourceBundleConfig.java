@@ -82,4 +82,11 @@ public class ApplicationResourceBundleConfig {
     public ResourceBundle downloadReportBundle() {
         return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.DownloadReport");
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle portShipmentsBundle(LocaleController localeController) {
+        final String portShipmentsBundleName = "com.icicall.lukoil.superproject.web.PortShipments";
+        return ResourceBundle.getBundle(portShipmentsBundleName, localeController.getLocale());
+    }
 }

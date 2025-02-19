@@ -55,6 +55,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * "Отгрузки в портах".
+     */
+    @Bean
+    public Workplace portShipmentsWorkplace() {
+        return Workplace.builder()
+                .id("main.portShipments")
+                .path("/main/portShipments.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean
@@ -326,17 +337,6 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("reports.barrelParameters")
                 .path("/reports/barrelparameters/barrelParameters.xhtml")
-                .build();
-    }
-
-    /**
-     * Отчет "Отгрузки в портах".
-     */
-    @Bean
-    public Workplace portShipmentsReportWorkplace() {
-        return Workplace.builder()
-                .id("reports.portShipments")
-                .path("/reports/portshipments/portShipments.xhtml")
                 .build();
     }
 

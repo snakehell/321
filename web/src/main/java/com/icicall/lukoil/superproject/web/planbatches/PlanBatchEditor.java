@@ -3031,7 +3031,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 getTankerNameDto(tankerload.getTanker(), tankerload.resolveTankerloadDateToTankerName());
 
         return Stream.of(tankerload.getLoadingOrderPosition(),
-                        DateUtils.getDateInterval(tankerload.getShippingDateSince(), tankerload.getShippingDateTill()),
+                        DateUtils.getDateInterval(tankerload.getShippingDateSince(),
+                                tankerload.getShippingDateTill(), true),
                         tankerName.getEnglishName())
                 .filter(s -> !StringUtils.isBlank(s))
                 .collect(Collectors.joining(", "));

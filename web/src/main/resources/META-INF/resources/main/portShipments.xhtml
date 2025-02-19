@@ -1,0 +1,549 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
+                           var="LoadingStatusEnum"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
+                           var="ShippingPeriodType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Role"/>
+
+        <div id="portShipmentsContainer" class="extra-wide-container">
+            <h:form id="portShipmentsForm">
+                <i:dataComponentWrapper id="portShipmentsWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{portShipmentsManager.update}"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
+                                        showColumnToggler="true"
+                                        showClearFiltersButton="true"
+                                        showSettingsTemplates="true"
+                                        filters="#{portShipmentsManager.filters}"
+                                        settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        styleClass="card">
+
+                    <f:facet name="info">
+                        <div jsf:id="subtotals">
+                            <div class="row info-row">
+                                <div jsf:id="monthSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('monthSubtotalId')}"
+                                     jsf:rendered="#{not empty portShipmentsManager.filters.month}">
+                                    <h:outputText value="#{applicationBundle['shippingInterval']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{portShipmentsManager.period}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="numberOfRecordsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
+                                    <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{portShipmentsManager.items.size()}"
+                                                  styleClass="value"/>
+                                </div>
+                            </div>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <p:dashboard id="filtersBoard"
+                                     model="#{filterOrderController.model}"
+                                     styleClass="dashboard-filters">
+                            <p:ajax event="reorder" listener="#{filterOrderController.handleReorder}"/>
+
+                            <c:set var="filters"
+                                   value="#{portShipmentsManager.filters}"/>
+
+                            <p:panel id="periodTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['range']}"
+                                                     value="#{filters.periodType}">
+                                        <f:selectItems value="#{ShippingPeriodType.values()}"
+                                                       var="periodType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, periodType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="portShipmentsForm:portShipmentsWrapper:monthFilter
+                                                        portShipmentsForm:portShipmentsWrapper:sinceFilter
+                                                        portShipmentsForm:portShipmentsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="monthFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.MONTH ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{portalBundle['month']}"
+                                                        value="#{filters.month}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="sinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['planBatchSince']}"
+                                                        value="#{filters.since}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['planBatchTill']}"
+                                                        value="#{filters.till}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="portFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser value="#{filters.port}"
+                                                            label="#{applicationBundle['port']}"
+                                                            shipmentCondition="#{portShipmentsManager.seaShipmentCondition}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerFlagFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText value="#{filters.tankerFlag}"
+                                                 label="#{applicationBundle['flag']}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="statusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.loadingStatus}"
+                                                     label="#{portalBundle['status']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{LoadingStatusEnum.values()}"
+                                                       var="loadingStatusEnum"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="unloadPointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:unloadPointChooser value="#{filters.unloadPoint}"
+                                                              label="#{portShipmentsBundle['destination']}"
+                                                              styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="cargoFilter"
+                                     styleClass="#{'dashboard-panel'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                     value="#{filters.oilType}"
+                                                     label="#{portShipmentsBundle['grade']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{oilTypes.values}"
+                                                       var="oilType"
+                                                       itemLabel="#{oilType.getLocalizedName(localeController.locale)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="buyerFilter"
+                                     styleClass="#{'dashboard-panel'}">
+                                <div class="filter-div">
+                                    <super:counterpartyChooser id="customerChooser"
+                                                               value="#{filters.customer}"
+                                                               label="#{applicationBundle['buyer']}"
+                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:tankerChooser id="tankerChooser"
+                                                         label="#{portShipmentsBundle['vessel']}"
+                                                         value="#{filters.tanker}"
+                                                         styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerTypesSelectOneMenu"
+                                                     value="#{filters.tankerType}"
+                                                     label="#{portShipmentsBundle['vesselType']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.types}"
+                                                       var="tankerType"
+                                                       itemLabel="#{tankerType.name}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onTankerTypeChange()}"
+                                                update="portShipmentsForm:portShipmentsWrapper:tankerSubTypeFilter
+                                                        portShipmentsForm:portShipmentsWrapper:tankerSubSubTypeFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerSubTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerSubTypesSelectOneMenu"
+                                                     value="#{filters.tankerSubType}"
+                                                     label="#{portShipmentsBundle['vesselSubType']}"
+                                                     rendered="#{portShipmentsManager.tankerTypeFilled}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.getSubTypesByType(filters.tankerType)}"
+                                                       var="tankerSubType"
+                                                       itemLabel="#{tankerSubType.name}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onTankerSubTypeChange()}"
+                                                update="portShipmentsForm:portShipmentsWrapper:tankerSubSubTypeFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerSubSubTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="tankerSubSubTypesSelectOneMenu"
+                                                     value="#{filters.tankerSubSubType}"
+                                                     label="#{portShipmentsBundle['vesselSubSubType']}"
+                                                     rendered="#{portShipmentsManager.tankerTypeFilled}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{tankerTypes.getSubSubTypesByType(filters.tankerType, filters.tankerSubType)}"
+                                                       var="tankerSubSubType"
+                                                       itemLabel="#{tankerSubSubType.name}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="surveyorFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:counterpartyMultiChooser id="surveyorChooser"
+                                                                    value="#{filters.surveyors}"
+                                                                    label="#{applicationBundle['surveyor']}"
+                                                                    roles="#{[Role.INSPECTOR]}"
+                                                                    styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+                        </p:dashboard>
+
+                        <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
+                    </f:facet>
+
+                    <p:columnToggler datasource="portShipmentsTable"
+                                     trigger="columnToggler:columnTogglerButton">
+                        <p:ajax listener="#{columnVisibilityController.onToggle}"
+                                process="@this"
+                                partialSubmit="true"
+                                oncomplete="updatePortShipmentsTable();"/>
+                    </p:columnToggler>
+
+                    <p:remoteCommand name="updatePortShipmentsTable"
+                                     process="@this"
+                                     update="portShipmentsTable"
+                                     partialSubmit="true"/>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{portShipmentsManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+                            <button id="hiddenDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{portShipmentsManager.downloadReport()}"/>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="portShipmentsTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentReportDto"-->
+                    <p:dataTable id="portShipmentsTable"
+                                 value="#{portShipmentsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight reporting-table port-shipments"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:headerRow field="port"
+                                     styleClass="ui-helper-hidden">
+                            <p:column styleClass="group-row" colspan="#{columnVisibilityController.calculateColspan('ordinalNumber', 'surveyor')}">
+                                <h:outputText value="#{item.port.getLocalizedName(localeController.locale)}"/>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column id="ordinalNumber"
+                                  headerText="#{applicationBundle['ordinalNumberShort']}"
+                                  sortBy="#{item.number}"
+                                  styleClass="code #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.number}"/>
+                        </p:column>
+
+                        <p:column id="position"
+                                  headerText="#{portShipmentsBundle['position']}"
+                                  sortFunction="#{tankerloadOrderPositionSorter.sortOrderPositions}"
+                                  sortBy="#{item.position}"
+                                  styleClass="number #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.position}"/>
+                        </p:column>
+
+                        <p:column id="berthDates"
+                                  headerText="#{portShipmentsBundle['berthDates']}"
+                                  sortBy="#{item.shippingDateSince}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{dateIntervalNamingHelper.getDateIntervalNameWithoutYear(item.shippingDateSince, item.shippingDateTill)}"/>
+                        </p:column>
+
+                        <p:column id="notes"
+                                  headerText="#{applicationBundle['notes']}"
+                                  sortBy="#{item.formattedNotes}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText escape="false" value="#{item.formattedNotes}"/>
+                        </p:column>
+
+                        <p:column id="shipDate"
+                                  sortBy="#{item.firstShipDate}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <f:facet name="header">
+                                <h:outputText value="#{portShipmentsBundle['shipDateShort']}"
+                                              title="#{portShipmentsBundle['shipDate']}">
+                                </h:outputText>
+                            </f:facet>
+                            <h:outputText value="#{item.formattedShipDates}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="vessel"
+                                  headerText="#{portShipmentsBundle['vessel']}"
+                                  sortBy="#{item.tankerName}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.tankerName}"/>
+                        </p:column>
+
+                        <p:column id="plan"
+                                  headerText="#{portShipmentsBundle['plan']}, #{applicationBundle['tonnShort']}"
+                                  sortBy="#{item.plannedVolume}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.plannedVolume}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="factGross"
+                                  headerText="#{portShipmentsBundle['factGross']}, #{applicationBundle['tonnShort']}"
+                                  sortBy="#{item.summaryGross}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getFactGrossValue(item)}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="factNet"
+                                  headerText="#{portShipmentsBundle['factNet']}, #{applicationBundle['tonnShort']}"
+                                  sortBy="#{item.summaryNet}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getFactNetValue(item)}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="factBarrel"
+                                  headerText="#{portShipmentsBundle['factBarrel']}"
+                                  sortBy="#{item.summaryBarrel}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getFactBarrelValue(item)}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="destination"
+                                  headerText="#{portShipmentsBundle['destination']}"
+                                  sortBy="#{item.hasLoadingInstructions()
+                                                ? item.formattedDestinations
+                                                : item.tankerloadDestination}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.hasLoadingInstructions()
+                                                        ? item.formattedDestinations
+                                                        : item.tankerloadDestination}"/>
+                        </p:column>
+
+                        <p:column id="instruction"
+                                  headerText="#{portShipmentsBundle['instruction']}"
+                                  sortBy="#{item.hasLoadingInstructions()}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}">
+                            <i class="fa fa-check status-approved" jsf:rendered="#{item.hasLoadingInstructions()}"/>
+                        </p:column>
+
+                        <p:column id="situation"
+                                  headerText="#{portShipmentsBundle['situation']}"
+                                  sortBy="#{item.status}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"
+                                          rendered="#{not empty item.status}"/>
+                        </p:column>
+
+                        <p:column id="grade"
+                                  headerText="#{portShipmentsBundle['grade']}"
+                                  sortBy="#{portShipmentsManager.getOilType(item)}"
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getOilType(item)}"/>
+                        </p:column>
+
+                        <p:column id="buyer"
+                                  headerText="#{applicationBundle['buyer']}"
+                                  sortBy="#{portShipmentsManager.getBuyer(item)}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getBuyer(item)}"/>
+                        </p:column>
+
+                        <p:column id="billOfLadingDate"
+                                  sortBy="#{item.firstBlDate}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <f:facet name="header">
+                                <h:outputText value="#{portShipmentsBundle['billOfLadingDateShort']}"
+                                              title="#{portShipmentsBundle['billOfLadingDate']}">
+                                </h:outputText>
+                            </f:facet>
+                            <h:outputText value="#{item.formattedBlDates}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="flag"
+                                  headerText="#{applicationBundle['flag']}"
+                                  sortBy="#{item.tankerFlag}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.tankerFlag}"/>
+                        </p:column>
+
+                        <p:column id="contract"
+                                  headerText="#{applicationBundle['contract']}"
+                                  sortBy="#{portShipmentsManager.getContract(item)}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{portShipmentsManager.getContract(item)}"/>
+                        </p:column>
+
+                        <p:column id="charterPartyDate"
+                                  headerText="#{portShipmentsBundle['charterPartyDate']}"
+                                  sortBy="#{item.firstCpDate}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.formattedCharterPartyDates}" escape="false"/>
+                        </p:column>
+
+                        <p:column id="surveyor"
+                                  headerText="#{applicationBundle['surveyor']}"
+                                  sortBy="#{item.surveyor.getLocalizedName(localeController.locale)}"
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.surveyor.getLocalizedName(localeController.locale)}"/>
+                        </p:column>
+
+                        <p:summaryRow>
+                            <p:column styleClass="total right-align"
+                                      colspan="#{columnVisibilityController.calculateColspan('ordinalNumber', 'vessel')}"
+                                      rendered="#{columnVisibilityController.calculateColspan('ordinalNumber', 'vessel') > 0}">
+                                <h:outputText value="#{applicationBundle['total']}"/>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('plan')}">
+                                <h:outputText value="#{portShipmentsManager.getTotalPlanValue(item.port)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('factGross')}">
+                                <h:outputText value="#{portShipmentsManager.getTotalFactGrossValue(item.port)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('factNet')}">
+                                <h:outputText value="#{portShipmentsManager.getTotalFactNetValue(item.port)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('factBarrel')}">
+                                <h:outputText value="#{portShipmentsManager.getTotalFactBarrelValue(item.port)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="total"
+                                      colspan="#{columnVisibilityController.calculateColspan('destination', 'surveyor')}"
+                                      rendered="#{columnVisibilityController.calculateColspan('destination', 'surveyor') > 0}">
+                            </p:column>
+                        </p:summaryRow>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

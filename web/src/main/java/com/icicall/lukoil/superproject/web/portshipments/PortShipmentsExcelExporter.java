@@ -1,7 +1,7 @@
-package com.icicall.lukoil.superproject.web.downloadreports.portshipments;
+package com.icicall.lukoil.superproject.web.portshipments;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import lombok.AccessLevel;

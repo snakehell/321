@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.counterparties;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.LocalizedNameProvider;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -23,7 +24,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CounterpartyDto implements Serializable, Identifiable<UUID> {
+public class CounterpartyDto implements Serializable, Identifiable<UUID>, LocalizedNameProvider {
     @EqualsAndHashCode.Include
     UUID id;
     String code;
