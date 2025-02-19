@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.downloadreports.portshipments;
+package com.icicall.lukoil.superproject.common.web.portshipments;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
@@ -113,7 +113,7 @@ public class PortShipmentsPrintedFormPosition {
     @SuppressWarnings("unused")
     public String getDateInterval() {
         if (shippingDateSince != null && shippingDateTill != null) {
-            return DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
+            return DateUtils.getDateInterval(shippingDateSince, shippingDateTill, true);
         }
         return null;
     }

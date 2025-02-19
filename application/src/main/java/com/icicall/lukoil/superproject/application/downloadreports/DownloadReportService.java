@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.application.downloadreports.masstransfera
 import com.icicall.lukoil.superproject.application.downloadreports.oilquality.OilQualityPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.operationsummary.OperationSummaryPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.pipeoilsupplies.PipeOilSuppliesPrintedFormQuery;
-import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.productmovements.ProductMovementsPrintedFormBuilder;
 import com.icicall.lukoil.superproject.application.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.tankershipments.TankerShipmentsPrintedFormBuilder;
@@ -34,8 +33,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.operationsumma
 import com.icicall.lukoil.superproject.common.web.downloadreports.operationsummary.OperationSummarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplies.PipeOilSuppliesPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplies.PipeOilSuppliesSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedForm;
@@ -60,7 +57,6 @@ import java.util.ResourceBundle;
 public class DownloadReportService {
 
     BarrelParametersPrintedFormQuery barrelParametersPrintedFormQuery;
-    PortShipmentsPrintedFormQuery portShipmentsPrintedFormQuery;
     MassTransferActPrintedFormQuery massTransferActPrintedFormQuery;
     OilQualityPrintedFormQuery oilQualityPrintedFormQuery;
     RefineryShipmentsBalancePrintedFormQuery refineryShipmentsBalancePrintedFormQuery;
@@ -73,10 +69,6 @@ public class DownloadReportService {
     LinkedPlanBatchesPrintedFormQuery linkedPlanBatchesPrintedFormQuery;
     OperationSummaryPrintedFormQuery operationSummaryPrintedFormQuery;
     ContractEnforcementPrintedFormQuery contractEnforcementPrintedFormQuery;
-
-    public List<PortShipmentsPrintedForm> getPortShipmentsReport(@NotNull PortShipmentsSearchCriteria searchCriteria) {
-        return portShipmentsPrintedFormQuery.perform(searchCriteria);
-    }
 
     public MassTransferActPrintedForm getMassTransferActReport(@NotNull MassTransferActSearchCriteria searchCriteria) {
         return massTransferActPrintedFormQuery.perform(searchCriteria);

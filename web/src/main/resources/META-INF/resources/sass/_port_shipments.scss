@@ -1,0 +1,7 @@
+table.port-shipments {
+  thead th, tbody td {
+    &.right-align {
+      text-align: right;
+    }
+  }
+}

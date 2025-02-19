@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.utils;
 
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -55,19 +56,33 @@ public final class DateUtils {
         return getEndOfMonth(LocalDate.now());
     }
 
-    public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate) {
+    public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate, boolean withYear) {
         if (sinceDate == null || tillDate == null) {
             return "-";
         }
 
-        if (sinceDate.getMonthValue() == tillDate.getMonthValue() && sinceDate.getYear() == tillDate.getYear()) {
-            return getDateFormatter(DateUtils.DatePattern.DD).format(sinceDate) + "-"
-                    + getDateFormatter().format(tillDate);
-        } else if (sinceDate.getYear() == tillDate.getYear()) {
-            return getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(sinceDate) + "-"
-                    + getDateFormatter().format(tillDate);
+        boolean sameMonth = sinceDate.getMonthValue() == tillDate.getMonthValue();
+        boolean sameYear = sinceDate.getYear() == tillDate.getYear();
+
+        if (withYear) {
+
+            if (sameMonth && sameYear) {
+                return getDateFormatter(DateUtils.DatePattern.DD).format(sinceDate) + "-"
+                        + getDateFormatter().format(tillDate);
+            } else if (sameYear) {
+                return getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(sinceDate) + "-"
+                        + getDateFormatter().format(tillDate);
+            }
+            return getDateFormatter().format(sinceDate) + "-" + getDateFormatter().format(tillDate);
+
         } else {
-            return getDateFormatter().format(sinceDate) + "-" +  getDateFormatter().format(tillDate);
+
+            if (sameMonth) {
+                return getDateFormatter(DateUtils.DatePattern.DD).format(sinceDate) + "-"
+                        + getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(tillDate);
+            }
+            return getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(sinceDate) + "-"
+                    + getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(tillDate);
         }
     }
 
@@ -112,6 +127,17 @@ public final class DateUtils {
         }
 
         return month.getDisplayName(TextStyle.FULL_STANDALONE, new Locale("ru"));
+    }
+
+    /**
+     * Преобразует строковое представление даты в объект LocalDate.
+     * Ожидаемый формат входной строки: "yyyy-MM-dd".
+     */
+    public static LocalDate parse(String date) {
+        if (StringUtils.isBlank(date)) {
+            return null;
+        }
+        return LocalDate.parse(date);
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

@@ -1,10 +1,10 @@
-package com.icicall.lukoil.superproject.db.downloadreports.portshipments;
+package com.icicall.lukoil.superproject.db.portshipments;
 
-import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
+import com.icicall.lukoil.superproject.application.portshipments.PortShipmentsPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedFormPosition;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentsPrintedFormPosition;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.TankerloadPositionShipmentStatusConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -13,7 +13,6 @@ import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
@@ -21,7 +20,6 @@ import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -39,6 +37,16 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.BUYER;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.CHARTER_PARTY_DATES;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.CONTRACT_FULL_NUMBER;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.GRADE;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.HAS_LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.IDS;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.SURVEYOR;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.TANKERLOAD_POSITION_STATUS;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.buildCondition;
+import static com.icicall.lukoil.superproject.db.portshipments.PortShipmentsQueriesUtils.buildTankerloadPositionsStatusInfo;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE_NON_OUTSIDE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
@@ -69,19 +77,10 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFormQuery {
 
-    private static final Field<String> BUYER = field("buyer", String.class);
-    private static final Field<String> SURVEYOR = field("surveyor", String.class);
-    private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
-    private static final Field<String> GRADE = field("grade", String.class);
-    private static final Field<String> IDS = field("ids", String.class);
-    private static final Field<Boolean> HAS_LOADING_INSTRUCTIONS = field("has_loading_instructions", Boolean.class);
-    private static final Field<String> CHARTER_PARTY_DATES = field("charter_party_dates", String.class);
-    private static final Field<String> CONTRACT_FULL_NUMBER = field("contract_full_number", String.class);
-
     Jooq jooq;
 
     @Override
-    public List<PortShipmentsPrintedForm> perform(@NonNull PortShipmentsSearchCriteria searchCriteria) {
+    public List<PortShipmentsPrintedForm> perform(@NonNull PortShipmentSearchCriteria searchCriteria) {
         String username = searchCriteria.getUsername();
 
         val availableMtrClasses = getAvailableMtrClassesExpression(username);
@@ -123,12 +122,12 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .from(TANKERLOADS)
                 .join(ROUTE_NODES)
                     .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
+                .join(availableMtrClasses)
+                    .on(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
                 .leftJoin(TANKERS)
                     .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(UNLOAD_POINTS)
                     .on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
-                .join(availableMtrClasses)
-                    .on(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
                 .leftJoin(COUNTERPARTIES)
                     .on(TANKERLOADS.SURVEYOR_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(actualLoadingData)
@@ -175,51 +174,6 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .stream()
                 .map(this::convert)
                 .collect(Collectors.toList());
-    }
-
-    private Condition buildCondition(@NonNull PortShipmentsSearchCriteria searchCriteria,
-                                     @NonNull Field<LocalDate> loadingDate) {
-
-        Condition condition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
-                .and(TANKERLOADS.DELETED.isFalse());
-
-        condition = condition.and(buildDateCondition(searchCriteria, loadingDate));
-
-        return condition;
-    }
-
-    private Condition buildDateCondition(@NonNull PortShipmentsSearchCriteria searchCriteria,
-                                         @NonNull Field<LocalDate> loadingDate) {
-
-        LocalDate sincePeriod = searchCriteria.getSincePeriod().atDay(1);
-        LocalDate tillPeriodLastDay = searchCriteria.getTillPeriod().atEndOfMonth();
-        LocalDate tillPeriodFirstDay = searchCriteria.getTillPeriod().atDay(1);
-
-        Condition actualLoadingDataCondition = loadingDate.isNotNull()
-                .and(loadingDate.between(sincePeriod, tillPeriodLastDay));
-
-        Condition notTransferringNoActualLoadingDateCondition = loadingDate.isNull()
-                .and(TANKERLOADS.TRANSFERRING.isFalse())
-                .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(tillPeriodLastDay))
-                .and(TANKERLOADS.SHIPPING_DATE_TILL.ge(sincePeriod));
-
-        Condition transferringNoActualLoadingDateCondition = loadingDate.isNull()
-                .and(TANKERLOADS.TRANSFERRING.isTrue())
-                .and(TANKERLOADS.PLAN_BATCH_SINCE.le(tillPeriodFirstDay))
-                .and(TANKERLOADS.PLAN_BATCH_TILL.ge(sincePeriod));
-
-        return actualLoadingDataCondition.or(notTransferringNoActualLoadingDateCondition)
-                .or(transferringNoActualLoadingDateCondition);
-    }
-
-    private static Select<? extends Record> buildTankerloadPositionsStatusInfo() {
-        return select(when(cardinality(arrayAggDistinct(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS))
-                        .eq(1),
-                min(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS)).as(TANKERLOAD_POSITION_STATUS))
-                .from(TANKERLOAD_POSITIONS)
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .andNot(TANKERLOAD_POSITIONS.DELETED))
-                .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
     private static Select<? extends Record> buildPlanBatchesInfo() {
