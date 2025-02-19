@@ -1,17 +1,16 @@
 package com.icicall.lukoil.superproject.upload.files.importer.events;
 
 import com.icicall.lukoil.superproject.common.uploads.DataType;
-import lombok.Builder;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import lombok.Getter;
 import lombok.NonNull;
-import lombok.Singular;
-import lombok.Value;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
 
-@Value
-@Builder
-public class UploadDocumentImportCompleteEvent {
+@Getter
+@SuperBuilder(builderMethodName = "_builder")
+public abstract class UploadDocumentImportCompleteEvent<T> {
     @NonNull
     DataType dataType;
     @NonNull
@@ -21,6 +20,13 @@ public class UploadDocumentImportCompleteEvent {
     boolean sendNotification;
     boolean checkSentNotification;
     boolean sendIntegrationRequest;
-    @Singular
-    Collection<UploadEntity> uploadEntities;
+
+    public abstract T getResults();
+
+    /**
+     * По умолчанию при загрузке файлов не определяется.
+     */
+    public CargoType getCargoType() {
+        return null;
+    }
 }
