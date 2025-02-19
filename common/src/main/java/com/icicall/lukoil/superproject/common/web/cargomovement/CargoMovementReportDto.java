@@ -80,6 +80,8 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     LoadingOrdersReportDto loadingOrders;
     StampDatesReportDto stampDates;
     String contractNumber;
+    String salesContractNumbers;
+    String purchaseContractNumbers;
     NominationPositionsReportDto nominationPositions;
     boolean hasExternalLinkedDocuments;
 

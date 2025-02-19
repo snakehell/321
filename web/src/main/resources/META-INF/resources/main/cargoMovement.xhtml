@@ -218,6 +218,24 @@
                                     <h:outputText value="#{cargoMovementManager.filters.contractNumber}"
                                                   styleClass="value"/>
                                 </div>
+
+                                <div jsf:id="salesContractNumberSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesContractNumberSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.salesContractNumber}">
+                                    <h:outputText value="#{applicationBundle['contract']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.salesContractNumber}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="purchaseContractNumberSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('purchaseContractNumberSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.purchaseContractNumber}">
+                                    <h:outputText value="#{applicationBundle['agreement']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.purchaseContractNumber}"
+                                                  styleClass="value"/>
+                                </div>
                             </div>
 
                             <div class="row info-row">
@@ -444,6 +462,8 @@
                                                         cargoMovementForm:cargoMovementWrapper:planBatchIdFilter
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentActIdFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentRequestFilter
+                                                        cargoMovementForm:cargoMovementWrapper:salesContractFilter
+                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter
                                                         cargoMovementForm:cargoMovementWrapper:componentDiv
                                                         cargoMovementForm:cargoMovementWrapper:info
                                                         cargoMovementForm:cargoMovementWrapper:toolbarItems
@@ -478,6 +498,9 @@
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDocumentNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:producerFilter
                                                         cargoMovementForm:cargoMovementWrapper:contractFilter
+                                                        cargoMovementForm:cargoMovementWrapper:info
+                                                        cargoMovementForm:cargoMovementWrapper:salesContractFilter
+                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter
                                                         cargoMovementForm:cargoMovementWrapper:cargoMovementTable
                                                         cargoMovementForm:cargoMovementWrapper:componentDiv
                                                         cargoMovementForm:cargoMovementWrapper:subtotalsTogglerPanel"
@@ -624,6 +647,32 @@
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['contract']}"
                                                  value="#{filters.contractNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="salesContractFilter"
+                                     styleClass="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
+                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and cargoMovementManager.isReportDataTypeTransshipment() ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['contract']}"
+                                                 value="#{filters.salesContractNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="purchaseContractFilter"
+                                     styleClass="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
+                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and cargoMovementManager.isReportDataTypeTransshipment() ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['agreement']}"
+                                                 value="#{filters.purchaseContractNumber}"
                                                  styleClass="col s12 m6 xl12"/>
                                 </div>
 
@@ -1425,6 +1474,30 @@
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.contractNumber}">
                             <h:outputText value="#{item.contractNumber}"/>
+                        </p:column>
+
+                        <p:column id="salesContract"
+                                  headerText="#{applicationBundle['contract']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('salesContract')}"
+                                  rendered="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
+                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.salesContractNumbers}">
+                            <h:outputText value="#{item.salesContractNumbers}"/>
+                        </p:column>
+
+                        <p:column id="purchaseContract"
+                                  headerText="#{applicationBundle['agreement']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('purchaseContract')}"
+                                  rendered="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
+                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.purchaseContractNumbers}">
+                            <h:outputText value="#{item.purchaseContractNumbers}"/>
                         </p:column>
 
                         <p:column id="nominationPositions"

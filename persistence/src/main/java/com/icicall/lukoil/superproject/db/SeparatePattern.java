@@ -10,7 +10,8 @@ import lombok.experimental.FieldDefaults;
 public enum SeparatePattern {
     PRINTED_FORM_NEXT_LINE("," + System.getProperty("line.separator")),
     REPORT_NEXT_LINE(", </br>"),
-    COMMA(", ");
+    COMMA(", "),
+    REPORT_NEXT_LINE_SEMICOLON("; " + System.lineSeparator());
 
     @Getter
     String pattern;

@@ -185,6 +185,8 @@ public class TransshipmentActQueriesUtils {
                                     Table<? extends Record> availableMtrClasses,
                                     Field<String> defaultStatus,
                                     Function<Field<String>, Condition> shipmentsContractConditionBuilder,
+                                    Function<Field<String>, Condition> salesContractConditionBuilder,
+                                    Function<Field<String>, Condition> purchaseContractConditionBuilder,
                                     Field<String> currentRequestStatus,
                                     Field<String> additionalDocumentsTransferStatus,
                                     Field<Boolean> deleted,
@@ -255,6 +257,18 @@ public class TransshipmentActQueriesUtils {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
 
             condition = condition.and(shipmentsContractConditionBuilder.apply(cast(pattern, String.class)));
+        }
+
+        if (searchCriteria.getSalesContractNumberTemplate() != null) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSalesContractNumberTemplate());
+
+            condition = condition.and(salesContractConditionBuilder.apply(cast(pattern, String.class)));
+        }
+
+        if (searchCriteria.getPurchaseContractNumberTemplate() != null) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getPurchaseContractNumberTemplate());
+
+            condition = condition.and(purchaseContractConditionBuilder.apply(cast(pattern, String.class)));
         }
 
         if (searchCriteria.getSinceDate() != null) {

@@ -54,6 +54,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.db.SeparatePattern.REPORT_NEXT_LINE_SEMICOLON;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -145,6 +146,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> CUSTOMS_CARGO_DECLARATIONS = field("customs_cargo_declarations", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Field<String> SHIPMENTS_CONTRACT = field("shipments_contract", String.class);
+    private static final Field<String> SALES_CONTRACTS = field("sales_contracts", String.class);
+    private static final Field<String> PURCHASE_CONTRACTS = field("purchase_contracts", String.class);
     public static final Field<JSONB[]> TANKERLOADS_DATA = field("tankerloads_data", JSONB[].class);
 
     private static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
@@ -238,6 +241,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         positionsInfo.field(MAX_ROUTE_TELEGRAM_NUMBER),
                         positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
                         positionsInfo.field(SHIPMENTS_CONTRACT),
+                        positionsInfo.field(SALES_CONTRACTS),
+                        positionsInfo.field(PURCHASE_CONTRACTS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED),
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER)
@@ -293,6 +298,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(positionsInfo),
+                        buildSalesContractNumberCondition(positionsInfo),
+                        buildPurchaseContractNumberCondition(positionsInfo),
                         currentRequestStatus.field(STATUS),
                         additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
@@ -375,14 +382,16 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .stampDates(stampDates)
                             .nominationPositions(nominationPositions)
                             .contractNumber(r.get(positionsInfo.field(SHIPMENTS_CONTRACT)))
+                            .salesContractNumbers(r.get(positionsInfo.field(SALES_CONTRACTS)))
+                            .purchaseContractNumbers(r.get(positionsInfo.field(PURCHASE_CONTRACTS)))
                             .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
                             .build();
                 });
     }
 
     /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю контракта для печатной формы
-     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * Данный метод добавлен из-за разницы в фильтрации по полю контракт для печатной формы
+     * и для отчета в рм Движение грузов ("Нефтепродукты"). Возвращаемая функция создает необходимый
      * condition с участием отформатированной для likeIgnoreCase строки pattern.
      */
     private Function<Field<String>, Condition> buildShipmentsContractNumberCondition(
@@ -390,8 +399,30 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return pattern -> positionsInfo.field(SHIPMENTS_CONTRACT).likeIgnoreCase(pattern);
     }
 
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
+     * и для отчета в рм Движение грузов (Груз отличен от "Нефтепродукты"). Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<Field<String>, Condition> buildSalesContractNumberCondition(
+            Select<? extends Record> positionsInfo) {
+        return pattern -> positionsInfo.field(SALES_CONTRACTS).likeIgnoreCase(pattern);
+    }
+
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
+     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<Field<String>, Condition> buildPurchaseContractNumberCondition(
+            Select<? extends Record> positionsInfo) {
+        return pattern -> positionsInfo.field(PURCHASE_CONTRACTS).likeIgnoreCase(pattern);
+    }
+
     private Select<? extends Record> buildPositionsInfo() {
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
+        val salesContracts = CONTRACTS.as("sales_contracts");
+        val purchaseContracts = CONTRACTS.as("purchase_contracts");
         val positionDeparturePointId = coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
                 SHIPMENTS.DEPARTURE_STATION_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
@@ -411,7 +442,16 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     groupConcatDistinct(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION)
                         .separator("; ")
                         .as(CUSTOMS_CARGO_DECLARATIONS),
-                    groupConcatDistinct(SHIPMENTS.CONTRACT_NUMBER).separator(", ").as(SHIPMENTS_CONTRACT))
+                    groupConcatDistinct(SHIPMENTS.CONTRACT_NUMBER).separator(", ").as(SHIPMENTS_CONTRACT),
+                    groupConcatDistinct(coalesce(salesContracts.PARENT_CONTRACT_NUMBER, salesContracts.FULL_NUMBER))
+                        .orderBy(coalesce(salesContracts.PARENT_CONTRACT_NUMBER, salesContracts.FULL_NUMBER))
+                        .separator(REPORT_NEXT_LINE_SEMICOLON.getPattern())
+                        .as(SALES_CONTRACTS),
+                    groupConcatDistinct(coalesce(
+                        purchaseContracts.PARENT_CONTRACT_NUMBER, purchaseContracts.FULL_NUMBER))
+                        .orderBy(coalesce(purchaseContracts.PARENT_CONTRACT_NUMBER, purchaseContracts.FULL_NUMBER))
+                        .separator(REPORT_NEXT_LINE_SEMICOLON.getPattern())
+                        .as(PURCHASE_CONTRACTS))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
@@ -430,6 +470,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
                 .leftJoin(ROUTE_NODES)
                     .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
+                .leftJoin(salesContracts)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(salesContracts.ID))
+                .leftJoin(purchaseContracts)
+                    .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(purchaseContracts.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }

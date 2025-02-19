@@ -187,6 +187,8 @@ public class CargoMovementManager implements Serializable {
             filters.setRouteTelegram(null);
             filters.setOperationPoint(null);
             filters.setTransshipmentStatuses(null);
+            filters.setSalesContractNumber(null);
+            filters.setPurchaseContractNumber(null);
             clearOilProductTransshipmentFilters();
         } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
             filters.setTransshipmentStatuses(null);
@@ -206,6 +208,10 @@ public class CargoMovementManager implements Serializable {
         filters.setManufacturer(null);
         filters.setMarket(null);
         filters.setContractNumber(null);
+        if (filters.cargoType == CargoType.OIL_PRODUCT) {
+            filters.setSalesContractNumber(null);
+            filters.setPurchaseContractNumber(null);
+        }
 
         clearOilProductTransshipmentFilters();
     }
@@ -443,6 +449,8 @@ public class CargoMovementManager implements Serializable {
         final WorkplaceFilter<LocalDate> tillDateFilter;
         final WorkplaceFilter<String> documentNumberFilter;
         final WorkplaceFilter<String> contractNumberFilter;
+        final WorkplaceFilter<String> salesContractNumberFilter;
+        final WorkplaceFilter<String> purchaseContractNumberFilter;
         final WorkplaceFilter<String> customsCargoDeclarationFilter;
         final WorkplaceFilter<RouteNodeDto> operationPointFilter;
         final WorkplaceFilter<RouteNodeDto> departurePointFilter;
@@ -479,6 +487,8 @@ public class CargoMovementManager implements Serializable {
         LocalDate tillDate;
         String documentNumber;
         String contractNumber;
+        String salesContractNumber;
+        String purchaseContractNumber;
         String customsCargoDeclaration;
         RouteNodeDto operationPoint;
         RouteNodeDto departurePoint;
@@ -528,6 +538,8 @@ public class CargoMovementManager implements Serializable {
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             documentNumberFilter = WorkplaceFilter.ofString("documentNumberFilter");
             contractNumberFilter = WorkplaceFilter.ofString("contractNumberFilter");
+            salesContractNumberFilter = WorkplaceFilter.ofString("salesContractNumberFilter");
+            purchaseContractNumberFilter = WorkplaceFilter.ofString("purchaseContractNumberFilter");
             customsCargoDeclarationFilter = WorkplaceFilter.ofString("customsCargoDeclarationFilter");
             operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
@@ -582,6 +594,10 @@ public class CargoMovementManager implements Serializable {
             documentNumber = workplaceSettings.getFilterValue(documentNumberFilter)
                     .orElse(null);
             contractNumber = workplaceSettings.getFilterValue(contractNumberFilter)
+                    .orElse(null);
+            salesContractNumber = workplaceSettings.getFilterValue(salesContractNumberFilter)
+                    .orElse(null);
+            purchaseContractNumber = workplaceSettings.getFilterValue(purchaseContractNumberFilter)
                     .orElse(null);
             customsCargoDeclaration = workplaceSettings.getFilterValue(customsCargoDeclarationFilter)
                     .orElse(null);
@@ -639,6 +655,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(tillDateFilter, tillDate);
             workplaceSettings.setFilterValue(documentNumberFilter, documentNumber);
             workplaceSettings.setFilterValue(contractNumberFilter, contractNumber);
+            workplaceSettings.setFilterValue(salesContractNumberFilter, salesContractNumber);
+            workplaceSettings.setFilterValue(purchaseContractNumberFilter, purchaseContractNumber);
             workplaceSettings.setFilterValue(customsCargoDeclarationFilter, customsCargoDeclaration);
             workplaceSettings.setFilterValue(operationPointFilter, operationPoint);
             workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
@@ -680,6 +698,8 @@ public class CargoMovementManager implements Serializable {
             tillDate = DateUtils.getEndOfCurrentMonth();
             documentNumber = null;
             contractNumber = null;
+            salesContractNumber = null;
+            purchaseContractNumber = null;
             customsCargoDeclaration = null;
             operationPoint = null;
             departurePoint = null;
@@ -749,6 +769,8 @@ public class CargoMovementManager implements Serializable {
                     .vehicleNumbers(vehicleNumbers)
                     .documentNumbers(documentNumbers)
                     .contractNumberTemplate(strip(contractNumber))
+                    .salesContractNumberTemplate(strip(salesContractNumber))
+                    .purchaseContractNumberTemplate(strip(purchaseContractNumber))
                     .shipmentVehicleNumbers(shipmentVehicleNumbers)
                     .shipmentDocumentNumbers(shipmentDocumentNumbers)
                     .planBatches(planBatches)
