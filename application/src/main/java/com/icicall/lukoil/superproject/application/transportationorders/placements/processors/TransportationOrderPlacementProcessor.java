@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.downloadreports.excelutils.Au
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
@@ -241,9 +240,8 @@ public abstract class TransportationOrderPlacementProcessor {
                 ? transportationOrderPlacementBundle.getString("oilShort")
                 : transportationOrderPlacementBundle.getString("oilProductShort");
 
-        ContractDto transportationContract = planBatch.getTransportationContract();
-        String lastTwoDigitsOfYear = getDateFormatter(YY).format(transportationContract.getStartDate());
-        String contractNumber = transportationContract.getFullNumber();
+        String lastTwoDigitsOfYear = getDateFormatter(YY).format(planBatch.getShippingPeriod());
+        String contractNumber = planBatch.getTransportationContract().getFullNumber();
 
         String lastThreeDigitContractNumber = contractNumber.substring(
                 Math.max(0, contractNumber.length() - 3));
