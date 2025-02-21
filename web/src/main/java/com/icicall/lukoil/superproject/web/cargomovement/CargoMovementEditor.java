@@ -890,13 +890,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         return oilDensityMassConversionTableService.findPosition(conversionTableNumber, density20);
     }
 
-    public boolean hasSeaShipmentConditionFilledFields() {
-        return isSeaShipment()
-                && transshipmentAct.getPositions()
-                    .stream()
-                    .anyMatch(p -> !p.isDeleted());
-    }
-
     public boolean isSeaShipment() {
         return transshipmentAct != null
                 && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
@@ -1131,6 +1124,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     public void onGeneralTankerloadPositionChange() {
         updatePositions(p -> p.setTankerloadPosition(tankerloadPosition));
         transshipmentAct.setTanker(tankerloadPosition.getTankerload().getTanker());
+        transshipmentAct.setTransshipmentPoint(tankerloadPosition.getTankerload().getDeparturePoint());
 
         // Обновляем список позиций заново, так как после обновления поля позиция номинации,
         // обновился танкер, поэтому в списке доступных нужно отображать
@@ -1150,22 +1144,23 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
     }
 
-    public void onValidationFieldChange() {
+    public void onDocumentDateChange() {
         if (isSeaShipment()) {
             fillAvailableGeneralTankerloadPositions();
             if (isActivePositionEditorOpened()) {
                 positionEditor.updateTankerloadPositionWithoutSubstitution();
             }
         }
+
+        transshipmentAct.setDeliveryDate(transshipmentAct.getDate());
+    }
+
+    public void onOperationPointChange() {
+        updateTankerloadPositionFields();
     }
 
     public void onTankerChange() {
         updateTankerloadPositionFields();
-    }
-
-    public void onDocumentDateChange() {
-        onValidationFieldChange();
-        transshipmentAct.setDeliveryDate(transshipmentAct.getDate());
     }
 
     public void onMaterialChange() {
@@ -1200,9 +1195,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             updateGeneralFields();
 
             // В случае если выбрана общая позиция номинации,
-            // и она одна во всем списке доступных, подставляем танкер из нее
+            // и она одна во всем списке доступных, подставляем танкер и узел операции из нее
             if (tankerloadPosition != null && generalTankerloadPositions.size() == 1) {
                 transshipmentAct.setTanker(tankerloadPosition.getTankerload().getTanker());
+                transshipmentAct.setTransshipmentPoint(tankerloadPosition.getTankerload().getDeparturePoint());
             }
         }
     }
