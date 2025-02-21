@@ -10,6 +10,7 @@ import lombok.experimental.NonFinal;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.UUID;
 
 /**
@@ -68,14 +69,10 @@ public class CargoMovementPrintedFormPosition {
      */
     String documentNumber;
 
-    LocalDate documentDate;
-
     /**
      * Дата документа.
      */
-    @NonFinal
-    @Setter
-    String documentDateStr;
+    Date documentDate;
 
     /**
      * Условие отгрузки.
@@ -132,14 +129,10 @@ public class CargoMovementPrintedFormPosition {
      */
     String previousActNumber;
 
-
-    LocalDate previousActDate;
     /**
      * Дата документа предыдущего плеча.
      */
-    @NonFinal
-    @Setter
-    String previousActDateStr;
+    Date previousActDate;
 
     /**
      * Транспортное средство предыдущего плеча.
@@ -188,15 +181,10 @@ public class CargoMovementPrintedFormPosition {
      */
     String vehicleOnShipment;
 
-
     /**
      * Дата отгрузки.
      */
-    LocalDate shipmentDate;
-
-    @NonFinal
-    @Setter
-    String shipmentDateStr;
+    Date shipmentDate;
 
     /**
      * Номер плановой партии.

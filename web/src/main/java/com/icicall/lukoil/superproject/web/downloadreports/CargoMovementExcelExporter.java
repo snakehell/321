@@ -42,7 +42,6 @@ public class CargoMovementExcelExporter {
     private static final String CARGO_MOVEMENT_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/cargoMovementTemplate.xlsx";
     private static final String FILE_NAME_BUNDLE = "cargoMovement";
-    private static final DateTimeFormatter formatter = DateUtils.getDateFormatter();
 
     UomLabelNamingHelper uomLabelNamingHelper;
     ResourceBundle enumsBundle;
@@ -55,9 +54,6 @@ public class CargoMovementExcelExporter {
                     p.setTransferStatusToLukoil(
                             extractField(p.getTransferStatus(), (s) -> getEnumDescriptionFromBundle(enumsBundle, s)));
                     p.setMeasurementSystem(uomLabelNamingHelper.getUomLabel(p.getUomCode()));
-                    p.setDocumentDateStr(convertLocalDateToString(p.getDocumentDate()));
-                    p.setShipmentDateStr(convertLocalDateToString(p.getShipmentDate()));
-                    p.setPreviousActDateStr(convertLocalDateToString(p.getPreviousActDate()));
 
                     if (p.getPlanBatchDate() != null) {
                         YearMonth yearMonth = getPlanPatchShippingPeriod(p.getPlanBatchDate());
@@ -100,12 +96,6 @@ public class CargoMovementExcelExporter {
                 .thenComparing(CargoMovementPrintedFormPosition::getVehicleNumber, nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementPrintedFormPosition::getPreviousActNumber, nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementPrintedFormPosition::getPlanBatchNumber, nullsLast(naturalOrder()));
-    }
-
-    private String convertLocalDateToString(LocalDate date) {
-        return date == null
-                ? null
-                : formatter.format(date);
     }
 
     private YearMonth getPlanPatchShippingPeriod(LocalDate date) {
