@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -23,17 +24,22 @@ public class ExternalLinkedDocumentsPopup {
     final TransshipmentActService service;
 
     @Getter
+    TransshipmentActContent transshipmentActContent;
+    @Getter
     List<ExternalLinkedDocumentDataDto> items = new ArrayList<>();
 
-    @Getter
-    LocalDate documentDate;
-
-    @Getter
-    String documentNumber;
-
     public boolean prepare(CargoMovementReportDto document) {
-        documentDate = document.getDate();
-        documentNumber = document.getNumber();
+        transshipmentActContent = new TransshipmentActContent() {
+            @Override
+            public String getNumber() {
+                return document.getNumber();
+            }
+
+            @Override
+            public LocalDate getDate() {
+                return document.getDate();
+            }
+        };
         items = service.getExternalLinkedDocumentsData(document.getId());
         return true;
     }

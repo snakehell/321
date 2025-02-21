@@ -41,7 +41,7 @@ public class SupplyChainReportDto {
     String loadingOrdersInfo;
     String stampDatesInfo;
     String routeTelegramNumber;
-    String previousDocument;
+    PreviousDocumentDto previousDocument;
     UUID salesOrderId;
     UUID salesOrderPositionsId;
     Integer tankerId;

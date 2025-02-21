@@ -41,13 +41,13 @@ public class ActCreationValidationHelper {
     public String validateMissingShipmentsOrSurplus(Set<UUID> ids) {
         return formatInvalidObjects(ids,
                 transshipmentActService::getTransshipmentActsWithNoShipmentAndSurplus,
-                transshipmentActNamingHelper::getActName);
+                transshipmentActNamingHelper::getName);
     }
 
     public String validateActsWithDeletedShipments(Set<UUID> ids) {
         return formatInvalidObjects(ids,
                 transshipmentActService::getActsWithDeletedShipments,
-                transshipmentActNamingHelper::getActName);
+                transshipmentActNamingHelper::getName);
     }
 
     private <T> String formatInvalidObjects(Set<UUID> ids,

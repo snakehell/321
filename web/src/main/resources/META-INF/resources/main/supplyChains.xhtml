@@ -595,7 +595,7 @@
                                        value="#{item.chainGroup}"/>
 
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, chainGroup.chainGroupOperation)} #{chainGroup.number}"/>
-                                <h:outputText value=" (#{of:format2(messagesBundle['numberFromDateLabel'],
+                                <h:outputText value=" (#{of:format2(applicationBundle['`numberFromDateFormat`'],
                                                                                 chainGroup.documentNumber,
                                                                                 if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy'))})"
                                               rendered="#{not empty chainGroup.documentNumber}"/>
@@ -828,7 +828,7 @@
                                   headerText="#{applicationBundle['previousDocument']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('previousDocument')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.previousDocument}"/>
+                            <h:outputText value="#{transshipmentActNamingHelper.getName(item.previousDocument)}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

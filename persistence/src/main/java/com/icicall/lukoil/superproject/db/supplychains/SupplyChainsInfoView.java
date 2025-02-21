@@ -114,7 +114,8 @@ class SupplyChainsInfoView {
     static final Field<String> SHOULDER_NUMBER_STRING = field("shoulder_number_string", String.class);
     static final Field<String> PREVIOUS_DOCUMENT_NUMBER = field("previous_document_number", String.class);
     static final Field<LocalDate> PREVIOUS_DOCUMENT_DATE = field("previous_document_date", LocalDate.class);
-    static final Field<String> PREV_DOCUMENT = field("prev_document", String.class);
+    static final Field<String> PREV_NUMBER = field("prev_number", String.class);
+    static final Field<LocalDate> PREV_DATE = field("prev_date", LocalDate.class);
     static final Field<Boolean> ADDITIONAL = field("additional", Boolean.class);
     static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
     static final Field<BigDecimal> TOTAL_REMAINS = field("total_remains", BigDecimal.class);

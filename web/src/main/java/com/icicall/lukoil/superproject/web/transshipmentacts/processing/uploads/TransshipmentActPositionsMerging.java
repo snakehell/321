@@ -4,9 +4,9 @@ import com.icicall.lukoil.superproject.application.inspectorpermissions.Inspecto
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
-import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult.Category;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
@@ -114,13 +114,15 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                                             TransshipmentActBuilder transshipmentActBuilder,
                                             InspectorPermissionsService inspectorPermissionsService,
                                             TransshipmentActs transshipmentActs,
-                                            ShipmentService shipmentService) {
+                                            ShipmentService shipmentService,
+                                            TransshipmentActDataProvider actDataProvider) {
         super(transshipmentActService,
                 tankerloadService,
                 filesImporterMessagesBundle,
                 transshipmentActBuilder,
                 inspectorPermissionsService,
-                transportHubService);
+                transportHubService,
+                actDataProvider);
 
         this.transshipmentActs = transshipmentActs;
         this.shipmentService = shipmentService;
@@ -1029,15 +1031,11 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         if (entity.getOperation() == Operation.DISPATCH
                 && SEA.equals(entity.getShipmentCondition().getCode())) {
 
-            //TODO: refactor WITHOUT_NUMBER storage!
             Collection<AdditionalDocumentDto> cargoManifestStampDates = modifyingAct.getProcessingPositions()
                     .stream()
                     .flatMap(p -> p.getCargoManifestStampDates().stream())
                     .distinct()
-                    .map(date -> buildAdditionalDocument(CARGO_MANIFEST_STAMP_DATE,
-                            Constants.WITHOUT_NUMBER,
-                            date,
-                            date))
+                    .map(actDataProvider::buildCargoManifestStampDate)
                     .collect(Collectors.toList());
 
             addAdditionalDocumentsToAct(modifyingAct.getAdditionalDocuments(),
@@ -1048,7 +1046,10 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                     .stream()
                     .flatMap(p -> p.getLoadingOrders().stream())
                     .distinct()
-                    .map(p -> buildAdditionalDocument(LOADING_ORDER, p.getFirst(), p.getSecond(), p.getSecond()))
+                    .map(p -> actDataProvider.buildAdditionalDocument(LOADING_ORDER,
+                            p.getFirst(),
+                            p.getSecond(),
+                            p.getSecond()))
                     .collect(Collectors.toList());
 
             addAdditionalDocumentsToAct(modifyingAct.getAdditionalDocuments(), LOADING_ORDER, loadingOrders);

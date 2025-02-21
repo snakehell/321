@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupOperation;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainOperation;
+import com.icicall.lukoil.superproject.common.web.supplychains.PreviousDocumentDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -83,7 +85,8 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.POSITION_REMAINS;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREVIOUS_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREVIOUS_DOCUMENT_NUMBER;
-import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREV_DOCUMENT;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREV_DATE;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREV_NUMBER;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.REFINERY_NAME;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SC_TANKER_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHIPMENT_ID;
@@ -123,7 +126,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_EN
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
@@ -214,13 +216,11 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
         val shoulderNumberStringField = groupConcatDistinct(shoulderNumberField)
                 .orderBy(shoulderNumberField.desc())
                 .separator("/");
-        val previousDocumentField = when(actsChain.field(PREVIOUS_DOCUMENT_NUMBER).isNotNull(),
-                actsChain.field(PREVIOUS_DOCUMENT_NUMBER)
-                        .concat(inline(" от "))
-                        .concat(field("to_char({0}, 'DD.MM.YYYY')", PREVIOUS_DOCUMENT_DATE)))
-                .otherwise(coalesce(SHIPMENTS.WAYBILL_NUMBER, getInventoryNumber())
-                        .concat(inline(" от "))
-                        .concat(field("to_char({0}, 'DD.MM.YYYY')", getChainGroupDocDate()))).as(PREV_DOCUMENT);
+
+        val previousDocumentNumberField = coalesce(actsChain.field(PREVIOUS_DOCUMENT_NUMBER), SHIPMENTS.WAYBILL_NUMBER,
+                getInventoryNumber()).as(PREV_NUMBER);
+        val previousDocumentDateField = coalesce(actsChain.field(PREVIOUS_DOCUMENT_DATE), getChainGroupDocDate())
+                .as(PREV_DATE);
 
         val query = jooq.create()
                 .with(cteList)
@@ -274,7 +274,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
-                        previousDocumentField,
+                        previousDocumentNumberField,
+                        previousDocumentDateField,
                         actsChain.field(ACT_SALES_ORDER_ID),
                         actsChain.field(ACT_SALES_ORDER_POSITION_ID),
                         actsChain.field(TRANSSHIPMENT_ACTS.TANKER_ID).as(SC_TANKER_ID),
@@ -358,7 +359,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
-                        PREV_DOCUMENT,
+                        PREV_NUMBER,
+                        PREV_DATE,
                         ACT_SALES_ORDER_ID,
                         ACT_SALES_ORDER_POSITION_ID,
                         SC_TANKER_ID,
@@ -403,6 +405,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         inline((String) null),
                         initialRows.field(ROUTE_TELEGRAM_NUMBER),
                         inline((String) null),
+                        inline((LocalDate) null),
                         inline((UUID) null),
                         inline((UUID) null),
                         initialRows.field(SC_TANKER_ID),
@@ -459,6 +462,15 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                     .build()
                 : null;
 
+        LocalDate previousDocumentDate = record.get(PREV_DATE);
+
+        PreviousDocumentDto previousDocument = previousDocumentDate != null
+                ? PreviousDocumentDto.builder()
+                    .number(record.get(PREV_NUMBER))
+                    .date(previousDocumentDate)
+                    .build()
+                : null;
+
         return SupplyChainReportDto.builder()
                 .chainGroup(chainGroup)
                 .shoulderNumber(record.get(MAX_SHOULDER_NUMBER))
@@ -484,7 +496,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .loadingOrdersInfo(record.get(loadingOrdersInfo.field(LOADING_ORDERS)))
                 .stampDatesInfo(record.get(stampDatesInfo.field(STAMP_DATES)))
                 .routeTelegramNumber(record.get(ROUTE_TELEGRAM_NUMBER))
-                .previousDocument(record.get(PREV_DOCUMENT))
+                .previousDocument(previousDocument)
                 .salesOrderId(record.get(ACT_SALES_ORDER_ID))
                 .salesOrderPositionsId(record.get(ACT_SALES_ORDER_POSITION_ID))
                 .tankerId(record.get(SC_TANKER_ID))

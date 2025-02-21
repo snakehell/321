@@ -3,8 +3,8 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.Action;
@@ -16,8 +16,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -84,13 +82,15 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                                                 InspectorPermissionsService inspectorPermissionsService,
                                                 TransportHubService transportHubService,
                                                 TransshipmentActPositionCopyStrategy
-                                                        transshipmentActPositionCopyStrategy) {
+                                                        transshipmentActPositionCopyStrategy,
+                                                TransshipmentActDataProvider actDataProvider) {
         super(transshipmentActService,
                 tankerloadService,
                 filesImporterMessagesBundle,
                 transshipmentActBuilder,
                 inspectorPermissionsService,
-                transportHubService);
+                transportHubService,
+                actDataProvider);
 
         this.transshipmentActPositionCopyStrategy = transshipmentActPositionCopyStrategy;
         this.dateFormatter = DateUtils.getDateFormatter();
@@ -336,8 +336,9 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                         // В случае если существующая позиция не имеет предыдущего плеча
                         // - проставляем ей заглушку и оборачиваем ее признаком излишка
                         if (ep.getPreviousTransshipmentAct() == null) {
-                            ep.setPreviousTransshipmentAct(
-                                    buildPreviousActFromSurplus(ep.getInventoryPositionSurplus()));
+                            // Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк
+                            ep.setPreviousTransshipmentAct(actDataProvider.buildPreviousActFromSurplus(
+                                    ep.getInventoryPositionSurplus()));
                             return new PreprocessedPositionWrapper(ep, true);
                         }
                         return new PreprocessedPositionWrapper(ep);
@@ -706,20 +707,6 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
     }
 
     /*
-     * Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк.
-     */
-    private TransshipmentActDto buildPreviousActFromSurplus(InventoryPositionDto inventoryPosition) {
-        InventoryDto inventory = inventoryPosition.getInventory();
-
-        return TransshipmentActDto.builder()
-                .id(null)
-                .number(String.format("%s (%s)", inventory.getNumber(), inventoryPosition.getNumber()))
-                .date(inventory.getDate())
-                .material(inventoryPosition.getMaterial())
-                .build();
-    }
-
-    /*
      * Поиск соответствующего излишка в списке позиций к распределению.
      * Нужен при распределении существующих позиций для случая, когда существующий излишек подобран не полностью.
      */
@@ -844,10 +831,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
         if (entity.getOperation() == Operation.DISPATCH
                 && SEA.equals(entity.getShipmentCondition().getCode())) {
             if (convertedData.getCargoManifestStampDate() != null) {
-                //TODO: refactor WITHOUT_NUMBER storage!
-                AdditionalDocumentDto cargoManifestStampDate = buildAdditionalDocument(CARGO_MANIFEST_STAMP_DATE,
-                        Constants.WITHOUT_NUMBER,
-                        convertedData.getCargoManifestStampDate(),
+                AdditionalDocumentDto cargoManifestStampDate = actDataProvider.buildCargoManifestStampDate(
                         convertedData.getCargoManifestStampDate());
                 addAdditionalDocumentsToAct(entity.getAdditionalDocuments(),
                         CARGO_MANIFEST_STAMP_DATE,
@@ -856,7 +840,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
 
             if (convertedData.getLoadingOrderDate() != null
                     && StringUtils.hasText(convertedData.getLoadingOrderNumber())) {
-                AdditionalDocumentDto loadingOrder = buildAdditionalDocument(LOADING_ORDER,
+                AdditionalDocumentDto loadingOrder = actDataProvider.buildAdditionalDocument(LOADING_ORDER,
                         convertedData.getLoadingOrderNumber(),
                         convertedData.getLoadingOrderDate(),
                         convertedData.getLoadingOrderDate());
