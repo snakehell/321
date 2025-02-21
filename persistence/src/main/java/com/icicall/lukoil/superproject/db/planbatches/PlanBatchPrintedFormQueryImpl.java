@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -306,7 +307,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
 
             return PlanBatchPrintedForm.builder()
                     .id(r.get(PLAN_BATCHES.ID))
-                    .creationDate(r.get(PLAN_BATCHES.CREATION_DATE))
+                    .creationDate(DateUtils.convertToDate(r.get(PLAN_BATCHES.CREATION_DATE)))
                     .user(r.get(CUSTOM_REVINFO.USERNAME))
                     .status(r.get(STATUS, transferStatusConverter))
                     .number(r.get(PLAN_BATCHES.EXTERNAL_CODE))
@@ -339,8 +340,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .unloadPointName(r.get(UNLOAD_POINTS.DESTINATION))
                     .route(r.get(ROUTES.NAME))
                     .transportationOrderNumber(r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER)))
-                    .transportationOrderCreationDate(
-                            r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE)))
+                    .transportationOrderCreationDate(DateUtils.convertToDate(
+                            r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE))))
                     .executive(r.get(lastUnloadedOrdersTable
                             .field(TRANSPORTATION_ORDERS.EXECUTIVE)))
                     .paymentAssignmentNumber(r.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER))
@@ -350,19 +351,21 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .routeTelegramStatus(
                             r.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
                     .temporaryCustomCargoDeclarationNumber(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
-                    .temporaryCustomCargoDeclarationDate(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE))
+                    .temporaryCustomCargoDeclarationDate(
+                            DateUtils.convertToDate(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE)))
                     .temporaryCustomCargoDeclarationBrut(
                             r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.GROSS_WEIGHT))
                     .temporaryCustomCargoDeclarationNet(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.NET_WEIGHT))
                     .customCargoDeclarationNumber(r.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
-                    .customCargoDeclarationDate(r.get(CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE))
+                    .customCargoDeclarationDate(
+                            DateUtils.convertToDate(r.get(CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE)))
                     .customCargoDeclarationBrut(r.get(CUSTOM_CARGO_DECLARATION_POSITIONS.GROSS_WEIGHT))
                     .customCargoDeclarationNet(r.get(CUSTOM_CARGO_DECLARATION_POSITIONS.NET_WEIGHT))
                     .licenseAreaNames(r.get(licenseAreaNames.field(NAME)))
                     .note(r.get(PLAN_BATCHES.NOTE))
                     .actsNumbers((r.get(actsNumbers.field(ACTS_NUMBERS))))
                     .loadingStatus(loadingStatus)
-                    .actualLoadingDate(actualLoadingDate)
+                    .actualLoadingDate(DateUtils.convertToDate(actualLoadingDate))
                     .sumBruto(r.get(sumVolumeGross.field(VALUE)))
                     .sumNetGost(netGost)
                     .astm(r.get(sumVolumeNetAstm.field(VALUE)))

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -492,7 +493,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .status(row.get(APPROVAL_STATUS))
                 .documentType(row.get(DOCUMENT_TYPE))
                 .documentNumber(row.get(DOCUMENT_NUMBER))
-                .documentDate(row.get(DOCUMENT_DATE))
+                .documentDate(DateUtils.convertToDate(row.get(DOCUMENT_DATE)))
                 .shipmentCondition(row.get(SHIPMENT_CONDITION))
                 .vehicleNumber(row.get(VEHICLE_NUMBER))
                 .tankerName(row.get(TANKER_NAME))
@@ -504,7 +505,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .productName(row.get(PRODUCT_NAME))
                 .deleted(row.get(DELETED))
                 .previousActNumber(row.get(PREVIOUS_ACT_NUMBER))
-                .previousActDate(row.get(PREVIOUS_ACT_DATE))
+                .previousActDate(DateUtils.convertToDate(row.get(PREVIOUS_ACT_DATE)))
                 .previousActVehicleNumber(row.get(PREVIOUS_ACT_VEHICLE_NUMBER))
                 .netMassInTons(row.get(NET_MASS_IN_TONS))
                 .uomCode(row.get(UOM_CODE))
@@ -513,7 +514,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .grossVolumeInBarrels(row.get(GROSS_VOLUME_IN_BARRELS))
                 .shipmentDocumentNumber(row.get(SHIPMENT_DOCUMENT_NUMBER))
                 .vehicleOnShipment(row.get(VEHICLE_ON_SHIPMENT))
-                .shipmentDate(row.get(SHIPMENT_DATE))
+                .shipmentDate(DateUtils.convertToDate(row.get(SHIPMENT_DATE)))
                 .planBatchNumber(row.get(PLAN_BATCH_NUMBER))
                 .planBatchDate(row.get(PLAN_BATCH_DATE))
                 .routeTelegramNumber(row.get(ROUTE_TELEGRAM_NUMBER))
