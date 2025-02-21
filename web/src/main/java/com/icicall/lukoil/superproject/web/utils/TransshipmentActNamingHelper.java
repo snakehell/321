@@ -1,13 +1,15 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 
 @Component
@@ -16,15 +18,20 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActNamingHelper {
 
-    ResourceBundle transshipmentActsBundle;
+    ResourceBundle applicationBundle;
 
-    public String getActName(TransshipmentActDto act) {
+    public String getName(TransshipmentActContent act) {
         if (act == null) {
             return "";
         }
 
-        return String.format(transshipmentActsBundle.getString("transshipmentActLabelFormat"),
-                act.getNumber(),
-                DateUtils.getDateFormatter().format(act.getDate()));
+        String number = act.getNumber();
+        String formattedDate = DateUtils.getDateFormatter().format(act.getDate());
+
+        if (StringUtils.isBlank(number)) {
+            return MessageFormat.format(applicationBundle.getString("bracketsFormat"), formattedDate);
+        }
+
+        return MessageFormat.format(applicationBundle.getString("numberFromDateFormat"), number, formattedDate);
     }
 }

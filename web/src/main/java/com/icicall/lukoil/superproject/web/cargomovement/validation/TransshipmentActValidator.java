@@ -34,6 +34,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
@@ -91,6 +92,7 @@ public class TransshipmentActValidator {
     PlanBatchService planBatchService;
     InventoryService inventoryService;
     ShipmentService shipmentService;
+    TransshipmentActNamingHelper transshipmentActNamingHelper;
     TransportHubService transportHubService;
     ResourceBundle applicationBundle;
 
@@ -629,8 +631,7 @@ public class TransshipmentActValidator {
                         .ids(ids)
                         .approvalStatus(ApprovalStatus.DRAFT)
                         .build()),
-                act -> String.format(applicationBundle.getString("numberFromDateFormat"),
-                        act.getNumber(), act.getDate().format(getDateFormatter())),
+                transshipmentActNamingHelper::getName,
                 "transshipmentActs");
     }
 

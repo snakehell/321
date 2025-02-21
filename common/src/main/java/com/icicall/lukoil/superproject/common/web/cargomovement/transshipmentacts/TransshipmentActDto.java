@@ -29,7 +29,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity {
+public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity, TransshipmentActContent {
     @EqualsAndHashCode.Include
     @Builder.Default
     UUID id = UUID.randomUUID();

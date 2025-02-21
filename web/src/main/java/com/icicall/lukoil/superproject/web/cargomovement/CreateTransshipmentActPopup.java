@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
@@ -75,7 +76,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     final CargoMovementService cargoMovementService;
     final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
     final ResourceBundle messagesBundle;
-    final ResourceBundle transshipmentActsBundle;
     final ShipmentConditions shipmentConditionsKeeper;
     final TransshipmentActTypes transshipmentActTypesKeeper;
     final TransportHubService transportHubService;
@@ -83,6 +83,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final ContractService contractService;
     final ShipmentService shipmentService;
     final TransshipmentActService transshipmentActService;
+    final TransshipmentActDataProvider actDataProvider;
     final InventoryService inventoryService;
     final RouteNodeService routeNodeService;
     final ActCreationValidationHelper validationHelper;
@@ -412,8 +413,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             basedOnSurplusPositions = inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
                     .stream()
-                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
-                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
+                    .map(actDataProvider::buildPositionBySurplus)
                     .collect(Collectors.toList());
         }
     }

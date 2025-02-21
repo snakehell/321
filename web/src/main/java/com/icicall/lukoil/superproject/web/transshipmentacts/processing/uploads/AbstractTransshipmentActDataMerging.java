@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -48,6 +49,7 @@ abstract class AbstractTransshipmentActDataMerging implements TransshipmentActDa
     protected TransshipmentActBuilder transshipmentActBuilder;
     protected InspectorPermissionsService inspectorPermissionsService;
     protected TransportHubService transportHubService;
+    protected TransshipmentActDataProvider actDataProvider;
 
     protected boolean isDuplicate(ConvertedData convertedData, Set<ConvertedData> verifier) {
         val dto = convertedData.getDto();
@@ -118,18 +120,6 @@ abstract class AbstractTransshipmentActDataMerging implements TransshipmentActDa
                         .vehicleNumber(vehicleNumber)
                         .onlyActive(true)
                         .build());
-    }
-
-    protected AdditionalDocumentDto buildAdditionalDocument(AdditionalDocumentType documentType,
-                                                            String number,
-                                                            LocalDate date,
-                                                            LocalDate stampDate) {
-        return AdditionalDocumentDto.builder()
-                .type(documentType)
-                .number(number)
-                .date(date)
-                .stampDate(stampDate)
-                .build();
     }
 
     protected AmountDto buildAmount(BigDecimal value, UomDto uom) {

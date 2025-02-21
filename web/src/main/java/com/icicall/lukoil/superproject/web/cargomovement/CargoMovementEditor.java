@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
@@ -79,7 +80,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.application.utils.Constants.WITHOUT_NUMBER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
@@ -96,6 +96,7 @@ import static java.util.Comparator.nullsLast;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
     final TransshipmentActService transshipmentActService;
+    final TransshipmentActDataProvider actDataProvider;
     final TransshipmentActValidator transshipmentActValidator;
     final Uoms uoms;
     final MaterialTechnicalResourceNodeService mtrNodeService;
@@ -103,7 +104,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final TransshipmentActTypes transshipmentActTypes;
     final TankerloadService tankerloadService;
     final ResourceBundle messagesBundle;
-    final ResourceBundle transshipmentActsBundle;
     final ContractService contractService;
     final User currentUser;
     final UserService userService;
@@ -948,7 +948,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void onAdditionalDocumentTypeChange(AdditionalDocumentDto additionalDocument) {
         if (additionalDocument.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE) {
-            additionalDocument.setNumber(transshipmentActsBundle.getString("withoutNumber"));
+            additionalDocument.setNumber(actDataProvider.getDefaultNumber());
             additionalDocument.setDate(additionalDocument.getStampDate());
         }
 
@@ -970,9 +970,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void setCertificateOfOriginDataToAdditionalDoc(AdditionalDocumentDto additionalDocument) {
-        additionalDocument.setOriginalsNumber(transshipmentActService.resolveOriginalsNumber(transshipmentAct));
+        additionalDocument.setOriginalsNumber(actDataProvider.resolveOriginalsNumber(transshipmentAct));
         additionalDocument.setDate(transshipmentAct.getDate());
-        additionalDocument.setNumber(WITHOUT_NUMBER);
+        additionalDocument.setNumber(actDataProvider.getDefaultNumber());
     }
 
     public void onStampDateChange(AdditionalDocumentDto additionalDocument) {

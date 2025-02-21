@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.transshipmentacts.TransshipmentActUploadService;
@@ -58,7 +59,6 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
@@ -88,6 +88,7 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
     final TransshipmentActPositionsMerging transshipmentActPositionsMerging;
     final TransshipmentActPositionsFifoMerging transshipmentActPositionsFifoMerging;
     final TransshipmentActService transshipmentActService;
+    final TransshipmentActDataProvider actDataProvider;
     final CargoMovementService cargoMovementService;
     final FifoActUploadedFilters filters;
     final UploadDocumentEventService uploadDocumentEventService;
@@ -97,7 +98,6 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
     final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
     final TransshipmentActsFileUploadEventProcessor fileUploadEventProcessor;
     final InventoryService inventoryService;
-    final ResourceBundle transshipmentActsBundle;
     final TransshipmentActPositionCopyStrategy transshipmentActPositionCopyStrategy;
 
     Mode mode = Mode.UPLOAD;
@@ -138,6 +138,7 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
                                                              transshipmentActPositionsFifoMerging,
                                                       ParserUploadConfigurationService uploadConfigurationService,
                                                       TransshipmentActService transshipmentActService,
+                                                      TransshipmentActDataProvider actDataProvider,
                                                       FifoActUploadedFilters filters,
                                                       CargoMovementService cargoMovementService,
                                                       UploadDocumentEventService uploadDocumentEventService,
@@ -149,7 +150,6 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
                                                              transshipmentActPositionSavedMapper,
                                                       TransshipmentActsFileUploadEventProcessor
                                                                   fileUploadEventProcessor,
-                                                      ResourceBundle transshipmentActsBundle,
                                                       TransshipmentActPositionCopyStrategy
                                                              transshipmentActPositionCopyStrategy) {
         this.uploadDocumentParser = uploadDocumentParser;
@@ -157,6 +157,7 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
         this.transshipmentActPositionsFifoMerging = transshipmentActPositionsFifoMerging;
         this.transshipmentActService = transshipmentActService;
+        this.actDataProvider = actDataProvider;
         this.filters = filters;
         this.cargoMovementService = cargoMovementService;
         this.uploadDocumentEventService = uploadDocumentEventService;
@@ -166,7 +167,6 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
         this.fileUploadEventProcessor = fileUploadEventProcessor;
         this.inventoryService = inventoryService;
-        this.transshipmentActsBundle = transshipmentActsBundle;
         this.transshipmentActPositionCopyStrategy = transshipmentActPositionCopyStrategy;
     }
 
@@ -551,8 +551,7 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
             // Заполнение позиций излишков, приравненных к позициям акта приема
             preprocessedPositions.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
                     .stream()
-                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
-                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
+                    .map(actDataProvider::buildPositionBySurplus)
                     .peek(p -> p.getPreviousTransshipmentAct().setId(null))
                     .map(p -> new PreprocessedPositionWrapper(p, true))
                     .collect(toList()));

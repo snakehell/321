@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 
 @Component
@@ -29,7 +30,8 @@ public class ShipmentNamingHelper {
         String vehicleNumber = shipment.getVehicleNumber();
 
         return StringUtils.isBlank(number)
-                ? String.format(applicationBundle.getString("shipmentLabelFormatShort"), date, vehicleNumber)
-                : String.format(applicationBundle.getString("shipmentLabelFormatLong"), number, date, vehicleNumber);
+                ? MessageFormat.format(applicationBundle.getString("shipmentLabelFormatShort"), date, vehicleNumber)
+                : MessageFormat.format(applicationBundle.getString("shipmentLabelFormatLong"),
+                    number, date, vehicleNumber);
     }
 }

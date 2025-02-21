@@ -66,12 +66,6 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
-    public ResourceBundle transshipmentActsBundle() {
-        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.TransshipmentActs");
-    }
-
-    @Bean
-    @ViewScoped
     public ResourceBundle entitiesBundle(LocaleController localeController) {
         final String entitiesBundleName = "com.icicall.lukoil.superproject.web.Entities";
         return ResourceBundle.getBundle(entitiesBundleName, localeController.getLocale());
