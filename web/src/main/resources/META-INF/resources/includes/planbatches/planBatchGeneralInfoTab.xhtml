@@ -165,6 +165,7 @@
                                        value="#{planBatchEditor.purchaseContractData}"
                                        contractType="#{ContractType.MM}"
                                        cargoType="#{planBatch.cargoType}"
+                                       tradeDocumentTypes="#{planBatchEditor.tradeDocumentTypes}"
                                        customer="#{planBatchEditor.sellerFieldAvailable and planBatch.seller ne null
                                                    ? planBatch.seller
                                                    : planBatch.producer}"
