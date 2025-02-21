@@ -134,6 +134,7 @@ import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -821,7 +822,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 if (purchaseContractData != null) {
                     UUID contractPositionId = purchaseContractData.getContractPositionId();
 
-                    if (getContractByIds(contracts, contractPositionId)) {
+                    Predicate<ContractDataDto> predicate = c -> contractPositionId.equals(c.getContractPositionId());
+
+                    if (containsMatchingElement(contracts, predicate)) {
                         return;
                     }
                 }
@@ -878,7 +881,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     UUID supplyConditionId = salesContractData.getSupplyConditionId();
                     UUID supplyDirectionId = salesContractData.getSupplyDirectionId();
 
-                    if (getContractByIds(contracts, contractPositionId, supplyConditionId, supplyDirectionId)) {
+                    Predicate<ContractDataDto> predicate = c -> contractPositionId.equals(c.getContractPositionId())
+                            && (isAgentPlanBatch() || (Objects.equals(supplyConditionId, c.getSupplyConditionId()))
+                                && (Objects.equals(supplyDirectionId, c.getSupplyDirectionId())));
+
+                    if (containsMatchingElement(contracts, predicate)) {
                         return;
                     }
                 }
@@ -3070,20 +3077,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : "";
     }
 
-    /**
-     * Для поиска контракта.
-     * Для контрактов с типом ММ передается только contractPositionId.
-     */
-    private boolean getContractByIds(List<ContractDataDto> contracts, UUID contractPositionId) {
-        return getContractByIds(contracts, contractPositionId, null, null);
-    }
-
-    private boolean getContractByIds(List<ContractDataDto> contracts, UUID contractPositionId,
-                                     UUID supplyConditionId, UUID supplyDirectionId) {
-        return contracts.stream()
-            .anyMatch(c -> contractPositionId.equals(c.getContractPositionId())
-                && (Objects.equals(supplyConditionId, c.getSupplyConditionId()))
-                && (Objects.equals(supplyDirectionId, c.getSupplyDirectionId())));
+    private <T> boolean containsMatchingElement(Collection<T> collection, Predicate<T> predicate) {
+        return collection.stream()
+            .anyMatch(predicate);
     }
 
     private boolean isPresentNullTankerloadInInitialTankerloadPosition() {
