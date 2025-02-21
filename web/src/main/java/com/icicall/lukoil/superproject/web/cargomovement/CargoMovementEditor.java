@@ -1334,4 +1334,25 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             transshipmentAct.setApprovalStatus(APPROVED);
         }
     }
+
+    public void onApprovalStatusChange() {
+        if (isNecessaryToFillPlanBatches())  {
+            toastResolver.show(buildInfoMessage("needToCheckThatPlanBatchIsFilled"));
+        }
+    }
+
+    private boolean isNecessaryToFillPlanBatches() {
+        return transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && transshipmentAct.getShipmentCondition().isPipe()
+                && transshipmentAct.isApproved()
+                && isExistsEmptyPlanBatch();
+    }
+
+    private boolean isExistsEmptyPlanBatch() {
+        boolean openedPositionWithEmptyPlanBatch = isActivePositionEditorOpened()
+                && positionEditor.getPosition().getPlanBatch() == null;
+
+        return openedPositionWithEmptyPlanBatch
+                || activePositionsStream().anyMatch(p -> p.getPlanBatch() == null);
+    }
 }
