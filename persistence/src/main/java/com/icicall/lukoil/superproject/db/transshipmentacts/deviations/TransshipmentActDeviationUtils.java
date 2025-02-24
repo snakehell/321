@@ -1,0 +1,151 @@
+package com.icicall.lukoil.superproject.db.transshipmentacts.deviations;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.val;
+import org.jooq.CommonTableExpression;
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
+import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.name;
+import static org.jooq.impl.DSL.rowNumber;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
+import static org.jooq.impl.DSL.withRecursive;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class TransshipmentActDeviationUtils {
+
+    public static final Field<BigDecimal> POSITION_REMAINS = field("position_remains", BigDecimal.class);
+    private static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
+    private static final Field<BigDecimal> TOTAL_REMAINS = field("total_remains", BigDecimal.class);
+
+    /**
+     * Получение суммарного отгруженного объема позиции.
+     * Считается как сумма всех позиций, ссылающихся на текущий акт как на предыдущее плечо
+     * с такой же отгрузкой и излишком.
+     */
+    public static Select<? extends Record> buildShippedVolume(Field<UUID> actId,
+                                                              Field<UUID> shipmentId,
+                                                              Field<UUID> inventoryPositionId) {
+
+        val nextPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_positions");
+
+        return select(sum(nextPositions.VALUE).as(VALUE))
+                .from(nextPositions)
+                .where(nextPositions.PREVIOUS_ACT_ID.eq(actId)
+                        .and(nextPositions.SHIPMENT_ID.isNotDistinctFrom(shipmentId))
+                        .and(nextPositions.INVENTORY_POSITION_ID.isNotDistinctFrom(inventoryPositionId))
+                        .and(nextPositions.DELETED.isFalse()));
+    }
+
+    /**
+     * Получение остатка/отклонения для позиции акта.
+     */
+    public static Select<? extends Record> buildRemainsInfo(Field<UUID> positionId,
+                                                            Field<UUID> actId,
+                                                            Field<BigDecimal> totalShipped,
+                                                            Field<UUID> shipmentId,
+                                                            Field<UUID> inventoryPositionId) {
+
+        // Строим CTE для получения ранжированного списка позиций этого же акта с такими же отгрузкой и излишком.
+        // Ранжирование происходит на основании даты и номера предыдущего плеча для каждой позиции.
+        val positionsQueue = buildActPositionsQueue(actId, shipmentId, inventoryPositionId);
+        // На основании отсортированного списка позиций, распределяем в порядке очереди отгруженный объем.
+        val fifoCalculation = buildFifoCalculation(positionsQueue, totalShipped);
+
+        return withRecursive(positionsQueue, fifoCalculation)
+                .select(fifoCalculation.field(POSITION_REMAINS))
+                .from(fifoCalculation)
+                .where(fifoCalculation.field(POSITION_ID).eq(positionId));
+    }
+
+    public static Field<BigDecimal> buildRemainsField(Field<BigDecimal> shipped,
+                                                      Field<BigDecimal> positionRemains) {
+
+        return when(shipped.isNull(), inline((BigDecimal) null))
+                .otherwise(positionRemains);
+    }
+
+    private static CommonTableExpression<? extends Record> buildActPositionsQueue(Field<UUID> actId,
+                                                                                  Field<UUID> shipmentId,
+                                                                                  Field<UUID> inventoryPositionId) {
+        val prevActs = TRANSSHIPMENT_ACTS.as("prev_acts");
+        val currentPositions = TRANSSHIPMENT_ACT_POSITIONS.as("current_positions");
+
+        final String positionsQueue = "positions_queue";
+        return name(positionsQueue)
+                .as(select(currentPositions.ID.as(POSITION_ID),
+                        currentPositions.VALUE.as(VALUE),
+                        rowNumber().over().orderBy(prevActs.DATE, prevActs.NUMBER).as(ROW_NUM),
+                        count().over().as(COUNT))
+                        .from(currentPositions)
+                        .leftJoin(prevActs)
+                            .on(currentPositions.PREVIOUS_ACT_ID.eq(prevActs.ID))
+                        .where(currentPositions.ACT_ID.eq(actId)
+                                .and(currentPositions.SHIPMENT_ID.isNotDistinctFrom(shipmentId))
+                                .and(currentPositions.INVENTORY_POSITION_ID.isNotDistinctFrom(inventoryPositionId))
+                                .and(currentPositions.DELETED.isFalse())));
+    }
+
+    private static CommonTableExpression<? extends Record> buildFifoCalculation(
+            @NonNull CommonTableExpression<? extends Record> positionsQueue,
+            Field<BigDecimal> totalShipped) {
+
+        Condition isLastPosition = positionsQueue.field(ROW_NUM).eq(positionsQueue.field(COUNT));
+
+        final String fifoCalculation = "fifo_calculation";
+        return name(fifoCalculation)
+                .as(select(positionsQueue.field(POSITION_ID).as(POSITION_ID),
+                        positionsQueue.field(ROW_NUM).as(ROW_NUM),
+                        // В случае если общий отгруженный объем больше, чем объем позиции,
+                        // в остаток к распределению записываем Общий отгруженный объем - Объем позиции, иначе 0.
+                        when(totalShipped.gt(positionsQueue.field(VALUE)),
+                                totalShipped.minus(positionsQueue.field(VALUE)))
+                                .otherwise(BigDecimal.ZERO)
+                                .as(TOTAL_REMAINS),
+                        // В случае если объем позиции больше, чем общий отгруженный объем,
+                        // или позиция является последней к распределению,
+                        // в остаток позиции записываем Объем позиции - Общий отгруженный объем, иначе 0.
+                        when((positionsQueue.field(VALUE).gt(totalShipped))
+                                        .or(isLastPosition),
+                                positionsQueue.field(VALUE).minus(totalShipped))
+                                .otherwise(BigDecimal.ZERO)
+                                .as(POSITION_REMAINS))
+                        .from(positionsQueue)
+                        .where(positionsQueue.field(ROW_NUM).eq(1))
+                        .unionAll(select(positionsQueue.field(POSITION_ID),
+                                positionsQueue.field(ROW_NUM),
+                                // Аналогичные операции повторяем для остальных позиций в очереди,
+                                // при этом используем остаток к распределению, рассчитанный на прошлом шаге.
+                                when(getField(fifoCalculation, TOTAL_REMAINS).gt(positionsQueue.field(VALUE)),
+                                        getField(fifoCalculation, TOTAL_REMAINS).minus(positionsQueue.field(VALUE)))
+                                        .otherwise(BigDecimal.ZERO)
+                                        .as(TOTAL_REMAINS),
+                                when((positionsQueue.field(VALUE).gt(getField(fifoCalculation, TOTAL_REMAINS))
+                                                .or(isLastPosition)),
+                                        positionsQueue.field(VALUE).minus(getField(fifoCalculation, TOTAL_REMAINS)))
+                                        .otherwise(BigDecimal.ZERO)
+                                        .as(POSITION_REMAINS))
+                                .from(getTable(fifoCalculation))
+                                .join(positionsQueue)
+                                    .on(getField(fifoCalculation, ROW_NUM).plus(1).eq(positionsQueue.field(ROW_NUM)))));
+    }
+}

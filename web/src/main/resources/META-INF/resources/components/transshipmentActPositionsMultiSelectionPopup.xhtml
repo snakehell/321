@@ -1,0 +1,138 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.transshipmentacts.TransshipmentActPositionsMultiSelectionPopup">
+        <cc:attribute name="value" type="java.util.List" required="true"/>
+        <cc:attribute name="updateOnSave" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="dateSince" type="java.time.LocalDate"/>
+        <cc:attribute name="dateTill" type="java.time.LocalDate"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="shipmentCondition" type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
+        <cc:attribute name="product" type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
+        <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="contractNumber" type="java.lang.String"/>
+        <cc:attribute name="operationPoint" type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"/>
+        <cc:attribute name="transshipmentActTypes" type="java.util.List"/>
+    </cc:interface>
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:multiSelectionPopup id="multiSelectionPopup"
+                                   value="#{cc.attrs.value}"
+                                   columns="#{transshipmentActPositionsMultiSelectionPopupManager.columns}"
+                                   searchAction="#{transshipmentActPositionsMultiSelectionPopupManager.search(cc.searchCriteria)}"
+                                   preparePopupAction="#{cc.preparePopup(currentUser.username)}"
+                                   updateOnSave="#{cc.attrs.updateOnSave}"
+                                   styleClass="#{cc.attrs.styleClass}"
+                                   numberLinksForPaginator="5"
+                                   rowsForPaginator="100"
+                                   buttonStyleClass="btn-flat"
+                                   icon="fa fa-plus-circle"
+                                   focusFieldId="sinceDate"
+                                   buttonTitle="#{portalBundle['add']}">
+
+                <h:form id="multiSelectionPopupForm">
+                    <div class="row">
+                        <i:datepicker id="sinceDate"
+                                      label="#{applicationBundle['since']}"
+                                      value="#{cc.popupFilters.sinceDate}"
+                                      styleClass="col s12 m3"/>
+
+                        <i:datepicker label="#{applicationBundle['till']}"
+                                      value="#{cc.popupFilters.tillDate}"
+                                      styleClass="col s12 m3"/>
+
+                        <i:selectOneMenu value="#{cc.popupFilters.cargoType}"
+                                         label="#{applicationBundle['cargoType']}"
+                                         hideNoSelectionOption="true"
+                                         disabled="#{not empty cc.attrs.cargoType}"
+                                         styleClass="col s12 m3">
+                            <f:selectItems value="#{not empty cc.attrs.cargoType
+                                                    ? [cc.attrs.cargoType]
+                                                    : availableCargoTypes.values}"
+                                           var="cargoType"
+                                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                        </i:selectOneMenu>
+
+                        <i:selectOneMenu value="#{cc.popupFilters.shipmentCondition}"
+                                         label="#{applicationBundle['shipmentCondition']}"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         disabled="#{not empty cc.attrs.shipmentCondition}"
+                                         styleClass="col s12 m3">
+                            <f:selectItem itemLabel=""/>
+                            <f:selectItems value="#{not empty cc.attrs.shipmentCondition
+                                                    ? [cc.attrs.shipmentCondition]
+                                                    : shipmentConditions.availableVisibleValues}"
+                                           var="shipmentCondition"
+                                           itemLabel="#{shipmentCondition.name}"/>
+                        </i:selectOneMenu>
+
+                        <i:inputText label="#{applicationBundle['documentNumber']}"
+                                     value="#{cc.popupFilters.documentNumber}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:selectManyMenu value="#{cc.popupFilters.actTypes}"
+                                          label="#{applicationBundle['documentType']}"
+                                          disabled="#{not empty cc.attrs.transshipmentActTypes}"
+                                          styleClass="col s12 m3">
+                            <f:selectItems value="#{not empty cc.attrs.availableActTypes
+                                                    ? cc.attrs.availableActTypes
+                                                    : transshipmentActTypes.getValues()}"
+                                           var="actType"
+                                           itemLabel="#{actType.name}"/>
+                        </i:selectManyMenu>
+
+                        <i:inputText value="#{cc.popupFilters.operationPointName}"
+                                     label="#{applicationBundle['operationPoint']}"
+                                     disabled="#{not empty cc.attrs.operationPoint}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.producerName}"
+                                     label="#{applicationBundle['producer']}"
+                                     disabled="#{not empty cc.attrs.producer}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:datepicker label="#{applicationBundle['shipmentDateSince']}"
+                                      value="#{cc.popupFilters.shipmentDateSince}"
+                                      styleClass="col s12 m3"/>
+
+                        <i:datepicker label="#{applicationBundle['shipmentDateTill']}"
+                                      value="#{cc.popupFilters.shipmentDateTill}"
+                                      styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.shipmentDocumentNumber}"
+                                     label="#{applicationBundle['shipmentDocumentNumber']}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.shipmentVehicleNumber}"
+                                     label="#{applicationBundle['shipmentVehicleNumber']}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.productName}"
+                                     label="#{applicationBundle['product']}"
+                                     disabled="#{not empty cc.attrs.product}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.contractNumber}"
+                                     label="#{applicationBundle['contract']}"
+                                     disabled="#{not empty cc.attrs.contractNumber}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{cc.popupFilters.customsCargoDeclaration}"
+                                     label="#{applicationBundle['ccd']}"
+                                     styleClass="col s12 m3"/>
+                    </div>
+                </h:form>
+            </i:multiSelectionPopup>
+        </div>
+    </cc:implementation>
+</ui:composition>

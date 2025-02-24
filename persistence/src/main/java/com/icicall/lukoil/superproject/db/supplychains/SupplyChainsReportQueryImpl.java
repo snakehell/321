@@ -82,7 +82,6 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.OPERATION_POINT_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.OPERATION_POINT_NAME;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PLAN_BATCH_ID;
-import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.POSITION_REMAINS;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREVIOUS_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREVIOUS_DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.PREV_DATE;
@@ -104,8 +103,6 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildInitialRows;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildPositions;
-import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildRemainsInfo;
-import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupDocDate;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupDocNumber;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupNumber;
@@ -114,6 +111,10 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getMtrId;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getMtrName;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getRefineryName;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
@@ -130,7 +131,6 @@ import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -221,6 +221,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 getInventoryNumber()).as(PREV_NUMBER);
         val previousDocumentDateField = coalesce(actsChain.field(PREVIOUS_DOCUMENT_DATE), getChainGroupDocDate())
                 .as(PREV_DATE);
+        val remainsField = buildRemainsField(shipped.field(VALUE), remainsInfo.field(POSITION_REMAINS));
 
         val query = jooq.create()
                 .with(cteList)
@@ -262,8 +263,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH),
                                 actsChain.field(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER))
                                 .as(DOC_VEHICLE_NUMBER),
-                        when(shipped.field(VALUE).isNull(), inline((BigDecimal) null))
-                                .otherwise(remainsInfo.field(POSITION_REMAINS)).as(POSITION_REMAINS),
+                        remainsField.as(POSITION_REMAINS),
                         actsChain.field(DOCUMENT_DATE),
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.NAME,

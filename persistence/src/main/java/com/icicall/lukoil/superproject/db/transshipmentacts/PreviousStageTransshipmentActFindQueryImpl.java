@@ -38,6 +38,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.when;
@@ -49,7 +50,6 @@ import static org.springframework.util.StringUtils.hasText;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStageTransshipmentActFindQuery {
     private static final Field<String> SHIPMENT_CONDITION_CODE = field("shipment_condition_code", String.class);
-    private static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
     private static final Field<Integer> TANKER_ID = field("tanker_id", Integer.class);
     private static final Field<UUID> PREVIOUS_ACT_ID = field("previous_act_id", UUID.class);
 
