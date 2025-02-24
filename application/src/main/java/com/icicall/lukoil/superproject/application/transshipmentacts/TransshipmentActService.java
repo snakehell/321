@@ -38,6 +38,8 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActComparatorProvider;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.AvailableDistribution;
@@ -108,6 +110,7 @@ public class TransshipmentActService {
     TransshipmentActsHasLinkedDocumentsQuery transshipmentActsHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
+    TransshipmentActPositionsDataQuery transshipmentActPositionsDataQuery;
     TankerloadPositionHasLinkedActPositionsQuery tankerloadPositionHasLinkedActPositionsQuery;
     ActsDistributionInfoQuery actsDistributionInfoQuery;
     HeadActPositionShippedVolumeCalculationQuery headActPositionShippedVolumeCalculationQuery;
@@ -1145,5 +1148,11 @@ public class TransshipmentActService {
 
     public List<LinkedCustomCargoDeclarationDto> getLinkedCustomCargoDeclarations(@NonNull UUID documentId) {
         return linkedCustomCargoDeclarationQuery.perform(documentId);
+    }
+
+    public List<TransshipmentActPositionDataDto> getPositionsData(
+            @NonNull TransshipmentActPositionSearchCriteria searchCriteria) {
+
+        return transshipmentActPositionsDataQuery.perform(searchCriteria);
     }
 }

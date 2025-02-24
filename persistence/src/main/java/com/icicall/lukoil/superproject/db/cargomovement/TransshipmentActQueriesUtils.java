@@ -72,7 +72,6 @@ import static org.jooq.impl.DSL.when;
 public class TransshipmentActQueriesUtils {
     static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
     static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
-    static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
 
     static Select<? extends Record> buildDeletionInfo() {
         return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED)

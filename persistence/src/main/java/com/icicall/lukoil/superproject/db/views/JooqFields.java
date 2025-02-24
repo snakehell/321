@@ -54,4 +54,5 @@ public class JooqFields {
             field("NET_MASS_IN_TONS_BY_GOST", BigDecimal.class);
     public static final Field<BigDecimal> NET_MASS_IN_TONS = field("NET_MASS_IN_TONS", BigDecimal.class);
     public static final Field<String> ROUTE_TELEGRAM_NUMBER = field("route_telegram_number", String.class);
+    public static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
 }

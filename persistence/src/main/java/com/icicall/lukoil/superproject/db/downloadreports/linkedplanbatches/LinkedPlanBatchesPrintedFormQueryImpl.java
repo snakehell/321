@@ -61,6 +61,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBE
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.LinkedPlanBatchesReportSettings.Type.DISPATCHING;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.LinkedPlanBatchesReportSettings.Type.EURO_TRANSPORTATION;
@@ -78,7 +79,6 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesPrintedFormQuery {
 
-    private static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
     private static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
     private static final Field<BigDecimal> TRANSPORTATION_COST = field("transportation_cost", BigDecimal.class);
     private static final Field<BigDecimal> DISPATCHING_COST = field("dispatching_cost", BigDecimal.class);
