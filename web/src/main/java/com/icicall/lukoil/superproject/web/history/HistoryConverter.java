@@ -37,7 +37,7 @@ public class HistoryConverter {
                 .dateFrom(searchCriteria.getDateTimeFrom().toLocalDate())
                 .dateTo(searchCriteria.getDateTimeTo().toLocalDate())
                 .username(searchCriteria.getUsername())
-                .id(searchCriteria.getId())
+                .ids(searchCriteria.getIds())
                 .revisionType(searchCriteria.getRevisionType())
                 .fullClassNames(searchCriteria.getFullClassNames())
                 .build();
