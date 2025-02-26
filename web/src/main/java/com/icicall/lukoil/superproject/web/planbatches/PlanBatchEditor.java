@@ -1498,9 +1498,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private void updateTransportationOrder() {
         List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
                 TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
-        if (planBatch.getTransportationOrder() != null
-                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview(), positions)) {
-            planBatch.setTransportationOrder(null);
+        TransportationOrderDto lastTransportationOrder = getLastOrderExceptPreview();
+
+        if (lastTransportationOrder != null) {
+            if (modifyDeterminer.isModified(planBatch, lastTransportationOrder, positions)) {
+                planBatch.setTransportationOrder(null);
+            } else {
+                planBatch.setTransportationOrder(lastTransportationOrder);
+            }
         }
     }
 
