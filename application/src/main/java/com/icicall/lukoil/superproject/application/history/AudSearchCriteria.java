@@ -16,7 +16,7 @@ public class AudSearchCriteria {
     LocalDate dateFrom;
     LocalDate dateTo;
     String username;
-    String id;
+    List<String> ids;
     RevisionType revisionType;
     List<String> fullClassNames;
 }

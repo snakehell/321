@@ -73,21 +73,27 @@ public class AudService {
         Class<?> clazz = buildClass(className);
         AuditQuery auditQuery = reader.createQuery().forRevisionsOfEntity(clazz, false, true);
 
-        if (!ObjectUtils.isEmpty(searchCriteria.getId())) {
-
+        List<String> ids = searchCriteria.getIds();
+        if (!ids.isEmpty()) {
             AudClassDto.IdType idType = getIdFieldType(clazz);
             switch (idType) {
                 case INTEGER:
-                    auditQuery.add(AuditEntity.id().eq(Integer.valueOf(searchCriteria.getId())));
+                    auditQuery.add(AuditEntity.id().in(ids.stream()
+                            .map(Integer::valueOf)
+                            .collect(Collectors.toList())));
                     break;
                 case LONG:
-                    auditQuery.add(AuditEntity.id().eq(Long.valueOf(searchCriteria.getId())));
+                    auditQuery.add(AuditEntity.id().in(ids.stream()
+                            .map(Long::valueOf)
+                            .collect(Collectors.toList())));
                     break;
                 case UUID:
-                    auditQuery.add(AuditEntity.id().eq(UUID.fromString(searchCriteria.getId())));
+                    auditQuery.add(AuditEntity.id().in(ids.stream()
+                            .map(UUID::fromString)
+                            .collect(Collectors.toList())));
                     break;
                 case STRING:
-                    auditQuery.add(AuditEntity.id().eq(searchCriteria.getId()));
+                    auditQuery.add(AuditEntity.id().in(ids));
                     break;
                 default:
             }
