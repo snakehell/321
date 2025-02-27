@@ -46,6 +46,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -643,7 +644,7 @@ public class TransshipmentActValidator {
                         .positionIds(ids)
                         .approvalStatus(ApprovalStatus.DRAFT)
                         .build()),
-                inv -> String.format(applicationBundle.getString("numberFromDateFormat"),
+                inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
                         inv.getNumber(), inv.getDate().format(getDateFormatter())),
                 "inventoryActs");
     }

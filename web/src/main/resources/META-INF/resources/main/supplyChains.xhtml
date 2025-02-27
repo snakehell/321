@@ -595,7 +595,7 @@
                                        value="#{item.chainGroup}"/>
 
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, chainGroup.chainGroupOperation)} #{chainGroup.number}"/>
-                                <h:outputText value=" (#{of:format2(applicationBundle['`numberFromDateFormat`'],
+                                <h:outputText value=" (#{of:format2(applicationBundle['numberFromDateFormat'],
                                                                                 chainGroup.documentNumber,
                                                                                 if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy'))})"
                                               rendered="#{not empty chainGroup.documentNumber}"/>
