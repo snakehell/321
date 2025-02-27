@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
@@ -23,7 +24,6 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.text.MessageFormat.format;
@@ -77,6 +77,12 @@ public class TransportationOrderHelper {
         }
     }
 
+    public boolean isExecutiveValid(@NonNull ResponsiblePersonDto executive,
+                                    List<PrintedFormAuthority> requiredAuthorities) {
+        return executive.isNecessaryAuthoritiesExist(requiredAuthorities)
+                && !StringUtils.isBlank(executive.getPhone());
+    }
+
     private void displayWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
                                         List<PlanBatchDto> planBatches,
                                         Function<PlanBatchDto, String> extractCode,
@@ -117,15 +123,6 @@ public class TransportationOrderHelper {
         }
 
         return new WarningMessage(noMatchesFound.toString(), tooManyMatchesFound.toString());
-    }
-
-    public boolean isAllExecutiveDataFilled(@NonNull ResponsiblePersonDto executive) {
-        return Stream.of(executive.getEmail(),
-                        executive.getName(),
-                        executive.getMiddleName(),
-                        executive.getLastName(),
-                        executive.getPhone())
-                .noneMatch(StringUtils::isBlank);
     }
 
     @Getter

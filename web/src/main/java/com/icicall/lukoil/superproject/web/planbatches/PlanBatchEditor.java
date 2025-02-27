@@ -677,7 +677,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void resolveExecutiveName() {
         if (isTransportationOrderTab()) {
-            if (selectedTransportationOrder != null && selectedTransportationOrder.getExecutive() != null) {
+            if (selectedTransportationOrder != null
+                    && selectedTransportationOrder.getExecutive() != null
+                    && selectedTransportationOrder.getId() != null) {
+
                 currentExecutiveName = selectedTransportationOrder.getExecutiveNameWithInitials();
             } else if (isCanPlaceOrder() && executive != null && isExecutiveValid(executive)) {
                 currentExecutiveName = executive.getFormattedNameEndingWithInitials();
@@ -723,8 +726,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             requiredAuthorities.add(PrintedFormAuthority.REFINERY_CONFIRMATION_EXECUTIVE);
         }
 
-        return executive.isNecessaryAuthoritiesExist(requiredAuthorities)
-                && transportationOrderHelper.isAllExecutiveDataFilled(executive);
+        return transportationOrderHelper.isExecutiveValid(executive, requiredAuthorities);
     }
 
     public void onTransportationOrderSignatoryChange() {
@@ -2256,6 +2258,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isTransportationOrderButtonsDisabled() {
         return StringUtils.isBlank(currentExecutiveName)
+                || (executive == null || !isExecutiveValid(executive))
                 || transportationOrderSignatory == null
                 || planBatch.getTransportationOrderAuthorityDocument() == null
                 || (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()

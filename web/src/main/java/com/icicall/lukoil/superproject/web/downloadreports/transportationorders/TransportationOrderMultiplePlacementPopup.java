@@ -66,6 +66,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.TRANSPORTATION_ORDER_EXECUTIVE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
@@ -137,12 +138,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     private void fillExecutive() {
         executive = responsiblePersonsService.findByLogin(currentUser.getUsername())
-                .filter(this::isExecutiveValid)
+                .filter(e -> transportationOrderHelper.isExecutiveValid(e, List.of(TRANSPORTATION_ORDER_EXECUTIVE)))
                 .orElse(null);
-    }
-
-    private boolean isExecutiveValid(ResponsiblePersonDto executive) {
-        return transportationOrderHelper.isAllExecutiveDataFilled(executive);
     }
 
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
