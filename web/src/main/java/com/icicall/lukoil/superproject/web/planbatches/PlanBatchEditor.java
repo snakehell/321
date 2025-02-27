@@ -1923,10 +1923,32 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void onConsigneeChange() {
         if (planBatch.getPlanBatchType().isOilProduct()) {
+            if (isAgentPlanBatch() && planBatch.getConsignee() == null) {
+                if (planBatch.getMarket() == INTERNAL) {
+                    planBatch.setContractServiceRecipient(null);
+                }
+
+                resetSalesContractData();
+            }
+
             updateSalesContractData();
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
         }
+    }
+
+    public void onContractServiceRecipientChange() {
+        if (planBatch.getContractServiceRecipient() == null) {
+            resetSalesContractData();
+        } else {
+            updateSalesContractData();
+        }
+    }
+
+    private void resetSalesContractData() {
+        planBatch.setSalesContract(null);
+        planBatch.setSalesContractPosition(null);
+        salesContractData = null;
     }
 
     public void onSalesContractDataChange() {
@@ -1943,7 +1965,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             fillSearchBySupplyDirection();
         }
 
-        if (commissionOilPlanBatch || planBatch.getPlanBatchType().isOilProduct()) {
+        if (commissionOilPlanBatch || planBatch.getPlanBatchType().isOilProduct()
+                && !(isAgentPlanBatch() && planBatch.getMarket() == INTERNAL)) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
 
