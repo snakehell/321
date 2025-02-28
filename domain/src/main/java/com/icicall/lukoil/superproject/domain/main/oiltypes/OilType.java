@@ -16,7 +16,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.UUID;
 
 /**
- * Сорта нефти (Справочник КССС "Сорта нефти").
+ * Сорта нефти (Справочник ИСУ Лукойл "Сорта нефти").
  */
 @Entity
 @Table(name = "oil_types")
@@ -35,7 +35,7 @@ public class OilType {
     UUID id = UUID.randomUUID();
 
     /**
-     * Код КССС.
+     * Код.
      */
     @Column(name = "code", nullable = false, unique = true)
     @NotBlank
