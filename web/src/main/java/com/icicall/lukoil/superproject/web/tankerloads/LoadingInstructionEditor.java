@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionWrapperService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -51,6 +51,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -59,9 +61,11 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.isFieldNull;
+import static java.text.MessageFormat.format;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
+import static java.util.stream.Collectors.joining;
 
 @Component
 @ViewScoped
@@ -71,7 +75,6 @@ public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
     final TankerloadPositionWrapperService tankerloadPositionWrapperService;
-    final TransshipmentActService transshipmentActService;
     final LoadingInstructionUnloadPointEditor unloadPointEditor;
     final AvailableFreightConditions availableFreightConditions;
     final ResourceBundle loadingInstructionsBundle;
@@ -570,6 +573,39 @@ public class LoadingInstructionEditor {
 
         if (detail.getPlanBatch().getCargoType() == CargoType.OIL) {
             detail.setSalesContract(detail.getPlanBatch().getSalesContract());
+        }
+
+        displayWarningIfSalesContractInPlanBatchDifferent(detail);
+    }
+
+    private void displayWarningIfSalesContractInPlanBatchDifferent(TankerloadPositionDto detail) {
+        PlanBatchDto planBatch = detail.getPlanBatch();
+        ContractDto salesContract = planBatch.getSalesContract();
+
+        if (salesContract == null) {
+            return;
+        }
+
+        Set<Integer> linkedPlanBatchesWithDifferentSalesContract = details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(tp -> !tp.isDeleted() && !tp.equals(detail))
+                .map(TankerloadPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .filter(pb -> !pb.isDeleted() && !pb.getSalesContract().equals(salesContract))
+                .map(PlanBatchDto::getId)
+                .collect(Collectors.toCollection(TreeSet::new));
+
+        if (!CollectionUtils.isEmpty(linkedPlanBatchesWithDifferentSalesContract)) {
+            val formattedPlanBatchIds = linkedPlanBatchesWithDifferentSalesContract.stream()
+                    .sorted()
+                    .map(String::valueOf)
+                    .collect(joining(", "));
+
+            ToastAssistant.showInfo(
+                    format(messagesBundle.getString(
+                            "specifiedContractInPlanBatchDoesntMatchWithPlanBatchesFromRelatedTankerload"),
+                            planBatch.getId().toString(), formattedPlanBatchIds)
+            );
         }
     }
 

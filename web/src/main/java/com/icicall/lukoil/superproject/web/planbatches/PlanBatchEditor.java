@@ -141,6 +141,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -175,6 +176,7 @@ import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
 import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @ViewScoped
@@ -490,6 +492,44 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (isPresentNullTankerloadInInitialTankerloadPosition()) {
             ToastAssistant.showError(messagesBundle.getString("nullTankerloadForTransportationOrderPlacing"));
             Faces.validationFailed();
+        }
+
+        displayWarningIfSalesContractInPlanBatchDifferent();
+    }
+
+    private void displayWarningIfSalesContractInPlanBatchDifferent() {
+        if (CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
+            return;
+        }
+
+        ContractDto salesContract = planBatch.getSalesContract();
+
+        if (salesContract == null) {
+            return;
+        }
+
+        Set<Integer> linkedPlanBatchesWithDifferentSalesContract = planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(tp -> !tp.isDeleted())
+                .map(TankerloadPositionDto::getTankerload)
+                .flatMap(tp -> tp.getTankerloadPositions().stream())
+                .filter(tp -> !tp.isDeleted())
+                .map(TankerloadPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .filter(pb -> !pb.isDeleted() && !pb.getSalesContract().equals(salesContract))
+                .map(PlanBatchDto::getId)
+                .collect(Collectors.toCollection(TreeSet::new));
+
+        if (!CollectionUtils.isEmpty(linkedPlanBatchesWithDifferentSalesContract)) {
+            val formattedPlanBatchIds = linkedPlanBatchesWithDifferentSalesContract.stream()
+                    .sorted()
+                    .map(String::valueOf)
+                    .collect(joining(", "));
+
+            ToastAssistant.showInfo(
+                    format(messagesBundle.getString("specifiedContractDoesntMatchWithPlanBatchesFromRelatedTankerload"),
+                            formattedPlanBatchIds)
+            );
         }
     }
 
