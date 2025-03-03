@@ -78,25 +78,25 @@ public class TransportationOrderPrintedForm {
      * Минимальное количество строк для корректной работы области печати для Нефти внутренний рынок.
      */
     @Builder.Default
-    int singleTemplateOilInternalRows = 44;
+    int singleTemplateOilInternalRows = 40;
 
     /**
      * Минимальное количество строк для корректной работы области печати для Нефти экспорт.
      */
     @Builder.Default
-    int singleTemplateOilExportRows = 42;
+    int singleTemplateOilExportRows = 38;
 
     /**
      * Минимальное количество строк для корректной работы области печати для НП внутренний рынок.
      */
     @Builder.Default
-    int singleTemplateOilProductInternalRows = 46;
+    int singleTemplateOilProductInternalRows = 42;
 
     /**
      * Минимальное количество строк для корректной работы области печати для НП экспорт.
      */
     @Builder.Default
-    int singleTemplateOilProductExportRows = 43;
+    int singleTemplateOilProductExportRows = 39;
 
     /**
      * Минимальное количество колонок для корректной работы области печати.
