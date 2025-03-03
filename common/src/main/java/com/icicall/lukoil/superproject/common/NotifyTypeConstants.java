@@ -30,4 +30,8 @@ public class NotifyTypeConstants {
             "routeTelegramReconciliationFileUploadFailed";
     public static final String ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_SUBJECT =
             "routeTelegramReconciliationFileUploadFailed.subject";
+    public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED =
+            "routeTelegramReceiptsFileUploadFailed";
+    public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_SUBJECT =
+            "routeTelegramReceiptsFileUploadFailed.subject";
 }

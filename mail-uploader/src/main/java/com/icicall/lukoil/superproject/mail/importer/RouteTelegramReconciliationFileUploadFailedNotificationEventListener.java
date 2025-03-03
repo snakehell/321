@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.mail.importer;
 
-import com.icicall.lukoil.superproject.common.mailings.routetelegramreconciliation.RouteTelegramReconciliationFileUploadFailedData;
+import com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.RouteTelegramReconciliationFileUploadFailedData;
 import com.icicall.lukoil.superproject.mail.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

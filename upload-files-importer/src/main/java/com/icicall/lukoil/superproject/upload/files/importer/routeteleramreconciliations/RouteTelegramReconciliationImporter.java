@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
-import com.icicall.lukoil.superproject.common.mailings.routetelegramreconciliation.MessageType;
+import com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.MessageType;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
@@ -10,7 +10,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTeleg
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
-import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramReconciliationImportCompleteEvent.RouteTelegramReconciliationImportCompleteEventBuilder;
+import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramSummaryImportCompleteEvent.RouteTelegramSummaryImportCompleteEventBuilder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
@@ -59,7 +59,7 @@ public class RouteTelegramReconciliationImporter {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Collection<UploadResult<ShippingDocument>> doImport(
             Collection<RouteTelegramReconciliationDto> dtos,
-            RouteTelegramReconciliationImportCompleteEventBuilder<?, ?> importCompleteEventBuilder) {
+            RouteTelegramSummaryImportCompleteEventBuilder<?, ?> importCompleteEventBuilder) {
         Collector<RouteTelegramReconciliationDto, RouteTelegramTotal, RouteTelegramTotal> totalCollector =
                 Collector.of(RouteTelegramTotal::new, RouteTelegramTotal::accumulate, RouteTelegramTotal::combine);
         final Map<MessageType, List<String>> messages = new EnumMap<>(MessageType.class);
@@ -156,7 +156,7 @@ public class RouteTelegramReconciliationImporter {
             status.addWarning(message);
 
             List<String> existedMessages = messages.computeIfAbsent(
-                    MessageType.MISSING_ROUTE_TELEGRAM, k -> new ArrayList<>());
+                    MessageType.MISSING_ROUTE_TELEGRAMS, k -> new ArrayList<>());
             if (!existedMessages.contains(message)) {
                 existedMessages.add(message);
             }

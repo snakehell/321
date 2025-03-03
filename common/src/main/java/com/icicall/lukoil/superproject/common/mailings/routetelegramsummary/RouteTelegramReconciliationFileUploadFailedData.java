@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.mailings.routetelegramreconciliation;
+package com.icicall.lukoil.superproject.common.mailings.routetelegramsummary;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.NonNull;

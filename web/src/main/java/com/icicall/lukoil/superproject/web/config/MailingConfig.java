@@ -23,6 +23,8 @@ import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED;
@@ -141,7 +143,16 @@ public class MailingConfig {
         return MailingConfigProperty.builder()
                 .notifyType(ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED)
                 .subject(ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_SUBJECT)
-                .ftlTemplatePath("/META-INF/resources/templates/ftl/routeTelegramReconciliationFileUploadFailed.ftl")
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/routeTelegramSummaryFileUploadFailed.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty routeTelegramReceiptsFileUploadFailedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED)
+                .subject(ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/routeTelegramSummaryFileUploadFailed.ftl")
                 .build();
     }
 

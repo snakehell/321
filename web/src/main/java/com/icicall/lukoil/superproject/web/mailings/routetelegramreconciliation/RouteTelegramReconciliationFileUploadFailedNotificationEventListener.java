@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.web.mailings.routetelegramreconciliation;
 
 import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.MailingNotificationProcessor;
-import com.icicall.lukoil.superproject.common.mailings.routetelegramreconciliation.MessageType;
-import com.icicall.lukoil.superproject.common.mailings.routetelegramreconciliation.RouteTelegramReconciliationFileUploadFailedData;
+import com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.MessageType;
+import com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.RouteTelegramReconciliationFileUploadFailedData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.config.RabbitConfig;
@@ -40,7 +40,7 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
     public RouteTelegramReconciliationFileUploadFailedNotificationEventListener(
             MailingNotificationProcessor customSubjectMailingNotificationProcessor) {
         this.customSubjectMailingNotificationProcessor = customSubjectMailingNotificationProcessor;
-        bundle = ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.RouteTelegramReconciliationMailings");
+        bundle = ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.mailings.RouteTelegramReconciliation");
     }
 
     @RabbitListener(queues = RabbitConfig.ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE)
@@ -114,7 +114,7 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
                                     List<String> messages) {
         val pattern = bundle.getString(messageType.name() + ".description");
         val uploadDateTimeDetail = uploadDateTime == null
-                ? null
+                ? ""
                 : DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss").format(uploadDateTime);
 
         if (messageType == MessageType.DUPLICATE_ROWS) {

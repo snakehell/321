@@ -20,8 +20,8 @@ import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
-import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramReconciliationImportCompleteEvent;
-import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramReconciliationImportCompleteEvent.RouteTelegramReconciliationImportCompleteEventBuilder;
+import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramSummaryImportCompleteEvent;
+import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramSummaryImportCompleteEvent.RouteTelegramSummaryImportCompleteEventBuilder;
 import com.icicall.lukoil.superproject.upload.files.importer.events.ShippingDocumentImportCompleteEvent;
 import com.icicall.lukoil.superproject.upload.files.importer.events.ShippingDocumentImportCompleteEvent.ShippingDocumentImportCompleteEventBuilder;
 import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEvent.UploadDocumentImportCompleteEventBuilder;
@@ -274,10 +274,18 @@ public class UploadDocumentImportProcessor {
         } else if (dataType == DataType.TN_TARIFF_CATALOG) {
             uploadResults.addAll(tariffCatalogItemImporter.doImport((Collection<TariffCatalogItemDto>) data));
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECEIPTS) {
-            uploadResults.addAll(routeTelegramReceiptImporter.doImport((Collection<RouteTelegramReceiptDto>) data));
+            RouteTelegramSummaryImportCompleteEventBuilder<?, ?> importCompleteEventBuilder =
+                    getRouteTelegramSummaryImportCompleteEventBuilder(dataType,
+                            uploadDocumentEvent,
+                            importProcessingConfig);
+
+            uploadResults.addAll(routeTelegramReceiptImporter.doImport(
+                    (Collection<RouteTelegramReceiptDto>) data, importCompleteEventBuilder));
+
+            eventPublisher.publishEvent(importCompleteEventBuilder.build());
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECONCILIATION) {
-            RouteTelegramReconciliationImportCompleteEventBuilder<?, ?> importCompleteEventBuilder =
-                    getRouteTelegramReconciliationImportCompleteEventBuilder(dataType,
+            RouteTelegramSummaryImportCompleteEventBuilder<?, ?> importCompleteEventBuilder =
+                    getRouteTelegramSummaryImportCompleteEventBuilder(dataType,
                             uploadDocumentEvent,
                             importProcessingConfig);
 
@@ -323,13 +331,12 @@ public class UploadDocumentImportProcessor {
         return importCompleteEventBuilder;
     }
 
-    private RouteTelegramReconciliationImportCompleteEventBuilder<?, ?>
-            getRouteTelegramReconciliationImportCompleteEventBuilder(
-                    DataType dataType,
-                    UploadDocumentEventDto uploadDocumentEvent,
-                    UploadDocumentImportProcessingConfig importProcessingConfig) {
-        RouteTelegramReconciliationImportCompleteEventBuilder<?, ?> importCompleteEventBuilder =
-                RouteTelegramReconciliationImportCompleteEvent.builder();
+    private RouteTelegramSummaryImportCompleteEventBuilder<?, ?> getRouteTelegramSummaryImportCompleteEventBuilder(
+            DataType dataType,
+            UploadDocumentEventDto uploadDocumentEvent,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
+        RouteTelegramSummaryImportCompleteEventBuilder<?, ?> importCompleteEventBuilder =
+                RouteTelegramSummaryImportCompleteEvent.builder();
         fillUploadDocumentImportCompleteEventBuilder(
                 importCompleteEventBuilder, dataType, uploadDocumentEvent, importProcessingConfig);
         return importCompleteEventBuilder;
