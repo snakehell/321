@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.planbatches;
 
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.InstructionPositionNamingHelper;
@@ -36,6 +37,7 @@ public class PlanBatchExcelExporter {
     PrintedFormHelper printedFormHelper;
     EnumsNamingHelper enumsNamingHelper;
     InstructionPositionNamingHelper instructionPositionNamingHelper;
+    ConsigneeNamingHelper consigneeNamingHelper;
 
     public void downloadReport(List<PlanBatchPrintedForm> report, List<YearMonth> shippingPeriod) throws IOException {
         Map<String, Object> data = new HashMap<>();
@@ -43,6 +45,7 @@ public class PlanBatchExcelExporter {
         data.put("report", report);
         data.put("enumsNamingHelper", enumsNamingHelper);
         data.put("instructionPositionNamingHelper", instructionPositionNamingHelper);
+        data.put("consigneeNamingHelper", consigneeNamingHelper);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(PLAN_BATCH_TEMPLATE_PATH);
 

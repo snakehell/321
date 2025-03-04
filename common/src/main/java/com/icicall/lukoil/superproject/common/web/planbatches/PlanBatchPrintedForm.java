@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.common.web.planbatches;
 
+import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -17,17 +19,25 @@ public class PlanBatchPrintedForm {
 
     Integer id;
     Date creationDate;
-    String user;
     TransferStatus status;
-    String number;
+    String user;
+    String paymentAssignmentNumber;
+    Date paymentAssignmentDate;
+    TransferStatus paymentAssignmentStatus;
+    String routeTelegramNumber;
+    Date routeTelegramDate;
+    TransferStatus routeTelegramStatus;
     boolean deleted;
+    String number;
     PlanBatchType planBatchType;
     Integer planBatch;
     String businessOperationCode;
     Market market;
     String cargoType;
     String cargoName;
+    String salesPlaceName;
     String producerName;
+    BigDecimal volumeTon;
     String customerName;
     String customerCountryName;
     String sellerName;
@@ -36,25 +46,28 @@ public class PlanBatchPrintedForm {
     String salesContractFullNumber;
     String salesContractCode;
     String transportationContractFullName;
-    String salesPlaceName;
+    String destinationPointName;
+    String enlargedDirectionName;
     String supplyConditionsName;
     String supplyDirectionsName;
     BigDecimal quantityIn;
     BigDecimal quantityOut;
-    BigDecimal volumeTon;
+    BigDecimal lossCoefficient;
     BigDecimal sumTail;
     String departurePointName;
     TankerloadDto tankerload;
     String tankerName;
+    String shipmentConditionName;
     String unloadPointName;
+    String subConsigneeName;
+    String consigneeName;
     String route;
     String transportationOrderNumber;
     Date transportationOrderCreationDate;
+    String resourceOwnerName;
     String executive;
-    String paymentAssignmentNumber;
-    TransferStatus paymentAssignmentStatus;
-    String routeTelegramNumber;
-    TransferStatus routeTelegramStatus;
+    PaymentOrderStatus paymentOrderStatus;
+    TransferStatus freightCostsStatus;
     String temporaryCustomCargoDeclarationNumber;
     Date temporaryCustomCargoDeclarationDate;
     BigDecimal temporaryCustomCargoDeclarationBrut;
@@ -68,11 +81,40 @@ public class PlanBatchPrintedForm {
     String actsNumbers;
     LoadingStatus loadingStatus;
     Date actualLoadingDate;
+    Integer numberOfAcceptanceToCommissionActs;
+    BigDecimal acceptedNetVolume;
+    BigDecimal acceptedNetLeftVolume;
+    BigDecimal acceptedGostVolume;
+    BigDecimal acceptedGrossVolume;
+    BigDecimal acceptedBarrelVolume;
+    BigDecimal shippedNetVolume;
+    BigDecimal shippedNetLeftVolume;
+    BigDecimal shippedGostVolume;
+    BigDecimal shippedGrossVolume;
+    BigDecimal shippedBarrelVolume;
+    CompareStatus reconciliationRouteTelegramStatus;
+    CompareStatus reconciliationActualStatus;
+    BigDecimal reconciliationRouteTelegramMass;
+    BigDecimal reconciliationActualMass;
     BigDecimal sumBruto;
     BigDecimal sumNetGost;
     BigDecimal astm;
     BigDecimal valueBar;
-    TransferStatus freightCostsStatus;
+    boolean transportable;
+
+    @SuppressWarnings("unused")
+    public CompareStatus getReconciliationRouteTelegramStatus() {
+        return transportable && reconciliationRouteTelegramMass != null
+                ? reconciliationRouteTelegramStatus
+                : null;
+    }
+
+    @SuppressWarnings("unused")
+    public CompareStatus getReconciliationActualStatus() {
+        return transportable && reconciliationActualMass != null
+                ? reconciliationActualStatus
+                : null;
+    }
 
     @SuppressWarnings("unused")
     public String getNameWithInitial(String fullName) {
