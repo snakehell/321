@@ -218,7 +218,13 @@ public class LoadingInstructionEditor {
                         .filter(p -> p.isAssociatedWithBuyer(row.getBuyer()))
                         .collect(Collectors.toList())));
 
-        if (loadingInstruction.getNumber() == null) {
+        boolean needToFillBlNumbers = details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .map(TankerloadPositionDto::getBillOfLadingPlanNumber)
+                .allMatch(Objects::isNull);
+
+        // Запускаем расчет только в случае, если у всех позиций в таблице пустой предварительный номер коносамента.
+        if (needToFillBlNumbers) {
             val groups = new ArrayList<>(details.stream()
                     .map(TankerloadPositionWrapper::getTankerloadPosition)
                     .collect(Collectors.groupingBy(dto -> Arrays.asList(

@@ -102,6 +102,9 @@
                                         <i:inputText value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
                                                      required="true">
                                             <f:validateLongRange for="input" minimum="0"/>
+                                            <p:ajax event="change"
+                                                    process="@this"
+                                                    partialSubmit="true"/>
                                         </i:inputText>
                                     </p:column>
 
