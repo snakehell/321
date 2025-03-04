@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.application.shipments;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
+import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
@@ -10,8 +12,11 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
 import java.util.List;
@@ -21,6 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPMENT_DELETED;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -32,6 +38,8 @@ public class ShipmentService {
     TransshipmentActs transshipmentActs;
     ShipmentMapper mapper;
     TransshipmentActPositionMapper transshipmentActPositionMapper;
+    ApplicationEventPublisher eventPublisher;
+    ShipmentsDeletionDataQuery shipmentsDeletionDataQuery;
 
     public Optional<Shipment> findByCode(String code) {
         return shipments.findByCode(code);
@@ -69,19 +77,41 @@ public class ShipmentService {
     @Transactional
     public void markDeletedByCode(@NonNull String code) {
         findByCode(code)
-                .ifPresent(s -> {
-                    s.setDeleted(true);
-                    save(s);
-                });
+                .ifPresent(this::markDeleted);
     }
 
     @Transactional
     public void markDeletedByTicketCode(@NonNull String ticketCode) {
         getAllByTicketCode(ticketCode)
-                .forEach(s -> {
-                    s.setDeleted(true);
-                    save(s);
-                });
+                .forEach(this::markDeleted);
+    }
+
+    @Transactional
+    public void markDeleted(Shipment shipment) {
+        shipment.setDeleted(true);
+        Shipment saved = save(shipment);
+
+        val acts = shipmentsDeletionDataQuery.perform(shipment.getId());
+        if (CollectionUtils.isEmpty(acts)) {
+            return;
+        }
+
+        eventPublisher.publishEvent(buildShipmentDeletedEvent(acts, saved));
+    }
+
+    private ShipmentDeletionEvent buildShipmentDeletedEvent(List<TransshipmentActData> acts,
+                                                            Shipment shipment) {
+        return ShipmentDeletionEvent.builder()
+                .notifyType(SHIPMENT_DELETED)
+                .number(shipment.getWaybillNumber())
+                .date(shipment.getShipmentDate())
+                .vehicleNumber(shipment.getVehicleNumber())
+                .producerName(shipment.getRefinery().getName())
+                .contract(shipment.getContractNumber())
+                .ccd(shipment.getCcd())
+                .shipmentCondition(shipment.getShipmentCondition().getName())
+                .relatedDocuments(acts)
+                .build();
     }
 
     public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {

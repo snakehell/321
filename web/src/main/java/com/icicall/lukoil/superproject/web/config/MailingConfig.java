@@ -9,8 +9,10 @@ import com.icicall.ideal.portal.spring.core.mailings.MailingConfigPropertyHolder
 import com.icicall.ideal.portal.spring.core.mailings.MailingNotificationProperties;
 import com.icicall.ideal.portal.spring.core.mailings.MailingService;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
+import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.web.mailings.CustomSubjectMailingNotificationProcessor;
 import com.icicall.lukoil.superproject.web.mailings.ProducerMailingNotificationProcessor;
+import com.icicall.lukoil.superproject.web.mailings.UserRestrictionMailingNotificationProcessor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,6 +25,8 @@ import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_T
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPMENT_DELETED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPMENT_DELETED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_DATA_REMOVAL;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_DATA_REMOVAL_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED;
@@ -122,6 +126,15 @@ public class MailingConfig {
     }
 
     @Bean
+    MailingConfigProperty shipmentDeletedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(SHIPMENT_DELETED)
+                .subject(SHIPMENT_DELETED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/shipmentDeleted.ftl")
+                .build();
+    }
+
+    @Bean
     public MailingNotificationProcessor defaultMailingNotificationProcessor(
             MailingService mailingService,
             TemplatingEngine templatingEngine,
@@ -167,5 +180,22 @@ public class MailingConfig {
                 mailingNotificationProperties,
                 mailingConfigPropertyHolder,
                 mailingNotificationPublisher);
+    }
+
+    @Bean
+    public MailingNotificationProcessor userRestrictionMailingNotificationProcessor(
+            MailingService mailingService,
+            TemplatingEngine templatingEngine,
+            MailingNotificationProperties mailingNotificationProperties,
+            MailingConfigPropertyHolder mailingConfigPropertyHolder,
+            MailingNotificationPublisher mailingNotificationPublisher,
+            UserRestrictionService userRestrictionService) {
+        return new UserRestrictionMailingNotificationProcessor(
+                mailingService,
+                templatingEngine,
+                mailingNotificationProperties,
+                mailingConfigPropertyHolder,
+                mailingNotificationPublisher,
+                userRestrictionService);
     }
 }

@@ -10,7 +10,9 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ROUTE_NODES;
+import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.coerce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -24,16 +26,22 @@ public class RouteNodeRestrictionConditionBuilder {
                 ? USER_RESTRICTION_ROUTE_NODES.DEPARTURE_POINT_ID
                 : USER_RESTRICTION_ROUTE_NODES.DESTINATION_POINT_ID;
 
-        return routeNodeCondition(username, buildFieldCondition(pointId, targetId));
+        return routeNodeCondition(coerce(username, String.class), buildFieldCondition(pointId, targetId));
     }
 
     public static Condition permittedRouteNodeCondition(@NonNull String username,
                                                         @NonNull Field<UUID> departurePoint,
                                                         @NonNull Field<UUID> destinationPoint) {
+        return routeNodeCondition(cast(username, String.class), buildFullCondition(departurePoint, destinationPoint));
+    }
+
+    public static Condition permittedRouteNodeCondition(@NonNull Field<String> username,
+                                                        @NonNull Field<UUID> departurePoint,
+                                                        @NonNull Field<UUID> destinationPoint) {
         return routeNodeCondition(username, buildFullCondition(departurePoint, destinationPoint));
     }
 
-    private static Condition routeNodeCondition(String username, Condition routeNodeCondition) {
+    private static Condition routeNodeCondition(Field<String> username, Condition routeNodeCondition) {
         return exists(selectOne()
                 .from(USER_RESTRICTION_ELEMENTS)
                 .join(USER_RESTRICTION_ROUTE_NODES)

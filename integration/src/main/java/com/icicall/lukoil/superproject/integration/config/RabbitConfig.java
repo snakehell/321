@@ -76,6 +76,9 @@ public class RabbitConfig {
 
     public static final String MONITORING_EVENTS_QUEUE = "monitoring.monitoring_events_queue";
 
+    public static final String SHIPMENT_DELETION_NOTIFICATION_EVENT_QUEUE =
+            "super.shipment_deletion_notification_event_queue";
+
     @Bean
     public FanoutExchange ksssCounterpartiesExchange() {
         return new FanoutExchange(KSSS_COUNTERPARTIES_EXCHANGE);
@@ -318,6 +321,11 @@ public class RabbitConfig {
     @Bean
     public Queue monitoringEventsQueue() {
         return new Queue(MONITORING_EVENTS_QUEUE);
+    }
+
+    @Bean
+    public Queue shipmentDeletionNotificationEventQueue() {
+        return new Queue(SHIPMENT_DELETION_NOTIFICATION_EVENT_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")

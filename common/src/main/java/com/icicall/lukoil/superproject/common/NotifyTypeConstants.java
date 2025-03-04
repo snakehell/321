@@ -24,4 +24,6 @@ public class NotifyTypeConstants {
     public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED = "shippingDocumentFileUploadFailed";
     public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_SUBJECT =
             "shippingDocumentFileUploadFailed.subject";
+    public static final String SHIPMENT_DELETED = "shipmentDeleted";
+    public static final String SHIPMENT_DELETED_SUBJECT = "shipmentDeleted.subject";
 }

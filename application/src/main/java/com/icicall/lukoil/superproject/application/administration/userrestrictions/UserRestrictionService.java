@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.application.administration.userrestrictions;
 
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.routenodepairs.UserRestrictionRouteNodesService;
+import com.icicall.lukoil.superproject.application.userrestrictions.UserRestrictionsByDocumentParamsQuery;
+import com.icicall.lukoil.superproject.application.userrestrictions.UserRestrictionsDocumentParams;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionElementDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -32,6 +35,7 @@ public class UserRestrictionService {
     UserRestrictions userRestrictions;
     UserRestrictionMapper mapper;
     UserRestrictionRouteNodesService routeNodesService;
+    UserRestrictionsByDocumentParamsQuery userRestrictionsByDocumentParamsQuery;
 
     public List<UserRestrictionDto> getAll(@NonNull UserRestrictionsSearchCriteria searchCriteria) {
         return userRestrictions.getAll(searchCriteria)
@@ -97,5 +101,9 @@ public class UserRestrictionService {
 
     public Collection<String> getUsersWithRestrictions() {
         return userRestrictions.getUsersWithRestrictions();
+    }
+
+    public List<String> checkAvailableUsernames(Set<UserRestrictionsDocumentParams> params, List<String> usernames) {
+        return userRestrictionsByDocumentParamsQuery.perform(params, usernames);
     }
 }
