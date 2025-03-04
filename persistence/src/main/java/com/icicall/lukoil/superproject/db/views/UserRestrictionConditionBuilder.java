@@ -6,6 +6,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
+import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -17,6 +18,13 @@ import static org.jooq.impl.DSL.selectOne;
 public class UserRestrictionConditionBuilder {
 
     public static <T> Condition buildUserRestrictionCondition(@NonNull String username,
+                                                              @NonNull Field<T> targetId,
+                                                              @NonNull Class<T> castClass,
+                                                              @NonNull UserRestrictionType userRestrictionType) {
+        return buildUserRestrictionCondition(cast(username, String.class), targetId, castClass, userRestrictionType);
+    }
+
+    public static <T> Condition buildUserRestrictionCondition(@NonNull Field<String> username,
                                                               @NonNull Field<T> targetId,
                                                               @NonNull Class<T> castClass,
                                                               @NonNull UserRestrictionType userRestrictionType) {
