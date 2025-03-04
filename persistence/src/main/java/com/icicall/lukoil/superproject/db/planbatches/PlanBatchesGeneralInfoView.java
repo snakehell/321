@@ -2,11 +2,14 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
+import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -27,8 +30,14 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -41,17 +50,29 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.row;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
@@ -60,9 +81,17 @@ class PlanBatchesGeneralInfoView {
     protected static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     protected static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
     protected static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
-    protected static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
+    protected static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
+    protected static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
+    protected static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
+    protected static final Counterparties RESOURCE_OWNER = COUNTERPARTIES.as("resource_owner");
+    protected static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
     protected static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
+    protected static final Field<Integer> ACCEPTANCE_TO_COMMISSION_COUNT
+            = field("acceptance_to_commission_count", Integer.class);
+    protected static final Field<BigDecimal> NET_VOLUME = field("net_volume", BigDecimal.class);
+    protected static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
 
     protected static Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
                                               Table<? extends Record> availableMtrClasses,
@@ -325,5 +354,68 @@ class PlanBatchesGeneralInfoView {
         return values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
+    }
+
+    protected static Select<? extends Record> buildAcceptanceToCommissionActsInfo() {
+        val actIdsFilter = selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false));
+
+        return select(count().as(ACCEPTANCE_TO_COMMISSION_COUNT))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(TRANSSHIPMENT_ACTS.ID.in(actIdsFilter))
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.COMMISSION_ACCEPTANCE.name()));
+    }
+
+    //TODO: refactor by plan batch types
+    protected static Select<? extends Record> buildVolumeQuery(ActionType actionType) {
+        var gost = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("mass_gost");
+        var gross = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("mass_gross");
+        var barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("mass_barrel");
+
+        val convertedNetAmount =
+                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+
+        return select(sum(convertedNetAmount).as(NET_VOLUME),
+                      sum(gost.VALUE).as(MASS_GOST),
+                      sum(gross.VALUE).as(MASS_GROSS),
+                      sum(barrel.VALUE).as(BARREL_VOLUME))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(UOMS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .leftJoin(gost)
+                    .on(gost.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(gost.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(TON)))))
+                .leftJoin(gross)
+                    .on(gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(gross.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(TON_GROSS)))))
+                .leftJoin(barrel)
+                    .on(barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(barrel.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(BARREL)))))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name()));
+    }
+
+    protected static CompareStatus buildCompareStatus(BigDecimal massToCompare, BigDecimal quantityOut) {
+        return quantityOut != null
+                && massToCompare != null
+                && quantityOut.compareTo(massToCompare) == 0
+                    ? CompareStatus.EQUAL
+                    : CompareStatus.UNEQUAL;
     }
 }

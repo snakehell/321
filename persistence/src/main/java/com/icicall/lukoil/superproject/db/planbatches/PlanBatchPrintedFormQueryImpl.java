@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
@@ -13,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.MarketConverter;
+import com.icicall.lukoil.superproject.db.converters.PaymentOrderStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
@@ -68,15 +70,26 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.HEAD_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.LOSS_COEFFICIENT;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.ACCEPTANCE_TO_COMMISSION_COUNT;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.CONSIGNEE;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DEPARTURE_POINT;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DESTINATION_POINT;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.NET_VOLUME;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PRODUCER;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PURCHASE_CONTRACTS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.RESOURCE_OWNER;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.SALES_CONTRACTS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.SUB_CONSIGNEE;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TEMPORARY_CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TRANSPORTATION_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildAcceptanceToCommissionActsInfo;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCompareStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildVolumeQuery;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.subsoiltracts.SubsoilTractsView.buildLicenseAreaNames;
@@ -86,8 +99,11 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.coalesce;
@@ -103,7 +119,6 @@ import static org.jooq.impl.DSL.sum;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery {
-    private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
     private static final Counterparties CUSTOMER = COUNTERPARTIES.as("customer");
     private static final Counterparties SELLER = COUNTERPARTIES.as("seller");
     private static final Field<BigDecimal> SUM_AGENT_OUT = field("sum_agent_out", BigDecimal.class);
@@ -148,10 +163,14 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val sumVolumeNetGostWhenAstm = buildSumVolume(TON).asTable("volume_gost");
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
+        val acceptanceToCommissionActsInfo = buildAcceptanceToCommissionActsInfo();
+        val acceptedVolume = buildVolumeQuery(ActionType.RECEIPT).asTable("accepted_volume_table");
+        val shippedVolume = buildVolumeQuery(ActionType.DISPATCH).asTable("shipped_volume_table");
 
         val transferStatusConverter = new TransferStatusConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val marketConverter = new MarketConverter();
+        val paymentOrderStatusConverter = new PaymentOrderStatusConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -164,6 +183,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID,
                         BUSINESS_OPERATIONS.CODE,
+                        BUSINESS_OPERATIONS.TRANSPORTABLE,
                         PLAN_BATCHES.MARKET,
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
@@ -182,9 +202,12 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         SUPPLY_DIRECTIONS.NAME,
                         pipeTransportationValues.field(HEAD_VALUE),
                         pipeTransportationValues.field(TAIL_VALUE),
+                        pipeTransportationValues.field(LOSS_COEFFICIENT),
                         PLAN_BATCHES.QUANTITY_NET,
                         sumAgentOut.field(SUM_AGENT_OUT),
+                        DESTINATION_POINT.NAME,
                         DEPARTURE_POINT.NAME,
+                        ENLARGED_DIRECTIONS.NAME,
                         TANKERLOADS.ID,
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
@@ -195,8 +218,10 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
                         SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER,
+                        SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE,
                         currentPaymentAssignmentRequestStatus.field(STATUS),
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE,
                         currentRouteTelegramRequestStatus.field(STATUS),
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE,
@@ -216,6 +241,22 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         sumVolumeNetGost.field(VALUE),
                         sumVolumeNetGostWhenAstm.field(VALUE),
                         tankerName.field(TANKER_NAME_ENGLISH),
+                        SHIPMENT_CONDITIONS.NAME,
+                        CONSIGNEE.NAME,
+                        SUB_CONSIGNEE.NAME,
+                        RESOURCE_OWNER.NAME,
+                        PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS,
+                        acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT),
+                        acceptedVolume.field(NET_VOLUME),
+                        acceptedVolume.field(MASS_GOST),
+                        acceptedVolume.field(MASS_GROSS),
+                        acceptedVolume.field(BARREL_VOLUME),
+                        shippedVolume.field(NET_VOLUME),
+                        shippedVolume.field(MASS_GOST),
+                        shippedVolume.field(MASS_GROSS),
+                        shippedVolume.field(BARREL_VOLUME),
+                        SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS,
+                        SHIPPING_DOCUMENTS.RECONCILIATION_ACTUAL_MASS,
                         currentFreightCostsRequestStatus.field(STATUS))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -265,6 +306,16 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                                         .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
+                .leftJoin(DESTINATION_POINT)
+                    .on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
+                .leftJoin(SHIPMENT_CONDITIONS)
+                    .on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(CONSIGNEE)
+                    .on(PLAN_BATCHES.CONSIGNEE_ID.eq(CONSIGNEE.ID))
+                .leftJoin(SUB_CONSIGNEE)
+                    .on(PLAN_BATCHES.SUB_CONSIGNEE_ID.eq(SUB_CONSIGNEE.ID))
+                .leftJoin(RESOURCE_OWNER)
+                    .on(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(RESOURCE_OWNER.ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
@@ -281,6 +332,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .outerApply(tankerName)
                 .outerApply(lastUnloadedOrdersTable)
                 .outerApply(currentFreightCostsRequestStatus)
+                .outerApply(acceptanceToCommissionActsInfo)
+                .outerApply(acceptedVolume)
+                .outerApply(shippedVolume)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         lastUnloadedOrdersTable,
@@ -304,6 +358,14 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                     .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
                     .build();
+
+            val quantityOut = r.get(pipeTransportationValues.field(TAIL_VALUE));
+            val reconciliationRouteTelegramMass = r.get(SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS);
+            val reconciliationActualMass = r.get(SHIPPING_DOCUMENTS.RECONCILIATION_ACTUAL_MASS);
+            CompareStatus reconciliationRouteTelegramStatus =
+                    buildCompareStatus(reconciliationRouteTelegramMass, quantityOut);
+
+            CompareStatus reconciliationActualStatus = buildCompareStatus(reconciliationActualMass, quantityOut);
 
             return PlanBatchPrintedForm.builder()
                     .id(r.get(PLAN_BATCHES.ID))
@@ -331,23 +393,34 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .supplyConditionsName(r.get(SUPPLY_CONDITIONS.NAME))
                     .supplyDirectionsName(r.get(SUPPLY_DIRECTIONS.NAME))
                     .quantityIn(r.get(pipeTransportationValues.field(HEAD_VALUE)))
-                    .quantityOut(r.get(pipeTransportationValues.field(TAIL_VALUE)))
+                    .quantityOut(quantityOut)
+                    .lossCoefficient(r.get(pipeTransportationValues.field(LOSS_COEFFICIENT)))
                     .volumeTon(r.get(PLAN_BATCHES.QUANTITY_NET))
                     .sumTail(r.get(sumAgentOut.field(SUM_AGENT_OUT)))
+                    .destinationPointName(r.get(DESTINATION_POINT.NAME))
                     .departurePointName(r.get(DEPARTURE_POINT.NAME))
+                    .enlargedDirectionName(r.get(ENLARGED_DIRECTIONS.NAME))
                     .tankerload(tankerload)
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
+                    .shipmentConditionName(r.get(SHIPMENT_CONDITIONS.NAME))
                     .unloadPointName(r.get(UNLOAD_POINTS.DESTINATION))
+                    .subConsigneeName(r.get(SUB_CONSIGNEE.NAME))
+                    .consigneeName(r.get(CONSIGNEE.NAME))
                     .route(r.get(ROUTES.NAME))
                     .transportationOrderNumber(r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER)))
                     .transportationOrderCreationDate(DateUtils.convertToDate(
                             r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE))))
+                    .resourceOwnerName(r.get(RESOURCE_OWNER.NAME))
                     .executive(r.get(lastUnloadedOrdersTable
                             .field(TRANSPORTATION_ORDERS.EXECUTIVE)))
+                    .paymentOrderStatus(
+                            r.get(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS, paymentOrderStatusConverter))
                     .paymentAssignmentNumber(r.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER))
+                    .paymentAssignmentDate(DateUtils.convertToDate(r.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE)))
                     .paymentAssignmentStatus(
                             r.get(currentPaymentAssignmentRequestStatus.field(STATUS), transferStatusConverter))
                     .routeTelegramNumber(r.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER))
+                    .routeTelegramDate(DateUtils.convertToDate(r.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE)))
                     .routeTelegramStatus(
                             r.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
                     .temporaryCustomCargoDeclarationNumber(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
@@ -366,11 +439,30 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .actsNumbers((r.get(actsNumbers.field(ACTS_NUMBERS))))
                     .loadingStatus(loadingStatus)
                     .actualLoadingDate(DateUtils.convertToDate(actualLoadingDate))
+                    .numberOfAcceptanceToCommissionActs(
+                            r.get(acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT)))
+                    .acceptedNetLeftVolume(buildNetLeftVolume(
+                            r.get(PLAN_BATCHES.QUANTITY_NET), r.get(acceptedVolume.field(NET_VOLUME))))
+                    .acceptedGostVolume(r.get(acceptedVolume.field(MASS_GOST)))
+                    .acceptedBarrelVolume(r.get(acceptedVolume.field(BARREL_VOLUME)))
+                    .acceptedGrossVolume(r.get(acceptedVolume.field(MASS_GROSS)))
+                    .acceptedNetVolume(r.get(acceptedVolume.field(NET_VOLUME)))
+                    .shippedNetLeftVolume(buildNetLeftVolume(
+                            r.get(PLAN_BATCHES.QUANTITY_NET), r.get(shippedVolume.field(NET_VOLUME))))
+                    .shippedGostVolume(r.get(shippedVolume.field(MASS_GOST)))
+                    .shippedBarrelVolume(r.get(shippedVolume.field(BARREL_VOLUME)))
+                    .shippedGrossVolume(r.get(shippedVolume.field(MASS_GROSS)))
+                    .shippedNetVolume(r.get(shippedVolume.field(NET_VOLUME)))
+                    .reconciliationRouteTelegramStatus(reconciliationRouteTelegramStatus)
+                    .reconciliationActualStatus(reconciliationActualStatus)
+                    .reconciliationRouteTelegramMass(reconciliationRouteTelegramMass)
+                    .reconciliationActualMass(reconciliationActualMass)
                     .sumBruto(r.get(sumVolumeGross.field(VALUE)))
                     .sumNetGost(netGost)
                     .astm(r.get(sumVolumeNetAstm.field(VALUE)))
                     .valueBar(r.get(sumVolumeBarrel.field(VALUE)))
                     .freightCostsStatus(r.get(currentFreightCostsRequestStatus.field(STATUS), transferStatusConverter))
+                    .transportable(r.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                     .build();
         });
     }
@@ -435,5 +527,17 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
+    }
+
+    private BigDecimal buildNetLeftVolume(BigDecimal planBatchVolume, BigDecimal netVolume) {
+        if (netVolume == null) {
+            return planBatchVolume;
+        }
+
+        BigDecimal netLeftVolume = planBatchVolume.subtract(netVolume);
+
+        return netLeftVolume.signum() < 0
+                ? BigDecimal.ZERO
+                : netLeftVolume;
     }
 }
