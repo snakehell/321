@@ -24,6 +24,10 @@ public class RabbitConfig {
             "super.shipping_document_notification_event_queue";
     public static final String SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE =
             "super.shipping_document_file_upload_failed_notification_event_queue";
+    public static final String ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE =
+            "super.route_telegram_reconciliation_file_upload_failed_notification_event_queue";
+    public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE =
+            "super.route_telegram_receipts_file_upload_failed_notification_event_queue";
 
     @Bean
     public Queue shippingDocumentNotificationEventQueue() {
@@ -33,6 +37,16 @@ public class RabbitConfig {
     @Bean
     public Queue shippingDocumentFileUploadFailedNotificationEventQueue() {
         return new Queue(SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE);
+    }
+
+    @Bean
+    public Queue routeTelegramReconciliationFileUploadFailedNotificationEventQueue() {
+        return new Queue(ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE);
+    }
+
+    @Bean
+    public Queue routeTelegramReceiptsFileUploadFailedNotificationEventQueue() {
+        return new Queue(ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")

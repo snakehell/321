@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.TransshipmentActCreator;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
@@ -71,6 +72,14 @@ public class TransshipmentAct {
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
+
+    /**
+     * Источник создания.
+     */
+    @Column(name = "creator", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    TransshipmentActCreator creator = TransshipmentActCreator.USER;
 
     /**
      * Номер документа текущей операции.

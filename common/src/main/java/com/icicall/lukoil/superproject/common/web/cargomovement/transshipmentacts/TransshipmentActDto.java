@@ -33,6 +33,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     @EqualsAndHashCode.Include
     @Builder.Default
     UUID id = UUID.randomUUID();
+    @Builder.Default
+    TransshipmentActCreator creator = TransshipmentActCreator.USER;
     String number;
     LocalDate date;
     LocalDate deliveryDate;

@@ -26,4 +26,12 @@ public class NotifyTypeConstants {
             "shippingDocumentFileUploadFailed.subject";
     public static final String SHIPMENT_DELETED = "shipmentDeleted";
     public static final String SHIPMENT_DELETED_SUBJECT = "shipmentDeleted.subject";
+    public static final String ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED =
+            "routeTelegramReconciliationFileUploadFailed";
+    public static final String ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_SUBJECT =
+            "routeTelegramReconciliationFileUploadFailed.subject";
+    public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED =
+            "routeTelegramReceiptsFileUploadFailed";
+    public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_SUBJECT =
+            "routeTelegramReceiptsFileUploadFailed.subject";
 }

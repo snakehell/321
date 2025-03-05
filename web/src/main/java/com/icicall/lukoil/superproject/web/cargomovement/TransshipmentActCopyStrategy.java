@@ -27,6 +27,7 @@ public abstract class TransshipmentActCopyStrategy implements CopyStrategy<Trans
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     @Mapping(target = "approvalStatus", ignore = true)
     @Mapping(target = "approvalStatusTimestamp", ignore = true)
+    @Mapping(target = "creator", ignore = true)
     public abstract TransshipmentActDto copy(TransshipmentActDto source);
 
     @AfterMapping

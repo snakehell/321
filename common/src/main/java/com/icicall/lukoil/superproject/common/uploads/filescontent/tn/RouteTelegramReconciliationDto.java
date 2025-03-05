@@ -26,6 +26,13 @@ public class RouteTelegramReconciliationDto extends AbstractUploadDocumentConten
     String reportDate;
 
     /**
+     * Производитель.
+     * Поле Произ/НП_НПЗ.
+     */
+    @TemplateField(Fields.producer)
+    String producer;
+
+    /**
      * Номер МП.
      * Поле Номер_МП/НП_Номер_МП.
      */
@@ -73,4 +80,11 @@ public class RouteTelegramReconciliationDto extends AbstractUploadDocumentConten
      */
     @TemplateField(Fields.remain)
     String remain;
+
+    /**
+     * Тип груза.
+     * Константа, зависящая от загружаемого файла.
+     */
+    @TemplateField(Fields.cargoType)
+    String cargoType;
 }

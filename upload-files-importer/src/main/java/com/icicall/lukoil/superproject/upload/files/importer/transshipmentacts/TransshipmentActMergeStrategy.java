@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocu
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.TransshipmentActCreator;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -143,6 +144,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                                Builder<TransshipmentAct> status) {
         entity.setNumber(dto.getReceiptActNumber().trim());
 
+        entity.setCreator(TransshipmentActCreator.CONVERTER);
         entity.setOperation(Operation.RECEIPT);
         entity.setCargoType(CargoType.OIL_PRODUCT);
         entity.setApproval(new Approval());

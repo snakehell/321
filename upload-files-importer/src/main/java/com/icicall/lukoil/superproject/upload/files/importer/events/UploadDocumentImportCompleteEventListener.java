@@ -31,11 +31,11 @@ public class UploadDocumentImportCompleteEventListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void process(UploadDocumentImportCompleteEvent event) {
+    public void process(UploadDocumentImportCompleteEvent<Collection<UploadEntity>> event) {
         log.debug("Process UploadDocumentImportComplete event on transaction commit");
 
-        if (!CollectionUtils.isEmpty(event.getUploadEntities())) {
-            for (UploadEntity uploadEntity : event.getUploadEntities()) {
+        if (!CollectionUtils.isEmpty(event.getResults())) {
+            for (UploadEntity uploadEntity : event.getResults()) {
                 if (!CollectionUtils.isEmpty(uploadEntity.getUploadDocuments())) {
                     uploadDocumentService.save(uploadEntity.getUploadDocuments());
                 }

@@ -1,12 +1,16 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.MessageType;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto.Fields;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.events.RouteTelegramSummaryImportCompleteEvent.RouteTelegramSummaryImportCompleteEventBuilder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
@@ -15,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,16 +30,21 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils.THOUSAND;
+import static java.text.MessageFormat.format;
 import static java.util.stream.Collectors.groupingBy;
 
 @Slf4j
@@ -44,14 +54,20 @@ import static java.util.stream.Collectors.groupingBy;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteTelegramReconciliationImporter {
     ShippingDocumentService shippingDocumentService;
+    ResourceBundle filesImporterMessagesBundle;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Collection<UploadResult<ShippingDocument>> doImport(Collection<RouteTelegramReconciliationDto> dtos) {
+    public Collection<UploadResult<ShippingDocument>> doImport(
+            Collection<RouteTelegramReconciliationDto> dtos,
+            RouteTelegramSummaryImportCompleteEventBuilder<?, ?> importCompleteEventBuilder) {
         Collector<RouteTelegramReconciliationDto, RouteTelegramTotal, RouteTelegramTotal> totalCollector =
                 Collector.of(RouteTelegramTotal::new, RouteTelegramTotal::accumulate, RouteTelegramTotal::combine);
+        final Map<MessageType, List<String>> messages = new EnumMap<>(MessageType.class);
 
-        return dtos.stream()
+        Collection<UploadResult<ShippingDocument>> results = dtos.stream()
                 .map(d -> {
+                    validate(d, messages);
+
                     if (StringUtils.hasText(d.getRouteTelegram())) {
                         return d;
                     } else {
@@ -65,16 +81,63 @@ public class RouteTelegramReconciliationImporter {
                 .values()
                 .stream()
                 .map(v -> {
-                    UploadResult<ShippingDocument> status = process(v);
+                    UploadResult<ShippingDocument> status = process(v, messages);
                     ProcessingStatusUtils.fillProcessingStatus(v.getDtos(), status);
+
+                    importCompleteEventBuilder.cargoType(v.getRouteTelegramData().getCargoType());
 
                     return status;
                 })
                 .collect(Collectors.toList());
+
+        importCompleteEventBuilder.results(messages);
+
+        return results;
+    }
+
+    private void validate(RouteTelegramReconciliationDto dto, Map<MessageType, List<String>> messages) {
+        if (StringUtils.hasText(dto.getProducer()) && !dto.getProducer().toLowerCase().contains("итого:")) {
+            if (!StringUtils.hasText(dto.getRouteTelegram())) {
+                val message = format(filesImporterMessagesBundle.getString("missingRequiredField"),
+                        Fields.routeTelegram);
+                val lineNumber = format(filesImporterMessagesBundle.getString("lineNumber"),
+                        String.valueOf(dto.getLineNumber()));
+                messages.computeIfAbsent(MessageType.MISSING_REQUIRED_FIELDS, k -> new ArrayList<>())
+                        .add(message + ", " + lineNumber);
+            }
+            if (StringUtils.hasText(dto.getAllocatedMass())) {
+                if (!StringUtils.hasText(dto.getRouteTelegramDate())) {
+                    val message = format(filesImporterMessagesBundle.getString("missingRequiredField"),
+                            Fields.routeTelegramDate);
+                    val lineNumber = format(filesImporterMessagesBundle.getString("lineNumber"),
+                            String.valueOf(dto.getLineNumber()));
+                    messages.computeIfAbsent(MessageType.MISSING_REQUIRED_FIELDS, k -> new ArrayList<>())
+                            .add(message + ", " + lineNumber);
+                }
+            } else {
+                if (!StringUtils.hasText(dto.getReceiptActDate())) {
+                    val message = format(filesImporterMessagesBundle.getString("missingRequiredField"),
+                            Fields.receiptActDate);
+                    val lineNumber = format(filesImporterMessagesBundle.getString("lineNumber"),
+                            String.valueOf(dto.getLineNumber()));
+                    messages.computeIfAbsent(MessageType.MISSING_REQUIRED_FIELDS, k -> new ArrayList<>())
+                            .add(message + ", " + lineNumber);
+                }
+                if (!StringUtils.hasText(dto.getActualMass())) {
+                    val message = format(filesImporterMessagesBundle.getString("missingRequiredField"),
+                            Fields.actualMass);
+                    val lineNumber = format(filesImporterMessagesBundle.getString("lineNumber"),
+                            String.valueOf(dto.getLineNumber()));
+                    messages.computeIfAbsent(MessageType.MISSING_REQUIRED_FIELDS, k -> new ArrayList<>())
+                            .add(message + ", " + lineNumber);
+                }
+            }
+        }
     }
 
     //TODO: refactor messages
-    private UploadResult<ShippingDocument> process(RouteTelegramTotal routeTelegramTotal) {
+    private UploadResult<ShippingDocument> process(RouteTelegramTotal routeTelegramTotal,
+                                                   Map<MessageType, List<String>> messages) {
         UploadResult.Builder<ShippingDocument> status = UploadResult.builder();
 
         ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
@@ -87,9 +150,16 @@ public class RouteTelegramReconciliationImporter {
         ShippingDocument shippingDocument = null;
 
         if (found.isEmpty()) {
-            status.addWarning("Route telegram "
+            String message = "Route telegram "
                     + routeTelegramTotal.getRouteTelegramData().getNumber()
-                    + " not found");
+                    + " not found";
+            status.addWarning(message);
+
+            List<String> existedMessages = messages.computeIfAbsent(
+                    MessageType.MISSING_ROUTE_TELEGRAMS, k -> new ArrayList<>());
+            if (!existedMessages.contains(message)) {
+                existedMessages.add(message);
+            }
         } else {
             shippingDocument = found.get();
 
@@ -112,10 +182,51 @@ public class RouteTelegramReconciliationImporter {
             }
         }
 
+        List<String> duplicatedRows = routeTelegramTotal.getDtos()
+                .stream()
+                .collect(Collectors.groupingBy(RouteTelegramUniqueFields::new))
+                .values()
+                .stream()
+                .filter(f -> f.size() > 1)
+                .flatMap(Collection::stream)
+                .map(UploadDocumentContentDto::getLineNumber)
+                .filter(Objects::nonNull)
+                .sorted()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+
+        if (!duplicatedRows.isEmpty()) {
+            List<String> existedMessages = messages.computeIfAbsent(MessageType.DUPLICATE_ROWS, k -> new ArrayList<>());
+            existedMessages.addAll(duplicatedRows);
+        }
+
         status.withStatus(UploadStatus.SUCCESS);
         status.withObject(shippingDocument);
 
         return status.build();
+    }
+
+    @Value
+    private static class RouteTelegramUniqueFields {
+        String reportDate;
+        String producer;
+        String routeTelegram;
+        String routeTelegramDate;
+        String receiptActDate;
+        String allocatedMass;
+        String actualMass;
+        String remain;
+
+        RouteTelegramUniqueFields(RouteTelegramReconciliationDto dto) {
+            this.reportDate = dto.getReportDate();
+            this.producer = dto.getProducer();
+            this.routeTelegram = dto.getRouteTelegram();
+            this.routeTelegramDate = dto.getRouteTelegramDate();
+            this.receiptActDate = dto.getReceiptActDate();
+            this.allocatedMass = dto.getAllocatedMass();
+            this.actualMass = dto.getActualMass();
+            this.remain = dto.getRemain();
+        }
     }
 
     @Value
@@ -124,6 +235,7 @@ public class RouteTelegramReconciliationImporter {
         String number;
         LocalDate date;
         Year shippingYear;
+        CargoType cargoType;
 
         public RouteTelegramData(RouteTelegramReconciliationDto dto) {
             if (StringUtils.hasText(dto.getReportDate())) {
@@ -147,6 +259,12 @@ public class RouteTelegramReconciliationImporter {
                         : null;
             } else {
                 this.shippingYear = null;
+            }
+
+            if (StringUtils.hasText(dto.getCargoType())) {
+                this.cargoType = CargoType.valueOf(dto.getCargoType());
+            } else {
+                this.cargoType = null;
             }
         }
     }
