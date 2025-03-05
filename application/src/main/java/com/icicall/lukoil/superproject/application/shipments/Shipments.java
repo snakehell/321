@@ -19,6 +19,10 @@ public interface Shipments {
 
     Collection<Shipment> getAllByTicketCode(String ticketCode);
 
+    Shipment get(@NonNull UUID id);
+
+    boolean hasLinkedTransshipmentActPositions(@NonNull UUID shipmentId);
+
     Shipment add(Shipment shipment);
 
     Collection<Shipment> getAll(@NonNull ShipmentSearchCriteria searchCriteria);

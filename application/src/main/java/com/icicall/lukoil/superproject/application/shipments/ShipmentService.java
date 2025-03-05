@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.application.shipments;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
 import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -21,6 +23,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -69,9 +72,36 @@ public class ShipmentService {
                 .collect(Collectors.toList());
     }
 
+    public ShipmentDto get(UUID id) {
+        return mapper.mapToDto(shipments.get(id));
+    }
+
     @Transactional
     public Shipment save(Shipment shipment) {
         return shipments.add(shipment);
+    }
+
+    @Transactional
+    public RequestResult<Shipment> save(ShipmentDto shipmentDto) {
+        UUID id = shipmentDto.getId();
+        Shipment shipment = mapper.mapToEntity(shipmentDto);
+
+        if (shipmentDto.getShipmentCondition().getTransportationType() == TransportationType.WATER
+                && hasLinkedTransshipmentActPositions(id)) {
+
+            if (!Objects.equals(shipment.getTanker(), shipments.get(id).getTanker())) {
+                return RequestResult.buildFailureRequestResult(shipment,
+                        "unableToSaveChangesThereAreRelatedDocuments");
+            }
+        }
+
+        shipments.add(shipment);
+
+        return RequestResult.buildSuccessRequestResult(shipment);
+    }
+
+    public boolean hasLinkedTransshipmentActPositions(@NonNull UUID shipmentId) {
+        return shipments.hasLinkedTransshipmentActPositions(shipmentId);
     }
 
     @Transactional

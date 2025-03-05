@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenode
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.utils.LocalizedNameProvider;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -12,10 +13,11 @@ import java.util.UUID;
 @Value
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class MaterialTechnicalResourceNodeDto implements Serializable, Identifiable<UUID> {
+public class MaterialTechnicalResourceNodeDto implements Serializable, Identifiable<UUID>, LocalizedNameProvider {
     @EqualsAndHashCode.Include
     UUID id;
     String name;
+    String englishName;
     @EqualsAndHashCode.Include
     String code;
     UUID parentId;

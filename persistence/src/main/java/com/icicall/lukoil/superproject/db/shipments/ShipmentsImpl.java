@@ -222,6 +222,20 @@ public class ShipmentsImpl implements Shipments {
     }
 
     @Override
+    public Shipment get(@NonNull UUID id) {
+        return entityManager.find(Shipment.class, id);
+    }
+
+    @Override
+    public boolean hasLinkedTransshipmentActPositions(@NonNull UUID shipmentId) {
+        return jooq.create()
+                .fetchExists(selectOne()
+                        .from(TRANSSHIPMENT_ACT_POSITIONS)
+                        .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(shipmentId))
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
+    }
+
+    @Override
     @Transactional
     public Shipment add(Shipment shipment) {
         return entityManager.merge(shipment);
