@@ -12,7 +12,6 @@ import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENT
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ROUTE_NODES;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.coerce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -26,7 +25,7 @@ public class RouteNodeRestrictionConditionBuilder {
                 ? USER_RESTRICTION_ROUTE_NODES.DEPARTURE_POINT_ID
                 : USER_RESTRICTION_ROUTE_NODES.DESTINATION_POINT_ID;
 
-        return routeNodeCondition(coerce(username, String.class), buildFieldCondition(pointId, targetId));
+        return routeNodeCondition(cast(username, String.class), buildFieldCondition(pointId, targetId));
     }
 
     public static Condition permittedRouteNodeCondition(@NonNull String username,
