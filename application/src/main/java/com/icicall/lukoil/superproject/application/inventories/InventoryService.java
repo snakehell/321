@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
@@ -55,6 +56,8 @@ public class InventoryService {
     IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
     InventoryHasRequestStatusesQuery inventoryHasRequestStatusesQuery;
     InventorySurplusBalanceQuery inventorySurplusBalanceQuery;
+    ShortageAllocations shortageAllocations;
+    ShortageAllocationMapper shortageAllocationMapper;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -202,5 +205,14 @@ public class InventoryService {
             @NonNull InventorySurplusBalanceSearchCriteria searchCriteria) {
 
         return inventorySurplusBalanceQuery.perform(searchCriteria);
+    }
+
+    public Collection<ShortageAllocationDto> getAllocationsByTransshipmentActPositionIds(
+            @NonNull Collection<UUID> positionIds) {
+
+        return shortageAllocations.getAllocationsByTransshipmentActPositionIds(positionIds)
+                .stream()
+                .map(shortageAllocationMapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }

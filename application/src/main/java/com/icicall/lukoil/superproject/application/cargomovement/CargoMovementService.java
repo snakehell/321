@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -56,6 +57,7 @@ public class CargoMovementService {
     ShipmentService shipmentService;
     TransshipmentActService transshipmentActService;
     UomService uomService;
+    InventoryService inventoryService;
 
     public CargoMovementPrintedForm getPrintedForms(@NotNull CargoMovementSearchCriteria searchCriteria) {
         return cargoMovementPrintedFormQuery.perform(searchCriteria);
@@ -295,6 +297,7 @@ public class CargoMovementService {
                         .stream()
                         .map(this::copy)
                         .collect(Collectors.toCollection(ArrayList::new)))
+                .sourceId(position.getId())
                 .build();
     }
 
@@ -302,17 +305,23 @@ public class CargoMovementService {
      * Метод расчета остатка позиции на основе их группировки по акту, первичной отгрузке и излишку.
      *
      * @param actsIds      идентификаторы актов, на основе которых создаем новую запись
-     * @param positions    список первоначальных позиций с нерассчитанным остатком
+     * @param positions    список позиций с нерассчитанным остатком
      * @return список позиций с рассчитанным остатком
      */
     public List<TransshipmentActPositionDto> calculatePositionsVolumes(Set<UUID> actsIds,
-                                                                        List<TransshipmentActPositionDto> positions) {
+                                                                       List<TransshipmentActPositionDto> positions) {
         // Формируем группы позиций, принадлежащих одному акту,
         // у которых совпадают первичная отгрузка и излишек.
         var groups = positions.stream()
                 .map(PositionRemainsCalculationGroup::new)
                 .collect(Collectors.toSet());
 
+        // Получаем id исходных позиций для получения информации о списаниях
+        var sourceIds = positions.stream()
+                .map(TransshipmentActPositionDto::getSourceId)
+                .collect(Collectors.toSet());
+
+        var shortageAllocations = inventoryService.getAllocationsByTransshipmentActPositionIds(sourceIds);
         var nextActsPositions = transshipmentActService.getNextActsPositions(actsIds);
 
         groups.forEach(group -> {
@@ -323,6 +332,17 @@ public class CargoMovementService {
             // Получаем список позиций "следующего" плеча, принадлежащих группе
             group.getNextPositions()
                     .addAll(filterPositionsByGroup(group, nextActsPositions));
+
+            var groupIds = group.getCurrentPositions()
+                    .stream()
+                    .map(TransshipmentActPositionDto::getSourceId)
+                    .collect(Collectors.toSet());
+
+            // Получаем список списаний, относящихся к позициям акта в текущей группе
+            group.getShortageAllocations()
+                    .addAll(shortageAllocations.stream()
+                            .filter(sa -> groupIds.contains(sa.getTransshipmentActPosition().getId()))
+                            .collect(Collectors.toList()));
 
             // Формируем список полностью отгруженных позиций,
             // для неотгруженных считаем их остаток
@@ -351,7 +371,7 @@ public class CargoMovementService {
                             }
                         }
 
-                        // Убираем из рассмотрения полносью отгруженные позиции
+                        // Убираем из рассмотрения полностью отгруженные позиции
                         group.getCurrentPositions()
                                 .removeAll(shippedPositions);
                     });
@@ -363,7 +383,7 @@ public class CargoMovementService {
     }
 
     /**
-     * Метод фильтрации списка позиций, принадлежаших заданной группе.
+     * Метод фильтрации списка позиций, принадлежащих заданной группе.
      *
      * @param group        группа позиций
      * @param positions    полный список позиций

@@ -7,7 +7,7 @@
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.transshipmentacts.TransshipmentActPositionsMultiSelectionPopup">
-        <cc:attribute name="value" type="java.util.List" required="true"/>
+        <cc:attribute name="value" type="com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto" required="true"/>
         <cc:attribute name="updateOnSave" type="java.lang.String"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="dateSince" type="java.time.LocalDate"/>
@@ -27,9 +27,11 @@
     <cc:implementation>
         <div id="#{cc.clientId}">
             <i:multiSelectionPopup id="multiSelectionPopup"
-                                   value="#{cc.attrs.value}"
+                                   value="#{cc.positions}"
+                                   popupTitle="#{applicationBundle['transshipmentActsPositions']}"
                                    columns="#{transshipmentActPositionsMultiSelectionPopupManager.columns}"
                                    searchAction="#{transshipmentActPositionsMultiSelectionPopupManager.search(cc.searchCriteria)}"
+                                   actionAfterChoosing="#{transshipmentActPositionsMultiSelectionPopupManager.processSavedPositions(cc.attrs.value, cc.positions)}"
                                    preparePopupAction="#{cc.preparePopup(currentUser.username)}"
                                    updateOnSave="#{cc.attrs.updateOnSave}"
                                    styleClass="#{cc.attrs.styleClass}"

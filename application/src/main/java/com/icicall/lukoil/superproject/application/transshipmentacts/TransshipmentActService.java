@@ -123,6 +123,7 @@ public class TransshipmentActService {
     LinkedCustomCargoDeclarationQuery linkedCustomCargoDeclarationQuery;
 
     TransshipmentActPositionMapper positionMapper;
+    TransshipmentActPositionShortageAllocationMapper positionShortageAllocationMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
@@ -557,6 +558,13 @@ public class TransshipmentActService {
     public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> codes,
                                                                 @NonNull EntityCodeType entityCodeType) {
         return transshipmentActs.getActPositions(codes, entityCodeType);
+    }
+
+    public Collection<TransshipmentActPositionDto> getPositionsForShortages(@NonNull Collection<UUID> positionIds) {
+        return transshipmentActs.getActPositions(positionIds)
+                .stream()
+                .map(positionShortageAllocationMapper::mapToDto)
+                .collect(Collectors.toList());
     }
 
     public Optional<PreviousStageTransshipmentActData> findPreviousStageActData(

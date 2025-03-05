@@ -13,6 +13,8 @@ import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -32,4 +34,7 @@ public class InventoryPositionDto implements Serializable, Identifiable<UUID> {
     boolean shortage;
     CounterpartyDto resourceOwner;
     boolean deleted;
+
+    @Builder.Default
+    List<ShortageAllocationDto> shortageAllocations = new ArrayList<>();
 }

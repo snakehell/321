@@ -14,6 +14,7 @@ public class ChildDocumentsData implements Serializable {
     String date;
     String number;
     String vehicleNumber;
+    String inventoryPositionNumber;
 
     public LocalDate getDate() {
         return LocalDate.parse(date);

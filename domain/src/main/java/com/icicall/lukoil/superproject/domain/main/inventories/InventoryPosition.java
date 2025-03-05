@@ -11,10 +11,13 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.AttributeOverride;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
@@ -22,9 +25,12 @@ import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition.DEFAULT_BATCH_SIZE;
@@ -128,4 +134,21 @@ public class InventoryPosition {
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    /**
+     * Списания недостачи.
+     */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "inventoryPosition", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    Set<ShortageAllocation> shortageAllocations = new HashSet<>();
+
+    public void setShortageAllocations(Set<ShortageAllocation> shortageAllocations) {
+        this.shortageAllocations.clear();
+
+        if (shortageAllocations != null) {
+            shortageAllocations.forEach(p -> p.setInventoryPosition(this));
+            this.shortageAllocations.addAll(shortageAllocations);
+        }
+    }
 }
