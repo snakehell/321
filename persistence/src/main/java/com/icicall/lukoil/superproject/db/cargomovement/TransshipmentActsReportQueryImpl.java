@@ -87,10 +87,10 @@ import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoVie
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.PB_ROUTE_TELEGRAM_NUMBERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPreviousShoulderDeviation;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTransshipmentInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.ADDITIONAL_DOCUMENTS_TRANSFER_STATUS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
@@ -171,7 +171,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val additionalDocumentsTransferStatusField =
                 getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
         val positionsInfo = buildPositionsInfo();
-        val transshipmentInfo = buildTransshipmentInfo(true);
+        val childDocuments = buildChildDocuments(TRANSSHIPMENT_ACTS.ID, true);
         val previousShoulderDeviation = buildPreviousShoulderDeviation();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
@@ -232,8 +232,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         destinationPoint.NAME,
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
-                        transshipmentInfo.field(VOLUME_VALUE),
-                        transshipmentInfo.field(CHILD_DOCUMENTS_DATA),
+                        childDocuments.field(VOLUME_VALUE),
+                        childDocuments.field(CHILD_DOCUMENTS_DATA),
                         previousShoulderDeviation.field(VALUE),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
@@ -287,7 +287,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .crossApply(deletionInfo)
                 .outerApply(additionalVolumes)
                 .outerApply(positionsInfo)
-                .outerApply(transshipmentInfo)
+                .outerApply(childDocuments)
                 .outerApply(previousShoulderDeviation)
                 .outerApply(tankerName)
                 .outerApply(currentRequestStatus)
@@ -305,13 +305,13 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         deletionInfo.field(DELETED),
                         positionsInfo.field(MARKETS),
                         actVolume,
-                        coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)))
+                        coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)))
                 .fetch(r -> {
                     String uomCode = r.get(UOMS.CODE);
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
                             .map(v -> v.multiply(getConversionRate(uomCode, TON)))
                             .orElse(BigDecimal.ZERO);
-                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VOLUME_VALUE)))
+                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(childDocuments.field(VOLUME_VALUE)))
                             .orElse(BigDecimal.ZERO);
                     BigDecimal drainDeviation = volume.subtract(transshipmentVolume);
                     BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
@@ -371,7 +371,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
-                            .childDocuments(extractChildDocuments(r, transshipmentInfo))
+                            .childDocuments(extractChildDocuments(r, childDocuments))
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))

@@ -38,29 +38,37 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
-import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.INVENTORY_POSITION_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
@@ -87,41 +95,81 @@ public class TransshipmentActQueriesUtils {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
     }
 
-    static Select<? extends Record> buildTransshipmentInfo() {
-        return buildTransshipmentInfo(false);
+    static Select<? extends Record> buildChildDocuments(Field<UUID> actId) {
+        return buildChildDocuments(actId, false);
     }
 
-    static Select<? extends Record> buildTransshipmentInfo(boolean withActsInfo) {
+    static Select<? extends Record> buildChildDocuments(Field<UUID> actId, boolean withInfo) {
+        val nextActs = buildNextActs(actId);
+        val shortageAllocations = buildShortageAllocations(actId);
+
+        val childDocuments = select(asterisk())
+                .from(nextActs)
+                .unionAll(select(asterisk())
+                        .from(shortageAllocations));
+
+        Collection<Field<?>> fields = new ArrayList<>();
+        fields.add(sum(childDocuments.field(VALUE)).as(VOLUME_VALUE));
+
+        if (withInfo) {
+            fields.add(buildChildDocumentsDataField(childDocuments.field(ID),
+                    childDocuments.field(DOCUMENT_DATE),
+                    childDocuments.field(DOCUMENT_NUMBER),
+                    childDocuments.field(VEHICLE_NUMBER),
+                    childDocuments.field(INVENTORY_POSITION_NUMBER)));
+        }
+
+        return select(fields)
+                .from(childDocuments);
+    }
+
+    private static Select<? extends Record> buildNextActs(Field<UUID> actId) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
+        val tankerName = TankerNamesView.getTankerNameByDate(nextActs.TANKER_ID, nextActs.DATE);
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(nextActPositions.VALUE);
 
-        Collection<Field<?>> fields = new ArrayList<>();
-        fields.add(sum(convertedPositionAmount).as(VOLUME_VALUE));
-        Table<Record> nextActsInfo = nextActPositions
+        return select(convertedPositionAmount.as(VALUE),
+                nextActs.ID.as(ID),
+                nextActs.DATE.as(DOCUMENT_DATE),
+                nextActs.NUMBER.as(DOCUMENT_NUMBER),
+                coalesce(tankerName.field(TANKER_NAME_ENGLISH), nextActs.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
+                inline((String) null).as(INVENTORY_POSITION_NUMBER))
+                .from(nextActPositions)
                 .join(nextActs)
                     .on(nextActPositions.ACT_ID.eq(nextActs.ID))
                 .join(nextActTypes)
                     .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
                 .join(UOMS)
-                    .on(nextActPositions.UOM_ID.eq(UOMS.ID));
-
-        if (withActsInfo) {
-            val tankerName = TankerNamesView.getTankerNameByDate(nextActs.TANKER_ID, nextActs.DATE);
-            fields.add(buildChildDocumentsDataField(nextActs, tankerName));
-            nextActsInfo = nextActsInfo.outerApply(tankerName);
-        }
-
-        return select(fields)
-                .from(nextActsInfo)
-                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                    .on(nextActPositions.UOM_ID.eq(UOMS.ID))
+                .outerApply(tankerName)
+                .where(nextActPositions.PREVIOUS_ACT_ID.eq(actId)
                         .and(nextActPositions.DELETED.isFalse())
                         .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
                         .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
                         .and(nextActTypes.OUTSIDE.isFalse()));
+    }
+
+    private static Select<? extends Record> buildShortageAllocations(Field<UUID> actId) {
+        return select(SHORTAGE_ALLOCATIONS.VALUE.as(VALUE),
+                INVENTORY_POSITIONS.ID.as(ID),
+                INVENTORIES.DATE.as(DOCUMENT_DATE),
+                INVENTORIES.NUMBER.as(DOCUMENT_NUMBER),
+                inline((String) null).as(VEHICLE_NUMBER),
+                INVENTORY_POSITIONS.NUMBER.as(INVENTORY_POSITION_NUMBER))
+                .from(SHORTAGE_ALLOCATIONS)
+                .join(INVENTORY_POSITIONS)
+                    .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .join(INVENTORIES)
+                    .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                        .and(INVENTORY_POSITIONS.DELETED.isFalse()));
     }
 
     /**

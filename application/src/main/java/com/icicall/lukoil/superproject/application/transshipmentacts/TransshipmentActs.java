@@ -30,6 +30,8 @@ public interface TransshipmentActs {
     Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> externalCodes,
                                                          @NonNull EntityCodeType entityCodeType);
 
+    Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<UUID> positionIds);
+
     Optional<UUID> findTransshipmentActIdBy(@NonNull String positionCode, @NonNull EntityCodeType entityCodeType);
 
     List<TransshipmentAct> getActsByTankerloadPositionId(@NonNull UUID tankerloadPositionId);

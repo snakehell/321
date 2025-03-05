@@ -327,6 +327,15 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<UUID> positionIds) {
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ID.in(positionIds));
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
     public Optional<UUID> findTransshipmentActIdBy(@NonNull String positionCode,
                                                    @NonNull EntityCodeType entityCodeType) {
         return jooq.create()

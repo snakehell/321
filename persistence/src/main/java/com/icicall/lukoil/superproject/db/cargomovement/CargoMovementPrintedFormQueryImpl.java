@@ -63,9 +63,9 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTransshipmentInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
@@ -290,7 +290,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
 
-        val transshipmentInfo = buildTransshipmentInfo();
+        val childDocuments = buildChildDocuments(TRANSSHIPMENT_ACTS.ID);
 
         ReportDataType dataType = searchCriteria.getReportDataType();
 
@@ -428,7 +428,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         deletionInfo.field(DELETED),
                         SHIPMENTS.SALES_MARKET,
                         actVolume,
-                        coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)));
+                        coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
         return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
     }

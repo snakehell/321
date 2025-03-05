@@ -20,7 +20,7 @@
                   controller="#{inventoryEditor}"
                   validator="#{inventoryEditor.validate()}"
                   editable="#{accessLevels.canWrite()}"
-                  styleClass="wide-container">
+                  styleClass="wide-container inventory-editor">
 
             <c:set var="inventory"
                    value="#{inventoryEditor.inventory}"/>
@@ -32,20 +32,35 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <super:routeNodeChooser label="#{applicationBundle['transshipmentPoint']}"
+                    <super:routeNodeChooser id="routeNodeChooser"
+                                            label="#{applicationBundle['transshipmentPoint']}"
                                             value="#{inventory.transshipmentPoint}"
                                             required="true"
+                                            onChange="onTransshipmentPointChange()"
                                             styleClass="col s12 m6"/>
+
+                    <p:remoteCommand name="onTransshipmentPointChange"
+                                     process="@this routeNodeChooser"
+                                     ignoreComponentNotFound="true"
+                                     update="inventoryEditorForm:inventoryEditor:transshipmentActPositionsTable:transshipmentActPositionsMultiSelectionPopup"
+                                     partialSubmit="true"/>
 
                     <i:inputText value="#{inventory.number}"
                                  label="#{applicationBundle['number']}"
                                  required="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:datepicker label="#{applicationBundle['actDate']}"
+                    <i:datepicker id="inventoryDate"
+                                  label="#{applicationBundle['actDate']}"
                                   value="#{inventory.date}"
                                   required="true"
-                                  styleClass="col s12 m6"/>
+                                  styleClass="col s12 m6">
+                        <p:ajax event="change"
+                                process="@this inventoryDate"
+                                ignoreComponentNotFound="true"
+                                update="inventoryEditorForm:inventoryEditor:transshipmentActPositionsTable:transshipmentActPositionsMultiSelectionPopup"
+                                partialSubmit="true"/>
+                    </i:datepicker>
 
                     <div jsf:id="inventoryPositions" class="editor-block">
                         <div class="row">

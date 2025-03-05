@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -48,14 +49,19 @@ import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.Tr
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
+import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.when;
+import static org.jooq.impl.DSL.withRecursive;
 
 @Repository
 @Transactional(readOnly = true)
@@ -130,16 +136,22 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .outerApply(shipmentTankerName)
                 .outerApply(shipped)
                 .outerApply(remainsInfo)
-                .where(buildCondition(searchCriteria, availableMtrClasses, previousActs.TRANSSHIPMENT_POINT_ID));
+                .where(buildCondition(searchCriteria,
+                        availableMtrClasses,
+                        previousActs.TRANSSHIPMENT_POINT_ID,
+                        remainsField));
 
         return query.fetch(this::convert);
     }
 
     private static Condition buildCondition(@NonNull TransshipmentActPositionSearchCriteria searchCriteria,
                                             @NonNull Table<? extends Record> availableMtrClasses,
-                                            Field<UUID> previousTransshipmentPoint) {
+                                            Field<UUID> previousTransshipmentPoint,
+                                            Field<BigDecimal> remainsField) {
 
-        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse();
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                .and(remainsField.gt(BigDecimal.ZERO)
+                        .or(remainsField.isNull()));
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
             val producerRestriction = buildUserRestrictionCondition(
@@ -197,17 +209,6 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
         List<UUID> actTypeIds = searchCriteria.getActTypeIds();
         if (!CollectionUtils.isEmpty(actTypeIds)) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.in(actTypeIds));
-        }
-
-        if (searchCriteria.getOperationPointId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID
-                    .eq(searchCriteria.getOperationPointId()));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getOperationPointName())) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getOperationPointName());
-            condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(pattern)
-                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(pattern)));
         }
 
         if (searchCriteria.getProducerId() != null) {
@@ -288,6 +289,37 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
 
             condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION
                     .likeIgnoreCase(customsCargoDeclarationTemplate));
+        }
+
+        condition = condition.and(buildOperationPointCondition(searchCriteria));
+
+        return condition;
+    }
+
+    private static Condition buildOperationPointCondition(
+            @NonNull TransshipmentActPositionSearchCriteria searchCriteria) {
+
+        Condition condition = noCondition();
+
+        if (searchCriteria.getOperationPointId() != null
+                && searchCriteria.getCargoType() != null) {
+
+            val availableRouteNodes = getRouteNodesAvailableInTransportHub(
+                    searchCriteria.getOperationPointId(), searchCriteria.getCargoType());
+            val acts = TRANSSHIPMENT_ACTS.as("acts");
+
+            condition = condition.and(exists(
+                    withRecursive(availableRouteNodes)
+                            .selectOne()
+                            .from(acts)
+                            .join(availableRouteNodes)
+                                .on(availableRouteNodes.field(ROUTE_NODE_ID).eq(acts.TRANSSHIPMENT_POINT_ID))
+                            .where(acts.ID.eq(TRANSSHIPMENT_ACTS.ID))));
+
+        } else if (StringUtils.hasText(searchCriteria.getOperationPointName())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getOperationPointName());
+            condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(pattern)
+                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(pattern)));
         }
 
         return condition;

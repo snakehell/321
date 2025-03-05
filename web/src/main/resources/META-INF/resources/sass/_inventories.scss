@@ -1,0 +1,9 @@
+.inventory-editor {
+  table.positions-table {
+    tfoot td {
+      &.total {
+        text-align: right;
+      }
+    }
+  }
+}

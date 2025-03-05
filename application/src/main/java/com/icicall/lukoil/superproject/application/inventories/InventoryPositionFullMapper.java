@@ -8,7 +8,9 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMa
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
 
 import java.util.UUID;
 
@@ -17,7 +19,8 @@ import java.util.UUID;
         CounterpartyMapper.class,
         ContractMapper.class,
         AmountMapper.class,
-        InventoryMapper.class
+        InventoryMapper.class,
+        ShortageAllocationMapper.class
 })
 public abstract class InventoryPositionFullMapper
         extends AbstractEntityMapper<InventoryPosition, InventoryPositionDto, UUID>
@@ -26,5 +29,23 @@ public abstract class InventoryPositionFullMapper
     @Override
     protected InventoryPosition newInstance() {
         return new InventoryPosition();
+    }
+
+    @AfterMapping
+    protected InventoryPositionDto bind(@MappingTarget InventoryPositionDto.InventoryPositionDtoBuilder builder) {
+        InventoryPositionDto dto = builder.build();
+
+        dto.getShortageAllocations()
+                .forEach(sa -> sa.setInventoryPosition(dto));
+
+        return dto;
+    }
+
+    @AfterMapping
+    protected InventoryPosition bind(@MappingTarget InventoryPosition inventoryPosition) {
+        inventoryPosition.getShortageAllocations()
+                .forEach(sa -> sa.setInventoryPosition(inventoryPosition));
+
+        return inventoryPosition;
     }
 }

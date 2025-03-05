@@ -47,25 +47,49 @@
                                  required="true"
                                  styleClass="col s12 m6"/>
 
-                    <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['product']}"
+                    <super:materialTechnicalResourceTreeSingleChooser id="material"
+                                                                      label="#{applicationBundle['product']}"
                                                                       value="#{position.material}"
                                                                       cargoType="#{CargoType.OIL_PRODUCT}"
                                                                       selectOnlyFinalProduct="true"
                                                                       required="true"
+                                                                      onChange="onMaterialChange()"
                                                                       styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['refinery']}"
+                    <p:remoteCommand name="onMaterialChange"
+                                     process="@this material"
+                                     ignoreComponentNotFound="true"
+                                     update="transshipmentActPositionsMultiSelectionPopup"
+                                     partialSubmit="true"/>
+
+                    <super:counterpartyChooser id="refinery"
+                                               label="#{applicationBundle['refinery']}"
                                                value="#{position.refinery}"
                                                roles="#{[Role.NPZ]}"
                                                required="true"
+                                               onChange="onCustomerChange()"
                                                styleClass="col s12 m6"/>
 
-                    <super:contractChooser label="#{applicationBundle['salesContract']}"
+                    <p:remoteCommand name="onCustomerChange"
+                                     process="@this refinery"
+                                     ignoreComponentNotFound="true"
+                                     update="transshipmentActPositionsMultiSelectionPopup"
+                                     partialSubmit="true"/>
+
+                    <super:contractChooser id="salesContract"
+                                           label="#{applicationBundle['salesContract']}"
                                            value="#{position.salesContract}"
                                            contractType="#{ContractType.SD}"
                                            initContractVersion="#{ContractVersion.MASTER}"
                                            required="true"
+                                           onChange="onSalesContractChange()"
                                            styleClass="col s12 m6"/>
+
+                    <p:remoteCommand name="onSalesContractChange"
+                                     process="@this salesContract"
+                                     ignoreComponentNotFound="true"
+                                     update="transshipmentActPositionsMultiSelectionPopup"
+                                     partialSubmit="true"/>
 
                     <i:inputText value="#{inventoryPositionEditor.quantityTon}"
                                  label="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
@@ -80,12 +104,118 @@
                                       itemValue="true"/>
                         <f:selectItem itemLabel="#{applicationBundle['surplus']}"
                                       itemValue="false"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                ignoreComponentNotFound="true"
+                                update="inventoryEditorForm:inventoryEditor:allocatedShortages"
+                                listener="#{inventoryPositionEditor.onShortageSignChange()}"
+                                partialSubmit="true"/>
                     </i:selectOneMenu>
 
                     <super:counterpartyChooser label="#{applicationBundle['resourceOwner']}"
                                                value="#{position.resourceOwner}"
                                                required="true"
                                                styleClass="col s12 m6"/>
+                </div>
+
+                <div jsf:id="allocatedShortages">
+                    <div class="row" jsf:rendered="#{position.shortage}">
+                        <div class="info-row">
+                            <div class="col">
+                                <h:outputText value="#{applicationBundle['allocatedPositions']}"
+                                              styleClass="editor-block-title"/>
+                            </div>
+                        </div>
+
+                        <p:dataTable id="shortageAllocationsTable"
+                                     value="#{position.shortageAllocations}"
+                                     var="shortageAllocation"
+                                     tableStyleClass="if-data-table highlight positions-table"
+                                     emptyMessage="#{dataTableBundle['noData']}">
+
+                            <p:column styleClass="action"
+                                      rendered="#{accessLevels.canWrite()}">
+                                <f:facet name="header">
+                                    <super:transshipmentActPositionsMultiSelectionPopup id="transshipmentActPositionsMultiSelectionPopup"
+                                                                                        value="#{position}"
+                                                                                        dateSince="#{inventoryPositionEditor.shortageSinceDate}"
+                                                                                        dateTill="#{inventoryPositionEditor.shortageTillDate}"
+                                                                                        transshipmentActTypes="#{inventoryPositionEditor.shortageActTypes}"
+                                                                                        cargoType="#{CargoType.OIL_PRODUCT}"
+                                                                                        shipmentCondition="#{inventoryPositionEditor.shortageShipmentCondition}"
+                                                                                        product="#{position.material}"
+                                                                                        producer="#{position.refinery}"
+                                                                                        contractNumber="#{position.salesContract.fullNumber}"
+                                                                                        operationPoint="#{position.inventory.transshipmentPoint}"
+                                                                                        updateOnSave="inventoryEditorForm:inventoryEditor:shortageAllocationsTable"/>
+                                </f:facet>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['documentDate']}"
+                                      styleClass="date">
+                                <h:outputText value="#{shortageAllocation.transshipmentActPosition.transshipmentAct.date}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['documentNumber']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{shortageAllocation.transshipmentActPosition.transshipmentAct.number}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['shipmentDate']}"
+                                      styleClass="date">
+                                <h:outputText value="#{shortageAllocation.transshipmentActPosition.shipment.shipmentDate}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['waybillNumber']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{shortageAllocation.transshipmentActPosition.shipment.waybillNumber}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['vehicleNumber']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{shortageAllocation.transshipmentActPosition.shipment.vehicleNumber}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                                      styleClass="amount">
+                                <h:outputText value="#{inventoryPositionEditor.getPositionVolume(shortageAllocation.transshipmentActPosition)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['allocated']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
+                                      styleClass="amount">
+                                <i:inputText value="#{shortageAllocation.value}"
+                                             required="true">
+                                    <f:converter for="input" converterId="super.amountConverter"/>
+                                    <f:validateDoubleRange for="input" minimum="0.001"/>
+                                    <p:ajax event="change"
+                                            process="@this"
+                                            update="inventoryEditorForm:inventoryEditor:shortageAllocationsTable"
+                                            partialSubmit="true"/>
+                                </i:inputText>
+                            </p:column>
+
+                            <p:columnGroup type="footer">
+                                <p:row>
+                                    <p:column styleClass="total" colspan="7">
+                                        <f:facet name="footer">
+                                            <h:outputText value="#{applicationBundle['total']}:"/>
+                                        </f:facet>
+                                    </p:column>
+
+                                    <p:column styleClass="total amount">
+                                        <f:facet name="footer">
+                                            <h:outputText styleClass="value"
+                                                          value="#{inventoryPositionEditor.totalAllocated}">
+                                                <f:converter converterId="super.amountConverter"/>
+                                            </h:outputText>
+                                        </f:facet>
+                                    </p:column>
+                                </p:row>
+                            </p:columnGroup>
+                        </p:dataTable>
+                    </div>
                 </div>
             </div>
 
