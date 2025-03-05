@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageDto;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ProcessingStatusUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -36,24 +37,28 @@ public class UploadDocumentParser {
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> parseData(
             UploadDocumentEventDto uploadDocumentEventDto,
             byte[] content,
-            boolean saveFile) {
+            boolean saveFile,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
 
         List<UploadConfigurationDto<T>> uploadConfigurations =
                 uploadConfigurationService.find(uploadDocumentEventDto.getDataType());
 
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile);
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile, importProcessingConfig);
     }
 
+    //TODO: refactor
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> parseData(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
             byte[] content,
-            boolean saveFile) {
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile);
+            boolean saveFile,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, saveFile, importProcessingConfig);
     }
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> reparseData(
-            UploadDocumentEventDto uploadDocumentEventDto) {
+            UploadDocumentEventDto uploadDocumentEventDto,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
 
         List<UploadConfigurationDto<T>> uploadConfigurations =
                 uploadConfigurationService.find(uploadDocumentEventDto.getDataType());
@@ -61,21 +66,22 @@ public class UploadDocumentParser {
         byte[] content = uploadDocuments.getDocumentByHeader(uploadDocumentEventDto.getUploadDocumentHeaderId())
                 .getContent();
 
-        return doParse(uploadDocumentEventDto, uploadConfigurations, content, false);
+        return doParse(uploadDocumentEventDto, uploadConfigurations, content, false, importProcessingConfig);
     }
 
     private <T extends UploadDocumentContentDto> UploadResult<Collection<T>> doParse(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
             byte[] content,
-            boolean saveFile) {
+            boolean saveFile,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
         UploadDocumentStageDto.UploadDocumentStageDtoBuilder<List<UploadResult.Message>> stageBuilder =
                 UploadDocumentStageDto.<List<UploadResult.Message>>builder()
                         .type(PARSING)
                         .startTimestamp(LocalDateTime.now());
 
         UploadResult<Collection<T>> parsingResult =
-                parseProcessor.process(uploadDocumentEventDto, uploadConfigurations, content);
+                parseProcessor.process(uploadDocumentEventDto, uploadConfigurations, content, importProcessingConfig);
 
         stageBuilder.endTimestamp(LocalDateTime.now());
 

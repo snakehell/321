@@ -89,7 +89,8 @@ public class UploadDocumentImporter {
         if (fptFile) {
             byte[] content = uploadDocuments.getDocumentByHeader(uploadDocumentEventDto.getUploadDocumentHeaderId())
                     .getContent();
-            UploadResult<Collection<T>> parsingResult = parser.process(uploadDocumentEventDto, List.of(), content);
+            UploadResult<Collection<T>> parsingResult =
+                    parser.process(uploadDocumentEventDto, List.of(), content, importProcessingConfig);
             uploadDocumentEventDto.setUploadConfiguration(parsingResult.getUploadConfiguration());
 
             if (parsingResult.hasErrors()) {
@@ -118,7 +119,7 @@ public class UploadDocumentImporter {
                         .startTimestamp(LocalDateTime.now());
 
         UploadResult<Collection<T>> parsingResult =
-                parser.process(uploadDocumentEventDto, uploadConfigurations, content);
+                parser.process(uploadDocumentEventDto, uploadConfigurations, content, importProcessingConfig);
 
         fillStage(parsingStageBuilder, LocalDateTime.now(), parsingResult);
 

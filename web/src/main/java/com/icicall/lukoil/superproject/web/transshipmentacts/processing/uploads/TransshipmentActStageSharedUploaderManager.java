@@ -69,6 +69,7 @@ import static com.icicall.lukoil.superproject.common.uploads.stages.UploadDocume
 import static com.icicall.lukoil.superproject.common.uploads.stages.UploadDocumentStageType.SAVING;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isNumeric;
+import static com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig.importQuietly;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -357,7 +358,7 @@ public class TransshipmentActStageSharedUploaderManager implements Serializable 
 
     private void parsing() {
         UploadResult<Collection<TransshipmentActUploadDto>> parsingResult =
-                uploadDocumentParser.parseData(event, uploadConfigurations, content, true);
+                uploadDocumentParser.parseData(event, uploadConfigurations, content, true, importQuietly());
 
         parsingStatus = parsingResult.getStatus();
         parsingMessages = new ArrayList<>(parsingResult.getMessages());
