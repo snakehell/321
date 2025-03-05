@@ -502,23 +502,42 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        Set<Integer> linkedPlanBatchesWithDifferentSalesContract = planBatchTankerloadPositions.stream()
+        ContractDto salesContract = planBatch.getSalesContract();
+
+        var tankerloads = planBatchTankerloadPositions.stream()
                 .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .filter(tp -> !tp.isDeleted())
                 .map(TankerloadPositionDto::getTankerload)
+                .collect(Collectors.toList());
+
+        Set<Integer> linkedPlanBatchesWithDifferentSalesContract = tankerloads.stream()
                 .flatMap(tp -> tp.getTankerloadPositions().stream())
                 .filter(tp -> !tp.isDeleted())
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
                 .filter(pb -> !planBatch.equals(pb)
                         && !pb.isDeleted()
-                        && !Objects.equals(planBatch.getSalesContract(), pb.getSalesContract()))
+                        && !Objects.equals(salesContract, pb.getSalesContract()))
                 .map(PlanBatchDto::getId)
                 .collect(Collectors.toCollection(TreeSet::new));
 
+        Integer planBatchId = planBatch.getId();
+        if (planBatchId != null) {
+            Set<UUID> linkedTankerloadIds = tankerloads.stream()
+                    .map(TankerloadDto::getId)
+                    .collect(Collectors.toSet());
+
+            var savedLinkedPlanBatchesWithDifferentSalesContract =
+                    tankerloadService.getPlanBatchIdsWithDifferentContract(
+                            linkedTankerloadIds, planBatchId, extractField(salesContract, ContractDto::getId));
+
+            savedLinkedPlanBatchesWithDifferentSalesContract.stream()
+                    .filter(saved -> !linkedPlanBatchesWithDifferentSalesContract.contains(saved))
+                    .forEach(linkedPlanBatchesWithDifferentSalesContract::add);
+        }
+
         if (!CollectionUtils.isEmpty(linkedPlanBatchesWithDifferentSalesContract)) {
             val formattedPlanBatchIds = linkedPlanBatchesWithDifferentSalesContract.stream()
-                    .sorted()
                     .map(String::valueOf)
                     .collect(joining(", "));
 

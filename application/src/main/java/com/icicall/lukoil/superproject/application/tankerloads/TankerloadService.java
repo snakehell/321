@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchTankerloadPositionContractDifferenceQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -66,6 +67,7 @@ public class TankerloadService {
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
     RequestedEntitiesFindQuery<Tankerload> requestedEntitiesFindQuery;
     PlanBatchesWithoutInitialTankerloadPositionsQuery planBatchesWithoutInitialTankerloadPositionsQuery;
+    PlanBatchTankerloadPositionContractDifferenceQuery planBatchTankerloadPositionContractDifferenceQuery;
     TankerloadMapper tankerloadMapper;
     NotifyPartyMapper notifyPartyMapper;
     PlanBatchMapper planBatchMapper;
@@ -382,5 +384,11 @@ public class TankerloadService {
     public Set<UUID> getTankerloadPositionIdsWithLinkedTransshipmentActPositions(
             @NonNull List<UUID> tankerloadPositionIds) {
         return tankerloadPositions.getTankerloadPositionIdsWithLinkedTransshipmentActPositions(tankerloadPositionIds);
+    }
+
+    public List<Integer> getPlanBatchIdsWithDifferentContract(@NonNull Collection<UUID> tankerloadIds,
+                                                              @NonNull Integer planBatchId,
+                                                              UUID contractId) {
+        return planBatchTankerloadPositionContractDifferenceQuery.perform(tankerloadIds, planBatchId, contractId);
     }
 }
