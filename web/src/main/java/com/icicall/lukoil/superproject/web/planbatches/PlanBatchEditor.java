@@ -502,12 +502,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        ContractDto salesContract = planBatch.getSalesContract();
-
-        if (salesContract == null) {
-            return;
-        }
-
         Set<Integer> linkedPlanBatchesWithDifferentSalesContract = planBatchTankerloadPositions.stream()
                 .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .filter(tp -> !tp.isDeleted())
@@ -516,7 +510,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(tp -> !tp.isDeleted())
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
-                .filter(pb -> !pb.isDeleted() && !pb.getSalesContract().equals(salesContract))
+                .filter(pb -> !planBatch.equals(pb)
+                        && !pb.isDeleted()
+                        && !Objects.equals(planBatch.getSalesContract(), pb.getSalesContract()))
                 .map(PlanBatchDto::getId)
                 .collect(Collectors.toCollection(TreeSet::new));
 
