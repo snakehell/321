@@ -13,6 +13,7 @@
 
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
+        <ui:include src="/includes/cargomovement/shipmentEditor.xhtml"/>
         <ui:include src="/dialogs/createTransshipmentActPopup.xhtml"/>
         <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
         <ui:include src="/dialogs/linkActsPopup.xhtml"/>
@@ -1126,22 +1127,24 @@
                                   draggable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
                                   styleClass="action"
-                                  toggleable="false"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                  toggleable="false">
                             <f:facet name="header">
                                 <i:popupHandle popup=":createTransshipmentActPopup"
-                                               rendered="#{accessLevels.canWrite()}"
                                                styleClass="btn-flat"
                                                title="#{applicationBundle['createPrimaryDocument']}"
                                                listener="#{createTransshipmentActPopup.prepare()}"
-                                               render="createTransshipmentActPopup:content">
+                                               render="createTransshipmentActPopup:content"
+                                               rendered="#{accessLevels.canWrite() and
+                                               (cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                    or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                                     <i class="fa fa-plus-circle"/>
                                 </i:popupHandle>
                             </f:facet>
 
-                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
-                                            object="#{cargoMovementManager.get(item.id)}"
+                            <i:editorHandle editor="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT ? 'shipmentEditorForm:shipmentEditor'
+                                                                                                                             : 'cargoMovementEditorForm:cargoMovementEditor'}"
+                                            object="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT ? cargoMovementManager.getShipment(item.id)
+                                                                                                                             : cargoMovementManager.get(item.id)}"
                                             parentComponent="cargoMovementContainer"
                                             afterSave="#{cargoMovementManager.update()}"
                                             renderAfterSave="cargoMovementForm"

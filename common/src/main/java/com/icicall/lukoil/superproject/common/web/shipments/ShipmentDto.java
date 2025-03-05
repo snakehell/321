@@ -8,14 +8,14 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Value
+@Data
 @Builder
 public class ShipmentDto implements Serializable, Identifiable<UUID> {
     UUID id;
@@ -24,10 +24,13 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     String shipmentOrder;
     String shipmentRequest;
     String shipmentOrderPosition;
+    String shipmentRequestPosition;
     LocalDate shipmentDate;
+    LocalDate shippingDate;
     String ccd;
     MaterialTechnicalResourceNodeDto materialTechnicalResource;
     BigDecimal weight;
+    BigDecimal weightWithImpurities;
     BigDecimal netWeight;
     BigDecimal quantity;
     String waybillNumber;
@@ -36,6 +39,7 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     ShipmentConditionDto shipmentCondition;
     RouteNodeDto departureStation;
     RouteNodeDto destinationStation;
+    RouteNodeDto borderCrossingStation;
     CounterpartyDto refinery;
     CounterpartyDto shipper;
     CounterpartyDto consignee;
@@ -48,4 +52,8 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     String routeTelegramNumber;
     TankerDto tanker;
     boolean deleted;
+    String contractNumber;
+    String orderNumberLukoil;
+    String orderPositionLukoil;
+    String systemSender;
 }

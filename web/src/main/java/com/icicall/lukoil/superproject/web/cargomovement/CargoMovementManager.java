@@ -6,6 +6,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -27,6 +28,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
@@ -88,6 +90,7 @@ import static java.util.Comparator.reverseOrder;
 public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final TransshipmentActService transshipmentActService;
+    final ShipmentService shipmentService;
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
@@ -185,6 +188,10 @@ public class CargoMovementManager implements Serializable {
 
     public TransshipmentActDto get(UUID id) {
         return transshipmentActService.get(id);
+    }
+
+    public ShipmentDto getShipment(UUID id) {
+        return shipmentService.get(id);
     }
 
     public TransshipmentActDto copy(UUID id) {

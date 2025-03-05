@@ -1,0 +1,218 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransportationType"
+                       var="TransportationType"/>
+
+    <c:set var="shipment"
+           value="#{shipmentEditor.shipment}"/>
+
+    <h:form id="shipmentEditorForm">
+        <i:editor id="shipmentEditor"
+                  title="#{applicationBundle['refineryShipment']}"
+                  controller="#{shipmentEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="wide-container">
+
+            <div class="row">
+                <i:inputText value="#{shipment.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.code}"
+                             label="#{applicationBundle['externalCode']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.waybillNumber}"
+                             label="#{applicationBundle['documentNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipmentDate}"
+                             label="#{applicationBundle['documentDate']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.departureStation.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['operationPoint']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.vehicleNumber}"
+                             label="#{applicationBundle['vehicleNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.weight}"
+                             label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.weightWithImpurities}"
+                             label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.routeTelegramNumber}"
+                             label="#{applicationBundle['routeTelegramNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipmentEditor.salesMarket}"
+                             label="#{applicationBundle['market']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.materialTechnicalResource.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['product']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.refinery.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['producer']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.shipmentCondition.name}"
+                             label="#{applicationBundle['shipmentCondition']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.destinationStation.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['destinationPoint']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.contractNumber}"
+                             label="#{applicationBundle['contract']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.ccd}"
+                             label="#{applicationBundle['ccd']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipmentRequest}"
+                             label="#{applicationBundle['shipmentRequest']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipmentRequestPosition}"
+                             label="#{applicationBundle['shipmentRequestPositionCode']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipmentOrder}"
+                             label="#{applicationBundle['shipmentOrder']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipmentOrderPosition}"
+                             label="#{applicationBundle['positionNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.orderNumberLukoil}"
+                             label="#{applicationBundle['orderNumberLukoil']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.orderPositionLukoil}"
+                             label="#{applicationBundle['orderPositionLukoil']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.borderCrossingStation.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['borderCrossingStation']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.moveCategory}"
+                             label="#{applicationBundle['moveCategory']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shipper.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['consignor']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.consignee.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['consignee']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.forwarder.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['forwarder']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.resourceOwner.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['resourceOwner']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.payer.getLocalizedName(localeController.locale)}"
+                             label="#{applicationBundle['payer']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{shipment.netWeight}"
+                             label="#{applicationBundle['pureMass']}, #{applicationBundle['tonnShort']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.quantity}"
+                             label="#{applicationBundle['quantity']}, #{applicationBundle['piecesShort']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.systemSender}"
+                             label="#{applicationBundle['systemSender']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.ticketCode}"
+                             label="#{applicationBundle['ticketCode']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.certificateOfQuality}"
+                             label="#{applicationBundle['certificateOfQuality']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{shipment.shippingDate}"
+                             label="#{applicationBundle['shipmentDate']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <super:tankerChooser label="#{applicationBundle['tanker']}"
+                                     value="#{shipment.tanker}"
+                                     draft="#{false}"
+                                     disabled="#{shipment.shipmentCondition.transportationType ne TransportationType.WATER
+                                                or shipmentEditor.hasLinkedDocuments}"
+                                     dateToSearchTankerName="#{shipment.shipmentDate}"
+                                     styleClass="col s12 m6"/>
+
+                <i:selectBooleanCheckbox value="#{shipment.confirmed}"
+                                         label="#{applicationBundle['confirmedStatus']}"
+                                         disabled="true"
+                                         styleClass="col s12 m3"/>
+
+                <i:selectBooleanCheckbox value="#{shipment.deleted}"
+                                         label="#{applicationBundle['deletedStatus']}"
+                                         disabled="true"
+                                         styleClass="col s12 m3"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>
