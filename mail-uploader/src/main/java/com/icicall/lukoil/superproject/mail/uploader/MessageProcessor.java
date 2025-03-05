@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
 import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParser;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import lombok.AccessLevel;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
@@ -107,7 +108,8 @@ public class MessageProcessor {
         UploadResult<Collection<UploadDocumentContentDto>> uploadResult = uploadDocumentParser.parseData(
                 attachmentContent.getUploadDocumentEvent(),
                 attachmentContent.getContent(),
-                attachmentContent.isSaveFile());
+                attachmentContent.isSaveFile(),
+                UploadDocumentImportProcessingConfig.build(true));
         log.info("Attachment import result: {}", uploadResult.getMessages());
     }
 
