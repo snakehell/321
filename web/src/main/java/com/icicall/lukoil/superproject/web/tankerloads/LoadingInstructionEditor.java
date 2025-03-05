@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionWrapperService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargoacceptance.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -580,18 +579,15 @@ public class LoadingInstructionEditor {
 
     private void displayWarningIfSalesContractInPlanBatchDifferent(TankerloadPositionDto detail) {
         PlanBatchDto planBatch = detail.getPlanBatch();
-        ContractDto salesContract = planBatch.getSalesContract();
-
-        if (salesContract == null) {
-            return;
-        }
 
         Set<Integer> linkedPlanBatchesWithDifferentSalesContract = details.stream()
                 .map(TankerloadPositionWrapper::getTankerloadPosition)
                 .filter(tp -> !tp.isDeleted() && !tp.equals(detail))
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
-                .filter(pb -> !pb.isDeleted() && !pb.getSalesContract().equals(salesContract))
+                .filter(pb -> !planBatch.equals(pb)
+                        && !pb.isDeleted()
+                        && !Objects.equals(planBatch.getSalesContract(), pb.getSalesContract()))
                 .map(PlanBatchDto::getId)
                 .collect(Collectors.toCollection(TreeSet::new));
 
