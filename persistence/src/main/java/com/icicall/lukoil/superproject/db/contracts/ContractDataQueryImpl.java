@@ -37,7 +37,6 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -189,18 +188,9 @@ public class ContractDataQueryImpl implements ContractDataQuery {
             condition = condition.and(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull());
         }
 
-        if (searchCriteria.getPreferredMtrCode() != null) {
-            String mtrCode = searchCriteria.getPreferredMtrCode();
-
-            condition = condition.and(
-                    MATERIAL_TECHNICAL_RESOURCES.CODE.eq(mtrCode)
-                            .orNotExists(selectOne()
-                                    .from(CONTRACT_POSITIONS)
-                                    .join(MATERIAL_TECHNICAL_RESOURCES)
-                                        .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(CONTRACT_POSITIONS.MATERIAL_ID))
-                                    .where(CONTRACTS.ID.eq(CONTRACT_POSITIONS.CONTRACT_ID))
-                                        .and(MATERIAL_TECHNICAL_RESOURCES.CODE.eq(mtrCode))
-                                        .andNot(CONTRACT_POSITIONS.DELETED)));
+        String preferredMtrCode = searchCriteria.getPreferredMtrCode();
+        if (StringUtils.hasText(preferredMtrCode)) {
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.CODE.eq(preferredMtrCode));
         }
 
         return condition;
