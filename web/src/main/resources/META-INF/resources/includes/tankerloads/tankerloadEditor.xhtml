@@ -27,6 +27,7 @@
                        styleClass="tabs">
                 <p:ajax event="tabChange"
                         process="@this tankerLoadTabs"
+                        listener="#{tankerloadEditor.onTabChange()}"
                         partialSubmit="true"
                         update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPosition
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPosition"/>

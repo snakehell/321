@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
@@ -257,9 +258,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL) {
             List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
                     .stream()
+                    .filter(p -> !p.isDeleted())
                     .map(TankerloadPositionDto::getPlanBatch)
                     .filter(Objects::nonNull)
                     .filter(PlanBatchDto::isCommissionOilPlanBatch)
+                    .filter(pb -> pb.getReadinessStatus() == ReadinessStatus.COMPLETE)
                     .map(PlanBatchDto::getCustomer)
                     .collect(Collectors.groupingBy(
                             Function.identity(),
@@ -409,6 +412,37 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     .build());
         }
         return Optional.empty();
+    }
+
+    public void onTabChange() {
+        if (isLoadingInstructionTab()
+                && tankerload.getCargoType() == CargoType.OIL) {
+
+            validateDraftPlanBatches();
+        }
+    }
+
+    private boolean isLoadingInstructionTab() {
+        return activeTabIndex != null
+                && activeTabIndex == 1;
+    }
+
+    private void validateDraftPlanBatches() {
+        String draftPlanBatches = tankerload.getTankerloadPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TankerloadPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .filter(p -> p.getReadinessStatus() == ReadinessStatus.DRAFT)
+                .map(PlanBatchDto::getId)
+                .map(Objects::toString)
+                .collect(Collectors.joining(", "));
+
+        if (!StringUtils.isBlank(draftPlanBatches)) {
+            ToastAssistant.showInfo(MessageFormat.format(
+                    messagesBundle.getString("linkedPlanBatchesWithDraftStatusWillNotBeIncludedInTheInstructions"),
+                    draftPlanBatches));
+        }
     }
 
     public void validate() {
@@ -944,6 +978,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                         .filter(p -> !p.isDeleted())
                         .filter(p -> p.getPlanBatch() != null)
                         .filter(p -> p.getPlanBatch().isCommissionOilPlanBatch())
+                        .filter(p -> p.getPlanBatch().getReadinessStatus() == ReadinessStatus.COMPLETE)
                         .filter(p -> p.getPlanBatch().getCustomer().equals(buyer))
                         .map(TankerloadPositionDto::getNetVolume)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
