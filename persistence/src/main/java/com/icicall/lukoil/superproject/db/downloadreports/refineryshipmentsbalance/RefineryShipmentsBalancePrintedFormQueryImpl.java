@@ -54,6 +54,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationV
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
@@ -80,7 +81,6 @@ import static org.jooq.impl.DSL.when;
 public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShipmentsBalancePrintedFormQuery {
 
     private static final Field<UUID> REFINERY_ID = field("shipment_refinery_id", UUID.class);
-    private static final Field<UUID> ROUTE_NODE_ID = field("route_node_id", UUID.class);
     private static final Field<String> REFINERY_NAME = field("refinery_name", String.class);
     private static final Field<String> TRANSSHIPMENT_POINT = field("transshipment_point", String.class);
     private static final Field<String> PRODUCT_LOCATION = field("product_location", String.class);

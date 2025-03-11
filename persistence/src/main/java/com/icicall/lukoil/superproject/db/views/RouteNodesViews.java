@@ -2,24 +2,21 @@ package com.icicall.lukoil.superproject.db.views;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import org.jooq.CommonTableExpression;
-import org.jooq.Field;
 import org.jooq.Record;
 
 import javax.validation.constraints.NotNull;
-
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUB_UNITS;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.select;
 
 public class RouteNodesViews {
-    private static final Field<UUID> ROUTE_NODE_ID = field("route_node_id", UUID.class);
 
     public static CommonTableExpression<? extends Record> getRouteNodesAvailableInTransportHub(
             @NotNull UUID routeNodeId, @NotNull CargoType cargoType) {
