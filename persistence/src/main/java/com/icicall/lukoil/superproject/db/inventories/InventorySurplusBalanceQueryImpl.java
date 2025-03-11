@@ -25,6 +25,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
 import static org.jooq.impl.DSL.coalesce;
@@ -38,7 +39,6 @@ import static org.jooq.impl.DSL.sum;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class InventorySurplusBalanceQueryImpl implements InventorySurplusBalanceQuery {
 
-    private static final Field<UUID> ROUTE_NODE_ID = field("route_node_id", UUID.class);
     private static final Field<UUID> INVENTORY_ID = field("inventory_id", UUID.class);
 
     Jooq jooq;
