@@ -538,6 +538,7 @@ public class LoadingInstructionEditor {
     private Integer getNextDetailNumber() {
         return details.stream()
                 .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .filter(p -> !p.isDeleted())
                 .map(TankerloadPositionDto::getBillOfLadingPlanNumber)
                 .filter(Objects::nonNull)
                 .max(Integer::compareTo)
