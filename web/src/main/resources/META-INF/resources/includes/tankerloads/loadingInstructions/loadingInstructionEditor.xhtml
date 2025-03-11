@@ -99,11 +99,13 @@
 
                                     <p:column headerText="#{loadingInstructionsBundle['blNumber']} #{applicationBundle['asterisk']}"
                                               styleClass="number">
-                                        <i:inputText value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
+                                        <i:inputText id="blNumber"
+                                                     value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
                                                      required="true">
                                             <f:validateLongRange for="input" minimum="0"/>
                                             <p:ajax event="change"
                                                     process="@this"
+                                                    update="blNumber"
                                                     partialSubmit="true"/>
                                         </i:inputText>
                                     </p:column>
