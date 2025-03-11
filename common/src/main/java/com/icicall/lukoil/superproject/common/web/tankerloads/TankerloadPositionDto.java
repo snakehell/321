@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import lombok.AccessLevel;
@@ -44,6 +45,7 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
 
     public boolean isAssociatedWithBuyer(@NonNull CounterpartyDto buyer) {
         return planBatch != null
+                && planBatch.getReadinessStatus() == ReadinessStatus.COMPLETE
                 && buyer.equals(planBatch.getCustomer());
     }
 
