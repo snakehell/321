@@ -24,10 +24,6 @@ import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
@@ -77,7 +73,6 @@ public class SupplyChainsManager implements Serializable {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
     final ResourceBundle messagesBundle;
-    final TransshipmentActValidator transshipmentActValidator;
     final UserService userService;
 
     @Getter
@@ -95,13 +90,10 @@ public class SupplyChainsManager implements Serializable {
     @Getter
     @Setter
     boolean allSelected;
-
-    TransshipmentActValidatorToastResolver toastResolver;
     User userWithEnclosedInformation;
 
     @PostConstruct
     private void init() {
-        toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
         userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
     }
 
@@ -228,32 +220,6 @@ public class SupplyChainsManager implements Serializable {
                 .sorted(Comparator.comparing(SupplyChainReportDto::getDocumentNumber, naturalOrder()))
                 .map(SupplyChainReportDto::getActId)
                 .collect(Collectors.toList());
-
-        List<UUID> unableToApprove = new ArrayList<>();
-
-        selectedIds.forEach(id -> {
-            if (transshipmentActService.hasEverBeenIntegrated(id)) {
-                TransshipmentActDto transshipmentAct = transshipmentActService.get(id);
-                transshipmentAct.getPositions()
-                        .forEach(p -> p.setDeleted(true));
-                transshipmentAct.setApprovalStatus(ApprovalStatus.APPROVED);
-
-                var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
-                var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
-
-                for (var message : messages) {
-                    if (!message.isEmpty()) {
-                        toastResolver.show(message);
-
-                        if (message.isError()) {
-                            unableToApprove.add(id);
-                        }
-                    }
-                }
-            }
-        });
-
-        selectedIds.removeAll(unableToApprove);
 
         RequestStatus requestStatus = transshipmentActService.markDeleted(
                 selectedIds, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
