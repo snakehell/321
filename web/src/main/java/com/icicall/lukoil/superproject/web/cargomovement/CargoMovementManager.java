@@ -30,10 +30,6 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
-import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
@@ -96,9 +92,7 @@ public class CargoMovementManager implements Serializable {
     final ResourceBundle messagesBundle;
     final CargoMovementExcelExporter excelExporter;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
-    final TransshipmentActValidator transshipmentActValidator;
     final UserService userService;
-
 
     @Getter
     final Filters filters;
@@ -122,7 +116,6 @@ public class CargoMovementManager implements Serializable {
     boolean viewIsCreated = false;
 
     CargoMovementPrintedForm printedForm;
-    TransshipmentActValidatorToastResolver toastResolver;
     User userWithEnclosedInformation;
 
     @PostConstruct
@@ -131,7 +124,6 @@ public class CargoMovementManager implements Serializable {
         selectedInfo = new CargoMovementSummaryInfo(CargoMovementReportDto::isSelected, filters);
         viewIsCreated = true;
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
-        toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
         userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
     }
 
@@ -278,26 +270,6 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void delete(UUID transshipmentActId) {
-        if (transshipmentActService.hasEverBeenIntegrated(transshipmentActId)) {
-            TransshipmentActDto transshipmentAct = transshipmentActService.get(transshipmentActId);
-            transshipmentAct.getPositions()
-                    .forEach(p -> p.setDeleted(true));
-            transshipmentAct.setApprovalStatus(APPROVED);
-
-            var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
-            var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
-
-            for (var message : messages) {
-                if (!message.isEmpty()) {
-                    toastResolver.show(message);
-
-                    if (message.isError()) {
-                        return;
-                    }
-                }
-            }
-        }
-
         RequestStatus result = transshipmentActService.markDeleted(
                 transshipmentActId, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
@@ -343,31 +315,6 @@ public class CargoMovementManager implements Serializable {
             ToastAssistant.showError(messagesBundle.getString("needChooseAtLeastOneDocument"));
             return;
         }
-
-        List<UUID> unableToApprove = new ArrayList<>();
-        documentIds.forEach(id -> {
-            if (transshipmentActService.hasEverBeenIntegrated(id)) {
-                TransshipmentActDto transshipmentAct = transshipmentActService.get(id);
-                transshipmentAct.getPositions()
-                        .forEach(p -> p.setDeleted(true));
-                transshipmentAct.setApprovalStatus(APPROVED);
-
-                var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
-                var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
-
-                for (var message : messages) {
-                    if (!message.isEmpty()) {
-                        toastResolver.show(message);
-
-                        if (message.isError()) {
-                            unableToApprove.add(id);
-                        }
-                    }
-                }
-            }
-        });
-
-        documentIds.removeAll(unableToApprove);
 
         RequestStatus requestStatus = transshipmentActService.markDeleted(
                 documentIds, userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
