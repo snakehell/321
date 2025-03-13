@@ -56,4 +56,8 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     String orderNumberLukoil;
     String orderPositionLukoil;
     String systemSender;
+    RouteNodeDto arrivalPoint;
+    LocalDate arrivalDate;
+    RouteNodeDto forwardingTerminationPoint;
+    LocalDate forwardingTerminationDate;
 }

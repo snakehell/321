@@ -292,4 +292,30 @@ public class Shipment {
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    /**
+     * Пункт прибытия.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "arrival_point_id")
+    RouteNode arrivalPoint;
+
+    /**
+     * Дата прибытия.
+     */
+    @Column(name = "arrival_date")
+    LocalDate arrivalDate;
+
+    /**
+     * Пункт окончания экспедирования.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forwarding_termination_point_id")
+    RouteNode forwardingTerminationPoint;
+
+    /**
+     * Дата окончания экспедирования.
+     */
+    @Column(name = "forwarding_termination_date")
+    LocalDate forwardingTerminationDate;
 }

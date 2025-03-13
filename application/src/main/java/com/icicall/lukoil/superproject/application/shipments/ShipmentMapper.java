@@ -25,6 +25,10 @@ public abstract class ShipmentMapper extends AbstractEntityMapper<Shipment, Ship
 
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "tanker")
+    @Mapping(target = "arrivalPoint")
+    @Mapping(target = "arrivalDate")
+    @Mapping(target = "forwardingTerminationPoint")
+    @Mapping(target = "forwardingTerminationDate")
     public abstract Shipment mapToEntity(ShipmentDto dto);
 
     @Override
