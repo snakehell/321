@@ -1836,7 +1836,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onCargoFlowChange() {
-        boolean tankerloadValidationFieldsChanged = false;
         if (planBatch.getCargoFlow() == null) {
             planBatch.setDestinationPoint(null);
             planBatch.setDeparturePoint(null);
@@ -1876,6 +1875,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             previousCargoFlow = planBatch.getCargoFlow();
         }
 
+        boolean tankerloadValidationFieldsChanged = false;
         if (planBatch.getPlanBatchType() != PURCHASING_BATCH) {
 
             if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION

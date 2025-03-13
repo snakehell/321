@@ -20,7 +20,7 @@ cache:
     - maven
   script:
     - 'mvn $MAVEN_CLI_OPTS verify'
-  image: maven:3.9.6-amazoncorretto-11
+  image: maven:3.9.6-amazoncorretto-17
 
 # Do not cache packaged jars
 verify:
@@ -53,8 +53,8 @@ containerize:
     - /kaniko/executor --context $CI_PROJECT_DIR/integration --destination $CI_REGISTRY_IMAGE/integration:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/web --destination $CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/mail-uploader --destination $CI_REGISTRY_IMAGE/mail-uploader:$CI_COMMIT_TAG --cleanup
-#    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak --destination $CI_REGISTRY_IMAGE/keycloak:$CI_COMMIT_TAG --cleanup
-#    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak/setup --destination $CI_REGISTRY_IMAGE/keycloak-setup:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak --destination $CI_REGISTRY_IMAGE/keycloak:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak/setup --destination $CI_REGISTRY_IMAGE/keycloak-setup:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/nginx --destination $CI_REGISTRY_IMAGE/nginx:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/nginx --build-arg CONFIG_PATH=nginx-integration.conf --destination $CI_REGISTRY_IMAGE/nginx-integration:$CI_COMMIT_TAG --cleanup
   only:

@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.application.transporthubs;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
-
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;

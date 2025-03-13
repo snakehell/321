@@ -503,7 +503,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         }
 
         ProcessingPosition processingPosition = createProcessingPosition(operation, uploadActPosition, shipment);
-        TransshipmentActPositionDto position = processingPosition.getPosition();
+        final TransshipmentActPositionDto position = processingPosition.getPosition();
 
         processingPosition.setPositionAmount(positionAmount);
         processingPosition.setTonUom(uploadActPosition.getTonUom());

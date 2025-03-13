@@ -1,27 +1,32 @@
 FROM registry.icicall.com/ideal/ideal-keycloak-theme:0.2.3 AS ideal-keycloak-theme
 
-FROM jboss/keycloak:11.0.2
+FROM registry.access.redhat.com/ubi9:9.4-1181.1724035907 AS ubi-micro-build
+RUN mkdir -p /mnt/rootfs
+RUN dnf install --installroot /mnt/rootfs unzip --releasever 9 --setopt install_weak_deps=false --nodocs -y && \
+    dnf --installroot /mnt/rootfs clean all && \
+    rpm --root /mnt/rootfs -e --nodeps setup
 
-# Add lukoil certificates
+RUN rm -rf /mnt/rootfs/sys
+RUN rm -rf /mnt/rootfs/proc
+
+FROM quay.io/keycloak/keycloak:21.0.2
+COPY --from=ubi-micro-build /mnt/rootfs /
+
 USER root
 
-RUN microdnf update -y && \
-    microdnf install -y unzip
-
-WORKDIR /opt/jboss/keycloak/certificates_setup
-
-COPY --chown=jboss:jboss cert.zip .
-RUN unzip cert.zip -d certificates && \
-    rm cert.zip
-
-COPY --chown=jboss:jboss add-lukoil-certificates-to-cacerts.sh .
+# Add lukoil certificates
+WORKDIR /
+COPY /cert /certificates
+COPY add-lukoil-certificates-to-cacerts.sh .
 RUN chmod +x add-lukoil-certificates-to-cacerts.sh
 
 RUN ./add-lukoil-certificates-to-cacerts.sh
 
-USER jboss
+# Add ideal theme
+COPY --from=ideal-keycloak-theme /ideal-keycloak-theme.zip /opt/keycloak/themes/
+WORKDIR /opt/keycloak/themes/
+RUN unzip ideal-keycloak-theme.zip -d ideal-keycloak-theme
 
-WORKDIR /opt/jboss/keycloak/
-
-COPY --from=ideal-keycloak-theme /ideal-keycloak-theme.zip standalone/deployments/
-RUN touch standalone/deployments/ideal-keycloak-theme.zip.dodeploy
+RUN cp -R ideal-keycloak-theme/theme/iDEAL . && \
+    rm ideal-keycloak-theme.zip && \
+    rm -rf ideal-keycloak-theme

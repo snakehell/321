@@ -104,10 +104,10 @@ public class PaymentAssignmentStatusMergeStrategy
 
     private PaymentOrderStatus convertToPaymentOrderStatus(String paymentOrderStatus) {
         switch (paymentOrderStatus) {
-            case "C" : {
+            case "C": {
                 return PaymentOrderStatus.PAID;
             }
-            case "S" : {
+            case "S": {
                 return PaymentOrderStatus.REJECTED;
             }
             default:
