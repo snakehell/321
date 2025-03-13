@@ -5,7 +5,7 @@ die() {
   exit 1
 }
 
-export PATH=${PATH}:opt/jboss/keycloak/bin
+export PATH=${PATH}:/opt/keycloak/bin
 
 readonly POLL_INTERVAL=5
 while [[ "$(curl -s -o /dev/null -w ''%{http_code}'' ${KEYCLOAK_BACKEND_URL})" -ne "303" ]]; do
@@ -44,7 +44,7 @@ else
   kcadm.sh add-roles --uusername ${KEYCLOAK_SUPER_USER} --rolename Admin --rolename Authenticated -r ${KEYCLOAK_SUPER_REALM}
 fi
 
-readonly KEYCLOAK_SUPER_WEB_ID=$(kcadm.sh get clients/${KEYCLOAK_SUPER_WEB_CLIENT_ID} -r ${KEYCLOAK_SUPER_REALM} )
+readonly KEYCLOAK_SUPER_WEB_ID=$(kcadm.sh get realms/${KEYCLOAK_SUPER_REALM}/clients --fields id --format csv --noquotes --query clientId=${KEYCLOAK_SUPER_WEB_CLIENT_ID})
 if [[ -n ${KEYCLOAK_SUPER_WEB_ID} ]]; then
   echo "Client ${KEYCLOAK_SUPER_WEB_CLIENT_ID} already exists. Skip setup client."
 else

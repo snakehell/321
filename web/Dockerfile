@@ -1,4 +1,4 @@
-FROM openjdk:11.0.4-jdk-slim-buster
+FROM openjdk:17-jdk-slim
 
 USER root
 

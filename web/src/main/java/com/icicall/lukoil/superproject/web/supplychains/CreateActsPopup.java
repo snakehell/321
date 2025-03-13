@@ -110,16 +110,17 @@ public class CreateActsPopup {
 
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
 
-        RouteNodeDto transshipmentPoint = null;
-        RouteNodeDto destinationPoint = null;
-        ContractDto salesOrder = null;
-        ContractPositionDto salesOrderPosition = null;
         transshipmentFromShipment = false;
 
         shipmentConditionPreset = false;
         shipmentCondition = null;
         shipmentConditions = Collections.emptyList();
         actType = null;
+
+        RouteNodeDto transshipmentPoint = null;
+        RouteNodeDto destinationPoint = null;
+        ContractDto salesOrder = null;
+        ContractPositionDto salesOrderPosition = null;
 
         if (!isOnlySurplusesSelected()) {
             SupplyChainReportDto nonSurplusItem = getNonSurplusItems().get(0);

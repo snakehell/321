@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.6.12</version>
+        <version>2.7.8</version>
         <relativePath/>
     </parent>
 
@@ -50,14 +50,14 @@
     </modules>
 
     <properties>
-        <java.version>11</java.version>
+        <java.version>17</java.version>
 
         <apache.poi.version>5.2.3</apache.poi.version>
         <excel-processor.version>0.1.2</excel-processor.version>
         <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
         <mapstruct.version>1.5.3.Final</mapstruct.version>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-boot-starter-jobs.version>0.0.4</spring-boot-starter-jobs.version>
@@ -121,10 +121,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.1.2</version>
+                <version>3.4.0</version>
                 <configuration>
                     <configLocation>com/icicall/ideal/checkstyle/checkstyle.xml</configLocation>
-                    <encoding>UTF-8</encoding>
                     <consoleOutput>true</consoleOutput>
                     <failsOnError>true</failsOnError>
                     <linkXRef>false</linkXRef>
@@ -144,13 +143,13 @@
                     <dependency>
                         <groupId>com.icicall.ideal</groupId>
                         <artifactId>checkstyle-rules</artifactId>
-                        <version>1</version>
+                        <version>2</version>
                     </dependency>
 
                     <dependency>
                         <groupId>com.puppycrawl.tools</groupId>
                         <artifactId>checkstyle</artifactId>
-                        <version>8.23</version>
+                        <version>10.17.0</version>
                     </dependency>
                 </dependencies>
             </plugin>

@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.tankers;
 
 import com.icicall.lukoil.superproject.application.tankers.TankerNamesWithUsesQuery;
 import com.icicall.lukoil.superproject.db.Jooq;
-
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,7 +15,6 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKER_NAMES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.buildTankerNamesDateCondition;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static org.jooq.impl.DSL.exists;
