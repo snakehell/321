@@ -31,6 +31,9 @@ public class RabbitConfig {
     public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE =
             "super.route_telegram_receipts_file_upload_failed_notification_event_queue";
 
+    public static final String EMPTY_TANKER_SHIPMENT_CREATION_NOTIFICATION_EVENT_QUEUE =
+            "super.empty_tanker_shipment_creation_notification_event_queue";
+
     @Bean
     public Queue shippingDocumentNotificationEventQueue() {
         return new Queue(SHIPPING_DOCUMENT_NOTIFICATION_EVENT_QUEUE);
@@ -55,6 +58,12 @@ public class RabbitConfig {
     public Queue routeTelegramReceiptsFileUploadFailedNotificationEventQueue() {
         return new Queue(ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE);
     }
+
+    @Bean
+    public Queue emptyTankerCreationNotificationEventQueue() {
+        return new Queue(EMPTY_TANKER_SHIPMENT_CREATION_NOTIFICATION_EVENT_QUEUE);
+    }
+
 
     @Bean(name = "rabbitListenerContainerFactory")
     public SimpleRabbitListenerContainerFactory simpleRabbitListenerContainerFactory(

@@ -3,12 +3,15 @@ package com.icicall.lukoil.superproject.application.shipments;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.shipments.EmptyTankerShipmentCreationEvent;
 import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
 import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -29,7 +32,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.EMPTY_TANKER_SHIPMENT_CREATION;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPMENT_DELETED;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -78,7 +84,17 @@ public class ShipmentService {
 
     @Transactional
     public Shipment save(Shipment shipment) {
-        return shipments.add(shipment);
+        boolean isNewShipment = findByCode(shipment.getCode()).isEmpty();
+        Shipment saved = shipments.add(shipment);
+
+        if (isNewShipment
+                && Objects.equals(saved.getShipmentCondition().getCode(), RIVER)
+                && saved.getTanker() == null) {
+
+            eventPublisher.publishEvent(buildEmptyTankerShipmentCreationEvent(saved));
+        }
+
+        return saved;
     }
 
     @Transactional
@@ -141,6 +157,27 @@ public class ShipmentService {
                 .ccd(shipment.getCcd())
                 .shipmentCondition(shipment.getShipmentCondition().getName())
                 .relatedDocuments(acts)
+                .build();
+    }
+
+    private EmptyTankerShipmentCreationEvent buildEmptyTankerShipmentCreationEvent(Shipment shipment) {
+        return EmptyTankerShipmentCreationEvent.builder()
+                .notifyType(EMPTY_TANKER_SHIPMENT_CREATION)
+                .id(shipment.getId())
+                .number(shipment.getWaybillNumber())
+                .date(shipment.getShipmentDate())
+                .vehicleNumber(shipment.getVehicleNumber())
+                .producerName(shipment.getRefinery().getName())
+                .contract(shipment.getContractNumber())
+                .ccd(shipment.getCcd())
+                .productName(shipment.getMaterialTechnicalResource().getName())
+                .destinationPointName(extractField(shipment.getDestinationStation(), RouteNode::getName))
+                .cargoType(CargoType.OIL_PRODUCT)
+                .departurePointId(extractField(shipment.getDepartureStation(), RouteNode::getId))
+                .destinationPointId(extractField(shipment.getDestinationStation(), RouteNode::getId))
+                .productId(shipment.getMaterialTechnicalResource().getId())
+                .producerId(shipment.getRefinery().getId())
+                .shipmentConditionId(shipment.getShipmentCondition().getId())
                 .build();
     }
 
