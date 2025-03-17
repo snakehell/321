@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.converters.filterconverters;
 
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
+import com.icicall.ideal.portal.spring.core.mailings.converters.SubscriberSettingConverter;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
@@ -21,7 +22,8 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.FILTER_DELIMIT
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class CounterpartiesFilterConverter implements WorkplaceFilterConverter<Collection<CounterpartyDto>> {
+public class CounterpartiesFilterConverter implements WorkplaceFilterConverter<Collection<CounterpartyDto>>,
+                                                      SubscriberSettingConverter<Collection<CounterpartyDto>> {
 
     CounterpartyService service;
 

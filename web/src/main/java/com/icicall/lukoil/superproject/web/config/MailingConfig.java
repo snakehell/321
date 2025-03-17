@@ -10,6 +10,7 @@ import com.icicall.ideal.portal.spring.core.mailings.MailingNotificationProperti
 import com.icicall.ideal.portal.spring.core.mailings.MailingService;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.mailings.CustomSubjectMailingNotificationProcessor;
 import com.icicall.lukoil.superproject.web.mailings.ProducerMailingNotificationProcessor;
 import com.icicall.lukoil.superproject.web.mailings.UserRestrictionMailingNotificationProcessor;
@@ -17,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.EMPTY_TANKER_SHIPMENT_CREATION;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.EMPTY_TANKER_SHIPMENT_CREATION_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_RECEIVED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_RECEIVED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED;
@@ -139,6 +142,16 @@ public class MailingConfig {
     }
 
     @Bean
+    MailingConfigProperty emptyTankerShipmentCreationEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(EMPTY_TANKER_SHIPMENT_CREATION)
+                .subject(EMPTY_TANKER_SHIPMENT_CREATION_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/emptyTankerShipmentCreated.ftl")
+                .subscriberEditorPath("/administration/mailings/subscriberEditorCardWithProducer.xhtml")
+                .build();
+    }
+
+    @Bean
     MailingConfigProperty routeTelegramReconciliationFileUploadFailedEvent() {
         return MailingConfigProperty.builder()
                 .notifyType(ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED)
@@ -211,13 +224,15 @@ public class MailingConfig {
             MailingNotificationProperties mailingNotificationProperties,
             MailingConfigPropertyHolder mailingConfigPropertyHolder,
             MailingNotificationPublisher mailingNotificationPublisher,
-            UserRestrictionService userRestrictionService) {
+            UserRestrictionService userRestrictionService,
+            CounterpartiesFilterConverter counterpartiesConverter) {
         return new UserRestrictionMailingNotificationProcessor(
                 mailingService,
                 templatingEngine,
                 mailingNotificationProperties,
                 mailingConfigPropertyHolder,
                 mailingNotificationPublisher,
-                userRestrictionService);
+                userRestrictionService,
+                counterpartiesConverter);
     }
 }

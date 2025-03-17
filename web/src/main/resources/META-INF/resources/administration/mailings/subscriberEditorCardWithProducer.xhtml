@@ -1,0 +1,19 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
+
+    <div class="row">
+        <i:selectManyMenu value="#{subscriberEditorCardWithProducer.producers}"
+                          label="#{applicationBundle['producer']}"
+                          styleClass="col s12 m6">
+            <f:selectItems value="#{subscriberEditorCardWithProducer.availableProducers}"
+                           var="producer"
+                           itemLabel="#{producer.name}"/>
+        </i:selectManyMenu>
+    </div>
+</ui:composition>

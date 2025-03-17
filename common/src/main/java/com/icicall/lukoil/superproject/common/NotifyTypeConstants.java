@@ -34,4 +34,6 @@ public class NotifyTypeConstants {
             "routeTelegramReceiptsFileUploadFailed";
     public static final String ROUTE_TELEGRAM_RECEIPTS_FILE_UPLOAD_FAILED_SUBJECT =
             "routeTelegramReceiptsFileUploadFailed.subject";
+    public static final String EMPTY_TANKER_SHIPMENT_CREATION = "emptyTankerShipmentCreation";
+    public static final String EMPTY_TANKER_SHIPMENT_CREATION_SUBJECT = "emptyTankerShipmentCreation.subject";
 }
