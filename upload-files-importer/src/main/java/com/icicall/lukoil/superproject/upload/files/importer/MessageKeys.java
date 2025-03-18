@@ -10,7 +10,6 @@ public final class MessageKeys {
     public static final String MISSING_REQUIRED_FIELD = "missingRequiredField";
     public static final String MISSING_EXTERNAL_CODE_MAPPING = "missingExternalCodeMapping";
     public static final String REQUIRED_FIELD = "requiredField";
-    public static final String ALREADY_EXISTS = "alreadyExists";
     public static final String UNPROCESSED_DTO = "unprocessedDto";
     public static final String NO_NOMINATION_FOR_CARGO_INSPECTION = "thereIsNoNominationForCargoInspection";
     public static final String ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT = "alreadyExistsApprovedTransshipmentAct";
@@ -43,4 +42,5 @@ public final class MessageKeys {
     public static final String EMPTY_DESTINATION_POINT = "emptyDestinationPoint";
     public static final String INCORRECT_ACT_DESTINATION_POINT = "incorrectActDestinationPoint";
     public static final String TOO_MANY_DESTINATION_POINTS_FOR_ACT = "tooManyDestinationPointsForAct";
+    public static final String ACT_POSITION_CCD_MISMATCHED = "actPositionCcdMismatched";
 }

@@ -56,6 +56,7 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType.LOADING_ORDER;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ACT_POSITION_CCD_MISMATCHED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_UP_TO_DATE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED;
@@ -804,17 +805,35 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
             entity.setApprovalStatusTimestamp(Instant.now());
         }
 
-        fillCustomsCargoDeclaration(entity, convertedData.getCustomsCargoDeclaration());
+        fillCustomsCargoDeclaration(entity, convertedData.getCustomsCargoDeclaration(), status);
         fillTankerloadPosition(entity, status, username);
         fillDocumentValue(entity, convertedData.getLoadingAmountTotal(), convertedData.getConversionRate());
         fillAdditionalDocuments(entity, convertedData);
     }
 
-    private void fillCustomsCargoDeclaration(TransshipmentActDto entity, String customsCargoDeclaration) {
+    private void fillCustomsCargoDeclaration(TransshipmentActDto entity,
+                                             String customsCargoDeclaration,
+                                             UploadResult.Builder<TransshipmentActDto> status) {
+        Set<String> ccdChangedShipments = new HashSet<>();
+
         entity.getPositions()
                 .stream()
                 .filter(p -> !p.isDeleted())
-                .forEach(pos -> pos.setCustomsCargoDeclaration(customsCargoDeclaration));
+                .forEach(pos -> {
+                    val shipment = pos.getShipment();
+                    val shipmentCustomsCargoDeclaration = extractField(pos.getShipment(), ShipmentDto::getCcd);
+                    if (shipment != null && !Objects.equals(shipmentCustomsCargoDeclaration, customsCargoDeclaration)) {
+                        ccdChangedShipments.add(
+                                format(filesImporterMessagesBundle.getString("formattedShipmentData"),
+                                        shipment.getVehicleNumber(),
+                                        shipment.getWaybillNumber(),
+                                        dateFormatter.format(shipment.getShipmentDate())));
+                    }
+                    pos.setCustomsCargoDeclaration(customsCargoDeclaration);
+                });
+
+        ccdChangedShipments.forEach(shipmentData -> status.addWarning(
+                format(filesImporterMessagesBundle.getString(ACT_POSITION_CCD_MISMATCHED), shipmentData)));
     }
 
     private void fillTankerloadPosition(TransshipmentActDto entity,
