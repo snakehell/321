@@ -73,6 +73,7 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.transship
 import static com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType.LOADING_ORDER;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isBlank;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ACT_POSITION_CCD_MISMATCHED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ARRIVAL_DATE_NOT_DETERMINED;
@@ -502,16 +503,17 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
             positionAmount = shipment.getWeight();
         }
 
-        ProcessingPosition processingPosition = createProcessingPosition(operation, uploadActPosition, shipment);
+        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
+        TransshipmentActDto entity = saved.getTransshipmentAct();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+
+        ProcessingPosition processingPosition =
+                createProcessingPosition(operation, uploadActPosition, shipment, status);
         final TransshipmentActPositionDto position = processingPosition.getPosition();
 
         processingPosition.setPositionAmount(positionAmount);
         processingPosition.setTonUom(uploadActPosition.getTonUom());
-
-        TransshipmentActSaved saved = transshipmentActBuilder.buildFull(uploadAct, destinationPointValidator);
-        TransshipmentActDto entity = saved.getTransshipmentAct();
         processingPosition.setAct(entity);
-        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
 
         if (operation == Operation.DISPATCH) {
             RouteNodeDto transshipmentPoint = null;
@@ -960,7 +962,8 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
 
     private ProcessingPosition createProcessingPosition(Operation operation,
                                                         UploadActPosition uploadActPosition,
-                                                        ShipmentDto shipment) {
+                                                        ShipmentDto shipment,
+                                                        UploadResult.Builder<TransshipmentActDto> status) {
         TransshipmentActPositionDto position = TransshipmentActPositionDto.builder()
                 .shipment(shipment)
                 .amount(buildAmount(BigDecimal.ZERO, uploadActPosition.getTonUom()))
@@ -973,7 +976,8 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         fillCustomsCargoDeclaration(operation,
                 processingPosition,
                 uploadActPosition,
-                position.getShipment());
+                position.getShipment(),
+                status);
 
         return processingPosition;
     }
@@ -1082,16 +1086,25 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
     private void fillCustomsCargoDeclaration(Operation operation,
                                              ProcessingPosition position,
                                              UploadActPosition uploadActPosition,
-                                             ShipmentDto shipment) {
+                                             ShipmentDto shipment,
+                                             UploadResult.Builder<TransshipmentActDto> status) {
         String customsCargoDeclaration = Optionals.firstNonEmpty(
                 () -> Optional.ofNullable(uploadActPosition.getCustomsCargoDeclaration())
                         .filter(i -> operation == Operation.DISPATCH)
                         .map(String::strip)
                         .filter(StringUtils::hasText),
                 () -> Optional.ofNullable(shipment.getCcd())
-                        .map(String::strip)
                         .filter(StringUtils::hasText))
                 .orElse(null);
+        if (operation == Operation.DISPATCH && !Objects.equals(shipment.getCcd(), customsCargoDeclaration)) {
+            val shipmentData = format(filesImporterMessagesBundle.getString("formattedShipmentData"),
+                    shipment.getVehicleNumber(),
+                    shipment.getWaybillNumber(),
+                    dateFormatter.format(shipment.getShipmentDate()));
+            status.addWarning(
+                    format(filesImporterMessagesBundle.getString(ACT_POSITION_CCD_MISMATCHED), shipmentData));
+        }
+
         position.setCustomsCargoDeclaration(customsCargoDeclaration);
     }
 

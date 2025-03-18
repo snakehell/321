@@ -126,8 +126,15 @@ public class UploadResult<T> {
         }
 
         public Builder<T> addWarning(String msg) {
+            return addWarning(msg, true);
+        }
+
+        public Builder<T> addWarning(String msg, boolean distinct) {
             if (!StringUtils.isBlank(msg)) {
-                messages.add(Message.warning(msg));
+                Message message = Message.warning(msg);
+                if (!distinct || !messages.contains(message)) {
+                    messages.add(Message.warning(msg));
+                }
             }
             return this;
         }
