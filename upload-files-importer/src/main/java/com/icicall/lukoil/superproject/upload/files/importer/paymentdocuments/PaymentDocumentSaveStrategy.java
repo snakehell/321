@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
+import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
 import com.icicall.lukoil.superproject.application.shippingdocuments.paymentdocuments.PaymentDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
@@ -27,10 +28,15 @@ public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDo
     public PaymentDocumentsData save(PaymentDocumentsData entity, UploadResult.Builder<PaymentDocumentsData> status) {
         ShippingDocument shippingDocument = entity.getShippingDocument();
 
-        //TODO: refactor
-        if (entity.getPaymentDocuments().isEmpty() && entity.getPaymentAssignmentDate() != null) {
-            shippingDocument.setPaymentAssignmentDate(entity.getPaymentAssignmentDate());
-            shippingDocument = shippingDocuments.add(shippingDocument);
+        if (entity.getPaymentAssignmentDate() != null) {
+            //TODO: refactor
+            boolean tariffChangesExists = DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class)
+                    .stream()
+                    .anyMatch(d -> Boolean.TRUE.equals(d.getTariffChanges()));
+            if (!tariffChangesExists) {
+                shippingDocument.setPaymentAssignmentDate(entity.getPaymentAssignmentDate());
+                shippingDocument = shippingDocuments.add(shippingDocument);
+            }
         }
 
         buildToDelete(entity).forEach(paymentDocumentService::remove);
