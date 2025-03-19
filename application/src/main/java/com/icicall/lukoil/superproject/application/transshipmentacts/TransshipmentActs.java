@@ -2,13 +2,13 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActNextStageAmount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import lombok.NonNull;
 
-import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -58,9 +58,7 @@ public interface TransshipmentActs {
                                                         List<Integer> planBatchesIds,
                                                         List<UUID> positionsIdsToExclude);
 
-    BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId);
-
-    BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId);
+    TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId, UUID shipmentId);
 
     Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids);
 

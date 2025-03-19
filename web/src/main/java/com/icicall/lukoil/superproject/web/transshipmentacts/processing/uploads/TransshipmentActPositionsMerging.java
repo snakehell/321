@@ -24,6 +24,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActNextStageAmount;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.UploadAct.TransshipmentActPositionSaved;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads.UploadAct.TransshipmentActSaved;
@@ -758,7 +759,8 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                     processingPosition.setTonUom(uploadActPosition.getTonUom());
                     processingPosition.setPositionAmount(positionAmount);
 
-                    BigDecimal nextActsAmount = transshipmentActs.getNextActsAmount(found.getId(), shipment.getId());
+                    BigDecimal nextActsAmount = transshipmentActs.getNextStageAmounts(found.getId(), shipment.getId())
+                            .getTotal();
 
                     if (nextActsAmount.compareTo(processingPosition.getPositionAmount()) > 0) {
                         if (remainsFailedActs.add(found.getId())) {
@@ -851,13 +853,16 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                 shipmentsHandler.setupAvailableShipmentAmount(shipment, previousActsAmount);
             }
 
-            BigDecimal nextActsAmount = transshipmentActs.getNextActsAmount(previous.getId(), shipment.getId())
+            TransshipmentActNextStageAmount nextStageAmount =
+                    transshipmentActs.getNextStageAmounts(previous.getId(), shipment.getId());
+            BigDecimal nextActsAmount = nextStageAmount.getTotal()
                     .subtract(processingPosition.getPreviousPositionAmount())
                     .add(processingPosition.getPositionAmount());
 
             if (nextActsAmount.compareTo(previousActsAmount) > 0) {
                 if (!lastShipment) {
-                    BigDecimal amountExcess = nextActsAmount.subtract(previousActsAmount);
+                    BigDecimal amountExcess = nextStageAmount.getActVolume()
+                            .subtract(previousActsAmount);
                     BigDecimal correctedPositionAmount = processingPosition.getPositionAmount()
                             .subtract(amountExcess);
                     processingPosition.setPositionAmount(correctedPositionAmount);
