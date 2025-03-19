@@ -15,6 +15,7 @@
         <ui:include src="/dialogs/createPlanBatchPopup.xhtml"/>
         <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
+        <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
                            var="TransferStatus"/>
@@ -1043,6 +1044,21 @@
                             </p:commandLink>
                         </i:toolbarItem>
 
+                        <i:toolbarItem id="requestFreightCostsLinkedDocumentsToolbarItem"
+                                       rendered="#{accessLevels.canWrite()}">
+                            <p:commandLink id="requestFreightCostsLinkedDocumentsCommandLink"
+                                           action="#{planBatchesManager.requestFreightCostsExternalLinkedDocuments()}"
+                                           process="@this"
+                                           title="#{applicationBundle['requestFreightCostsLinkedDocsBySelectedPositions']}"
+                                           styleClass="btn-flat waves-effect"
+                                           partialSubmit="true"
+                                           oncomplete="updatePlanBatches();">
+                                <p:confirm header="#{messagesBundle['requestForExternalLinkedDocuments']}"
+                                           message="#{messagesBundle['areYouSureToRequestFreightCostsLinkedDocumentsForSelectedRecords']}"/>
+                                <i class="fa fa-clipboard"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
                         <i:toolbarItem>
                             <p:commandLink id="prepareDownloadButton"
                                            action="#{planBatchesManager.prepareReport()}"
@@ -1349,6 +1365,21 @@
                                            listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getFreightCostsRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.freightCostsTransferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="externalLinkedDocuments"
+                                  displayPriority="#{columnOrderController.getColumnNumber('externalLinkedDocuments')}"
+                                  headerText="#{applicationBundle['freightCostsLinkedDocumentsShort']}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.hasFreightCostsExternalLinkedDocuments}">
+                            <i:popupHandle popup=":externalLinkedDocumentsPopup"
+                                           rendered="#{item.hasFreightCostsExternalLinkedDocuments}"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['viewLukoilExternalLinkedDocuments']}"
+                                           listener="#{externalLinkedDocumentsPopup.prepare(item)}"
+                                           render="externalLinkedDocumentsPopup:content">
+                                <i class="fa fa-clipboard"/>
                             </i:popupHandle>
                         </p:column>
 

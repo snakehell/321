@@ -67,5 +67,10 @@ public enum DataFlow {
     /**
      * Запрос на последующие документы для актов слива, отгрузки и перевалки.
      */
-    ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST
+    ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST,
+
+    /**
+     * Запрос на последующие документы для фрахтовых расходов.
+     */
+    FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST
 }

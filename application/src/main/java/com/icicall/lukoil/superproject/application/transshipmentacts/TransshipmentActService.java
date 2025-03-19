@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.LinkedCustomCargoDeclarationQuery;
-import com.icicall.lukoil.superproject.application.externallinkeddocuments.ExternalLinkedDocumentsDataQuery;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
@@ -23,7 +22,6 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
@@ -119,7 +117,6 @@ public class TransshipmentActService {
     ShipmentService shipmentService;
     TransshipmentActAdditionalDocumentsChangesTracker transshipmentActAdditionalDocumentsChangesTracker;
     TransshipmentActDataProvider actDataProvider;
-    ExternalLinkedDocumentsDataQuery externalLinkedDocumentsDataQuery;
     LinkedCustomCargoDeclarationQuery linkedCustomCargoDeclarationQuery;
 
     TransshipmentActPositionMapper positionMapper;
@@ -1148,10 +1145,6 @@ public class TransshipmentActService {
 
     public Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids) {
         return transshipmentActs.getActsWithDeletedShipments(ids);
-    }
-
-    public List<ExternalLinkedDocumentDataDto> getExternalLinkedDocumentsData(@NonNull UUID documentId) {
-        return externalLinkedDocumentsDataQuery.perform(documentId);
     }
 
     public List<LinkedCustomCargoDeclarationDto> getLinkedCustomCargoDeclarations(@NonNull UUID documentId) {
