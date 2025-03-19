@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
@@ -44,6 +45,7 @@ import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -111,6 +113,7 @@ import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
@@ -134,9 +137,11 @@ import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -219,6 +224,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final AuthorityDocumentsService authorityDocumentsService;
     final ResourceBundle enumsBundle;
     final CargoFlowService cargoFlowService;
+    final LocaleController localeController;
 
     @Getter
     @Qualifier("refineryConfirmationSignatories")
@@ -309,6 +315,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Setter
     Integer activeTabIndex;
 
+    Integer previousTabIndex;
+
     UploadDocumentDto transportationOrderUploadDocument;
 
     @Getter
@@ -347,12 +355,25 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     String currentExecutiveName;
 
+    ResourceBundle planBatchEditorValidationMessageBundle;
+
+    final EnumMap<PlanBatchEditorTab, RequiredFieldsValidator> tabValidators = new EnumMap<>(PlanBatchEditorTab.class) {
+        {
+            put(PlanBatchEditorTab.EMPTY_VALIDATOR, new EmptyRequiredFieldValidator());
+            put(PlanBatchEditorTab.GENERAL_INFO_TAB, new PlanBatchGeneralInfoRequiredFieldValidator());
+        }};
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
         previousSalesPlace = planBatch.getSalesPlace();
         isCompleteStatusDisabled = planBatch.getId() != null && isComplete();
+        previousTabIndex = 0;
+        planBatchEditorValidationMessageBundle = ResourceBundle.getBundle(
+                "com.icicall.lukoil.superproject.web.PlanBatchEditorValidationMessages",
+                localeController.getLocale()
+        );
 
         previousCargoFlow = planBatch.getCargoFlow();
         prepareShippingDocumentData(planBatch);
@@ -411,18 +432,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateSubsoilTractVolumes();
     }
 
+    // В момент выполнения этого метода activeTabIndex уже имеет обновленное значение.
     public void onTabChange() {
-        if (isTransportationOrderTab()) {
-            if (isPresentNullTankerloadInInitialTankerloadPosition()) {
-                ToastAssistant.showError(messagesBundle.getString("nullTankerloadForTransportationOrderPreview"));
-            }
+        validateRequiredFields();
 
+        if (Faces.isValidationFailed()) {
+            activeTabIndex = previousTabIndex;
+            return;
+        }
+
+        if (isTransportationOrderTab()) {
             saveVolumeTon();
             updateSelectedTransportationOrder();
         }
 
         fillAuthoritiesCurrentData();
         resolveExecutiveName();
+
+        previousTabIndex = activeTabIndex;
+    }
+
+    private void validateRequiredFields() {
+        tabValidators.get(PlanBatchEditorTab.getByTabIndex(planBatch, previousTabIndex)).validate();
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
@@ -487,11 +518,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 ToastAssistant.showError(message);
                 Faces.validationFailed();
             }
-        }
-
-        if (isPresentNullTankerloadInInitialTankerloadPosition()) {
-            ToastAssistant.showError(messagesBundle.getString("nullTankerloadForTransportationOrderPlacing"));
-            Faces.validationFailed();
         }
 
         displayWarningIfSalesContractInPlanBatchDifferent();
@@ -3088,8 +3114,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return planBatch.getMarket() == EXPORT && planBatch.getPlanBatchType() == AGENT_OIL;
     }
 
-    private boolean isPurchaseContractFieldAvailable() {
-        return planBatch.isCommissionOilPlanBatch() || planBatch.getPlanBatchType() == PURCHASING_BATCH;
+    public boolean isPurchaseContractFieldAvailable() {
+        return planBatch != null
+                && (planBatch.isCommissionOilPlanBatch() || planBatch.getPlanBatchType() == PURCHASING_BATCH);
+    }
+
+    public boolean isSalesContractFieldAvailable() {
+        return planBatch != null
+                && (planBatch.isCommissionOilPlanBatch()
+                || planBatch.getPlanBatchType() == AGENT_OIL
+                || planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS);
     }
 
     public boolean isTransportationInfoAvailable() {
@@ -3166,13 +3200,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private <T> boolean containsMatchingElement(Collection<T> collection, Predicate<T> predicate) {
         return collection.stream()
             .anyMatch(predicate);
-    }
-
-    private boolean isPresentNullTankerloadInInitialTankerloadPosition() {
-        return planBatchTankerloadPositions.stream()
-                .map(TankerloadPositionWrapper::getTankerloadPosition)
-                .filter(TankerloadPositionDto::isInitial)
-                .anyMatch(tankerloadPosition -> tankerloadPosition.getTankerload() == null);
     }
 
     public boolean isRenderedExportScheduleFields() {
@@ -3282,5 +3309,383 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public enum RelationType {
         PARENT,
         CHILD
+    }
+
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    private enum PlanBatchEditorTab {
+        EMPTY_VALIDATOR {
+            @Override
+            int resolveTabIndex(final PlanBatchDto planBatch) {
+                return -1;
+            }
+        },
+        GENERAL_INFO_TAB {
+            @Override
+            int resolveTabIndex(final PlanBatchDto planBatch) {
+                return 0;
+            }
+        };
+
+        abstract int resolveTabIndex(final PlanBatchDto planBatch);
+
+        static PlanBatchEditorTab getByTabIndex(final PlanBatchDto planBatch, int tabIndex) {
+            return Arrays.stream(PlanBatchEditorTab.values())
+                    .filter(tab -> tab.resolveTabIndex(planBatch) == tabIndex)
+                    .findAny()
+                    .orElse(EMPTY_VALIDATOR);
+        }
+    }
+
+    private interface RequiredFieldsValidator {
+        void validate();
+    }
+
+    private class EmptyRequiredFieldValidator implements RequiredFieldsValidator {
+
+        @Override
+        public void validate() {
+            // default implementation instead of throwing exception
+        }
+    }
+
+    private class PlanBatchGeneralInfoRequiredFieldValidator implements RequiredFieldsValidator {
+
+        @Override
+        public void validate() {
+            if (!isValidProducer()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillProducerField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidPurchaseContract()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillPurchaseContractField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidSalesContract()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillSalesContractField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidSalesPlace()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillSalesPlaceField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidOilType()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidMtr()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidVolumeTon()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillMassNetField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidCargoFlow()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoFlowField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidDeparturePoint()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillDeparturePointField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidDeparturePort()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillDeparturePortField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidCountry()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCountryField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidConsignor()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillConsignorField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidSubConsignee()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillConsigneeField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidConsignee()) {
+                String msgKey = planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == INTERNAL
+                        ? "needToFillConsigneeField"
+                        : "needToFillConsigneeForField";
+
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(msgKey));
+                Faces.validationFailed();
+            }
+
+            if (!isValidExporter()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillExporterField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidTransportationContract()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillTransportationContractField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidTransportationTariffPayer()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillTransportationTariffPayerField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidScheduleOwner()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillScheduleOwnerField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidMonthlyRequestNumber()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillMonthlyRequestNumberField"));
+                Faces.validationFailed();
+            }
+
+            if (!isValidContractServiceRecipient()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillContractServiceRecipientField"));
+                Faces.validationFailed();
+            }
+
+            if (isPresentEmptyTankerloadInTankerloadsTable()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillTankerloadFieldInTankerloadsTable"));
+                Faces.validationFailed();
+            }
+
+            if (isPresentEmptyPlannedNetLoadingMassInTankerloadsTable()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillPlannedNetLoadingMassInTankerloadsTable"));
+                Faces.validationFailed();
+            }
+        }
+
+        private boolean isValidProducer() {
+            if (!planBatch.getPlanBatchType().isOilProduct()) {
+                return planBatch.getProducer() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidPurchaseContract() {
+            if (isComplete() && isPurchaseContractFieldAvailable()) {
+                return purchaseContractData != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidSalesContract() {
+            if (isComplete() && isSalesContractFieldAvailable()) {
+                return salesContractData != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidSalesPlace() {
+            if (isComplete() && !isSalesPlaceDisabled()) {
+                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
+                        "planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace:selectId"));
+            }
+
+            return true;
+        }
+
+        private boolean isValidOilType() {
+            if (isComplete() && planBatch.getCargoType() == OIL) {
+                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
+                        "planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu:selectId"));
+            }
+
+            return true;
+        }
+
+        private boolean isValidMtr() {
+            if (planBatch.getCargoType() != OIL) {
+                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
+                        "planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu:selectId"));
+            }
+
+            return true;
+        }
+
+        private boolean isValidVolumeTon() {
+            return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
+                    "planBatchEditorForm:planBatchEditor:planBatchTabs:volumeTon:input"));
+        }
+
+        private boolean isValidCargoFlow() {
+            if (isComplete()) {
+                return planBatch.getCargoFlow() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidDeparturePoint() {
+            if (isComplete() && planBatch.getPlanBatchType() != PURCHASING_BATCH) {
+                return planBatch.getDeparturePoint() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidDeparturePort() {
+            BusinessOperationDto businessOperation = planBatch.getBusinessOperation();
+
+            if (businessOperation.isTransportable() && businessOperation.getShipmentCondition().isSea()) {
+                return planBatch.getDeparturePort() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidCountry() {
+            if (isComplete() && planBatch.isCommissionOilPlanBatch()) {
+                return planBatch.getDestinationCountry() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidConsignor() {
+            return planBatch.getConsignor() != null;
+        }
+
+        private boolean isValidSubConsignee() {
+            if (isComplete()
+                    && (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                    || planBatch.getPlanBatchType() == AGENT_OIL
+                    || (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == EXPORT))) {
+                return planBatch.getSubConsignee() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidConsignee() {
+            if (isComplete() && planBatch.getBusinessOperation().isTransportable() && planBatch.getMarket() != null) {
+                return planBatch.getConsignee() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidExporter() {
+            if ((planBatch.getCargoType() == OIL_PRODUCT && planBatch.getMarket() == EXPORT)
+                    || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
+                return planBatch.getExporter() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidTransportationContract() {
+            if (planBatch.getBusinessOperation().isTransportable()) {
+                return planBatch.getTransportationContract() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidTransportationTariffPayer() {
+            if (planBatch.getBusinessOperation().isTransportable()) {
+                return planBatch.getTransportationTariffPayer() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidScheduleOwner() {
+            if (planBatch.getCargoType() == OIL
+                    && planBatch.getMarket() == EXPORT
+                    && planBatch.getBusinessOperation().isTransportable()) {
+                return planBatch.getScheduleOwner() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isValidMonthlyRequestNumber() {
+            if (isComplete() && planBatch.getBusinessOperation().isTransportable()) {
+                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
+                        "planBatchEditorForm:planBatchEditor:planBatchTabs:monthlyRequestNumber:input"));
+            }
+
+            return true;
+        }
+
+        private boolean isValidContractServiceRecipient() {
+            if (isComplete() && isRenderedContractServiceRecipient()) {
+                return planBatch.getContractServiceRecipient() != null;
+            }
+
+            return true;
+        }
+
+        private boolean isPresentEmptyTankerloadInTankerloadsTable() {
+            if (CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
+                return false;
+            }
+
+            String template =
+                    "planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable:%s:tankerload:selectId";
+
+            for (int i = 0; i < planBatchTankerloadPositions.size(); i++) {
+                String value = getValueFromRequestParameterMapByComponentId(String.format(template, i));
+
+                if (StringUtils.isBlank(value)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private boolean isPresentEmptyPlannedNetLoadingMassInTankerloadsTable() {
+            if (CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
+                return false;
+            }
+
+            String template =
+                    "planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable:%s:netVolume:input";
+
+            for (int i = 0; i < planBatchTankerloadPositions.size(); i++) {
+                String value = getValueFromRequestParameterMapByComponentId(String.format(template, i));
+
+                if (StringUtils.isBlank(value)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private String getValueFromRequestParameterMapByComponentId(@NonNull String componentId) {
+            return FacesContext.getCurrentInstance()
+                    .getExternalContext()
+                    .getRequestParameterMap()
+                    .get(componentId);
+        }
     }
 }
