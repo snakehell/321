@@ -172,9 +172,7 @@
                                        period="#{planBatch.shippingPeriod}"
                                        required="#{planBatchEditor.complete}"
                                        disabled="#{planBatchEditor.purchaseContractDisabled}"
-                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.PURCHASING_BATCH}"
+                                       rendered="#{planBatchEditor.purchaseContractFieldAvailable}"
                                        onChange="onPurchaseContractDataChange()"
                                        styleClass="col s12 #{planBatchEditor.sellerFieldAvailable ? 'm3' : 'm6'}"/>
 
@@ -222,10 +220,7 @@
                                        searchBySupplyDirection="#{planBatchEditor.searchBySupplyDirection}"
                                        preferredMtrCode="#{planBatchEditor.mtrCodeForSalesContractData}"
                                        required="#{planBatchEditor.complete}"
-                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.AGENT_OIL
-                                                    or planBatchType eq PlanBatchType.AGENT_OIL_PRODUCTS}"
+                                       rendered="#{planBatchEditor.salesContractFieldAvailable}"
                                        disabled="#{planBatchEditor.salesDataContractDisabled}"
                                        onChange="onSalesContractDataChange()"
                                        styleClass="col s12 m3"/>
@@ -425,7 +420,13 @@
                                   required="#{(planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                 or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
                                                 and planBatchEditor.complete}"
+                                  onChange="onCountryChooserChange()"
                                   styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onCountryChooserChange"
+                             process="@this countryChooser"
+                             update="countryChooser"
+                             partialSubmit="true"/>
 
             <super:counterpartyChooser id="consignorChooser"
                                        value="#{planBatch.consignor}"
