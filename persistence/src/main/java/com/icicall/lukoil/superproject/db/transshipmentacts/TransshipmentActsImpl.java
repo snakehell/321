@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActNextStageAmount;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.EntityCodeTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActTypes;
@@ -19,7 +20,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
@@ -63,6 +67,7 @@ import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.sum;
 
 @Repository
 @Transactional(readOnly = true)
@@ -537,27 +542,53 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
     }
 
+    /**
+     * Метод позволяет получить объем последующих документов, относящихся к акту:
+     * - объем последующих актов перевалки по отгрузке;
+     * - объем списаний по инвентаризации к позициям акта.
+     */
     @Override
-    public BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId) {
-        return getNextActsAmount(transshipmentActId, null);
-    }
-
-    @Override
-    public BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId) {
-        val nextActs = shipmentId == null
-                ? buildNextActsInfo()
-                : buildNextActsInfo(inline(shipmentId));
+    public TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId, UUID shipmentId) {
+        Field<UUID> shipmentIdField = shipmentId == null
+                ? null
+                : inline(shipmentId);
+        val nextActs = buildNextActsInfo(shipmentIdField);
         val nextActsAmount = coalesce(nextActs.field(VALUE), BigDecimal.ZERO);
+        //TODO: refactor - rework as common view
+        val nextShortageAllocations = buildShortageAllocationsInfo(TRANSSHIPMENT_ACTS.ID, shipmentIdField);
+        val nextShortageAmount = coalesce(nextShortageAllocations.field(VALUE), BigDecimal.ZERO);
 
         return jooq.create()
-                .select(nextActsAmount)
+                .select(nextActsAmount,
+                        nextShortageAmount)
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .crossApply(nextActs)
+                .crossApply(nextShortageAllocations)
                 .where(TRANSSHIPMENT_ACTS.ID.eq(transshipmentActId))
-                .fetchOptional(nextActsAmount)
-                .orElse(BigDecimal.ZERO);
+                .fetchOptional(r -> new TransshipmentActNextStageAmount(
+                        r.get(nextActsAmount),
+                        r.get(nextShortageAmount)))
+                .orElseGet(TransshipmentActNextStageAmount::empty);
+    }
+
+    private Select<? extends Record> buildShortageAllocationsInfo(Field<UUID> previousActId,
+                                                                  Field<UUID> positionShipmentId) {
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(previousActId)
+                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                .and(INVENTORY_POSITIONS.DELETED.isFalse());
+
+        if (positionShipmentId != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(positionShipmentId));
+        }
+
+        return select(sum(SHORTAGE_ALLOCATIONS.VALUE).as(VALUE))
+                .from(SHORTAGE_ALLOCATIONS)
+                .join(INVENTORY_POSITIONS).on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                .where(condition);
     }
 
     @Override
