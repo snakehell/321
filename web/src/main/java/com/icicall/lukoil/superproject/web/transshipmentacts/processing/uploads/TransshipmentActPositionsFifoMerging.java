@@ -119,7 +119,6 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
-        UploadResult.Builder<TransshipmentActDto> status = UploadResult.builder();
 
         val loadingAmount = convertedData.getLoadingActAmount();
         if (loadingAmount == null) {
@@ -174,18 +173,21 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                     dateFormatter.format(convertedData.getLoadingActDate()),
                     convertedData.getCustomsCargoDeclaration());
 
-            status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
-                    Fields.customsCargoDeclaration,
-                    convertedData.getCustomsCargoDeclaration(),
-                    format(filesImporterMessagesBundle.getString(AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
-                            convertedData.getVehicleNumber(), messageDetails));
+            val message = format(filesImporterMessagesBundle.getString(AMOUNT_TO_DISPATCH_IS_BIGGER_THAN_RECEIVED),
+                    convertedData.getVehicleNumber(),
+                    messageDetails);
+            uploadAct.getSaved()
+                    .forEach(s -> s.getImportStatusBuilder()
+                            .addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
+                                    Fields.customsCargoDeclaration,
+                                    convertedData.getCustomsCargoDeclaration(),
+                                    message));
             uploadAct.allFailed();
         } else {
             uploadAct.getSaved()
                     .forEach(saved -> {
                         processAct(saved,
                                 convertedData,
-                                status,
                                 userName);
                         if (!saved.isImportFailed()) {
                             uploadAct.addUpdatedAct(saved.getId(), saved.getTransshipmentAct());
@@ -787,9 +789,9 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
 
     private void processAct(TransshipmentActSaved saved,
                             ConvertedData convertedData,
-                            UploadResult.Builder<TransshipmentActDto> status,
                             String username) {
         TransshipmentActDto entity = saved.getTransshipmentAct();
+        UploadResult.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
 
         BigDecimal amount = getTotal(entity.getPositions()
                 .stream()
