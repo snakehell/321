@@ -48,14 +48,17 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_LINKED_DOCUMENT_HEADERS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
+import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
@@ -119,6 +122,7 @@ import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -131,6 +135,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             field("freight_costs_export_available", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
     private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
+    private static final Field<Boolean> HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS
+            = field("has_freight_costs_external_linked_documents", Boolean.class);
 
     Jooq jooq;
 
@@ -272,7 +278,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         tankerName.field(TANKER_NAME_ENGLISH),
                         tankerName.field(TANKER_NAME_RU),
                         PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS,
-                        field(exists(freightCostsManualExportAvailable)).as(FREIGHT_COSTS_EXPORT_AVAILABLE))
+                        field(exists(freightCostsManualExportAvailable)).as(FREIGHT_COSTS_EXPORT_AVAILABLE),
+                        field(exists(checkFreightCostsExternalLinkedDocumentsExist()))
+                                .as(HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS)
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -412,6 +420,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         boolean hasLinkedPlanBatches = row.get(HAS_LINKED_PLAN_BATCHES);
         boolean hasLinkedOtherDocuments = row.get(HAS_LINKED_DOCUMENTS);
         Boolean freightCostsManualExportAvailable = row.get(FREIGHT_COSTS_EXPORT_AVAILABLE);
+        boolean hasFreightCostsExternalLinkedDocuments = row.get(HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS);
 
         val quantityOut = row.get(pipeTransportationValues.field(TAIL_VALUE));
         val reconciliationRouteTelegramMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS);
@@ -471,6 +480,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .initialTankerload(initialTankerload)
                 .modified(row.get(MODIFIED))
                 .freightCostsManualExportAvailable(freightCostsManualExportAvailable)
+                .hasFreightCostsExternalLinkedDocuments(hasFreightCostsExternalLinkedDocuments)
                 .build();
     }
 
@@ -564,5 +574,15 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .paymentOrderStatus(
                         row.get(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS, paymentOrderStatusConverter))
                 .build();
+    }
+
+    private Select<? extends Record> checkFreightCostsExternalLinkedDocumentsExist() {
+        return selectOne()
+                .from(EXTERNAL_LINKED_DOCUMENT_HEADERS)
+                .join(SERVICE_PAYMENTS)
+                    .on(EXTERNAL_LINKED_DOCUMENT_HEADERS.PREVIOUS_DOCUMENT_ID.eq(SERVICE_PAYMENTS.ID))
+                .join(ORDER_SERVICES)
+                    .on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
+                .where(ORDER_SERVICES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID));
     }
 }

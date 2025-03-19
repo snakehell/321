@@ -92,7 +92,11 @@ public class IntegrationRequestExporter {
         } else if (dataFlow == DataFlow.ACT_EXTERNAL_LINKED_DOCUMENTS_REQUEST) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
-                    configFactory.getExternalLinkedDocumentsRequestExportConfig(integrationRequest));
+                    configFactory.getActsExternalLinkedDocumentsRequestExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getFreightCostsExternalLinkedDocumentsRequestExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

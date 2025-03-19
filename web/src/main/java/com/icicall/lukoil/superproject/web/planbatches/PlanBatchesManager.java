@@ -518,6 +518,23 @@ public class PlanBatchesManager implements Serializable {
         }
     }
 
+    public void requestFreightCostsExternalLinkedDocuments() {
+        val selectedItems = items.stream()
+                .filter(PlanBatchReportDto::isSelected)
+                .collect(Collectors.toList());
+
+        if (selectedItems.isEmpty()) {
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        val result = shippingDocumentIntegrationService.requestFreightCostsLinkedDocuments(selectedItems);
+
+        if (result.hasMessages()) {
+            ToastAssistant.showInfo(result.getMessage(messagesBundle, "<br/>"));
+        }
+    }
+
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class PlanBatchSummaryInfo extends SummaryInfo<PlanBatchReportDto> {

@@ -96,6 +96,8 @@ public class IntegrationRequestExporterConfigFactory {
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentAct>, Collection<ExternalLinkedDocumentsRequestDto>>
             convertTransshipmentActToExternalLinkedDocumentsRequestStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<ExternalLinkedDocumentsRequestDto>>
+            convertFreightCostsToExternalLinkedDocumentsRequestStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
     @Qualifier("shippingDocumentToPaymentAssignment")
     EntityValidationStrategy<ShippingDocument> asPaymentAssignmentValidationStrategy;
@@ -384,7 +386,7 @@ public class IntegrationRequestExporterConfigFactory {
 
     public ExportConfig<Collection<TransshipmentAct>, IntegrationRequest,
             TransferDto<Collection<ExternalLinkedDocumentsRequestDto>>, Boolean>
-            getExternalLinkedDocumentsRequestExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+            getActsExternalLinkedDocumentsRequestExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transshipmentActService.getTransshipmentActRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
@@ -399,6 +401,25 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new TransshipmentActIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<ShippingDocument>, IntegrationRequest,
+            TransferDto<Collection<ExternalLinkedDocumentsRequestDto>>, Boolean>
+            getFreightCostsExternalLinkedDocumentsRequestExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> shippingDocumentService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertFreightCostsToExternalLinkedDocumentsRequestStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
