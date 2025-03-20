@@ -151,6 +151,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
@@ -3521,7 +3522,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         private boolean isValidMtr() {
-            if (planBatch.getCargoType() != OIL) {
+            if (planBatch.getCargoType() != OIL && availableMtrNodes.isMtrAvailable(planBatch.getMaterial())) {
                 return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
                         "planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu:selectId"));
             }
@@ -3644,41 +3645,26 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         private boolean isPresentEmptyTankerloadInTankerloadsTable() {
-            if (CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
-                return false;
-            }
-
             String template =
                     "planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable:%s:tankerload:selectId";
-
-            for (int i = 0; i < planBatchTankerloadPositions.size(); i++) {
-                String value = getValueFromRequestParameterMapByComponentId(String.format(template, i));
-
-                if (StringUtils.isBlank(value)) {
-                    return true;
-                }
-            }
-
-            return false;
+            return isPresentEmptyValueInTankerloadsTable(template);
         }
 
         private boolean isPresentEmptyPlannedNetLoadingMassInTankerloadsTable() {
+            String template =
+                    "planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable:%s:netVolume:input";
+            return isPresentEmptyValueInTankerloadsTable(template);
+        }
+
+        private boolean isPresentEmptyValueInTankerloadsTable(String template) {
             if (CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
                 return false;
             }
 
-            String template =
-                    "planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable:%s:netVolume:input";
-
-            for (int i = 0; i < planBatchTankerloadPositions.size(); i++) {
-                String value = getValueFromRequestParameterMapByComponentId(String.format(template, i));
-
-                if (StringUtils.isBlank(value)) {
-                    return true;
-                }
-            }
-
-            return false;
+            return IntStream.range(0, planBatchTankerloadPositions.size())
+                    .filter(i -> planBatchTankerloadPositions.get(i).isCanBeEdited())
+                    .mapToObj(i -> getValueFromRequestParameterMapByComponentId(String.format(template, i)))
+                    .anyMatch(StringUtils::isBlank);
         }
 
         private String getValueFromRequestParameterMapByComponentId(@NonNull String componentId) {
