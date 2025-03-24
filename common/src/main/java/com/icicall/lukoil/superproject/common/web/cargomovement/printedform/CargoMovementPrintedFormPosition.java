@@ -247,4 +247,14 @@ public class CargoMovementPrintedFormPosition {
      * Содержание хлорсод. солей (массовая концентрация), мг/дм³.
      */
     BigDecimal chlorineSaltsMassConcentration;
+
+    /**
+     * Контракт.
+     */
+    String salesContractNumber;
+
+    /**
+     * Договор.
+     */
+    String purchaseContractNumber;
 }

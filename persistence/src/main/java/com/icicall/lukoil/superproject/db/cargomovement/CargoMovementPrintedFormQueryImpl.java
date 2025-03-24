@@ -128,9 +128,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final RouteNodes OPERATION_STATIONS = ROUTE_NODES.as("OPERATION_STATIONS");
     private static final RouteNodes DESTINATION_STATIONS = ROUTE_NODES.as("DESTINATION_STATIONS");
     private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("PREVIOUS_ACTS");
-
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("SALES_CONTRACTS");
-
+    private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("PURCHASE_CONTRACTS");
     private static final Field<String> APPROVAL_STATUS = field("APPROVAL_STATUS", String.class);
     private static final Field<String> DOCUMENT_TYPE = field("DOCUMENT_TYPE", String.class);
     private static final Field<String> SHIPMENT_CONDITION = field("SHIPMENT_CONDITION", String.class);
@@ -165,6 +164,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
             field("TANKERLOAD_SHIPPING_DATE_TILL", LocalDate.class);
     private static final Field<String> TANKERLOAD_LOADING_ORDER_POSITION =
             field("TANKERLOAD_LOADING_ORDER_POSITION", String.class);
+    private static final Field<String> SALES_CONTRACT_NUMBER = field("sales_contract_numbers", String.class);
+    private static final Field<String> PURCHASE_CONTRACT_NUMBER = field("purchase_contract_numbers", String.class);
 
     Jooq jooq;
 
@@ -179,6 +180,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .sinceDate(searchCriteria.getSinceDate())
                 .tillDate(searchCriteria.getTillDate())
                 .reportDataType(searchCriteria.getReportDataType())
+                .cargoType(searchCriteria.getCargoType())
                 .positions(positions)
                 .build();
     }
@@ -240,7 +242,9 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(BigDecimal.class).as(SEDIMENTS_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(SULFUR_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_PERCENTAGE),
-                        castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_CONCENTRATION))
+                        castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_CONCENTRATION),
+                        castNull(String.class).as(SALES_CONTRACT_NUMBER),
+                        castNull(String.class).as(PURCHASE_CONTRACT_NUMBER))
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -356,7 +360,11 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         recalculationParams.field(SEDIMENTS_MASS_PERCENTAGE),
                         recalculationParams.field(SULFUR_MASS_PERCENTAGE),
                         recalculationParams.field(CHLORINE_SALTS_MASS_PERCENTAGE),
-                        recalculationParams.field(CHLORINE_SALTS_MASS_CONCENTRATION))
+                        recalculationParams.field(CHLORINE_SALTS_MASS_CONCENTRATION),
+                        coalesce(SALES_CONTRACTS.PARENT_CONTRACT_NUMBER, SALES_CONTRACTS.FULL_NUMBER)
+                                .as(SALES_CONTRACT_NUMBER),
+                        coalesce(PURCHASE_CONTRACTS.PARENT_CONTRACT_NUMBER, PURCHASE_CONTRACTS.FULL_NUMBER)
+                                .as(PURCHASE_CONTRACT_NUMBER))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -396,6 +404,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(OPERATION_STATIONS.ID))
                 .leftJoin(SALES_CONTRACTS)
                     .on(SALES_CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
+                .leftJoin(PURCHASE_CONTRACTS)
+                    .on(PURCHASE_CONTRACTS.ID.eq(PLAN_BATCHES.PURCHASE_CONTRACT_ID))
                 .leftJoin(CONTRACTS)
                     .on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
                 .leftJoin(UOMS)
@@ -526,6 +536,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .sulfurSaltsMassPercentage(row.get(SULFUR_MASS_PERCENTAGE))
                 .chlorineSaltsMassPercentage(row.get(CHLORINE_SALTS_MASS_PERCENTAGE))
                 .chlorineSaltsMassConcentration(row.get(CHLORINE_SALTS_MASS_CONCENTRATION))
+                .salesContractNumber(row.get(SALES_CONTRACT_NUMBER))
+                .purchaseContractNumber(row.get(PURCHASE_CONTRACT_NUMBER))
                 .build();
     }
 

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import lombok.Builder;
 import lombok.Value;
@@ -31,6 +32,11 @@ public class CargoMovementPrintedForm {
     ReportDataType reportDataType;
 
     /**
+     * Тип груза.
+     */
+    CargoType cargoType;
+
+    /**
      * Строки отчета.
      * Одна строка выгрузки содержит информацию об одной позиции акта.
      */
@@ -45,6 +51,10 @@ public class CargoMovementPrintedForm {
         return reportDataType != ReportDataType.SHIPMENT;
     }
 
+    public boolean isOilProduct() {
+        return cargoType == CargoType.OIL_PRODUCT;
+    }
+
     /**
      * Получение количества колонок в выгружаемом отчете для формирования области печати. <br/>
      * В случае выгрузки полного отчета (на основании актов приема/отгрузки) указываем все колонки в шаблоне,
@@ -52,9 +62,13 @@ public class CargoMovementPrintedForm {
      * @return количество колонок.
      */
     public int getColumnsCount() {
-        return isFullVersion()
-                ? 39
-                : 14;
+        if (isFullVersion()) {
+            return isOilProduct()
+                    ? 39
+                    : 41;
+        }
+
+        return 14;
     }
 
     /**
