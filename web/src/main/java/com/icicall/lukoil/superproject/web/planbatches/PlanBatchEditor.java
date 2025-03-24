@@ -974,9 +974,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     }
                 }
             }
-            salesContractData = null;
-            planBatch.setSalesContract(null);
-            planBatch.setSalesContractPosition(null);
+            resetSalesContractData();
 
             if (planBatch.isCommissionOilPlanBatch()) {
                 fillSalesPlaces();
@@ -1795,9 +1793,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         purchaseContractData = null;
         planBatch.setPurchaseContract(null);
         planBatch.setPurchaseContractPosition(null);
-        salesContractData = null;
-        planBatch.setSalesContract(null);
-        planBatch.setSalesContractPosition(null);
+        resetSalesContractData();
         planBatch.setMaterial(null);
         planBatch.setOilType(null);
         planBatch.setDestinationCountry(null);
@@ -1946,9 +1942,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             }
 
             if (planBatch.getPlanBatchType() == AGENT_OIL) {
-                salesContractData = null;
-                planBatch.setSalesContract(null);
-                planBatch.setSalesContractPosition(null);
+                resetSalesContractData();
                 planBatch.setMaterial(null);
                 planBatch.setOilType(null);
             }
@@ -2101,9 +2095,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void onCustomerChange() {
         if (planBatch.isCommissionOilPlanBatch()) {
 
-            salesContractData = null;
-            planBatch.setSalesContract(null);
-            planBatch.setSalesContractPosition(null);
+            resetSalesContractData();
             planBatch.setSupplyCondition(null);
             planBatch.setSupplyDirection(null);
             planBatch.setMaterial(null);
