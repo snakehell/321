@@ -222,7 +222,9 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
                     .actTypeIds(extractElementFieldsToCollection(actTypes, TransshipmentActTypeDto::getId,
                             ArrayList::new))
                     .operationPointId(extractField(operationPoint, RouteNodeDto::getId))
-                    .operationPointName(operationPointName)
+                    .operationPointName(operationPoint == null
+                            ? operationPointName
+                            : null)
                     .producerId(extractField(producer, CounterpartyDto::getId))
                     .producerName(producerName)
                     .shipmentDateSince(shipmentDateSince)
