@@ -87,6 +87,17 @@ public class RequestStatus {
         public RequestStatus build() {
             return new RequestStatus(this);
         }
+
+        public RequestStatus buildSuccess() {
+            return success()
+                    .build();
+        }
+
+        public RequestStatus buildFailure(String bundleKey) {
+            return withMessage(bundleKey)
+                    .failure()
+                    .build();
+        }
     }
 
     private enum Status {

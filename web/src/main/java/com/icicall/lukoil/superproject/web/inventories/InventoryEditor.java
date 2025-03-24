@@ -4,21 +4,26 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
@@ -32,6 +37,7 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     final InventoryService inventoryService;
     final CounterpartyService counterpartyService;
     final ResourceBundle messagesBundle;
+    final ResourceBundle validationBundle;
     final InventoryPositionEditor positionEditor;
 
     /**
@@ -61,7 +67,14 @@ public class InventoryEditor implements EditorController<InventoryDto> {
 
     @Override
     public void save() {
-        inventoryService.save(inventory);
+        InventoryValidatorHolder validatorHolder = new InventoryValidatorHolder(inventory, validationBundle);
+        RequestStatus result = inventoryService.save(validatorHolder);
+
+        if (result.isFailure()) {
+            val message = Objects.requireNonNullElse(result.getMessage(), "");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
+        }
     }
 
     public BigDecimal getPositionQuantity(InventoryPositionDto position) {

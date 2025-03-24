@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestSe
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryIntegrationRequestSearchCriteria;
@@ -14,9 +15,9 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
 import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
-import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
@@ -58,6 +59,7 @@ public class InventoryService {
     InventorySurplusBalanceQuery inventorySurplusBalanceQuery;
     ShortageAllocations shortageAllocations;
     ShortageAllocationMapper shortageAllocationMapper;
+    InventoryValidator validator;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -75,7 +77,15 @@ public class InventoryService {
     }
 
     @Transactional
-    public void save(InventoryDto inventoryDto) {
+    public RequestStatus save(@NonNull InventoryValidatorHolder validatorHolder) {
+        InventoryDto inventoryDto = validatorHolder.getInventory();
+
+        RequestStatus result = validator.validate(validatorHolder);
+
+        if (result.isFailure()) {
+            return result;
+        }
+
         Approval currentApproval = inventoryDto.getId() == null
                 ? null
                 : inventories.get(inventoryDto.getId()).getApproval();
@@ -93,6 +103,8 @@ public class InventoryService {
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
             exportInventory(saved);
         }
+
+        return RequestStatus.builder().buildSuccess();
     }
 
     private Inventory save(Inventory inventory) {
@@ -183,7 +195,8 @@ public class InventoryService {
         InventoryIntegrationRequestSearchCriteria searchCriteria =
                 InventoryIntegrationRequestSearchCriteria.builder()
                         .inventoryId(id)
-                        .requestStatuses(List.of(RequestStatus.SENT))
+                        .requestStatuses(
+                                List.of(com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT))
                         .build();
 
         return inventoryHasRequestStatusesQuery.perform(searchCriteria);
