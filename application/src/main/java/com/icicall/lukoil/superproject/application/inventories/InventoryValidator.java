@@ -1,0 +1,79 @@
+package com.icicall.lukoil.superproject.application.inventories;
+
+import com.icicall.lukoil.superproject.application.transshipmentacts.DraftTransshipmentActsFindQuery;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
+import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+
+import java.text.MessageFormat;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class InventoryValidator {
+
+    DraftTransshipmentActsFindQuery draftTransshipmentActsFindQuery;
+
+    public RequestStatus validate(@NonNull InventoryValidatorHolder validatorHolder) {
+        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
+        InventoryDto inventory = validatorHolder.getInventory();
+        ResourceBundle validationBundle = validatorHolder.getValidationBundle();
+
+        if (inventory.getApprovalStatus() == ApprovalStatus.APPROVED) {
+            String transferringValidationResult = validatePreviousActsTransferring(validatorHolder);
+            if (!StringUtils.isBlank(transferringValidationResult)) {
+
+                String message = MessageFormat.format(
+                        validationBundle.getString("previousDocumentsHaveNotBeenExported"),
+                        transferringValidationResult);
+
+                return requestStatusBuilder.buildFailure(message);
+            }
+        }
+
+        return requestStatusBuilder.buildSuccess();
+    }
+
+    private String validatePreviousActsTransferring(InventoryValidatorHolder validatorHolder) {
+        Set<UUID> ids = validatorHolder.getInventory().getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .flatMap(p -> p.getShortageAllocations().stream())
+                .map(ShortageAllocationDto::getTransshipmentActPosition)
+                .map(TransshipmentActPositionDto::getTransshipmentAct)
+                .map(TransshipmentActDto::getId)
+                .collect(Collectors.toSet());
+
+        if (ids.isEmpty()) {
+            return null;
+        }
+
+        ResourceBundle bundle = validatorHolder.getValidationBundle();
+        String result = draftTransshipmentActsFindQuery.perform(ids)
+                .stream()
+                .map(a -> MessageFormat.format(bundle.getString("numberFromDateFormat"),
+                        a.getNumber(), a.getDate().format(getDateFormatter())))
+                .distinct()
+                .collect(Collectors.joining(", "));
+
+        return !StringUtils.isBlank(result)
+                ? bundle.getString("transshipmentActs") + " - " + result
+                : null;
+    }
+}
