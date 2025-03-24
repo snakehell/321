@@ -6,7 +6,6 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
@@ -20,8 +19,6 @@ import java.util.UUID;
 public class ShortageAllocationDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
-    @ToString.Exclude
-    InventoryPositionDto inventoryPosition;
     TransshipmentActPositionDto transshipmentActPosition;
     BigDecimal value;
 }

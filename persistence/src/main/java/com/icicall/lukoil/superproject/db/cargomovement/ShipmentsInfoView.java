@@ -38,12 +38,10 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsShipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
@@ -76,11 +74,7 @@ class ShipmentsInfoView {
 
         if (withActsInfo) {
             val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
-            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS.ID,
-                    TRANSSHIPMENT_ACTS.DATE,
-                    TRANSSHIPMENT_ACTS.NUMBER,
-                    coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER),
-                    inline((String) null)));
+            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS, tankerName));
             nextActsInfo = nextActsInfo.outerApply(tankerName);
         }
 

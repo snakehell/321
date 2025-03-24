@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.NominationPositionsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -340,6 +341,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
                     NominationPositionsReportDto nominationPositions = buildNominationPositions(r);
 
+                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, childDocuments);
+
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
@@ -371,7 +374,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
-                            .childDocuments(extractChildDocuments(r, childDocuments))
+                            .childDocumentsReport(childDocumentsReport)
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))

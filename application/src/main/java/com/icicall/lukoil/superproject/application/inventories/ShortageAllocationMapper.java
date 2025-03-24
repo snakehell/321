@@ -16,9 +16,6 @@ public abstract class ShortageAllocationMapper
         implements DtoMapper<ShortageAllocation, ShortageAllocationDto> {
 
     @Mapping(target = "inventoryPosition", ignore = true)
-    public abstract ShortageAllocationDto mapToDto(ShortageAllocation entity);
-
-    @Mapping(target = "inventoryPosition", ignore = true)
     public abstract ShortageAllocation mapToEntity(ShortageAllocationDto dto);
 
     @Override

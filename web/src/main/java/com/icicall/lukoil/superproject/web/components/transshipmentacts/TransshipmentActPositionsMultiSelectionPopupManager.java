@@ -2,9 +2,6 @@ package com.icicall.lukoil.superproject.web.components.transshipmentacts;
 
 import com.icicall.ideal.idealfaces.components.datatable.ColumnModel;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
-import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto.Fields;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
@@ -19,15 +16,9 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -102,31 +93,5 @@ public class TransshipmentActPositionsMultiSelectionPopupManager {
             @NonNull TransshipmentActPositionSearchCriteria searchCriteria) {
 
         return service.getPositionsData(searchCriteria);
-    }
-
-    public void processSavedPositions(InventoryPositionDto inventoryPosition,
-                                      List<TransshipmentActPositionDataDto> positions) {
-
-        Set<UUID> positionIds = positions.stream()
-                .map(TransshipmentActPositionDataDto::getId)
-                .collect(Collectors.toSet());
-
-        Map<UUID, TransshipmentActPositionDto> storedPositions = service.getPositionsForShortages(positionIds)
-                .stream()
-                .collect(Collectors.toMap(TransshipmentActPositionDto::getId, Function.identity()));
-
-        positions.stream()
-                .map(p -> {
-                    BigDecimal value = p.getDeviationOrRemainder() != null
-                            ? p.getDeviationOrRemainder()
-                            : p.getValue();
-
-                    return ShortageAllocationDto.builder()
-                            .id(UUID.randomUUID())
-                            .transshipmentActPosition(storedPositions.get(p.getId()))
-                            .value(value)
-                            .build();
-                })
-                .forEach(inventoryPosition.getShortageAllocations()::add);
     }
 }

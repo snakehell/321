@@ -1391,8 +1391,10 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('childDocument')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortChildDocuments}"
-                                  sortBy="#{item.childDocuments}">
-                            <h:outputText value="#{item.childDocuments.documentsInfo}"/>
+                                  sortBy="#{item.childDocumentsReport}">
+                            <h:outputText value="#{item.childDocumentsReport.childDocuments}">
+                                <f:converter binding="#{childDocumentsConverter}"/>
+                            </h:outputText>
                         </p:column>
 
                         <p:column id="remains"

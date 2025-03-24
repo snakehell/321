@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 import com.icicall.lukoil.superproject.application.cargomovement.ShipmentActsReportQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
@@ -125,6 +126,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
                             .build();
 
+                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, receiptInfo);
+
                     return CargoMovementReportDto.builder()
                             .id(r.get(SHIPMENTS.ID))
                             .dataType(ReportDataType.SHIPMENT)
@@ -146,7 +149,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .manufacturerName(r.get(COUNTERPARTIES.NAME))
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
                             .routeTelegramNumbers(routeTelegram)
-                            .childDocuments(extractChildDocuments(r, receiptInfo))
+                            .childDocumentsReport(childDocumentsReport)
                             .drainDeviation(drainDeviation)
                             .drainDeviationPercent(drainDeviationPercent)
                             .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))

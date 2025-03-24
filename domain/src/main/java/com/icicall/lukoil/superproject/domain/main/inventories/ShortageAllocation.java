@@ -8,7 +8,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -28,7 +27,7 @@ import static com.icicall.lukoil.superproject.domain.main.inventories.ShortageAl
  */
 @Entity
 @Table(name = "shortage_allocations")
-@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@Audited
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)

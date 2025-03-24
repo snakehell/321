@@ -52,10 +52,6 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
      * Поле используется при подборе объема позиций при их распределении по FIFO.
      */
     BigDecimal selectedMass;
-    /**
-     * Поле используется для указания ID базовой позиции при создании новых позиций на основании существующих.
-     */
-    UUID sourceId;
     boolean deleted;
     boolean primaryPosition;
 

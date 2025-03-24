@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
@@ -58,6 +59,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBE
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.INVENTORY_POSITION_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
@@ -116,7 +118,8 @@ public class TransshipmentActQueriesUtils {
                     childDocuments.field(DOCUMENT_DATE),
                     childDocuments.field(DOCUMENT_NUMBER),
                     childDocuments.field(VEHICLE_NUMBER),
-                    childDocuments.field(INVENTORY_POSITION_NUMBER)));
+                    childDocuments.field(INVENTORY_POSITION_NUMBER),
+                    childDocuments.field(TYPE)));
         }
 
         return select(fields)
@@ -137,7 +140,8 @@ public class TransshipmentActQueriesUtils {
                 nextActs.DATE.as(DOCUMENT_DATE),
                 nextActs.NUMBER.as(DOCUMENT_NUMBER),
                 coalesce(tankerName.field(TANKER_NAME_ENGLISH), nextActs.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
-                inline((String) null).as(INVENTORY_POSITION_NUMBER))
+                inline((String) null).as(INVENTORY_POSITION_NUMBER),
+                inline(ChildDocumentDto.ChildDocumentType.NEXT_ACT.name()).as(TYPE))
                 .from(nextActPositions)
                 .join(nextActs)
                     .on(nextActPositions.ACT_ID.eq(nextActs.ID))
@@ -159,7 +163,8 @@ public class TransshipmentActQueriesUtils {
                 INVENTORIES.DATE.as(DOCUMENT_DATE),
                 INVENTORIES.NUMBER.as(DOCUMENT_NUMBER),
                 inline((String) null).as(VEHICLE_NUMBER),
-                INVENTORY_POSITIONS.NUMBER.as(INVENTORY_POSITION_NUMBER))
+                INVENTORY_POSITIONS.NUMBER.as(INVENTORY_POSITION_NUMBER),
+                inline(ChildDocumentDto.ChildDocumentType.SHORTAGE.name()).as(TYPE))
                 .from(SHORTAGE_ALLOCATIONS)
                 .join(INVENTORY_POSITIONS)
                     .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
