@@ -166,6 +166,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
             field("TANKERLOAD_LOADING_ORDER_POSITION", String.class);
     private static final Field<String> SALES_CONTRACT_NUMBER = field("sales_contract_numbers", String.class);
     private static final Field<String> PURCHASE_CONTRACT_NUMBER = field("purchase_contract_numbers", String.class);
+    private static final Field<LocalDate> ARRIVAL_DATE = field("arrival_date", LocalDate.class);
 
     Jooq jooq;
 
@@ -244,7 +245,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_PERCENTAGE),
                         castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_CONCENTRATION),
                         castNull(String.class).as(SALES_CONTRACT_NUMBER),
-                        castNull(String.class).as(PURCHASE_CONTRACT_NUMBER))
+                        castNull(String.class).as(PURCHASE_CONTRACT_NUMBER),
+                        SHIPMENTS.ARRIVAL_DATE.as(ARRIVAL_DATE))
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -364,7 +366,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         coalesce(SALES_CONTRACTS.PARENT_CONTRACT_NUMBER, SALES_CONTRACTS.FULL_NUMBER)
                                 .as(SALES_CONTRACT_NUMBER),
                         coalesce(PURCHASE_CONTRACTS.PARENT_CONTRACT_NUMBER, PURCHASE_CONTRACTS.FULL_NUMBER)
-                                .as(PURCHASE_CONTRACT_NUMBER))
+                                .as(PURCHASE_CONTRACT_NUMBER),
+                        castNull(LocalDate.class).as(ARRIVAL_DATE))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -504,6 +507,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .documentType(row.get(DOCUMENT_TYPE))
                 .documentNumber(row.get(DOCUMENT_NUMBER))
                 .documentDate(DateUtils.convertToDate(row.get(DOCUMENT_DATE)))
+                .arrivalDate(DateUtils.convertToDate(row.get(ARRIVAL_DATE)))
                 .shipmentCondition(row.get(SHIPMENT_CONDITION))
                 .vehicleNumber(row.get(VEHICLE_NUMBER))
                 .tankerName(row.get(TANKER_NAME))

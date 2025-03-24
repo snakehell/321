@@ -96,7 +96,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         receiptValue.as(RECEIPT_VALUE),
                         receiptInfo.field(CHILD_DOCUMENTS_DATA),
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
-                        SHIPMENTS.DELETED)
+                        SHIPMENTS.DELETED,
+                        SHIPMENTS.ARRIVAL_DATE)
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -133,6 +134,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .tankerId(r.get(SHIPMENTS.TANKER_ID))
                             .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                             .date(r.get(SHIPMENTS.SHIPMENT_DATE))
+                            .arrivalDate(r.get(SHIPMENTS.ARRIVAL_DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
                             .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))

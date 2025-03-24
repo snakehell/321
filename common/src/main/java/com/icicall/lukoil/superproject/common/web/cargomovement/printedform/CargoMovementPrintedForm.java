@@ -68,7 +68,7 @@ public class CargoMovementPrintedForm {
                     : 41;
         }
 
-        return 14;
+        return 15;
     }
 
     /**
