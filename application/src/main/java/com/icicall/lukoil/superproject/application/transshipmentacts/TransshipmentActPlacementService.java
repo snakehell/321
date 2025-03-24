@@ -154,6 +154,7 @@ public class TransshipmentActPlacementService {
     private boolean transshipmentAgentActExists(@NonNull PlanBatchDto planBatch) {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .planBatchId(planBatch.getId())
+                .onlyActive(true)
                 .actionTypes(List.of(ActionType.RECEIPT, ActionType.DISPATCH))
                 .build();
 
