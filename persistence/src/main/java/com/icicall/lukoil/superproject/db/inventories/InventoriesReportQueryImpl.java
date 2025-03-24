@@ -128,12 +128,11 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
             condition = condition.and(INVENTORIES.DATE.le(searchCriteria.getTillDate()));
         }
 
-        if (searchCriteria.getTransshipmentPoint() != null) {
-            condition = condition.and(
-                    INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPoint().getId()));
+        if (searchCriteria.getTransshipmentPointId() != null) {
+            condition = condition.and(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
         }
 
-        if (searchCriteria.getMtrNode() != null || searchCriteria.getSalesContract() != null) {
+        if (searchCriteria.getMaterialTechnicalResourceId() != null || searchCriteria.getSalesContractId() != null) {
             condition = condition.and(buildPositionCondition(searchCriteria));
         }
 
@@ -156,13 +155,14 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
     private Condition buildPositionCondition(@NonNull InventorySearchCriteria searchCriteria) {
         Condition condition = INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID);
 
-        if (searchCriteria.getMtrNode() != null) {
-            condition = condition.and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        if (searchCriteria.getMaterialTechnicalResourceId() != null) {
+            condition = condition.and(INVENTORY_POSITIONS.MATERIAL_ID
+                    .eq(searchCriteria.getMaterialTechnicalResourceId()));
         }
 
-        if (searchCriteria.getSalesContract() != null) {
+        if (searchCriteria.getSalesContractId() != null) {
             condition = condition.and(
-                    INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(searchCriteria.getSalesContract().getId()));
+                    INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(searchCriteria.getSalesContractId()));
         }
 
         return exists(selectOne()

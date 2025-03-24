@@ -1,10 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -19,11 +16,11 @@ public class InventorySearchCriteria {
     LocalDate sinceDate;
     LocalDate tillDate;
     String numberTemplate;
-    RouteNodeDto transshipmentPoint;
+    UUID transshipmentPointId;
     String transshipmentPointTemplate;
-    MaterialTechnicalResourceNodeDto mtrNode;
-    String mtrNodeTemplate;
-    ContractDto salesContract;
+    UUID materialTechnicalResourceId;
+    String materialTechnicalResourceTemplate;
+    UUID salesContractId;
     List<TransferStatus> transferStatuses;
     Boolean shortageIndicator;
     boolean showDeleted;
