@@ -59,7 +59,6 @@ import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionB
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.lower;
-import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.when;
 import static org.jooq.impl.DSL.withRecursive;
 
@@ -291,16 +290,6 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                     .likeIgnoreCase(customsCargoDeclarationTemplate));
         }
 
-        condition = condition.and(buildOperationPointCondition(searchCriteria));
-
-        return condition;
-    }
-
-    private static Condition buildOperationPointCondition(
-            @NonNull TransshipmentActPositionSearchCriteria searchCriteria) {
-
-        Condition condition = noCondition();
-
         if (searchCriteria.getOperationPointId() != null
                 && searchCriteria.getCargoType() != null) {
 
@@ -315,8 +304,9 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                             .join(availableRouteNodes)
                                 .on(availableRouteNodes.field(ROUTE_NODE_ID).eq(acts.TRANSSHIPMENT_POINT_ID))
                             .where(acts.ID.eq(TRANSSHIPMENT_ACTS.ID))));
+        }
 
-        } else if (StringUtils.hasText(searchCriteria.getOperationPointName())) {
+        if (StringUtils.hasText(searchCriteria.getOperationPointName())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getOperationPointName());
             condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(pattern)
                     .or(ROUTE_NODES.KNOTE.likeIgnoreCase(pattern)));
