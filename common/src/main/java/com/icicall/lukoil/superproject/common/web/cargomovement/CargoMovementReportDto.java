@@ -36,6 +36,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     RouteTelegramNumberReportDto routeTelegramNumbers;
     String number;
     LocalDate date;
+    LocalDate arrivalDate;
     CargoType cargoType;
     UUID mtrId;
     String mtrName;

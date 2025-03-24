@@ -75,6 +75,11 @@ public class CargoMovementPrintedFormPosition {
     Date documentDate;
 
     /**
+     * Дата прибытия.
+     */
+    Date arrivalDate;
+
+    /**
      * Условие отгрузки.
      */
     String shipmentCondition;

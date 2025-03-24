@@ -1304,6 +1304,15 @@
                             <h:outputText value="#{item.date}"/>
                         </p:column>
 
+                        <p:column id="arrivalDate"
+                                  headerText="#{applicationBundle['arrivalDate']}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('arrivalDate')}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.arrivalDate}">
+                            <h:outputText value="#{item.arrivalDate}"/>
+                        </p:column>
+
                         <p:column id="product"
                                   headerText="#{applicationBundle['product']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
