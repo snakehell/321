@@ -125,7 +125,14 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                                 t.getPurchaseContract().getCustomer().getCode()));
                     }
 
-                    partners.add(new PartnerDto(PartnerRole.CONSIGNOR.getCode(), t.getConsignor().getCode()));
+                    if (planBatchType != PlanBatchType.OIL_PRODUCTS) {
+                        partners.add(new PartnerDto(PartnerRole.CONSIGNOR.getCode(), t.getConsignor().getCode()));
+                    }
+
+                    //TODO: required collection workaround
+                    if (partners.isEmpty()) {
+                        partners.add(new PartnerDto("", ""));
+                    }
 
                     dto.setPartners(partners);
 
