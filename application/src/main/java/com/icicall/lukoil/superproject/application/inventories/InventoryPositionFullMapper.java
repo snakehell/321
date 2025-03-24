@@ -32,16 +32,6 @@ public abstract class InventoryPositionFullMapper
     }
 
     @AfterMapping
-    protected InventoryPositionDto bind(@MappingTarget InventoryPositionDto.InventoryPositionDtoBuilder builder) {
-        InventoryPositionDto dto = builder.build();
-
-        dto.getShortageAllocations()
-                .forEach(sa -> sa.setInventoryPosition(dto));
-
-        return dto;
-    }
-
-    @AfterMapping
     protected InventoryPosition bind(@MappingTarget InventoryPosition inventoryPosition) {
         inventoryPosition.getShortageAllocations()
                 .forEach(sa -> sa.setInventoryPosition(inventoryPosition));

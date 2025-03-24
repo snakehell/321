@@ -1,15 +1,14 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto.ChildDocumentsReportDtoBuilder;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.val;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.jooq.TableLike;
 
 import java.time.LocalDate;
@@ -18,10 +17,12 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.arrayAggDistinct;
+import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.jsonbObject;
 import static org.jooq.impl.DSL.key;
 
@@ -33,6 +34,17 @@ import static org.jooq.impl.DSL.key;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 class ChildDocumentsUtils {
 
+    static Field<JSONB[]> buildChildDocumentsDataField(TransshipmentActs childDocuments,
+                                                       Select<? extends Record> tankerName) {
+
+        return buildChildDocumentsDataField(childDocuments.ID,
+                childDocuments.DATE,
+                childDocuments.NUMBER,
+                coalesce(tankerName.field(TANKER_NAME_ENGLISH), childDocuments.VEHICLE_NUMBER),
+                inline((String) null),
+                inline(ChildDocumentDto.ChildDocumentType.NEXT_ACT.name()));
+    }
+
     /**
      * Метод строит поле, содержащее массив данных актов.
      *
@@ -42,19 +54,21 @@ class ChildDocumentsUtils {
                                                        Field<LocalDate> dateField,
                                                        Field<String> documentNumber,
                                                        Field<String> vehicleNumber,
-                                                       Field<String> inventoryPositionNumber) {
+                                                       Field<String> inventoryPositionNumber,
+                                                       Field<String> type) {
 
         return arrayAggDistinct(jsonbObject(
                 key(ChildDocumentsData.Fields.id).value(idField),
                 key(ChildDocumentsData.Fields.date).value(dateField.cast(String.class)),
                 key(ChildDocumentsData.Fields.number).value(documentNumber),
                 key(ChildDocumentsData.Fields.vehicleNumber).value(vehicleNumber),
-                key(ChildDocumentsData.Fields.inventoryPositionNumber).value(inventoryPositionNumber)))
+                key(ChildDocumentsData.Fields.inventoryPositionNumber).value(inventoryPositionNumber),
+                key(ChildDocumentsData.Fields.type).value(type)))
                 .as(CHILD_DOCUMENTS_DATA);
     }
 
     /**
-     * Метод для извлечения данных дочерних актов из JSON объектов.
+     * Метод для извлечения дочерних актов из JSON объектов.
      *
      * @param row                     Строка запроса
      * @param childDocumentsQueryPart Подзапрос для данных дочерних актов
@@ -65,34 +79,22 @@ class ChildDocumentsUtils {
         ChildDocumentsData[] childDocumentsData =
                 row.get(childDocumentsQueryPart.field(CHILD_DOCUMENTS_DATA), ChildDocumentsData[].class);
 
-        ChildDocumentsReportDtoBuilder childDocumentsBuilder = ChildDocumentsReportDto.builder();
-
         if (childDocumentsData != null && childDocumentsData.length > 0) {
-            val childDocuments = new ArrayList<>(List.of(childDocumentsData));
-            childDocuments.sort(Comparator.comparing(ChildDocumentsData::getDate)
-                    .thenComparing(ChildDocumentsData::getNumber));
+            List<ChildDocumentDto> childDocuments = Arrays.stream(childDocumentsData)
+                    .map(cd -> ChildDocumentDto.builder()
+                            .documentDate(cd.getDate())
+                            .documentNumber(cd.getNumber())
+                            .vehicleNumber(cd.getVehicleNumber())
+                            .inventoryPositionNumber(cd.getInventoryPositionNumber())
+                            .childDocumentType(ChildDocumentDto.ChildDocumentType.valueOf(cd.getType()))
+                            .build())
+                    .sorted(Comparator.comparing(ChildDocumentDto::getDocumentDate)
+                            .thenComparing(ChildDocumentDto::getDocumentNumber))
+                    .toList();
 
-            val documentsInfo = childDocuments.stream()
-                    .map(data -> String.format("%s от %s%s",
-                            data.getNumber(),
-                            DateUtils.getDateFormatter().format(data.getDate()),
-                            formatWithParentheses(Arrays.asList(data.getVehicleNumber(),
-                                    data.getInventoryPositionNumber()))))
-                    .collect(Collectors.joining("; "));
-
-            childDocumentsBuilder.documentsInfo(documentsInfo)
-                    .minDocumentDate(childDocuments.get(0).getDate())
-                    .maxDocumentDate(childDocuments.get(childDocuments.size() - 1).getDate());
+            return new ChildDocumentsReportDto(childDocuments);
         }
 
-        return childDocumentsBuilder.build();
-    }
-
-    private static String formatWithParentheses(List<String> additionalInfo) {
-        return additionalInfo.stream()
-                .filter(value -> !StringUtils.isBlank(value))
-                .findFirst()
-                .map(value -> String.format(" (%s)", value))
-                .orElse("");
+        return new ChildDocumentsReportDto(new ArrayList<>());
     }
 }

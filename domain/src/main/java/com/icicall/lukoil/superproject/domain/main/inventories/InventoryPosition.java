@@ -138,7 +138,7 @@ public class InventoryPosition {
     /**
      * Списания недостачи.
      */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "inventoryPosition", orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "inventoryPosition", orphanRemoval = true)
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<ShortageAllocation> shortageAllocations = new HashSet<>();

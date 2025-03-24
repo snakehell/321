@@ -54,7 +54,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     Integer tankerId;
     boolean deleted;
     boolean hasLinkedDocuments;
-    ChildDocumentsReportDto childDocuments;
+    ChildDocumentsReportDto childDocumentsReport;
     BigDecimal documentValue;
     BigDecimal grossVolume;
     BigDecimal gostVolume;

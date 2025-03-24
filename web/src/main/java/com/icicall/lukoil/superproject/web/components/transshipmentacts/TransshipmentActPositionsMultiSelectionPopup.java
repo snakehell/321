@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.Constants;
@@ -88,7 +87,6 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         }
 
         popupFilters.setUsername(username);
-        getPositions().clear();
 
         return true;
     }
@@ -108,18 +106,6 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         return popupFilters;
     }
 
-    public List<TransshipmentActPositionDataDto> getPositions() {
-        List<TransshipmentActPositionDataDto> positions =
-                (List<TransshipmentActPositionDataDto>) getProperty(PropertyKeys.TRANSSHIPMENT_ACT_POSITIONS);
-
-        if (positions == null) {
-            positions = new ArrayList<>();
-            setPositions(positions);
-        }
-
-        return positions;
-    }
-
     private Object getProperty(Serializable key) {
         Map<?, ?> map = (Map<?, ?>) getStateHelper().get(key);
         if (map != null) {
@@ -131,10 +117,6 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
 
     private void setPopupFilters(PopupFilters popupFilters) {
         setProperty(PropertyKeys.POPUP_FILTERS, popupFilters);
-    }
-
-    private void setPositions(List<TransshipmentActPositionDataDto> positions) {
-        setProperty(PropertyKeys.TRANSSHIPMENT_ACT_POSITIONS, positions);
     }
 
     private void setProperty(Serializable key, Object value) {
@@ -183,8 +165,7 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
     }
 
     private enum PropertyKeys {
-        POPUP_FILTERS,
-        TRANSSHIPMENT_ACT_POSITIONS
+        POPUP_FILTERS
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

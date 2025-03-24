@@ -2,12 +2,11 @@
                 xmlns:cc="http://xmlns.jcp.org/jsf/composite"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.transshipmentacts.TransshipmentActPositionsMultiSelectionPopup">
-        <cc:attribute name="value" type="com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto" required="true"/>
+        <cc:attribute name="value" type="java.util.List" required="true"/>
         <cc:attribute name="updateOnSave" type="java.lang.String"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="dateSince" type="java.time.LocalDate"/>
@@ -19,19 +18,17 @@
         <cc:attribute name="contractNumber" type="java.lang.String"/>
         <cc:attribute name="operationPoint" type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"/>
         <cc:attribute name="transshipmentActTypes" type="java.util.List"/>
+        <cc:attribute name="actionAfterChoosing" method-signature="void afterChoose()"/>
     </cc:interface>
-
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
-                       var="CargoType"/>
 
     <cc:implementation>
         <div id="#{cc.clientId}">
             <i:multiSelectionPopup id="multiSelectionPopup"
-                                   value="#{cc.positions}"
+                                   value="#{cc.attrs.value}"
                                    popupTitle="#{applicationBundle['transshipmentActsPositions']}"
                                    columns="#{transshipmentActPositionsMultiSelectionPopupManager.columns}"
                                    searchAction="#{transshipmentActPositionsMultiSelectionPopupManager.search(cc.searchCriteria)}"
-                                   actionAfterChoosing="#{transshipmentActPositionsMultiSelectionPopupManager.processSavedPositions(cc.attrs.value, cc.positions)}"
+                                   actionAfterChoosing="#{cc.attrs.actionAfterChoosing}"
                                    preparePopupAction="#{cc.preparePopup(currentUser.username)}"
                                    updateOnSave="#{cc.attrs.updateOnSave}"
                                    styleClass="#{cc.attrs.styleClass}"

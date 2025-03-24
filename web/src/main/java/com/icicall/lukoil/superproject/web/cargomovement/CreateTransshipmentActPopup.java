@@ -386,7 +386,6 @@ public class CreateTransshipmentActPopup implements Serializable {
                     .flatMap(a -> a.getPositions().stream())
                     .filter(p -> !p.isDeleted())
                     .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
-                    .peek(p -> p.setSourceId(p.getId()))
                     .collect(Collectors.toList());
 
             preprocessedPositions = cargoMovementService.calculatePositionsVolumes(actIds, preprocessedPositions);

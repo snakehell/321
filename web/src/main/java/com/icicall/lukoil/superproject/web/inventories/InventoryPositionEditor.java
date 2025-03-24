@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
-import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -11,9 +11,10 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionD
 import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
-import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
 import com.icicall.lukoil.superproject.web.validation.ValidationResultHandler;
@@ -30,8 +31,14 @@ import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.naturalOrder;
@@ -43,10 +50,18 @@ import static java.util.Comparator.nullsLast;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class InventoryPositionEditor {
     final InventoryPositionCopyStrategy copyStrategy;
-    final UomService uomService;
+    final ShortageAllocationCopyStrategy shortageAllocationCopyStrategy;
+    final Uoms uoms;
+    final TransshipmentActService service;
     final TransshipmentActTypes transshipmentActTypes;
     final ShipmentConditions shipmentConditions;
     final ValidationResultHandler validationResultHandler;
+
+    @Getter
+    List<TransshipmentActPositionDataDto> selectedPositions = new ArrayList<>();
+
+    @Getter
+    List<ShortageAllocationDto> shortageAllocations = new ArrayList<>();
 
     @Getter
     InventoryPositionDto position;
@@ -70,8 +85,17 @@ public class InventoryPositionEditor {
         this.position = copyStrategy.copy(position);
         quantityTon = AmountUtils.getVolumeByUomKsssCode(position.getAmount(), KsssCodeConstants.Uom.TON);
 
-        this.position.getShortageAllocations()
-                .sort(getShortageAllocationsComparator());
+        fillShortageAllocations();
+    }
+
+    private void fillShortageAllocations() {
+        shortageAllocations.clear();
+
+        position.getShortageAllocations()
+                .stream()
+                .map(shortageAllocationCopyStrategy::copy)
+                .sorted(getShortageAllocationsComparator())
+                .forEach(shortageAllocations::add);
     }
 
     public void save() {
@@ -83,6 +107,7 @@ public class InventoryPositionEditor {
         }
 
         saveQuantityTon();
+        saveShortageAllocations();
 
         position.getInventory()
                 .getPositions()
@@ -110,7 +135,7 @@ public class InventoryPositionEditor {
 
     public void onShortageSignChange() {
         if (!position.isShortage()) {
-            position.getShortageAllocations().clear();
+            shortageAllocations.clear();
         }
     }
 
@@ -141,8 +166,7 @@ public class InventoryPositionEditor {
     }
 
     public BigDecimal getTotalAllocated() {
-        return position.getShortageAllocations()
-                .stream()
+        return shortageAllocations.stream()
                 .map(ShortageAllocationDto::getValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -161,13 +185,43 @@ public class InventoryPositionEditor {
 
     private void saveQuantityTon() {
         if (quantityTon != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
             AmountDto amount = AmountDto.builder()
                     .value(quantityTon)
-                    .uom(uom)
+                    .uom(uoms.getByCode(KsssCodeConstants.Uom.TON))
                     .build();
 
             position.setAmount(amount);
         }
+    }
+
+    private void saveShortageAllocations() {
+        position.getShortageAllocations().clear();
+        position.getShortageAllocations().addAll(shortageAllocations);
+    }
+
+    public void processSelectedPositions() {
+        Set<UUID> positionIds = selectedPositions.stream()
+                .map(TransshipmentActPositionDataDto::getId)
+                .collect(Collectors.toSet());
+
+        Map<UUID, TransshipmentActPositionDto> storedPositions = service.getPositionsForShortages(positionIds)
+                .stream()
+                .collect(Collectors.toMap(TransshipmentActPositionDto::getId, Function.identity()));
+
+        selectedPositions.stream()
+                .map(p -> {
+                    BigDecimal value = p.getDeviationOrRemainder() != null
+                            ? p.getDeviationOrRemainder()
+                            : p.getValue();
+
+                    return ShortageAllocationDto.builder()
+                            .id(UUID.randomUUID())
+                            .transshipmentActPosition(storedPositions.get(p.getId()))
+                            .value(value)
+                            .build();
+                })
+                .forEach(shortageAllocations::add);
+
+        selectedPositions.clear();
     }
 }

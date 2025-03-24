@@ -181,8 +181,7 @@ public class CargoMovementService {
 
         return parameters.getActType().getActionType().equals(ActionType.DISPATCH)
                 ? buildPositionsWithVolumes(acts, parameters)
-                : new TransshipmentActPositionsResultDto(
-                        buildPositionsWithInitialVolumes(acts, parameters));
+                : buildFilteredPositionsWithInitialVolumes(acts, parameters);
     }
 
     private TransshipmentActPositionsResultDto buildPositionsWithVolumes(
@@ -206,13 +205,18 @@ public class CargoMovementService {
             return new TransshipmentActPositionsResultDto(positionsByFifo);
         }
 
-        var positions = buildPositionsWithInitialVolumes(acts, parameters);
+        var preprocessedPositions = getFilteredPositions(acts, parameters)
+                .stream()
+                .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
+                .collect(Collectors.toList());
 
         var actsIds = acts.stream()
                 .map(TransshipmentActDto::getId)
                 .collect(Collectors.toSet());
 
-        positions = calculatePositionsVolumes(actsIds, positions);
+        var positions = calculatePositionsVolumes(actsIds, preprocessedPositions);
+        positions = buildPositionsWithInitialVolumes(positions, parameters);
+
         List<TransshipmentActDto> leftActs = findLeftTransshipmentActs(positions, acts);
 
         return TransshipmentActPositionsResultDto.ofTransshipment(positions, leftActs);
@@ -241,15 +245,7 @@ public class CargoMovementService {
                 .anyMatch(Objects::nonNull);
     }
 
-    /**
-     * Метод создает позиции акта для типа груза Нефтепродукты.
-     * Используется в попапе создания акта.
-     *
-     * @param acts                      Список актов, на основе которых создается новый ПД
-     * @param parameters                Параметры для формирования позиций
-     * @return список созданных позиций нового акта
-     */
-    private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
+    private List<TransshipmentActPositionDto> getFilteredPositions(
             List<TransshipmentActDto> acts,
             TransshipmentActPositionBuildingParameters parameters) {
 
@@ -258,11 +254,35 @@ public class CargoMovementService {
                 .flatMap(act -> act.getPositions().stream()
                         .filter(position -> !position.isDeleted())
                         .filter(position -> CollectionUtils.isEmpty(shipmentVehicleNumbers)
-                                || position.isMatchedByVehicleNumber(shipmentVehicleNumbers))
-                        .map(position -> buildNextActPosition(
-                                parameters,
-                                position,
-                                act)))
+                                || position.isMatchedByVehicleNumber(shipmentVehicleNumbers)))
+                .collect(Collectors.toList());
+    }
+
+    private TransshipmentActPositionsResultDto buildFilteredPositionsWithInitialVolumes(
+            List<TransshipmentActDto> acts,
+            TransshipmentActPositionBuildingParameters parameters) {
+
+        var filteredPositions = getFilteredPositions(acts, parameters);
+        return new TransshipmentActPositionsResultDto(buildPositionsWithInitialVolumes(filteredPositions, parameters));
+    }
+
+    /**
+     * Метод создает позиции акта для типа груза Нефтепродукты.
+     * Используется в попапе создания акта.
+     *
+     * @param positions                 Список позиций, на основе которых создается новый ПД
+     * @param parameters                Параметры для формирования позиций
+     * @return список созданных позиций нового акта
+     */
+    private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
+            List<TransshipmentActPositionDto> positions,
+            TransshipmentActPositionBuildingParameters parameters) {
+
+        return positions.stream()
+                .map(position -> buildNextActPosition(
+                        parameters,
+                        position,
+                        position.getTransshipmentAct()))
                 .collect(Collectors.toList());
     }
 
@@ -297,7 +317,6 @@ public class CargoMovementService {
                         .stream()
                         .map(this::copy)
                         .collect(Collectors.toCollection(ArrayList::new)))
-                .sourceId(position.getId())
                 .build();
     }
 
@@ -318,7 +337,7 @@ public class CargoMovementService {
 
         // Получаем id исходных позиций для получения информации о списаниях
         var sourceIds = positions.stream()
-                .map(TransshipmentActPositionDto::getSourceId)
+                .map(TransshipmentActPositionDto::getId)
                 .collect(Collectors.toSet());
 
         var shortageAllocations = inventoryService.getAllocationsByTransshipmentActPositionIds(sourceIds);
@@ -335,7 +354,7 @@ public class CargoMovementService {
 
             var groupIds = group.getCurrentPositions()
                     .stream()
-                    .map(TransshipmentActPositionDto::getSourceId)
+                    .map(TransshipmentActPositionDto::getId)
                     .collect(Collectors.toSet());
 
             // Получаем список списаний, относящихся к позициям акта в текущей группе
