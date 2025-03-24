@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.web.components.inventories;
 
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -14,11 +16,24 @@ public class InventoryPositionChooser extends UINamingContainer {
             "com.icicall.lukoil.superproject.web.components.inventories.InventoryPositionChooser";
 
     public InventorySearchCriteria getSearchCriteria(String username) {
+        RouteNodeDto transshipmentPoint = getTransshipmentPoint();
+        MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+
         return InventorySearchCriteria.builder()
                 .username(username)
                 .numberTemplate(strip(getNumberTemplate()))
-                .transshipmentPointTemplate(strip(getTransshipmentPointTemplate()))
-                .mtrNodeTemplate(strip(getMtrTemplate()))
+                .transshipmentPointId(transshipmentPoint == null
+                        ? null
+                        : transshipmentPoint.getId())
+                .transshipmentPointTemplate(transshipmentPoint == null
+                        ? strip(getTransshipmentPointTemplateValue())
+                        : null)
+                .materialTechnicalResourceId(mtrNode == null
+                        ? null
+                        : mtrNode.getId())
+                .materialTechnicalResourceTemplate(mtrNode == null
+                        ? strip(getMaterialTechnicalResourceTemplateValue())
+                        : null)
                 .sinceDate(getSinceDate())
                 .tillDate(getChosenTillDate())
                 .shortageIndicator(getChosenType())
@@ -34,19 +49,45 @@ public class InventoryPositionChooser extends UINamingContainer {
     }
 
     public String getTransshipmentPointTemplate() {
+        RouteNodeDto transshipmentPoint = getTransshipmentPoint();
+        if (transshipmentPoint != null) {
+            return transshipmentPoint.getName();
+        }
+
+        return getTransshipmentPointTemplateValue();
+    }
+
+    private String getTransshipmentPointTemplateValue() {
         return (String) getStateHelper().get(PropertyKeys.transshipmentPointTemplate);
     }
 
-    public void setTransshipmentPointTemplate(String transshipmentPoint) {
-        getStateHelper().put(PropertyKeys.transshipmentPointTemplate, transshipmentPoint);
+    public void setTransshipmentPointTemplate(String transshipmentPointTemplate) {
+        getStateHelper().put(PropertyKeys.transshipmentPointTemplate, transshipmentPointTemplate);
     }
 
-    public String getMtrTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.mtrTemplate);
+    private RouteNodeDto getTransshipmentPoint() {
+        return (RouteNodeDto) getStateHelper().eval(PropertyKeys.transshipmentPoint);
     }
 
-    public void setMtrTemplate(String mtr) {
-        getStateHelper().put(PropertyKeys.mtrTemplate, mtr);
+    public String getMaterialTechnicalResourceTemplate() {
+        MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+        if (mtrNode != null) {
+            return mtrNode.getName();
+        }
+
+        return getMaterialTechnicalResourceTemplateValue();
+    }
+
+    private String getMaterialTechnicalResourceTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.materialTechnicalResourceTemplate);
+    }
+
+    public void setMaterialTechnicalResourceTemplate(String materialTechnicalResourceTemplate) {
+        getStateHelper().put(PropertyKeys.materialTechnicalResourceTemplate, materialTechnicalResourceTemplate);
+    }
+
+    private MaterialTechnicalResourceNodeDto getMaterialTechnicalResource() {
+        return (MaterialTechnicalResourceNodeDto) getStateHelper().eval(PropertyKeys.materialTechnicalResource);
     }
 
     public LocalDate getSinceDate() {
@@ -91,8 +132,10 @@ public class InventoryPositionChooser extends UINamingContainer {
 
     private enum PropertyKeys {
         numberTemplate,
+        transshipmentPoint,
         transshipmentPointTemplate,
-        mtrTemplate,
+        materialTechnicalResource,
+        materialTechnicalResourceTemplate,
         sinceDate,
         tillDate,
         chosenTillDate,

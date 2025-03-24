@@ -19,6 +19,9 @@
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="tillDate" type="java.time.LocalDate"/>
         <cc:attribute name="shortage" type="java.lang.Boolean"/>
+        <cc:attribute name="transshipmentPoint" type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"/>
+        <cc:attribute name="materialTechnicalResource"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
     </cc:interface>
 
     <cc:implementation>
@@ -62,10 +65,12 @@
 
                     <i:inputText value="#{cc.transshipmentPointTemplate}"
                                  label="#{applicationBundle['transshipmentPoint']}"
+                                 disabled="#{not empty cc.attrs.transshipmentPoint}"
                                  styleClass="col s12 m4"/>
 
-                    <i:inputText value="#{cc.mtrTemplate}"
+                    <i:inputText value="#{cc.materialTechnicalResourceTemplate}"
                                  label="#{applicationBundle['product']}"
+                                 disabled="#{not empty cc.attrs.materialTechnicalResource}"
                                  styleClass="col s12 m4"/>
 
                     <i:datepicker label="#{applicationBundle['since']}"

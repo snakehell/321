@@ -40,6 +40,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -187,9 +188,9 @@ public class InventoriesManager implements Serializable {
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
                     .numberTemplate(strip(numberTemplate))
-                    .transshipmentPoint(transshipmentPoint)
-                    .mtrNode(mtrNode)
-                    .salesContract(salesContract)
+                    .transshipmentPointId(extractField(transshipmentPoint, RouteNodeDto::getId))
+                    .materialTechnicalResourceId(extractField(mtrNode, MaterialTechnicalResourceNodeDto::getId))
+                    .salesContractId(extractField(salesContract, ContractDto::getId))
                     .transferStatuses(transferStatuses)
                     .showDeleted(showDeleted)
                     .build();

@@ -123,6 +123,8 @@
                                                     value="#{transshipmentActPositionEditor.surplusData}"
                                                     tillDate="#{position.transshipmentAct.date}"
                                                     shortage="#{false}"
+                                                    transshipmentPoint="#{position.transshipmentAct.transshipmentPoint}"
+                                                    materialTechnicalResource="#{position.transshipmentAct.material}"
                                                     disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                     onChange="onSurplusDataChange()"
                                                     required="#{not position.transshipmentAct.actType.outside

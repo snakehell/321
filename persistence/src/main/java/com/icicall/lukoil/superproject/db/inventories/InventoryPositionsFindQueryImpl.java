@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.InventoryPositionsFindQuery;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -24,7 +25,11 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
+import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.withRecursive;
 
 @Repository
 @Transactional(readOnly = true)
@@ -90,6 +95,20 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
             condition = condition.and(INVENTORIES.NUMBER.likeIgnoreCase(numberPattern));
         }
 
+        if (searchCriteria.getTransshipmentPointId() != null) {
+            val availableRouteNodes = getRouteNodesAvailableInTransportHub(
+                    searchCriteria.getTransshipmentPointId(), CargoType.OIL_PRODUCT);
+            val inventory = INVENTORIES.as("inventory");
+
+            condition = condition.and(exists(
+                    withRecursive(availableRouteNodes)
+                            .selectOne()
+                            .from(inventory)
+                            .join(availableRouteNodes)
+                                .on(availableRouteNodes.field(ROUTE_NODE_ID).eq(inventory.TRANSSHIPMENT_POINT_ID))
+                            .where(inventory.ID.eq(INVENTORIES.ID))));
+        }
+
         if (!StringUtils.isBlank(searchCriteria.getTransshipmentPointTemplate())) {
             val transshipmentPointPattern =
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getTransshipmentPointTemplate().strip());
@@ -98,12 +117,18 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
                     .or(ROUTE_NODES.KNOTE.likeIgnoreCase(transshipmentPointPattern)));
         }
 
-        if (!StringUtils.isBlank(searchCriteria.getMtrNodeTemplate())) {
-            val mtrPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getMtrNodeTemplate().strip());
+        if (searchCriteria.getMaterialTechnicalResourceId() != null) {
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.ID
+                    .eq(searchCriteria.getMaterialTechnicalResourceId()));
+        }
 
-            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(mtrPattern)
-                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(mtrPattern))
-                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(mtrPattern)));
+        if (!StringUtils.isBlank(searchCriteria.getMaterialTechnicalResourceTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(
+                    searchCriteria.getMaterialTechnicalResourceTemplate().strip());
+
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern)
+                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
         if (searchCriteria.getSinceDate() != null) {
