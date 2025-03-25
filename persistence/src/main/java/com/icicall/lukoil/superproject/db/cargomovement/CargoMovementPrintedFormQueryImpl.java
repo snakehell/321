@@ -37,7 +37,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -108,13 +107,11 @@ import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRe
 import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -433,9 +430,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         inspectorPermissions,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
-                        buildShipmentsContractNumberCondition(),
-                        buildSalesContractNumberCondition(),
-                        buildPurchaseContractNumberCondition(),
                         currentRequestStatus.field(ACT_INTEGRATION_STATUS),
                         additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
@@ -444,55 +438,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
         return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю контракт для печатной формы
-     * и для отчета в рм Движение грузов ("Нефтепродукты"). Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildShipmentsContractNumberCondition() {
-        return pattern -> exists(selectOne()
-                .from(SHIPMENTS)
-                .join(TRANSSHIPMENT_ACT_POSITIONS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
-     * и для отчета в рм Движение грузов (Груз отличен от "Нефтепродукты"). Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildSalesContractNumberCondition() {
-        return pattern -> exists(selectOne()
-                .from(CONTRACTS)
-                .join(PLAN_BATCHES)
-                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
-                .join(TRANSSHIPMENT_ACT_POSITIONS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(coalesce(CONTRACTS.PARENT_CONTRACT_NUMBER, CONTRACTS.FULL_NUMBER).likeIgnoreCase(pattern))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
-     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildPurchaseContractNumberCondition() {
-        return pattern -> exists(selectOne()
-                .from(CONTRACTS)
-                .join(PLAN_BATCHES)
-                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.PURCHASE_CONTRACT_ID))
-                .join(TRANSSHIPMENT_ACT_POSITIONS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(coalesce(CONTRACTS.PARENT_CONTRACT_NUMBER, CONTRACTS.FULL_NUMBER).likeIgnoreCase(pattern))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
     }
 
     private CargoMovementPrintedFormPosition convert(Record row,

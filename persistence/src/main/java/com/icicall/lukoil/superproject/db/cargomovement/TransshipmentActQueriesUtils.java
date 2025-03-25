@@ -51,6 +51,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
@@ -66,7 +67,6 @@ import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionCondi
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.boolAnd;
-import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -236,9 +236,6 @@ public class TransshipmentActQueriesUtils {
                                     Table<? extends Record> inspectorPermissions,
                                     Table<? extends Record> availableMtrClasses,
                                     Field<String> defaultStatus,
-                                    Function<Field<String>, Condition> shipmentsContractConditionBuilder,
-                                    Function<Field<String>, Condition> salesContractConditionBuilder,
-                                    Function<Field<String>, Condition> purchaseContractConditionBuilder,
                                     Field<String> currentRequestStatus,
                                     Field<String> additionalDocumentsTransferStatus,
                                     Field<Boolean> deleted,
@@ -255,7 +252,7 @@ public class TransshipmentActQueriesUtils {
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID,
                     MATERIAL_TECHNICAL_RESOURCES.ID,
                     buildProducerCondition(),
-                    shipmentsContractConditionBuilder));
+                    buildContractCondition(deleted)));
         }
 
         if (searchCriteria.getCargoType() != null) {
@@ -303,24 +300,6 @@ public class TransshipmentActQueriesUtils {
 
         if (searchCriteria.getOperation() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
-        }
-
-        if (searchCriteria.getContractNumberTemplate() != null) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
-
-            condition = condition.and(shipmentsContractConditionBuilder.apply(cast(pattern, String.class)));
-        }
-
-        if (searchCriteria.getSalesContractNumberTemplate() != null) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSalesContractNumberTemplate());
-
-            condition = condition.and(salesContractConditionBuilder.apply(cast(pattern, String.class)));
-        }
-
-        if (searchCriteria.getPurchaseContractNumberTemplate() != null) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getPurchaseContractNumberTemplate());
-
-            condition = condition.and(purchaseContractConditionBuilder.apply(cast(pattern, String.class)));
         }
 
         if (searchCriteria.getSinceDate() != null) {
@@ -433,7 +412,7 @@ public class TransshipmentActQueriesUtils {
                     : actVolume.eq(shippedVolume));
         }
 
-        condition = condition.and(addPositionCondition(searchCriteria));
+        condition = condition.and(addPositionCondition(searchCriteria, deleted));
 
         return condition;
     }
@@ -494,7 +473,9 @@ public class TransshipmentActQueriesUtils {
         return condition;
     }
 
-    private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria) {
+    private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria,
+                                                  Field<Boolean> deleted) {
+
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         val producerRestriction = buildUserRestrictionCondition(
                 searchCriteria.getUsername(),
@@ -529,14 +510,18 @@ public class TransshipmentActQueriesUtils {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
             if (routeTelegramsFilter.size() == 1) {
                 val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
-                condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER
-                        .likeIgnoreCase(routeTelegramTemplate));
+                condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                                .or(deleted.eq(true))));
             } else {
                 val routeTelegrams = routeTelegramsFilter.stream()
                         .map(s -> s.trim().toLowerCase())
                         .distinct()
                         .collect(Collectors.toList());
-                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
+
+                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                                .or(deleted.eq(true))));
             }
         }
 
@@ -606,6 +591,33 @@ public class TransshipmentActQueriesUtils {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getShipmentDateTill()));
         }
 
+        if (searchCriteria.getContractNumberTemplate() != null) {
+            val contractPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
+            condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(contractPattern)
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                            .or(deleted.eq(true))));
+        }
+
+        val salesContracts = CONTRACTS.as("sales_contracts");
+        if (searchCriteria.getSalesContractNumberTemplate() != null) {
+            val salesContractPattern = QueryUtils.getPatternToLikeCondition(
+                    searchCriteria.getSalesContractNumberTemplate());
+
+            condition = condition.and(getContractNumberField(salesContracts).likeIgnoreCase(salesContractPattern)
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                            .or(deleted.eq(true))));
+        }
+
+        val purchaseContracts = CONTRACTS.as("purchase_contracts");
+        if (searchCriteria.getPurchaseContractNumberTemplate() != null) {
+            val purchaseContractPattern = QueryUtils.getPatternToLikeCondition(
+                    searchCriteria.getPurchaseContractNumberTemplate());
+
+            condition = condition.and(getContractNumberField(purchaseContracts).likeIgnoreCase(purchaseContractPattern)
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                            .or(deleted.eq(true))));
+        }
+
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(previousAct)
@@ -620,6 +632,10 @@ public class TransshipmentActQueriesUtils {
                     .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
                 .leftJoin(SHIPPING_DOCUMENTS)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                .leftJoin(salesContracts)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(salesContracts.ID))
+                .leftJoin(purchaseContracts)
+                    .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(purchaseContracts.ID))
                 .where(condition));
     }
 
@@ -649,5 +665,16 @@ public class TransshipmentActQueriesUtils {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
                                 .eq(producerId))));
+    }
+
+    private static Function<Field<String>, Condition> buildContractCondition(Field<Boolean> deleted) {
+        return contractNumber -> exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(SHIPMENTS.CONTRACT_NUMBER.eq(contractNumber)))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                            .or(deleted.eq(true))));
     }
 }

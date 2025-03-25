@@ -33,7 +33,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
@@ -47,7 +46,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
@@ -298,9 +296,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         inspectorPermissions,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
-                        buildShipmentsContractNumberCondition(positionsInfo),
-                        buildSalesContractNumberCondition(positionsInfo),
-                        buildPurchaseContractNumberCondition(positionsInfo),
                         currentRequestStatus.field(STATUS),
                         additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
@@ -390,36 +385,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
                             .build();
                 });
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю контракт для печатной формы
-     * и для отчета в рм Движение грузов ("Нефтепродукты"). Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildShipmentsContractNumberCondition(
-            Select<? extends Record> positionsInfo) {
-        return pattern -> positionsInfo.field(SHIPMENTS_CONTRACT).likeIgnoreCase(pattern);
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
-     * и для отчета в рм Движение грузов (Груз отличен от "Нефтепродукты"). Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildSalesContractNumberCondition(
-            Select<? extends Record> positionsInfo) {
-        return pattern -> positionsInfo.field(SALES_CONTRACTS).likeIgnoreCase(pattern);
-    }
-
-    /**
-     * Данный метод добавлен из-за разницы в фильтрации по полю договор для печатной формы
-     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
-     * condition с участием отформатированной для likeIgnoreCase строки pattern.
-     */
-    private Function<Field<String>, Condition> buildPurchaseContractNumberCondition(
-            Select<? extends Record> positionsInfo) {
-        return pattern -> positionsInfo.field(PURCHASE_CONTRACTS).likeIgnoreCase(pattern);
     }
 
     private Select<? extends Record> buildPositionsInfo() {
