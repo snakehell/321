@@ -1333,12 +1333,35 @@
 
                         <p:column id="grossVolumeInTons"
                                   headerText="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                    or cargoMovementManager.filters.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('grossVolumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.grossVolume}">
                             <h:outputText value="#{item.grossVolume}">
                                 <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="gostVolumeInTons"
+                                  headerText="#{applicationBundle['massTonGost']}, #{applicationBundle['tonnShort']}"
+                                  rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('gostVolumeInTons')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.gostVolume}">
+                            <h:outputText value="#{item.gostVolume}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="volumeBarrels"
+                                  headerText="#{applicationBundle['volumeBarrels']}"
+                                  rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('volumeBarrels')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.barrelVolume}">
+                            <h:outputText value="#{item.barrelVolume}">
+                                <f:converter converterId="super.barrelConverter"/>
                             </h:outputText>
                         </p:column>
 
