@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -133,12 +134,16 @@ public class TransshipmentActValidator {
 
         boolean isOutside = transshipmentAct.getActType().isOutside();
 
-        if (isSeaShipment(transshipmentAct)
-                && !isSameNominationPositions(activePositions)
-                && (transshipmentAct.isApproved() || isOutside)) {
+        if (isSeaShipment(transshipmentAct)) {
+            if (!isSameNominationPositions(activePositions) && (transshipmentAct.isApproved() || isOutside)) {
+                messages.add(buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition"));
+                return messages;
+            }
 
-            messages.add(buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition"));
-            return messages;
+            if (transshipmentAct.isApproved() && isStampDateBeforeActDate(transshipmentAct)) {
+                messages.add(buildErrorMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
+                return messages;
+            }
         }
 
         if (!isOutside) {
@@ -296,7 +301,20 @@ public class TransshipmentActValidator {
                     List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate()))));
         }
 
+        if (isSeaShipment(transshipmentAct)
+                && !transshipmentAct.isApproved()
+                && isStampDateBeforeActDate(transshipmentAct)) {
+            messages.add(buildInfoMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
+        }
+
         return messages;
+    }
+
+    private boolean isStampDateBeforeActDate(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getAdditionalDocuments()
+                .stream()
+                .anyMatch(d -> d.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE
+                        && d.getStampDate().isBefore(transshipmentAct.getDate()));
     }
 
     private boolean isNecessaryToCheckCertificateOfOriginData(TransshipmentActDto transshipmentAct) {
