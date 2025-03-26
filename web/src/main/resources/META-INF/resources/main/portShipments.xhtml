@@ -136,7 +136,7 @@
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
                                     <i:inputText value="#{filters.tankerFlag}"
-                                                 label="#{applicationBundle['flag']}"
+                                                 label="#{portShipmentsBundle['flag']}"
                                                  styleClass="col s12 m6 xl12"/>
                                 </div>
 
@@ -193,7 +193,7 @@
                                 <div class="filter-div">
                                     <super:counterpartyChooser id="customerChooser"
                                                                value="#{filters.customer}"
-                                                               label="#{applicationBundle['buyer']}"
+                                                               label="#{portShipmentsBundle['buyer']}"
                                                                styleClass="col s12 m6 xl12"/>
                                 </div>
 
@@ -284,7 +284,7 @@
                                 <div class="filter-div">
                                     <super:counterpartyMultiChooser id="surveyorChooser"
                                                                     value="#{filters.surveyors}"
-                                                                    label="#{applicationBundle['surveyor']}"
+                                                                    label="#{portShipmentsBundle['surveyor']}"
                                                                     roles="#{[Role.INSPECTOR]}"
                                                                     styleClass="col s12 m6 xl12"/>
                                 </div>
@@ -325,7 +325,7 @@
                     </f:facet>
 
                     <i:stickyTableHeader for="portShipmentsTable"/>
-                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentReportDto"-->
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.web.portshipments.PortShipmentReportItem"-->
                     <p:dataTable id="portShipmentsTable"
                                  value="#{portShipmentsManager.items}"
                                  var="item"
@@ -353,7 +353,7 @@
                         </p:column>
 
                         <p:column id="position"
-                                  headerText="#{portShipmentsBundle['position']}"
+                                  headerText="#{portShipmentsBundle['positionShort']}"
                                   sortFunction="#{tankerloadOrderPositionSorter.sortOrderPositions}"
                                   sortBy="#{item.position}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
@@ -368,10 +368,10 @@
                         </p:column>
 
                         <p:column id="notes"
-                                  headerText="#{applicationBundle['notes']}"
-                                  sortBy="#{item.formattedNotes}"
+                                  headerText="#{portShipmentsBundle['notes']}"
+                                  sortBy="#{item.notes}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText escape="false" value="#{item.formattedNotes}"/>
+                            <h:outputText escape="false" value="#{item.notes}"/>
                         </p:column>
 
                         <p:column id="shipDate"
@@ -382,7 +382,7 @@
                                               title="#{portShipmentsBundle['shipDate']}">
                                 </h:outputText>
                             </f:facet>
-                            <h:outputText value="#{item.formattedShipDates}" escape="false"/>
+                            <h:outputText value="#{item.shipDates}" escape="false"/>
                         </p:column>
 
                         <p:column id="vessel"
@@ -393,7 +393,7 @@
                         </p:column>
 
                         <p:column id="plan"
-                                  headerText="#{portShipmentsBundle['plan']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{portShipmentsBundle['plan']}"
                                   sortBy="#{item.plannedVolume}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.plannedVolume}">
@@ -402,42 +402,38 @@
                         </p:column>
 
                         <p:column id="factGross"
-                                  headerText="#{portShipmentsBundle['factGross']}, #{applicationBundle['tonnShort']}"
-                                  sortBy="#{item.summaryGross}"
+                                  headerText="#{portShipmentsBundle['factGross']}"
+                                  sortBy="#{item.summaryFactGross}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getFactGrossValue(item)}" escape="false"/>
+                            <h:outputText value="#{item.factGross}" escape="false"/>
                         </p:column>
 
                         <p:column id="factNet"
-                                  headerText="#{portShipmentsBundle['factNet']}, #{applicationBundle['tonnShort']}"
-                                  sortBy="#{item.summaryNet}"
+                                  headerText="#{portShipmentsBundle['factNet']}"
+                                  sortBy="#{item.summaryFactNet}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getFactNetValue(item)}" escape="false"/>
+                            <h:outputText value="#{item.factNet}" escape="false"/>
                         </p:column>
 
                         <p:column id="factBarrel"
                                   headerText="#{portShipmentsBundle['factBarrel']}"
-                                  sortBy="#{item.summaryBarrel}"
+                                  sortBy="#{item.summaryFactBbl}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getFactBarrelValue(item)}" escape="false"/>
+                            <h:outputText value="#{item.factBbl}" escape="false"/>
                         </p:column>
 
                         <p:column id="destination"
                                   headerText="#{portShipmentsBundle['destination']}"
-                                  sortBy="#{item.hasLoadingInstructions()
-                                                ? item.formattedDestinations
-                                                : item.tankerloadDestination}"
+                                  sortBy="#{item.destination}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.hasLoadingInstructions()
-                                                        ? item.formattedDestinations
-                                                        : item.tankerloadDestination}"/>
+                            <h:outputText value="#{item.destination}"/>
                         </p:column>
 
                         <p:column id="instruction"
-                                  headerText="#{portShipmentsBundle['instruction']}"
-                                  sortBy="#{item.hasLoadingInstructions()}"
+                                  headerText="#{portShipmentsBundle['instructionShort']}"
+                                  sortBy="#{item.hasLoadingInstructions}"
                                   styleClass="image #{columnVisibilityHelper.styleColumn}">
-                            <i class="fa fa-check status-approved" jsf:rendered="#{item.hasLoadingInstructions()}"/>
+                            <i class="fa fa-check status-approved" jsf:rendered="#{item.hasLoadingInstructions}"/>
                         </p:column>
 
                         <p:column id="situation"
@@ -450,16 +446,16 @@
 
                         <p:column id="grade"
                                   headerText="#{portShipmentsBundle['grade']}"
-                                  sortBy="#{portShipmentsManager.getOilType(item)}"
+                                  sortBy="#{item.grade}"
                                   styleClass="max-content #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getOilType(item)}"/>
+                            <h:outputText value="#{item.grade}"/>
                         </p:column>
 
                         <p:column id="buyer"
-                                  headerText="#{applicationBundle['buyer']}"
-                                  sortBy="#{portShipmentsManager.getBuyer(item)}"
+                                  headerText="#{portShipmentsBundle['buyer']}"
+                                  sortBy="#{item.buyer}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getBuyer(item)}"/>
+                            <h:outputText value="#{item.buyer}"/>
                         </p:column>
 
                         <p:column id="billOfLadingDate"
@@ -470,39 +466,39 @@
                                               title="#{portShipmentsBundle['billOfLadingDate']}">
                                 </h:outputText>
                             </f:facet>
-                            <h:outputText value="#{item.formattedBlDates}" escape="false"/>
+                            <h:outputText value="#{item.blDates}" escape="false"/>
                         </p:column>
 
                         <p:column id="flag"
-                                  headerText="#{applicationBundle['flag']}"
+                                  headerText="#{portShipmentsBundle['flag']}"
                                   sortBy="#{item.tankerFlag}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.tankerFlag}"/>
                         </p:column>
 
                         <p:column id="contract"
-                                  headerText="#{applicationBundle['contract']}"
-                                  sortBy="#{portShipmentsManager.getContract(item)}"
+                                  headerText="#{portShipmentsBundle['contract']}"
+                                  sortBy="#{item.contract}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{portShipmentsManager.getContract(item)}"/>
+                            <h:outputText value="#{item.contract}"/>
                         </p:column>
 
                         <p:column id="charterPartyDate"
                                   headerText="#{portShipmentsBundle['charterPartyDate']}"
                                   sortBy="#{item.firstCpDate}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.formattedCharterPartyDates}" escape="false"/>
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.cpDates}" escape="false"/>
                         </p:column>
 
                         <p:column id="surveyor"
-                                  headerText="#{applicationBundle['surveyor']}"
-                                  sortBy="#{item.surveyor.getLocalizedName(localeController.locale)}"
+                                  headerText="#{portShipmentsBundle['surveyor']}"
+                                  sortBy="#{item.surveyorName}"
                                   styleClass="max-content #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.surveyor.getLocalizedName(localeController.locale)}"/>
+                            <h:outputText value="#{item.surveyorName}"/>
                         </p:column>
 
                         <p:summaryRow>
-                            <p:column styleClass="total right-align"
+                            <p:column styleClass="port-total"
                                       colspan="#{columnVisibilityController.calculateColspan('ordinalNumber', 'vessel')}"
                                       rendered="#{columnVisibilityController.calculateColspan('ordinalNumber', 'vessel') > 0}">
                                 <h:outputText value="#{applicationBundle['total']}"/>

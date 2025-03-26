@@ -9,7 +9,7 @@ import java.time.LocalDate;
 public class DateIntervalNamingHelper {
 
     public String getDateIntervalName(LocalDate dateSince, LocalDate dateTill) {
-        return DateUtils.getDateInterval(dateSince, dateTill, true);
+        return DateUtils.getDateInterval(dateSince, dateTill);
     }
 
     public String getDateIntervalNameWithoutYear(LocalDate dateSince, LocalDate dateTill) {

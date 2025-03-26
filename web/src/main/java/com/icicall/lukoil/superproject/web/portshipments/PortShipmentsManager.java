@@ -16,9 +16,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentGroupItem;
-import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentReportDto;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
@@ -59,13 +57,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
-import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
-import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
 @Component
 @ViewScoped
@@ -75,15 +70,16 @@ public class PortShipmentsManager implements Serializable {
 
     final PortShipmentsService service;
     final PortShipmentsExcelExporter excelExporter;
+    final PortShipmentsReportConverter portShipmentsReportConverter;
+    final PortShipmentsPrintedFormConverter portShipmentsPrintedFormConverter;
     final ShipmentConditions shipmentConditions;
     final ResourceBundle messagesBundle;
-    final ResourceBundle applicationBundle;
     final LocaleController localeController;
     @Getter
     final Filters filters;
 
     @Getter
-    List<PortShipmentReportDto> items;
+    List<PortShipmentReportItem> items;
 
     List<PortShipmentsPrintedForm> printedForm;
 
@@ -98,13 +94,13 @@ public class PortShipmentsManager implements Serializable {
             return;
         }
 
-        items = service.getReports(filters.toSearchCriteria());
+        items = portShipmentsReportConverter.convert(service.getAll(filters.toSearchCriteria()));
 
         filters.save();
     }
 
     public void prepareReport() {
-        printedForm = service.getPrintedForm(filters.toSearchCriteria());
+        printedForm = portShipmentsPrintedFormConverter.convert(service.getAll(filters.toSearchCriteria()));
 
         if (CollectionUtils.isEmpty(printedForm)) {
             String message = messagesBundle.getString("resultsNotFound");
@@ -154,96 +150,30 @@ public class PortShipmentsManager implements Serializable {
         return filters.getTankerType() != null;
     }
 
-    public String getFactGrossValue(PortShipmentReportDto item) {
-        return getFactValue(item, PortShipmentReportDto.ActData.VolumeHolder::getGrossVolume);
-    }
-
-    public String getFactNetValue(PortShipmentReportDto item) {
-        return getFactValue(item, PortShipmentReportDto.ActData.VolumeHolder::getNetVolume);
-    }
-
-    public String getFactBarrelValue(PortShipmentReportDto item) {
-        return getFactValue(item, PortShipmentReportDto.ActData.VolumeHolder::getBarrelVolume);
-    }
-
-    private String getFactValue(PortShipmentReportDto item,
-                                Function<PortShipmentReportDto.ActData.VolumeHolder, BigDecimal> mapper) {
-
-        return item.getSummaryVolumes()
-                .stream()
-                .map(mapper)
-                .map(v -> formatDecimalValue("#,##0.000", v))
-                .collect(Collectors.joining(LINE_BREAK));
-    }
-
     public BigDecimal getTotalPlanValue(PortShipmentGroupItem port) {
-        return items.stream()
-                .filter(i -> i.getPort().equals(port))
-                .map(PortShipmentReportDto::getPlannedVolume)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return getTotalVolume(port, PortShipmentReportItem::getPlannedVolume);
     }
 
     public BigDecimal getTotalFactGrossValue(PortShipmentGroupItem port) {
-        return getTotalFactVolume(port, PortShipmentReportDto.ActData.VolumeHolder::getGrossVolume);
+        return getTotalVolume(port, PortShipmentReportItem::getSummaryFactGross);
     }
 
     public BigDecimal getTotalFactNetValue(PortShipmentGroupItem port) {
-        return getTotalFactVolume(port, PortShipmentReportDto.ActData.VolumeHolder::getNetVolume);
+        return getTotalVolume(port, PortShipmentReportItem::getSummaryFactNet);
     }
 
     public BigDecimal getTotalFactBarrelValue(PortShipmentGroupItem port) {
-        return getTotalFactVolume(port, PortShipmentReportDto.ActData.VolumeHolder::getBarrelVolume);
+        return getTotalVolume(port, PortShipmentReportItem::getSummaryFactBbl);
     }
 
-    private BigDecimal getTotalFactVolume(PortShipmentGroupItem port,
-                                          Function<PortShipmentReportDto.ActData.VolumeHolder, BigDecimal> mapper) {
+    private BigDecimal getTotalVolume(PortShipmentGroupItem port,
+                                      Function<PortShipmentReportItem, BigDecimal> mapper) {
 
         return items.stream()
                 .filter(i -> i.getPort().equals(port))
-                .flatMap(p -> p.getSummaryVolumes().stream())
                 .map(mapper)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    public String getOilType(PortShipmentReportDto item) {
-        val oilTypes = item.getPlanBatches()
-                .stream()
-                .map(PortShipmentReportDto.PlanBatchData::getOilType)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        if (oilTypes.size() == 1) {
-            return oilTypes.iterator().next().getLocalizedName(localeController.getLocale());
-        } else if (oilTypes.size() > 1) {
-            return applicationBundle.getString("asterisk");
-        }
-
-        return null;
-    }
-
-    public String getBuyer(PortShipmentReportDto item) {
-        return item.getBuyers()
-                .stream()
-                .map(b -> b.getLocalizedName(localeController.getLocale()))
-                .collect(Collectors.joining(", "));
-    }
-
-    public String getContract(PortShipmentReportDto item) {
-        val contracts = item.getPlanBatches()
-                .stream()
-                .map(PortShipmentReportDto.PlanBatchData::getContract)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        if (contracts.size() == 1) {
-            return contracts.iterator().next().getFullNumber();
-        } else if (contracts.size() > 1) {
-            return applicationBundle.getString("asterisk");
-        }
-
-        return null;
     }
 
     @Component

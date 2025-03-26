@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.common.web.utils;
 
+import lombok.NonNull;
+
 import java.util.Locale;
-import java.util.Map;
-import java.util.function.Function;
 
 public interface LocalizedNameProvider {
 
@@ -10,27 +10,13 @@ public interface LocalizedNameProvider {
 
     String getEnglishName();
 
-    Map<String, Function<LocalizedNameProvider, String>> NAME_RESOLUTION_RULES = Map.of(
-            "en", resolveEnglishName(),
-            "ru", resolveRussianName());
-
-    default String getLocalizedName(Locale locale) {
-        return NAME_RESOLUTION_RULES
-                .getOrDefault(locale.getLanguage(), LocalizedNameProvider.resolveRussianName())
-                .apply(this);
+    default String getLocalizedName(@NonNull Locale locale) {
+        return getLocalizedName(locale.getLanguage().toLowerCase());
     }
 
-    private static Function<LocalizedNameProvider, String> resolveEnglishName() {
-        return np -> firstNonBlank(np.getEnglishName(), np.getName());
-    }
-
-    private static Function<LocalizedNameProvider, String> resolveRussianName() {
-        return np -> firstNonBlank(np.getName(), np.getEnglishName());
-    }
-
-    private static String firstNonBlank(String primary, String fallback) {
-        return !StringUtils.isBlank(primary)
-                ? primary
-                : fallback;
+    default String getLocalizedName(@NonNull String language) {
+        return Locale.ENGLISH.getLanguage().equalsIgnoreCase(language)
+                ? StringUtils.firstNonBlank(getEnglishName(), getName())
+                : StringUtils.firstNonBlank(getName(), getEnglishName());
     }
 }

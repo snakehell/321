@@ -1,7 +1,8 @@
 table.port-shipments {
   thead th, tbody td {
-    &.right-align {
+    &.port-total {
       text-align: right;
+      font-weight: bold;
     }
   }
 }

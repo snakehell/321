@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.portshipments;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import lombok.AccessLevel;
@@ -19,6 +18,7 @@ import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 
@@ -33,6 +33,7 @@ public class PortShipmentsExcelExporter {
 
     PrintedFormHelper printedFormHelper;
     EnumsNamingHelper enumsNamingHelper;
+    ResourceBundle portShipmentsBundle;
 
     public void downloadReport(List<PortShipmentsPrintedForm> printedForm,
                                YearMonth since,
@@ -40,6 +41,7 @@ public class PortShipmentsExcelExporter {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         data.put("enumsNamingHelper", enumsNamingHelper);
+        data.put("portShipmentsBundle", portShipmentsBundle);
         ExcelProcessor excelProcessor = new ExcelProcessor(PORT_SHIPMENTS_TEMPLATE_PATH);
         byte[] excelContent = excelProcessor.process(data);
         Faces.sendFile(excelContent, generateFileName(since, till), true);

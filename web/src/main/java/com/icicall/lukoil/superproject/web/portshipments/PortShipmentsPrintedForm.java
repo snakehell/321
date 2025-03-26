@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.portshipments;
+package com.icicall.lukoil.superproject.web.portshipments;
 
 import lombok.Builder;
 import lombok.Value;
