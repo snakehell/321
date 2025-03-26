@@ -56,6 +56,10 @@ public final class DateUtils {
         return getEndOfMonth(LocalDate.now());
     }
 
+    public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate) {
+        return getDateInterval(sinceDate, tillDate, true);
+    }
+
     public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate, boolean withYear) {
         if (sinceDate == null || tillDate == null) {
             return "-";

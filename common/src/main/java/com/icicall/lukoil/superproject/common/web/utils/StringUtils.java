@@ -95,4 +95,10 @@ public class StringUtils {
         }
         return result.toString();
     }
+
+    public static String firstNonBlank(String primary, String fallback) {
+        return !StringUtils.isBlank(primary)
+                ? primary
+                : fallback;
+    }
 }

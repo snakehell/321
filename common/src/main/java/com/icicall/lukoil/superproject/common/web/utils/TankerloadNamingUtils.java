@@ -51,7 +51,7 @@ public class TankerloadNamingUtils {
             return "";
         }
 
-        String dateInterval = DateUtils.getDateInterval(shippingDateSince, shippingDateTill, true);
+        String dateInterval = DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
 
         if (StringUtils.isBlank(loadingOrderPosition)) {
             return dateInterval;

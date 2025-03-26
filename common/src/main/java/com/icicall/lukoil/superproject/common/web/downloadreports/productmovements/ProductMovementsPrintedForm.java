@@ -183,7 +183,7 @@ public class ProductMovementsPrintedForm {
          */
         @SuppressWarnings("unused")
         public String getShippingDateInterval() {
-            return DateUtils.getDateInterval(shippingDateSince, shippingDateTill, true);
+            return DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
         }
     }
 }
