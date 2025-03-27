@@ -959,6 +959,21 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
+                        <i:toolbarItem id="sendTransportEventDatesToolbarItem"
+                                       rendered="#{accessLevels.canWrite() and filters.reportDataType == ReportDataType.SHIPMENT}">
+                            <p:commandLink id="sendTransportEventDatesCommandLink"
+                                           action="#{cargoMovementManager.exportTransportEventDates()}"
+                                           process="@this"
+                                           title="#{applicationBundle['transferTransportEventDatesToLukoil']}"
+                                           styleClass="btn-flat waves-effect"
+                                           oncomplete="updateCargoMovements();"
+                                           partialSubmit="true">
+                                <p:confirm header="#{applicationBundle['transferTransportEventDatesToLukoilAction']}"
+                                           message="#{messagesBundle['areYouSureToSendTransportEventDatesToLukoil']}"/>
+                                <i class="fa fa-subway"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
                         <i:toolbarItem id="moveToApprovedToolbarItem"
                                        rendered="#{accessLevels.canWrite()
                                                         and (filters.reportDataType == ReportDataType.TRANSSHIPMENT

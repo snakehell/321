@@ -63,6 +63,7 @@ public class RabbitConfig {
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
     public static final String RECONCILIATION_QUEUE = "super.integration_reconciliation_queue";
+    public static final String TRANSPORT_EVENT_DATES_QUEUE = "super.integration_transport_event_dates_queue";
 
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
@@ -308,6 +309,11 @@ public class RabbitConfig {
     @Bean
     public Queue reconcilationQueue() {
         return new Queue(RECONCILIATION_QUEUE);
+    }
+
+    @Bean
+    public Queue transportEventDatesQueue() {
+        return new Queue(TRANSPORT_EVENT_DATES_QUEUE);
     }
 
     @Bean

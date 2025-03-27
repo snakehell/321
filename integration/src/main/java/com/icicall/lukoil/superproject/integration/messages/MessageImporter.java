@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.shipments.ShipmentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
@@ -173,6 +174,13 @@ public class MessageImporter {
                         (r) -> false,
                         (e, c) -> {},
                         () -> new TransshipmentActIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                        status);
+                break;
+            case TRANSPORT_EVENT_DATES:
+                process(response,
+                        (r) -> false,
+                        (e, c) -> {},
+                        () -> new ShipmentIntegrationRequestStatus(integrationRequest, response.getEntityId()),
                         status);
                 break;
             default:

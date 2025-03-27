@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.reconciliations.ReconciliationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
@@ -20,6 +21,8 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.shipments.ShipmentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
@@ -42,6 +45,8 @@ import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchT
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.integration.planbatchlinks.PlanBatchLink;
 import com.icicall.lukoil.superproject.integration.reconciliations.ReconciliationDto;
+import com.icicall.lukoil.superproject.integration.shipments.ConvertShipmentToTransportEventDateDtoStrategy;
+import com.icicall.lukoil.superproject.integration.shipments.TransportEventDateDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts.FreightCostDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.routetelegrams.RouteTelegramDto;
@@ -92,6 +97,7 @@ public class IntegrationRequestExporterConfigFactory {
     RouteService routeService;
     ReconciliationService reconciliationService;
     TankerloadService tankerloadService;
+    ShipmentService shipmentService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentAct>, Collection<ExternalLinkedDocumentsRequestDto>>
@@ -420,6 +426,25 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<Shipment>, IntegrationRequest,
+            TransferDto<Collection<TransportEventDateDto>>, Boolean>
+            getTransportEventDateExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> shipmentService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertShipmentToTransportEventDateDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.TRANSPORT_EVENT_DATES_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new ShipmentIntegrationRequestStatus(integrationRequest, e)));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
