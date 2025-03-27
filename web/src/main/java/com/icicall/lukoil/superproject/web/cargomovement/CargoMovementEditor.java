@@ -122,7 +122,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     boolean hasEverBeenIntegrated;
 
     /**
-     * Поле показывает указан ли текущий документ в поле "Номер предыдущего плеча".
+     * Поле показывает есть ли у текущего документа дочерние.
      */
     @Getter
     boolean hasLinkedDocuments;
