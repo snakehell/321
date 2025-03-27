@@ -109,6 +109,11 @@ public class ProcessingStatusMessageDto {
         /**
          * Тарифные участки.
          */
-        TARIFF_SECTIONS
+        TARIFF_SECTIONS,
+
+        /**
+         * Даты транспортных событий.
+         */
+        TRANSPORT_EVENT_DATES
     }
 }

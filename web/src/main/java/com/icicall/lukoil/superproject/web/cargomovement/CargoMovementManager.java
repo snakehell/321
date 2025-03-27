@@ -276,6 +276,28 @@ public class CargoMovementManager implements Serializable {
         displayErrorMessageIfFailureRequestStatus(result);
     }
 
+    public void exportTransportEventDates() {
+        var shipmentIds = getSelected()
+                .map(CargoMovementReportDto::getId)
+                .toList();
+
+        if (shipmentIds.isEmpty()) {
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        boolean hasEmptyNumbers = getSelected()
+                .map(CargoMovementReportDto::getNumber)
+                .anyMatch(StringUtils::isBlank);
+
+        if (hasEmptyNumbers) {
+            ToastAssistant.showError(messagesBundle.getString("selectedDocumentsWithEmptyDocumentNumberField"));
+            return;
+        }
+
+        shipmentService.exportTransportEventDates(shipmentIds);
+    }
+
     public void approveSelectedDocuments() {
         changeSelectedReportApprovalStatus(APPROVED);
     }

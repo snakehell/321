@@ -72,5 +72,10 @@ public enum DataFlow {
     /**
      * Запрос на последующие документы для фрахтовых расходов.
      */
-    FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST
+    FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST,
+
+    /**
+     * Даты транспортных событий.
+     */
+    TRANSPORT_EVENT_DATES
 }
