@@ -97,6 +97,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedShortageAllocationsView.getLinkedShortageAllocations;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -179,6 +180,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transferStatusConverter = new TransferStatusConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
+        val linkedShortageAllocations = getLinkedShortageAllocations(TRANSSHIPMENT_ACTS.ID);
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
@@ -242,7 +244,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         positionsInfo.field(SHIPMENTS_CONTRACT),
                         positionsInfo.field(SALES_CONTRACTS),
                         positionsInfo.field(PURCHASE_CONTRACTS),
-                        field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
+                        field(exists(linkedNextTransshipmentActPositions).or(exists(linkedShortageAllocations)))
+                                .as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED),
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER)
                                 .as(VEHICLE_NUMBER),

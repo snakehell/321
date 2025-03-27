@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedShortageAllocationsView.getLinkedShortageAllocations;
 import static org.jooq.impl.DSL.exists;
 
 @Repository
@@ -27,12 +28,14 @@ public class TransshipmentActsHasLinkedDocumentsQueryImpl implements Transshipme
     @Override
     public boolean perform(@NotEmpty List<UUID> actIds) {
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
+        val linkedShortageAllocations = getLinkedShortageAllocations(TRANSSHIPMENT_ACTS.ID);
 
         var query = jooq.create()
                 .select()
                 .from(TRANSSHIPMENT_ACTS)
                 .where(TRANSSHIPMENT_ACTS.ID.in(actIds)
-                        .and(exists(linkedNextTransshipmentActPositions)));
+                        .and(exists(linkedNextTransshipmentActPositions)
+                                .or(exists(linkedShortageAllocations))));
         return jooq.create().fetchExists(query);
     }
 }
