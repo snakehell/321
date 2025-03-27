@@ -21,6 +21,8 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validation.ValidationResult;
+import com.icicall.lukoil.superproject.web.validation.ValidationResultHandler;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -54,6 +56,7 @@ public class TransshipmentActPositionEditor {
     final TankerloadService tankerloadService;
     final InventoryService inventoryService;
     final TransshipmentActService service;
+    final ValidationResultHandler validationResultHandler;
 
     @Getter
     TransshipmentActPositionDto position;
@@ -108,6 +111,13 @@ public class TransshipmentActPositionEditor {
     }
 
     public void save() {
+        var validationResult = validate();
+        validationResultHandler.handle(validationResult);
+
+        if (validationResult.isFailure()) {
+            return;
+        }
+
         saveVolumes();
 
         position.getTransshipmentAct()
@@ -125,6 +135,18 @@ public class TransshipmentActPositionEditor {
         cargoMovementEditor.updateActFields();
 
         Ajax.oncomplete("closeTransshipmentActPositionEditor()");
+    }
+
+    private ValidationResult validate() {
+        boolean massGrossLighterThanMassNet = position.getTransshipmentAct().getCargoType() == CargoType.OIL
+                && volumeTonGross != null
+                && volumeTonGross.compareTo(volumeTon) < 0;
+
+        if (massGrossLighterThanMassNet) {
+            return ValidationResult.buildFailureValidationResult("massGrossIsLighterThanNetMass");
+        }
+
+        return ValidationResult.buildSuccessValidationResult();
     }
 
     private void saveVolumes() {

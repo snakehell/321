@@ -505,6 +505,16 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             }
             emptyFieldNames.clear();
         }
+
+        boolean massGrossLighterThanMassNet = manualShipments.stream()
+                .anyMatch(s -> s.shippedNet != null
+                        && s.shippedGross != null
+                        && s.shippedGross.compareTo(s.shippedNet) < 0);
+
+        if (massGrossLighterThanMassNet) {
+            ToastAssistant.showError(messagesBundle.getString("massGrossFactIsLighterThanNetMassFact"));
+            Faces.validationFailed();
+        }
     }
 
     private boolean allLoadingInstructionsFilledWith(
