@@ -13,8 +13,4 @@ import java.util.UUID;
 public abstract class LoadingInstructionBuyerRequirementMapper
         extends AbstractEntityMapper<LoadingInstructionBuyerRequirement, LoadingInstructionBuyerRequirementDto, UUID>
         implements DtoMapper<LoadingInstructionBuyerRequirement, LoadingInstructionBuyerRequirementDto> {
-    @Override
-    protected LoadingInstructionBuyerRequirement newInstance() {
-        return new LoadingInstructionBuyerRequirement();
-    }
 }

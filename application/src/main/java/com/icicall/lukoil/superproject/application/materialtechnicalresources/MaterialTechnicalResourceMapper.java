@@ -12,8 +12,4 @@ import java.util.UUID;
 public abstract class MaterialTechnicalResourceMapper
         extends AbstractEntityMapper<MaterialTechnicalResource, MaterialTechnicalResourceDto, UUID>
         implements DtoMapper<MaterialTechnicalResource, MaterialTechnicalResourceDto> {
-    @Override
-    protected MaterialTechnicalResource newInstance() {
-        return new MaterialTechnicalResource();
-    }
 }

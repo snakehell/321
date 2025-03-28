@@ -1744,7 +1744,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         List<RelatedPlanBatchDto> childPlanBatches = relatedPlanBatches.stream()
                 .filter(p -> p.relationType == RelationType.CHILD)
                 .map(relatedPlanBatch ->
-                        new RelatedPlanBatchDto(relatedPlanBatch.getId(), planBatch, relatedPlanBatch.getPlanBatch()))
+                        new RelatedPlanBatchDto(relatedPlanBatch.getId(), relatedPlanBatch.getPlanBatch()))
                 .collect(Collectors.toList());
 
         planBatch.setChildPlanBatches(childPlanBatches);

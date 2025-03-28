@@ -1,7 +1,8 @@
 package com.icicall.lukoil.superproject.application.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
-import com.icicall.lukoil.superproject.application.EntityMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationPositionDto;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclarationPosition;
@@ -12,13 +13,15 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
+import java.util.UUID;
+
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationPositionMapper.MethodNames.EXTRACT_TEMPORARY_CCD_NUMBER;
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationPositionMapper.MethodNames.EXTRACT_UOM;
 
 @Mapper
-public abstract class CustomCargoDeclarationPositionMapper implements
-        EntityMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto>,
-        DtoMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto> {
+public abstract class CustomCargoDeclarationPositionMapper
+        extends AbstractEntityMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto, UUID>
+        implements DtoMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto> {
 
     @Override
     @Mapping(source = "uom", target = "uom", qualifiedByName = EXTRACT_UOM)
@@ -27,6 +30,7 @@ public abstract class CustomCargoDeclarationPositionMapper implements
     public abstract CustomCargoDeclarationPositionDto mapToDto(CustomCargoDeclarationPosition position);
 
     @Override
+    @FullMapping
     @Mapping(target = "uom", ignore = true)
     @Mapping(target = "customCargoDeclaration", ignore = true)
     @Mapping(target = "temporaryCustomDeclaration", ignore = true)

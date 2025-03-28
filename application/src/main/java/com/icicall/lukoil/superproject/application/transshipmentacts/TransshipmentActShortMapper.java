@@ -1,7 +1,10 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
@@ -21,7 +24,9 @@ import java.util.UUID;
         TankerMapper.class,
         AmountMapper.class,
         TransshipmentActTypeMapper.class,
-        TransshipmentActPositionShortMapper.class
+        TransshipmentActPositionShortMapper.class,
+        ContractMapper.class,
+        ContractPositionMapper.class
 })
 public abstract class TransshipmentActShortMapper
         extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID> {
@@ -34,6 +39,8 @@ public abstract class TransshipmentActShortMapper
     @Mapping(target = "salesContractSupplyDirection", ignore = true)
     abstract TransshipmentActDto mapToShortVersionDto(TransshipmentAct entity);
 
+    @Override
+    @FullMapping
     @Mapping(target = "positions", ignore = true)
     @Mapping(target = "volumeWeightRecalculationParams", ignore = true)
     @Mapping(target = "additionalAmounts", ignore = true)
@@ -43,9 +50,4 @@ public abstract class TransshipmentActShortMapper
     @Mapping(target = "salesContractSupplyCondition", ignore = true)
     @Mapping(target = "salesContractSupplyDirection", ignore = true)
     public abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
-
-    @Override
-    protected TransshipmentAct newInstance() {
-        return new TransshipmentAct();
-    }
 }

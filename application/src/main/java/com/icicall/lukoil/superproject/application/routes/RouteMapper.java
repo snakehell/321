@@ -2,9 +2,11 @@ package com.icicall.lukoil.superproject.application.routes;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.UUID;
 
@@ -14,7 +16,7 @@ public abstract class RouteMapper
         implements DtoMapper<Route, RouteDto> {
 
     @Override
-    protected Route newInstance() {
-        return new Route();
-    }
+    @FullMapping
+    @Mapping(target = "routeSections", qualifiedBy = FullMapping.class)
+    public abstract Route mapToEntity(RouteDto dto);
 }

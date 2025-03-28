@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class SigningConditionsMapper
         extends AbstractEntityMapper<SigningCondition, SigningConditionDto, UUID>
         implements DtoMapper<SigningCondition, SigningConditionDto> {
-
-    @Override
-    protected SigningCondition newInstance() {
-        return new SigningCondition();
-    }
 }

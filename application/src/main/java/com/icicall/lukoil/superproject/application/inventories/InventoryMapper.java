@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.inventories;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
@@ -25,14 +26,11 @@ public abstract class InventoryMapper extends AbstractEntityMapper<Inventory, In
     public abstract InventoryDto mapToDto(Inventory entity);
 
     @Override
+    @FullMapping
     @Mapping(target = "approval.status", source = "approvalStatus")
     @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
+    @Mapping(target = "positions", qualifiedBy = FullMapping.class)
     public abstract Inventory mapToEntity(InventoryDto dto);
-
-    @Override
-    protected Inventory newInstance() {
-        return new Inventory();
-    }
 
     @AfterMapping
     protected InventoryDto bind(@MappingTarget InventoryDto.InventoryDtoBuilder inventoryDtoBuilder) {

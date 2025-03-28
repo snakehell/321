@@ -1,10 +1,5 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing.uploads;
 
-import com.icicall.lukoil.superproject.application.inventories.InventoryPositionFullMapper;
-import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
-import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
-import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActShortMapper;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedAct;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.ProcessedActPosition;
@@ -18,13 +13,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@Mapper(uses = {
-        TransshipmentActShortMapper.class,
-        ShipmentMapper.class,
-        PlanBatchMapper.class,
-        TankerloadPositionMapper.class,
-        InventoryPositionFullMapper.class
-})
+@Mapper
 public interface TransshipmentActPositionSavedMapper {
 
     default List<ProcessedActPosition> map(UploadAct source,

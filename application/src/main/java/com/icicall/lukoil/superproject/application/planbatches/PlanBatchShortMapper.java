@@ -1,0 +1,69 @@
+package com.icicall.lukoil.superproject.application.planbatches;
+
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
+import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationMapper;
+import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
+import com.icicall.lukoil.superproject.application.countries.CountryMapper;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
+import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentFullMapper;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
+import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
+import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentMapper;
+import com.icicall.lukoil.superproject.application.subsoiltractvolumes.SubsoilTractVolumeMapper;
+import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionMapper;
+import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadShortMapper;
+import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(uses = {
+        BusinessOperationMapper.class,
+        OilTypeMapper.class,
+        MaterialTechnicalResourceNodeMapper.class,
+        ContractMapper.class,
+        ContractPositionMapper.class,
+        SupplyDirectionMapper.class,
+        RouteNodeMapper.class,
+        CounterpartyMapper.class,
+        ShipmentConditionMapper.class,
+        TransportationOrderMapper.class,
+        ShippingDocumentMapper.class,
+        TankerMapper.class,
+        AmountMapper.class,
+        CustomCargoDeclarationMapper.class,
+        SubsoilTractVolumeMapper.class,
+        SalesPlacesMapper.class,
+        AuthorityDocumentFullMapper.class,
+        CargoFlowMapper.class,
+        SupplyConditionMapper.class,
+        CountryMapper.class,
+        TankerloadShortMapper.class
+})
+public abstract class PlanBatchShortMapper extends AbstractEntityMapper<PlanBatch, PlanBatchDto, Integer>
+        implements DtoMapper<PlanBatch, PlanBatchDto> {
+
+    @Override
+    @Mapping(target = "planBatchType", source = "businessOperation.planBatchType")
+    @Mapping(target = "subsoilTractVolumes", ignore = true)
+    @Mapping(target = "childPlanBatches", ignore = true)
+    public abstract PlanBatchDto mapToDto(PlanBatch entity);
+
+    @Override
+    @FullMapping
+    @BeanMapping(ignoreByDefault = true)
+    public abstract PlanBatch mapToEntity(PlanBatchDto dto);
+}

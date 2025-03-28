@@ -19,12 +19,9 @@ import com.icicall.lukoil.superproject.application.subsoiltractvolumes.SubsoilTr
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.RelatedPlanBatchDto;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.RelatedPlanBatch;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 import java.util.UUID;
 
@@ -45,24 +42,9 @@ import java.util.UUID;
         CustomCargoDeclarationMapper.class,
         SubsoilTractVolumeMapper.class,
         SalesPlacesMapper.class,
-        AuthorityDocumentFullMapper.class
+        AuthorityDocumentFullMapper.class,
+        PlanBatchShortMapper.class
 })
 public abstract class RelatedPlanBatchMapper extends AbstractEntityMapper<RelatedPlanBatch, RelatedPlanBatchDto, UUID>
         implements DtoMapper<RelatedPlanBatch, RelatedPlanBatchDto> {
-    @Mapping(target = "parentPlanBatch", ignore = true)
-    @Mapping(target = "childPlanBatch.shippingDocument", ignore = true)
-    public abstract RelatedPlanBatch mapToEntity(RelatedPlanBatchDto dto);
-
-    @Mapping(target = "parentPlanBatch", ignore = true)
-    public abstract RelatedPlanBatchDto mapToDto(RelatedPlanBatch entity);
-
-    @Mapping(target = "planBatchType", source = "businessOperation.planBatchType")
-    @Mapping(target = "subsoilTractVolumes", ignore = true)
-    @Mapping(target = "childPlanBatches", ignore = true)
-    abstract PlanBatchDto mapToPlanBatchDto(PlanBatch entity);
-
-    @Override
-    protected RelatedPlanBatch newInstance() {
-        return new RelatedPlanBatch();
-    }
 }

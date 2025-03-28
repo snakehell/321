@@ -13,8 +13,4 @@ import java.util.UUID;
 @Mapper(uses = {SupplyDirectionMapper.class, SupplyConditionMapper.class})
 public abstract class IncotermsMapper extends AbstractEntityMapper<IncotermsItem, IncotermsItemDto, UUID>
         implements DtoMapper<IncotermsItem, IncotermsItemDto> {
-    @Override
-    protected IncotermsItem newInstance() {
-        return new IncotermsItem();
-    }
 }

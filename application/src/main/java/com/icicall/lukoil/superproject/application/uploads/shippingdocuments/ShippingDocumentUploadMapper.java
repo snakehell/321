@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class ShippingDocumentUploadMapper
         extends AbstractEntityMapper<ShippingDocumentUpload, ShippingDocumentUploadDto, UUID>
         implements DtoMapper<ShippingDocumentUpload, ShippingDocumentUploadDto> {
-
-    @Override
-    protected ShippingDocumentUpload newInstance() {
-        return new ShippingDocumentUpload();
-    }
 }

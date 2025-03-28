@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class UnloadPointMapper
         extends AbstractEntityMapper<UnloadPoint, UnloadPointDto, UUID>
         implements DtoMapper<UnloadPoint, UnloadPointDto> {
-
-    @Override
-    protected UnloadPoint newInstance() {
-        return new UnloadPoint();
-    }
 }

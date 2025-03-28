@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.responsiblepersons.authoriti
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto.AuthorityDtoBuilder;
 import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.Authority;
@@ -22,7 +23,9 @@ public abstract class AuthorityMapper
     public abstract AuthorityDto mapToDto(Authority entity);
 
     @Override
+    @FullMapping
     @Mapping(target = "responsiblePerson", ignore = true)
+    @Mapping(target = "documents", qualifiedBy = FullMapping.class)
     public abstract Authority mapToEntity(AuthorityDto dto);
 
     @AfterMapping
@@ -32,10 +35,5 @@ public abstract class AuthorityMapper
         authorityDto.getDocuments()
                 .forEach(p -> p.setAuthority(authorityDto));
         return authorityDto;
-    }
-
-    @Override
-    protected Authority newInstance() {
-        return new Authority();
     }
 }

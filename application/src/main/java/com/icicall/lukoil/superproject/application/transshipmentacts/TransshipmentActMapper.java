@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.additionaldocuments.AdditionalDocumentMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
@@ -10,6 +11,8 @@ import com.icicall.lukoil.superproject.application.contracts.IncotermsMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
+import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionMapper;
+import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeMapper;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
@@ -35,7 +38,9 @@ import java.util.UUID;
         TransshipmentActPositionMapper.class,
         VolumeWeightRecalculationParamMapper.class,
         AdditionalDocumentMapper.class,
-        TransshipmentActTypeMapper.class
+        TransshipmentActTypeMapper.class,
+        SupplyConditionMapper.class,
+        SupplyDirectionMapper.class
 })
 public abstract class TransshipmentActMapper extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID>
         implements DtoMapper<TransshipmentAct, TransshipmentActDto> {
@@ -47,8 +52,12 @@ public abstract class TransshipmentActMapper extends AbstractEntityMapper<Transs
     public abstract TransshipmentActDto mapToDto(TransshipmentAct entity);
 
     @Override
+    @FullMapping
     @Mapping(target = "approval.status", source = "approvalStatus")
     @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
+    @Mapping(target = "positions", qualifiedBy = FullMapping.class)
+    @Mapping(target = "volumeWeightRecalculationParams", qualifiedBy = FullMapping.class)
+    @Mapping(target = "additionalDocuments", qualifiedBy = FullMapping.class)
     public abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
 
     @AfterMapping
@@ -68,10 +77,5 @@ public abstract class TransshipmentActMapper extends AbstractEntityMapper<Transs
         transshipmentAct.getAdditionalDocuments()
                 .forEach(v -> v.setTransshipmentAct(transshipmentAct));
         return transshipmentAct;
-    }
-
-    @Override
-    protected TransshipmentAct newInstance() {
-        return new TransshipmentAct();
     }
 }

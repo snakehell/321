@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.tariffs;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.currencies.CurrencyMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceMapper;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
@@ -20,11 +21,8 @@ public abstract class TariffMapper extends AbstractEntityMapper<Tariff, TariffDt
     @Mapping(target = "tariffSection", ignore = true)
     public abstract TariffDto mapToDto(Tariff tariff);
 
+    @Override
+    @FullMapping
     @Mapping(target = "tariffSection", ignore = true)
     public abstract Tariff mapToEntity(TariffDto tariffDto);
-
-    @Override
-    protected Tariff newInstance() {
-        return new Tariff();
-    }
 }

@@ -13,9 +13,4 @@ import java.util.UUID;
 public abstract class LoadingInstructionUnloadPointMapper
         extends AbstractEntityMapper<LoadingInstructionUnloadPoint, LoadingInstructionUnloadPointDto, UUID>
         implements DtoMapper<LoadingInstructionUnloadPoint, LoadingInstructionUnloadPointDto> {
-
-    @Override
-    protected LoadingInstructionUnloadPoint newInstance() {
-        return new LoadingInstructionUnloadPoint();
-    }
 }

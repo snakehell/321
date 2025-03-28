@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transporthubs;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
 import com.icicall.lukoil.superproject.common.web.transporthubs.TransportHubUnitDto;
@@ -18,11 +19,8 @@ import java.util.UUID;
 public abstract class TransportHubUnitMapper extends AbstractEntityMapper<TransportHubUnit, TransportHubUnitDto, UUID>
         implements DtoMapper<TransportHubUnit, TransportHubUnitDto> {
 
+    @Override
+    @FullMapping
     @Mapping(target = "transportHub", ignore = true)
     public abstract TransportHubUnit mapToEntity(TransportHubUnitDto transportHubUnitDto);
-
-    @Override
-    protected TransportHubUnit newInstance() {
-        return new TransportHubUnit();
-    }
 }

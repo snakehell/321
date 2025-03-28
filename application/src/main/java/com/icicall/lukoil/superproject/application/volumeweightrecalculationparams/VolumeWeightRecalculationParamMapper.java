@@ -12,8 +12,4 @@ import java.util.UUID;
 public abstract class VolumeWeightRecalculationParamMapper
         extends AbstractEntityMapper<VolumeWeightRecalculationParam, VolumeWeightRecalculationParamDto, UUID>
         implements DtoMapper<VolumeWeightRecalculationParam, VolumeWeightRecalculationParamDto> {
-    @Override
-    protected VolumeWeightRecalculationParam newInstance() {
-        return new VolumeWeightRecalculationParam();
-    }
 }

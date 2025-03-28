@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -29,13 +30,10 @@ public abstract class TransshipmentActPositionShortageAllocationMapper
     @Mapping(target = "amount")
     public abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
 
+    @Override
+    @FullMapping
     @BeanMapping(ignoreByDefault = true)
     public abstract TransshipmentActPosition mapToEntity(TransshipmentActPositionDto dto);
-
-    @Override
-    protected TransshipmentActPosition newInstance() {
-        return new TransshipmentActPosition();
-    }
 
     @Mapping(target = "positions", ignore = true)
     protected abstract TransshipmentActDto transshipmentActToTransshipmentActDto(TransshipmentAct transshipmentAct);

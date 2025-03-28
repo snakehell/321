@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.cargoacceptance.CargoAcceptanceTypeMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.freightconditions.FreightConditionsMapper;
@@ -24,21 +25,23 @@ import java.util.UUID;
         ResponsiblePersonsMapper.class,
         FreightConditionsMapper.class,
         SigningConditionsMapper.class,
-        LoadingInstructionBuyerRequirementMapper.class
+        LoadingInstructionBuyerRequirementMapper.class,
+        LoadingInstructionDocumentMapper.class,
+        LoadingInstructionUnloadPointMapper.class
 })
 public abstract class LoadingInstructionMapper
         extends AbstractEntityMapper<LoadingInstruction, LoadingInstructionDto, UUID>
         implements DtoMapper<LoadingInstruction, LoadingInstructionDto> {
 
-    @Override
-    protected LoadingInstruction newInstance() {
-        return new LoadingInstruction();
-    }
-
     @Mapping(target = "tankerload", ignore = true)
     public abstract LoadingInstructionDto mapToDto(LoadingInstruction entity);
 
+    @Override
+    @FullMapping
     @Mapping(target = "tankerload", ignore = true)
+    @Mapping(target = "buyerRequirements", qualifiedBy = FullMapping.class)
+    @Mapping(target = "documents", qualifiedBy = FullMapping.class)
+    @Mapping(target = "unloadPoints", qualifiedBy = FullMapping.class)
     public abstract LoadingInstruction mapToEntity(LoadingInstructionDto dto);
 
     @AfterMapping

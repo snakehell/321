@@ -12,7 +12,4 @@ import java.util.UUID;
 public abstract class BuyerRequirementMapper
         extends AbstractEntityMapper<BuyerRequirement, BuyerRequirementDto, UUID>
         implements DtoMapper<BuyerRequirement, BuyerRequirementDto> {
-    protected BuyerRequirement newInstance() {
-        return new BuyerRequirement();
-    }
 }

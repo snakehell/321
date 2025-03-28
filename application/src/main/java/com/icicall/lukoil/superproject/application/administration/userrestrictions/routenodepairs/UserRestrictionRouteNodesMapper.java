@@ -13,9 +13,4 @@ import java.util.UUID;
 public abstract class UserRestrictionRouteNodesMapper
         extends AbstractEntityMapper<UserRestrictionRouteNodes, UserRestrictionRouteNodesDto, UUID>
         implements DtoMapper<UserRestrictionRouteNodes, UserRestrictionRouteNodesDto> {
-
-    @Override
-    protected UserRestrictionRouteNodes newInstance() {
-        return new UserRestrictionRouteNodes();
-    }
 }

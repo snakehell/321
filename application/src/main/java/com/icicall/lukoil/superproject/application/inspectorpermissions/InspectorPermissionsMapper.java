@@ -20,9 +20,4 @@ import java.util.UUID;
 public abstract class InspectorPermissionsMapper
         extends AbstractEntityMapper<InspectorPermission, InspectorPermissionDto, UUID>
         implements DtoMapper<InspectorPermission, InspectorPermissionDto> {
-
-    @Override
-    protected InspectorPermission newInstance() {
-        return new InspectorPermission();
-    }
 }

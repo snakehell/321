@@ -99,4 +99,13 @@ public class AuthorityDocument {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<Counterparty> counterparties = new ArrayList<>();
+
+    public void setCounterparties(List<Counterparty> counterparties) {
+        this.counterparties.clear();
+        if (counterparties == null) {
+            return;
+        }
+
+        this.counterparties.addAll(counterparties);
+    }
 }

@@ -2,19 +2,15 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.inventories.InventoryPositionMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionTransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -27,7 +23,8 @@ import java.util.UUID;
         ShipmentMapper.class,
         PlanBatchMapper.class,
         AmountMapper.class,
-        InventoryPositionMapper.class
+        InventoryPositionMapper.class,
+        TankerloadPositionTransshipmentActPositionMapper.class
 })
 public abstract class TransshipmentActPositionMapper
         extends AbstractEntityMapper<TransshipmentActPosition, TransshipmentActPositionDto, UUID>
@@ -38,27 +35,10 @@ public abstract class TransshipmentActPositionMapper
             qualifiedByName = "extractInventory")
     public abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
 
+    @Override
+    @FullMapping
     @Mapping(target = "transshipmentAct", ignore = true)
     public abstract TransshipmentActPosition mapToEntity(TransshipmentActPositionDto dto);
-
-    @Mapping(target = "tankerloadPositions", ignore = true)
-    @Mapping(target = "loadingInstructions", ignore = true)
-    protected abstract TankerloadDto mapToTankerloadDto(Tankerload entity);
-
-    @Mapping(target = "tankerload", ignore = true)
-    protected abstract TankerloadPosition mapToTankerloadPosition(TankerloadPositionDto tankerloadPositionDto);
-
-    @Mapping(target = "planBatch", ignore = true)
-    protected abstract TankerloadPositionDto mapToTankerloadPositionDto(TankerloadPosition entity);
-
-    @Mapping(target = "addressee", ignore = true)
-    @Mapping(target = "executive", ignore = true)
-    protected abstract LoadingInstructionDto loadingInstructionToLoadingInstructionDto(
-            LoadingInstruction loadingInstruction);
-
-    @Mapping(target = "tankerloadPositions", ignore = true)
-    @Mapping(target = "loadingInstructions", ignore = true)
-    protected abstract Tankerload mapToTankerload(TankerloadDto tankerloadDto);
 
     @Named("extractInventory")
     InventoryDto extractInventory(Inventory inventory) {
@@ -70,10 +50,5 @@ public abstract class TransshipmentActPositionMapper
                 .number(inventory.getNumber())
                 .date(inventory.getDate())
                 .build();
-    }
-
-    @Override
-    protected TransshipmentActPosition newInstance() {
-        return new TransshipmentActPosition();
     }
 }

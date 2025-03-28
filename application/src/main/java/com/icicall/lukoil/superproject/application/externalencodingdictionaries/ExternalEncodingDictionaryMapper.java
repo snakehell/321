@@ -12,8 +12,4 @@ import java.util.UUID;
 public abstract class ExternalEncodingDictionaryMapper
         extends AbstractEntityMapper<ExternalEncodingDictionary, ExternalEncodingDictionaryDto, UUID>
         implements DtoMapper<ExternalEncodingDictionary, ExternalEncodingDictionaryDto> {
-    @Override
-    protected ExternalEncodingDictionary newInstance() {
-        return new ExternalEncodingDictionary();
-    }
 }

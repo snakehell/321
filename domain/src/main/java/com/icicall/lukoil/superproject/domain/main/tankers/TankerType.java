@@ -81,4 +81,22 @@ public class TankerType {
     @Column(name = "cargo_type")
     @Enumerated(EnumType.STRING)
     CargoType cargoType;
+
+    public void setSubTypes(List<TankerSubType> subTypes) {
+        this.subTypes.clear();
+        if (subTypes == null) {
+            return;
+        }
+
+        this.subTypes.addAll(subTypes);
+    }
+
+    public void setSubSubTypes(List<TankerSubSubType> subSubTypes) {
+        this.subSubTypes.clear();
+        if (subSubTypes == null) {
+            return;
+        }
+
+        this.subSubTypes.addAll(subSubTypes);
+    }
 }

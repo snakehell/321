@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class CustomDeclarationTypeMapper
         extends AbstractEntityMapper<CustomDeclarationType, CustomDeclarationTypeDto, UUID>
         implements DtoMapper<CustomDeclarationType, CustomDeclarationTypeDto> {
-
-    @Override
-    protected CustomDeclarationType newInstance() {
-        return new CustomDeclarationType();
-    }
 }

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.inventories;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
@@ -29,13 +30,11 @@ public abstract class InventoryPositionMapper
     @Mapping(target = "inventory", ignore = true)
     public abstract InventoryPositionDto mapToDto(InventoryPosition entity);
 
-    @Mapping(target = "inventory", ignore = true)
-    public abstract InventoryPosition mapToEntity(InventoryPositionDto dto);
-
     @Override
-    protected InventoryPosition newInstance() {
-        return new InventoryPosition();
-    }
+    @FullMapping
+    @Mapping(target = "inventory", ignore = true)
+    @Mapping(target = "shortageAllocations", qualifiedBy = FullMapping.class)
+    public abstract InventoryPosition mapToEntity(InventoryPositionDto dto);
 
     @AfterMapping
     protected InventoryPosition bind(@MappingTarget InventoryPosition inventoryPosition) {
