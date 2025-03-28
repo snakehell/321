@@ -91,6 +91,11 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
                     .equalIgnoreCase(searchCriteria.getPaymentAssignmentNumber()));
         }
 
+        if (Boolean.TRUE.equals(searchCriteria.getOnlyActive())) {
+            condition = condition.and(SHIPPING_DOCUMENTS.DELETED.isFalse()
+                    .and(PLAN_BATCHES.DELETED.isFalse()));
+        }
+
         return condition;
     }
 

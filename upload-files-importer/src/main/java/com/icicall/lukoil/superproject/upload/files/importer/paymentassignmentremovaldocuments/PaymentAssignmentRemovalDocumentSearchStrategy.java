@@ -43,6 +43,7 @@ public class PaymentAssignmentRemovalDocumentSearchStrategy implements
         Optional<ShippingDocument> found = orderNumber.flatMap(s -> {
             ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                     .transportationOrderNumber(s)
+                    .onlyActive(true)
                     .build();
             return shippingDocumentService.find(searchCriteria);
         });

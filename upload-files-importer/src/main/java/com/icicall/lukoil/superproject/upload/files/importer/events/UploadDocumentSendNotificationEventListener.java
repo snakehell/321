@@ -101,7 +101,7 @@ public class UploadDocumentSendNotificationEventListener {
 
     private List<UploadStatus> errors() {
         return List.of(UploadStatus.PARSING_ERROR,
-                UploadStatus.PARSING_ERROR,
+                UploadStatus.PROCESSING_ERROR,
                 UploadStatus.ERROR_ON_SAVE,
                 UploadStatus.SYS_ERROR);
     }

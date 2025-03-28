@@ -37,6 +37,7 @@ public class ShippingDocumentService {
     public Optional<ShippingDocument> findByCode(String code) {
         ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                 .code(code)
+                .onlyActive(true)
                 .build();
         return shippingDocuments.find(searchCriteria);
     }
