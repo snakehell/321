@@ -50,6 +50,7 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
             ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                     .routeTelegramNumber(d.getNumber())
                     .routeTelegramPeriod(Year.from(d.getDate()))
+                    .onlyActive(true)
                     .build();
             return shippingDocumentService.find(searchCriteria);
         });

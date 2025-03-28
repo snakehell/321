@@ -101,6 +101,7 @@ public class TransshipmentActSearchStrategy
                 ShippingDocumentSearchCriteria.builder()
                         .routeTelegramNumber(dto.getRouteTelegram().strip())
                         .routeTelegramPeriod(Year.from(actDate))
+                        .onlyActive(true)
                         .build());
 
         if (foundShippingDocument.isEmpty()) {

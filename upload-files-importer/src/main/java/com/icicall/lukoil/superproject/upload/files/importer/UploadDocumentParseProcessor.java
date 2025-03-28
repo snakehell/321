@@ -153,7 +153,10 @@ public class UploadDocumentParseProcessor {
         Optional<ShippingDocument> found = Arrays.stream(uploadDocumentEventDto.getFileName()
                         .split("_"))
                 .findFirst()
-                .map(n -> ShippingDocumentSearchCriteria.builder().paymentAssignmentNumber(n).build())
+                .map(n -> ShippingDocumentSearchCriteria.builder()
+                        .paymentAssignmentNumber(n)
+                        .onlyActive(true)
+                        .build())
                 .flatMap(shippingDocumentService::find);
 
         if (found.isPresent()) {
