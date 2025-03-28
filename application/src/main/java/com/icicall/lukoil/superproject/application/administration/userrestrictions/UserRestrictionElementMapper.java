@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class UserRestrictionElementMapper
         extends AbstractEntityMapper<UserRestrictionElement, UserRestrictionElementDto, UUID>
         implements DtoMapper<UserRestrictionElement, UserRestrictionElementDto> {
-
-    @Override
-    protected UserRestrictionElement newInstance() {
-        return new UserRestrictionElement();
-    }
 }

@@ -13,9 +13,4 @@ import java.util.UUID;
 public abstract class SubsoilTractVolumeMapper
         extends AbstractEntityMapper<SubsoilTractVolume, SubsoilTractVolumeDto, UUID>
         implements DtoMapper<SubsoilTractVolume, SubsoilTractVolumeDto> {
-
-    @Override
-    protected SubsoilTractVolume newInstance() {
-        return new SubsoilTractVolume();
-    }
 }

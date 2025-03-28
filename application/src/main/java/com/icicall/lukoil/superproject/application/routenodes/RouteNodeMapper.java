@@ -12,8 +12,4 @@ import java.util.UUID;
 public abstract class RouteNodeMapper
         extends AbstractEntityMapper<RouteNode, RouteNodeDto, UUID>
         implements DtoMapper<RouteNode, RouteNodeDto> {
-    @Override
-    protected RouteNode newInstance() {
-        return new RouteNode();
-    }
 }

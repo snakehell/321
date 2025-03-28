@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.responsiblepersons.authoriti
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.AuthorityDocument;
@@ -18,11 +19,8 @@ public abstract class AuthorityDocumentMapper
     @Mapping(target = "authority", ignore = true)
     public abstract AuthorityDocumentDto mapToDto(AuthorityDocument entity);
 
+    @Override
+    @FullMapping
     @Mapping(target = "authority", ignore = true)
     public abstract AuthorityDocument mapToEntity(AuthorityDocumentDto dto);
-
-    @Override
-    protected AuthorityDocument newInstance() {
-        return new AuthorityDocument();
-    }
 }

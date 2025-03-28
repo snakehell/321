@@ -14,9 +14,4 @@ import java.util.UUID;
 public abstract class LoadingInstructionDocumentMapper
         extends AbstractEntityMapper<LoadingInstructionDocument, LoadingInstructionDocumentDto, UUID>
         implements DtoMapper<LoadingInstructionDocument, LoadingInstructionDocumentDto> {
-
-    @Override
-    protected LoadingInstructionDocument newInstance() {
-        return new LoadingInstructionDocument();
-    }
 }

@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class StatusMapper
         extends AbstractEntityMapper<Status, StatusDto, UUID>
         implements DtoMapper<Status, StatusDto> {
-
-    @Override
-    protected Status newInstance() {
-        return new Status();
-    }
 }

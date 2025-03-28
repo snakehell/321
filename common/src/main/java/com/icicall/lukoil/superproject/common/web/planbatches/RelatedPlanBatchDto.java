@@ -23,7 +23,5 @@ public class RelatedPlanBatchDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude
-    PlanBatchDto parentPlanBatch;
-    @ToString.Exclude
     PlanBatchDto childPlanBatch;
 }

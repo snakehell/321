@@ -13,9 +13,4 @@ import java.util.UUID;
 public abstract class RouteSectionMapper
         extends AbstractEntityMapper<RouteSection, RouteSectionDto, UUID>
         implements DtoMapper<RouteSection, RouteSectionDto> {
-
-    @Override
-    protected RouteSection newInstance() {
-        return new RouteSection();
-    }
 }

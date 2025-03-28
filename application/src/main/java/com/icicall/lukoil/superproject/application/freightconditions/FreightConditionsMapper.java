@@ -11,9 +11,4 @@ import java.util.UUID;
 @Mapper
 public abstract class FreightConditionsMapper extends AbstractEntityMapper<FreightCondition, FreightConditionDto, UUID>
         implements DtoMapper<FreightCondition, FreightConditionDto> {
-
-    @Override
-    protected FreightCondition newInstance() {
-        return new FreightCondition();
-    }
 }

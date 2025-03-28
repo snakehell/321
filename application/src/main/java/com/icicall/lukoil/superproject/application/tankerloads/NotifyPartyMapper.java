@@ -11,9 +11,4 @@ import java.util.UUID;
 @Mapper
 public abstract class NotifyPartyMapper extends AbstractEntityMapper<NotifyParty, NotifyPartyDto, UUID>
         implements DtoMapper<NotifyParty, NotifyPartyDto> {
-
-    @Override
-    protected NotifyParty newInstance() {
-        return new NotifyParty();
-    }
 }

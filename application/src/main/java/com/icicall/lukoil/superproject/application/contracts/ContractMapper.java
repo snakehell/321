@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -21,6 +22,11 @@ public abstract class ContractMapper extends AbstractEntityMapper<Contract, Cont
     @Mapping(target = "active", source = "positions", qualifiedByName = "extractActiveSign")
     public abstract ContractDto mapToDto(Contract entity);
 
+    @Override
+    @FullMapping
+    @Mapping(target = "positions", qualifiedBy = FullMapping.class)
+    public abstract Contract mapToEntity(ContractDto dto);
+
     @Named("extractActiveSign")
     boolean extractActiveSign(Collection<ContractPosition> positions) {
         if (positions == null || positions.isEmpty()) {
@@ -28,10 +34,5 @@ public abstract class ContractMapper extends AbstractEntityMapper<Contract, Cont
         }
         return !positions.stream()
                 .allMatch(ContractPosition::isDeleted);
-    }
-
-    @Override
-    protected Contract newInstance() {
-        return new Contract();
     }
 }

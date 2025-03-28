@@ -174,6 +174,24 @@ public class Counterparty {
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     Country country;
 
+    public void setRoles(Set<Role> roles) {
+        this.roles.clear();
+        if (roles == null) {
+            return;
+        }
+
+        this.roles.addAll(roles);
+    }
+
+    public void setLinkedRouteNodes(List<RouteNode> linkedRouteNodes) {
+        this.linkedRouteNodes.clear();
+        if (linkedRouteNodes == null) {
+            return;
+        }
+
+        this.linkedRouteNodes.addAll(linkedRouteNodes);
+    }
+
     public Optional<String> findCode(CounterpartyCode.EntityCodeType type) {
         return codes.stream()
                 .filter(c -> type == c.getCodeType())

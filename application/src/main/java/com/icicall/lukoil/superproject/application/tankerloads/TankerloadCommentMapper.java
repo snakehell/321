@@ -12,7 +12,4 @@ import java.util.UUID;
 public abstract class TankerloadCommentMapper
         extends AbstractEntityMapper<TankerloadComment, TankerloadCommentDto, UUID>
         implements DtoMapper<TankerloadComment, TankerloadCommentDto>  {
-    protected TankerloadComment newInstance() {
-        return new TankerloadComment();
-    }
 }

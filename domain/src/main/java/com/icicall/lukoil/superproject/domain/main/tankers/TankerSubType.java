@@ -67,4 +67,13 @@ public class TankerSubType {
             joinColumns = @JoinColumn(name = "sub_type_id"),
             inverseJoinColumns = @JoinColumn(name = "sub_sub_type_id"))
     List<TankerSubSubType> subSubTypes = new ArrayList<>();
+
+    public void setSubSubTypes(List<TankerSubSubType> subSubTypes) {
+        this.subSubTypes.clear();
+        if (subSubTypes == null) {
+            return;
+        }
+
+        this.subSubTypes.addAll(subSubTypes);
+    }
 }

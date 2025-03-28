@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class CargoAcceptanceTypeMapper
         extends AbstractEntityMapper<CargoAcceptanceType, CargoAcceptanceTypeDto, UUID>
         implements DtoMapper<CargoAcceptanceType, CargoAcceptanceTypeDto> {
-
-    @Override
-    protected CargoAcceptanceType newInstance() {
-        return new CargoAcceptanceType();
-    }
 }

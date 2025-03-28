@@ -135,4 +135,22 @@ public class CargoFlow {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<MaterialTechnicalResource> products = new ArrayList<>();
+
+    public void setBusinessOperations(List<BusinessOperation> businessOperations) {
+        this.businessOperations.clear();
+        if (businessOperations == null) {
+            return;
+        }
+
+        this.businessOperations.addAll(businessOperations);
+    }
+
+    public void setProducts(List<MaterialTechnicalResource> products) {
+        this.products.clear();
+        if (products == null) {
+            return;
+        }
+
+        this.products.addAll(products);
+    }
 }

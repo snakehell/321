@@ -12,9 +12,4 @@ import java.util.UUID;
 @Mapper (uses = CounterpartyMapper.class)
 public abstract class SubsoilLicenceMapper extends AbstractEntityMapper<SubsoilLicence, SubsoilLicenceDto, UUID>
         implements DtoMapper<SubsoilLicence, SubsoilLicenceDto> {
-
-    @Override
-    protected SubsoilLicence newInstance() {
-        return new SubsoilLicence();
-    }
 }

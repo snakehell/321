@@ -2,8 +2,11 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
@@ -27,21 +30,25 @@ import java.util.UUID;
         AmountMapper.class,
         LoadingInstructionMapper.class,
         UnloadPointMapper.class,
-        TankerloadCommentMapper.class
+        TankerloadCommentMapper.class,
+        ContractMapper.class,
+        MaterialTechnicalResourceNodeMapper.class
 })
 public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
         implements DtoMapper<Tankerload, TankerloadDto> {
 
     @Override
-    protected Tankerload newInstance() {
-        return new Tankerload();
-    }
+    @FullMapping
+    @Mapping(target = "tankerloadComments", qualifiedBy = FullMapping.class)
+    @Mapping(target = "loadingInstructions", qualifiedBy = FullMapping.class)
+    public abstract Tankerload mapToEntity(TankerloadDto dto);
 
     @Mapping(target = "tankerload", ignore = true)
     protected abstract TankerloadPositionDto tankerloadPositionToTankerloadPositionDto(
             TankerloadPosition tankerloadPosition);
 
     @Mapping(target = "tankerload", ignore = true)
+    @Mapping(target = "loadingInstruction", qualifiedBy = FullMapping.class)
     protected abstract TankerloadPosition tankerloadPositionDtoToTankerloadPosition(
             TankerloadPositionDto tankerloadPositionDto);
 

@@ -11,8 +11,4 @@ import java.util.UUID;
 @Mapper
 public abstract class OilTypeMapper extends AbstractEntityMapper<OilType, OilTypeDto, UUID>
         implements DtoMapper<OilType, OilTypeDto> {
-    @Override
-    protected OilType newInstance() {
-        return new OilType();
-    }
 }

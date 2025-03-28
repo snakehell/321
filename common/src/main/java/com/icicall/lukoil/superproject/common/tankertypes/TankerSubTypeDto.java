@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.tankertypes;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,7 +12,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TankerSubTypeDto implements Serializable {
+public class TankerSubTypeDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String name;

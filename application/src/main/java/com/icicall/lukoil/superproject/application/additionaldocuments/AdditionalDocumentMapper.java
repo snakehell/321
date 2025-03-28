@@ -12,9 +12,4 @@ import java.util.UUID;
 public abstract class AdditionalDocumentMapper
         extends AbstractEntityMapper<AdditionalDocument, AdditionalDocumentDto, UUID>
         implements DtoMapper<AdditionalDocument, AdditionalDocumentDto> {
-
-    @Override
-    protected AdditionalDocument newInstance() {
-        return new AdditionalDocument();
-    }
 }

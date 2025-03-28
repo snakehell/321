@@ -23,9 +23,4 @@ import java.util.UUID;
 public abstract class CargoFlowMapper
         extends AbstractEntityMapper<CargoFlow, CargoFlowDto, UUID>
         implements DtoMapper<CargoFlow, CargoFlowDto> {
-
-    @Override
-    protected CargoFlow newInstance() {
-        return new CargoFlow();
-    }
 }

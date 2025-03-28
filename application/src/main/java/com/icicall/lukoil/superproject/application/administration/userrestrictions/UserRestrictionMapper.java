@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.administration.userrestricti
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.routenodepairs.UserRestrictionRouteNodesService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
@@ -65,6 +66,11 @@ public abstract class UserRestrictionMapper
     @Mapping(target = "permittedRouteNodes", source = "elements", qualifiedByName = EXTRACT_ROUTE_NODES)
     @Mapping(target = "permittedShipmentConditions", source = "elements", qualifiedByName = EXTRACT_SHIPMENT_CONDITION)
     public abstract UserRestrictionDto mapToDto(UserRestriction userRestriction);
+
+    @Override
+    @FullMapping
+    @Mapping(target = "elements", qualifiedBy = FullMapping.class)
+    public abstract UserRestriction mapToEntity(UserRestrictionDto dto);
 
     @BeforeMapping
     protected void synchronizeElementsCollection(UserRestrictionDto userRestriction) {
@@ -212,11 +218,5 @@ public abstract class UserRestrictionMapper
         static final String EXTRACT_PRODUCT = "extractProduct";
         static final String EXTRACT_ROUTE_NODES = "extractRouteNodes";
         static final String EXTRACT_SHIPMENT_CONDITION = "extractShipmentCondition";
-    }
-
-
-    @Override
-    protected UserRestriction newInstance() {
-        return new UserRestriction();
     }
 }

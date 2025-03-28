@@ -13,13 +13,4 @@ import java.util.UUID;
 public abstract class AuthorityDocumentFullMapper
         extends AbstractEntityMapper<AuthorityDocument, AuthorityDocumentDto, UUID>
         implements DtoMapper<AuthorityDocument, AuthorityDocumentDto> {
-
-    public abstract AuthorityDocumentDto mapToDto(AuthorityDocument entity);
-
-    public abstract AuthorityDocument mapToEntity(AuthorityDocumentDto dto);
-
-    @Override
-    protected AuthorityDocument newInstance() {
-        return new AuthorityDocument();
-    }
 }

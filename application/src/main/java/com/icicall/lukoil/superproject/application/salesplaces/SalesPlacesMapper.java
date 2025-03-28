@@ -14,8 +14,4 @@ import java.util.UUID;
 public abstract class SalesPlacesMapper
         extends AbstractEntityMapper<SalesPlace, SalesPlaceDto, UUID>
         implements DtoMapper<SalesPlace, SalesPlaceDto> {
-    @Override
-    protected SalesPlace newInstance() {
-        return new SalesPlace();
-    }
 }
