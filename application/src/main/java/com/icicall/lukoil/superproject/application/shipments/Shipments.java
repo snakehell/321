@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.shipments;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -26,6 +27,8 @@ public interface Shipments {
     Shipment add(Shipment shipment);
 
     Collection<Shipment> getAll(@NonNull ShipmentSearchCriteria searchCriteria);
+
+    List<DocumentInfo> getDocumentInfo(@NonNull ShipmentSearchCriteria searchCriteria);
 
     Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds);
 

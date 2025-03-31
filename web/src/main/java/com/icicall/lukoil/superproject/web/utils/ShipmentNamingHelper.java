@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.ShipmentContent;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
@@ -33,5 +34,18 @@ public class ShipmentNamingHelper {
                 ? MessageFormat.format(applicationBundle.getString("shipmentLabelFormatShort"), date, vehicleNumber)
                 : MessageFormat.format(applicationBundle.getString("shipmentLabelFormatLong"),
                     number, date, vehicleNumber);
+    }
+
+    public String getShipmentShortName(ShipmentContent shipmentContent) {
+        if (shipmentContent == null) {
+            return "";
+        }
+
+        String number = shipmentContent.getNumber();
+        String date = DateUtils.getDateFormatter().format(shipmentContent.getDate());
+
+        return StringUtils.isBlank(number)
+                ? MessageFormat.format(applicationBundle.getString("fromDateFormat"), date)
+                : MessageFormat.format(applicationBundle.getString("numberFromDateFormat"), number, date);
     }
 }

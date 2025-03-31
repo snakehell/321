@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.Inventories;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
@@ -16,12 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 
@@ -45,6 +48,16 @@ public class InventoriesImpl implements Inventories {
                 .from(INVENTORIES)
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Inventory.class);
+    }
+
+    @Override
+    public List<DocumentInfo> getDocumentInfo(@NotNull InventorySearchCriteria searchCriteria) {
+        return jooq.create()
+                .select(INVENTORIES.ID, INVENTORIES.NUMBER, INVENTORIES.DATE)
+                .from(INVENTORIES)
+                .where(buildCondition(searchCriteria))
+                .fetch(r -> new DocumentInfo(r.get(INVENTORIES.ID), r.get(INVENTORIES.NUMBER),
+                        r.get(INVENTORIES.DATE)));
     }
 
     @Override
@@ -93,6 +106,25 @@ public class InventoriesImpl implements Inventories {
         if (searchCriteria.getApprovalStatus() != null) {
             condition = condition.and(INVENTORIES.APPROVAL_STATUS
                     .eq(searchCriteria.getApprovalStatus().name()));
+        }
+
+        if (searchCriteria.getDateAfter() != null) {
+            condition = condition.and(INVENTORIES.DATE.gt(searchCriteria.getDateAfter()));
+        }
+
+        if (searchCriteria.getDateBefore() != null) {
+            condition = condition.and(INVENTORIES.DATE.lt(searchCriteria.getDateBefore()));
+        }
+
+        if (searchCriteria.getPreviousActPositionIds() != null) {
+            condition = condition.and(INVENTORIES.ID.in(
+                    select(INVENTORY_POSITIONS.INVENTORY_ID)
+                            .from(INVENTORY_POSITIONS)
+                            .join(SHORTAGE_ALLOCATIONS)
+                                .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                            .where(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.in(
+                                    searchCriteria.getPreviousActPositionIds())
+                                    .andNot(INVENTORY_POSITIONS.DELETED))));
         }
 
         return condition;

@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestSe
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.shipments.EmptyTankerShipmentCreationEvent;
 import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
@@ -87,6 +88,10 @@ public class ShipmentService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public List<DocumentInfo> getDocumentInfo(@NonNull ShipmentSearchCriteria searchCriteria) {
+        return shipments.getDocumentInfo(searchCriteria);
     }
 
     public ShipmentDto get(UUID id) {
