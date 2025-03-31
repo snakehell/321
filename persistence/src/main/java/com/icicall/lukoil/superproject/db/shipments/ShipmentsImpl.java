@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.shipments;
 
 import com.icicall.lukoil.superproject.application.shipments.Shipments;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -258,6 +259,16 @@ public class ShipmentsImpl implements Shipments {
         return jooq.fetch(query, Shipment.class);
     }
 
+    @Override
+    public List<DocumentInfo> getDocumentInfo(@NonNull ShipmentSearchCriteria searchCriteria) {
+        return jooq.create()
+                .select(SHIPMENTS.ID, SHIPMENTS.WAYBILL_NUMBER, SHIPMENTS.SHIPMENT_DATE)
+                .from(SHIPMENTS)
+                .where(buildCondition(searchCriteria))
+                .fetch(r -> new DocumentInfo(r.get(SHIPMENTS.ID), r.get(SHIPMENTS.WAYBILL_NUMBER),
+                        r.get(SHIPMENTS.SHIPMENT_DATE)));
+    }
+
     private Condition buildCondition(ShipmentSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
@@ -324,6 +335,10 @@ public class ShipmentsImpl implements Shipments {
 
         if (searchCriteria.getShipmentDateTill() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getShipmentDateTill()));
+        }
+
+        if (searchCriteria.getShipmentDateAfter() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.gt(searchCriteria.getShipmentDateAfter()));
         }
 
         if (StringUtils.hasText(searchCriteria.getShipmentRequest())) {

@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionHasLinkedActPositionsQuery;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
@@ -128,6 +129,10 @@ public class TransshipmentActService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public List<DocumentInfo> getDocumentInfo(@NotNull TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.getDocumentInfo(searchCriteria);
     }
 
     public List<TransshipmentActChooserDto> getChooserActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {

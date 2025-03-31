@@ -21,6 +21,7 @@ public class ShipmentSearchCriteria {
     String shippingDocumentNumber;
     LocalDate shipmentDateSince;
     LocalDate shipmentDateTill;
+    LocalDate shipmentDateAfter;
     String shipmentRequest;
     Collection<UUID> ids;
     String code;

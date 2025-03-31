@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -110,6 +111,16 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         return jooq.fetch(query, TransshipmentAct.class);
     }
 
+    @Override
+    public List<DocumentInfo> getDocumentInfo(@NonNull TransshipmentActSearchCriteria searchCriteria) {
+        return jooq.create()
+                .select(TRANSSHIPMENT_ACTS.ID, TRANSSHIPMENT_ACTS.NUMBER, TRANSSHIPMENT_ACTS.DATE)
+                .from(TRANSSHIPMENT_ACTS)
+                .where(buildCondition(searchCriteria))
+                .fetch(r -> new DocumentInfo(r.get(TRANSSHIPMENT_ACTS.ID), r.get(TRANSSHIPMENT_ACTS.NUMBER),
+                        r.get(TRANSSHIPMENT_ACTS.DATE)));
+    }
+
     private Condition buildCondition(TransshipmentActSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
@@ -167,6 +178,14 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (searchCriteria.getActDate() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.eq(searchCriteria.getActDate()));
+        }
+
+        if (searchCriteria.getDateAfter() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.gt(searchCriteria.getDateAfter()));
+        }
+
+        if (searchCriteria.getDateBefore() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.lt(searchCriteria.getDateBefore()));
         }
 
         if (searchCriteria.getTransshipmentPointId() != null) {
@@ -299,6 +318,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(
                     coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
                             .eq(searchCriteria.getProducerId()));
+        }
+
+        if (searchCriteria.getPreviousActIds() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(searchCriteria.getPreviousActIds()));
         }
 
         return exists(selectOne()

@@ -15,6 +15,8 @@ import java.util.UUID;
 public class InventorySearchCriteria {
     LocalDate sinceDate;
     LocalDate tillDate;
+    LocalDate dateAfter;
+    LocalDate dateBefore;
     String numberTemplate;
     UUID transshipmentPointId;
     String transshipmentPointTemplate;
@@ -27,4 +29,5 @@ public class InventorySearchCriteria {
     String username;
     Collection<UUID> positionIds;
     ApprovalStatus approvalStatus;
+    Collection<UUID> previousActPositionIds;
 }

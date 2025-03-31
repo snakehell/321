@@ -27,6 +27,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -35,6 +36,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.ShipmentNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -95,6 +97,7 @@ public class TransshipmentActValidator {
     InventoryService inventoryService;
     ShipmentService shipmentService;
     TransshipmentActNamingHelper transshipmentActNamingHelper;
+    ShipmentNamingHelper shipmentNamingHelper;
     TransportHubService transportHubService;
     ResourceBundle applicationBundle;
 
@@ -142,6 +145,22 @@ public class TransshipmentActValidator {
 
             if (transshipmentAct.isApproved() && isStampDateBeforeActDate(transshipmentAct)) {
                 messages.add(buildErrorMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
+                return messages;
+            }
+        }
+
+        if (transshipmentAct.isApproved()) {
+            String previousDocumentDatesValidationResult = validatePreviousDocumentDates(transshipmentAct);
+            if (!StringUtils.isBlank(previousDocumentDatesValidationResult)) {
+                messages.add(buildErrorMessage("documentDateIsLessThanPreviousDocuments",
+                        List.of(previousDocumentDatesValidationResult)));
+                return messages;
+            }
+
+            String nextDocumentDatesValidationResult = validateNextDocumentDates(transshipmentAct);
+            if (!StringUtils.isBlank(nextDocumentDatesValidationResult)) {
+                messages.add(buildErrorMessage("documentDateIsGreaterThanNextDocuments",
+                        List.of(nextDocumentDatesValidationResult)));
                 return messages;
             }
         }
@@ -305,6 +324,20 @@ public class TransshipmentActValidator {
                 && !transshipmentAct.isApproved()
                 && isStampDateBeforeActDate(transshipmentAct)) {
             messages.add(buildInfoMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
+        }
+
+        if (!transshipmentAct.isApproved()) {
+            String previousDocumentDatesValidationResult = validatePreviousDocumentDates(transshipmentAct);
+            if (!StringUtils.isBlank(previousDocumentDatesValidationResult)) {
+                messages.add(buildInfoMessage("documentDateIsLessThanPreviousDocuments",
+                        List.of(previousDocumentDatesValidationResult)));
+            }
+
+            String nextDocumentDatesValidationResult = validateNextDocumentDates(transshipmentAct);
+            if (!StringUtils.isBlank(nextDocumentDatesValidationResult)) {
+                messages.add(buildInfoMessage("documentDateIsGreaterThanNextDocuments",
+                        List.of(nextDocumentDatesValidationResult)));
+            }
         }
 
         return messages;
@@ -636,6 +669,7 @@ public class TransshipmentActValidator {
     private String validatePlanBatchesTransferring(TransshipmentActDto transshipmentAct) {
         return buildValidationMessage(
                 transshipmentAct,
+                position -> true,
                 TransshipmentActPositionDto::getPlanBatch,
                 ids -> planBatchService.getExportDetails(ids, List.of(ACTUAL_VERSION_NOT_SENT, UNAVAILABLE)),
                 PlanBatchExportDto::getEntityId,
@@ -645,8 +679,9 @@ public class TransshipmentActValidator {
     private String validatePreviousActsTransferring(TransshipmentActDto transshipmentAct) {
         return buildValidationMessage(
                 transshipmentAct,
+                position -> true,
                 TransshipmentActPositionDto::getPreviousTransshipmentAct,
-                ids -> transshipmentActService.getActs(TransshipmentActSearchCriteria.builder()
+                ids -> transshipmentActService.getDocumentInfo(TransshipmentActSearchCriteria.builder()
                         .ids(ids)
                         .approvalStatus(ApprovalStatus.DRAFT)
                         .build()),
@@ -657,8 +692,9 @@ public class TransshipmentActValidator {
     private String validateInventoriesTransferring(TransshipmentActDto transshipmentAct) {
         return buildValidationMessage(
                 transshipmentAct,
+                position -> true,
                 TransshipmentActPositionDto::getInventoryPositionSurplus,
-                ids -> inventoryService.getInventories(InventorySearchCriteria.builder()
+                ids -> inventoryService.getDocumentInfo(InventorySearchCriteria.builder()
                         .positionIds(ids)
                         .approvalStatus(ApprovalStatus.DRAFT)
                         .build()),
@@ -667,13 +703,109 @@ public class TransshipmentActValidator {
                 "inventoryActs");
     }
 
+    private String validatePreviousDocumentDates(TransshipmentActDto transshipmentAct) {
+        return Stream.of(validateShipmentDates(transshipmentAct),
+                        validateInventoryDates(transshipmentAct),
+                        validatePreviousActDates(transshipmentAct))
+                .filter(s -> !StringUtils.isBlank(s))
+                .collect(Collectors.joining("; "));
+    }
+
+    private String validateShipmentDates(TransshipmentActDto transshipmentAct) {
+        return buildValidationMessage(
+                transshipmentAct,
+                position -> !position.isDeleted() && position.getPreviousTransshipmentAct() == null,
+                TransshipmentActPositionDto::getShipment,
+                ids -> shipmentService.getDocumentInfo(ShipmentSearchCriteria.builder()
+                        .ids(ids)
+                        .shipmentDateAfter(transshipmentAct.getDate())
+                        .build()),
+                shipmentNamingHelper::getShipmentShortName,
+                "primaryShipments");
+    }
+
+    private String validateInventoryDates(TransshipmentActDto transshipmentAct) {
+        return buildValidationMessage(
+                transshipmentAct,
+                position -> !position.isDeleted() && position.getPreviousTransshipmentAct() == null,
+                TransshipmentActPositionDto::getInventoryPositionSurplus,
+                ids -> inventoryService.getDocumentInfo(InventorySearchCriteria.builder()
+                        .positionIds(ids)
+                        .dateAfter(transshipmentAct.getDate())
+                        .build()),
+                inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
+                        inv.getNumber(), inv.getDate().format(getDateFormatter())),
+                "inventoryActs");
+    }
+
+    private String validatePreviousActDates(TransshipmentActDto transshipmentAct) {
+        return buildValidationMessage(
+                transshipmentAct,
+                position -> !position.isDeleted() && position.getPreviousTransshipmentAct() != null,
+                TransshipmentActPositionDto::getPreviousTransshipmentAct,
+                ids -> transshipmentActService.getDocumentInfo(TransshipmentActSearchCriteria.builder()
+                        .ids(ids)
+                        .dateAfter(transshipmentAct.getDate())
+                        .build()),
+                transshipmentActNamingHelper::getName,
+                "transshipmentActs");
+    }
+
+    private String validateNextDocumentDates(TransshipmentActDto transshipmentAct) {
+        return Stream.of(validateNextActDates(transshipmentAct),
+                        validateShortageAllocationDates(transshipmentAct))
+                .filter(s -> !StringUtils.isBlank(s))
+                .collect(Collectors.joining("; "));
+    }
+
+    private String validateNextActDates(TransshipmentActDto transshipmentAct) {
+        TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                .previousActIds(List.of(transshipmentAct.getId()))
+                .onlyActive(true)
+                .dateBefore(transshipmentAct.getDate())
+                .build();
+
+        return transshipmentActService.getDocumentInfo(searchCriteria)
+                .stream()
+                .map(transshipmentActNamingHelper::getName)
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> !StringUtils.isBlank(result)
+                                ? applicationBundle.getString("transshipmentActs") + " - " + result
+                                : null));
+    }
+
+    private String validateShortageAllocationDates(TransshipmentActDto transshipmentAct) {
+        List<UUID> positionIds = transshipmentAct.getPositions()
+                .stream()
+                .map(TransshipmentActPositionDto::getId)
+                .toList();
+
+        InventorySearchCriteria searchCriteria = InventorySearchCriteria.builder()
+                .previousActPositionIds(positionIds)
+                .dateBefore(transshipmentAct.getDate())
+                .build();
+
+        return inventoryService.getDocumentInfo(searchCriteria)
+                .stream()
+                .map(inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
+                        inv.getNumber(), inv.getDate().format(getDateFormatter())))
+                .distinct()
+                .collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                        result -> !StringUtils.isBlank(result)
+                                ? applicationBundle.getString("inventoryActs") + " - " + result
+                                : null));
+    }
+
     private <I, T> String buildValidationMessage(TransshipmentActDto transshipmentAct,
+                                                 Predicate<TransshipmentActPositionDto> predicate,
                                                  Function<TransshipmentActPositionDto, Identifiable<I>> fieldMapper,
                                                  Function<List<I>, List<T>> fetchFunction,
                                                  Function<T, String> messageMapper,
                                                  String key) {
         List<I> ids = transshipmentAct.getPositions()
                 .stream()
+                .filter(predicate)
                 .map(fieldMapper)
                 .filter(Objects::nonNull)
                 .map(Identifiable::getId)

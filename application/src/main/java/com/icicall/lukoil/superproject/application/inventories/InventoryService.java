@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHi
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -74,6 +75,10 @@ public class InventoryService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public List<DocumentInfo> getDocumentInfo(@NotNull InventorySearchCriteria searchCriteria) {
+        return inventories.getDocumentInfo(searchCriteria);
     }
 
     @Transactional
