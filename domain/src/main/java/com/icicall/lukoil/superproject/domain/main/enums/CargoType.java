@@ -18,5 +18,10 @@ public enum CargoType {
     /**
      * Нефтепродукт.
      */
-    OIL_PRODUCT
+    OIL_PRODUCT,
+
+    /**
+     * Природный газ.
+     */
+    NATURAL_GAS
 }
