@@ -263,6 +263,8 @@ public class CreateActsPopup {
 
         if (CollectionUtils.isEmpty(items)) {
             messages.add(messagesBundle.getString("needToSelectPositionsItemsForTransshipmentActCreation"));
+        } else if (isShortagesPresent()) {
+            messages.add(messagesBundle.getString("notPossibleToFormTransshipmentActBasedOnShortage"));
         } else {
             Set<UUID> mtrIds = new HashSet<>();
             Set<UUID> shipmentConditionIds = new HashSet<>();
@@ -414,6 +416,11 @@ public class CreateActsPopup {
         }
 
         return messages;
+    }
+
+    private boolean isShortagesPresent() {
+        return items.stream()
+                .anyMatch(SupplyChainReportDto::isShortage);
     }
 
     private boolean isShipmentsOrSurplusesSelected() {

@@ -795,12 +795,7 @@
                                   headerText="#{applicationBundle['documentType']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transshipmentActType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.actType.name}"
-                                          rendered="#{not empty item.actType.name}"/>
-                            <h:outputText value="#{item.chainGroup.chainGroupOperation == ChainGroupOperation.REFINERY_SHIPMENT
-                                                    ? applicationBundle['refineryShipment']
-                                                    : applicationBundle['inventoryAct']}"
-                                          rendered="#{empty item.actType.name}"/>
+                            <h:outputText value="#{supplyChainsNamingHelper.getDocumentType(item)}"/>
                         </p:column>
 
                         <p:column id="loadingOrder"

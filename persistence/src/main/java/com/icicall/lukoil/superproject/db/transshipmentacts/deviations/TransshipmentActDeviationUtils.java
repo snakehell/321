@@ -13,6 +13,8 @@ import org.jooq.Select;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
@@ -39,8 +41,9 @@ public class TransshipmentActDeviationUtils {
 
     /**
      * Получение суммарного отгруженного объема позиции.
-     * Считается как сумма всех позиций, ссылающихся на текущий акт как на предыдущее плечо
-     * с такой же отгрузкой и излишком.
+     * Считается как сумма всех позиций, ссылающихся на текущий акт
+     * как на предыдущее плечо с такой же отгрузкой и излишком,
+     * и всех списаний, ссылающихся на позиции текущего акта с такой же отгрузкой и излишком.
      */
     public static Select<? extends Record> buildShippedVolume(Field<UUID> actId,
                                                               Field<UUID> shipmentId,
@@ -48,12 +51,34 @@ public class TransshipmentActDeviationUtils {
 
         val nextPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_positions");
 
-        return select(sum(nextPositions.VALUE).as(VALUE))
+        // Подзапрос для получения объемов следующих позиций
+        val nextPositionsSubquery = select(nextPositions.VALUE)
                 .from(nextPositions)
                 .where(nextPositions.PREVIOUS_ACT_ID.eq(actId)
                         .and(nextPositions.SHIPMENT_ID.isNotDistinctFrom(shipmentId))
                         .and(nextPositions.INVENTORY_POSITION_ID.isNotDistinctFrom(inventoryPositionId))
                         .and(nextPositions.DELETED.isFalse()));
+
+        val shortages = SHORTAGE_ALLOCATIONS.as("shortages");
+        val transshipmentActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("shortage_transshipment_act_positions");
+        val inventoryPositions = INVENTORY_POSITIONS.as("shortage_inventory_positions");
+
+        // Подзапрос для получения объемов списаний
+        val shortagesSubquery = select(shortages.VALUE)
+                .from(shortages)
+                .join(transshipmentActPositions)
+                    .on(shortages.TRANSSHIPMENT_ACT_POSITION_ID.eq(transshipmentActPositions.ID))
+                .join(inventoryPositions)
+                    .on(shortages.INVENTORY_POSITION_ID.eq(inventoryPositions.ID))
+                .where(transshipmentActPositions.ACT_ID.eq(actId)
+                        .and(transshipmentActPositions.SHIPMENT_ID.isNotDistinctFrom(shipmentId))
+                        .and(transshipmentActPositions.INVENTORY_POSITION_ID.isNotDistinctFrom(inventoryPositionId))
+                        .and(transshipmentActPositions.DELETED.isFalse())
+                        .and(inventoryPositions.DELETED.isFalse()));
+
+        // Объединяем оба запроса на получение объемов и суммируем результаты
+        return select(sum(VALUE).as(VALUE))
+                .from(nextPositionsSubquery.unionAll(shortagesSubquery));
     }
 
     /**

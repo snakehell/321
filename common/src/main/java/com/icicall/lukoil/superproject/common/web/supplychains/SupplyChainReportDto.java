@@ -21,6 +21,7 @@ public class SupplyChainReportDto {
     ChainGroupDto chainGroup;
     UUID actId;
     UUID positionId;
+    UUID shortageId;
     Integer shoulderNumber;
     String shoulderNumberString;
     ChainOperation chainOperation;
@@ -59,6 +60,10 @@ public class SupplyChainReportDto {
 
     public boolean isActPosition() {
         return actId != null;
+    }
+
+    public boolean isShortage() {
+        return chainOperation == ChainOperation.SHORTAGE;
     }
 
     public UUID getChainGroupId() {
