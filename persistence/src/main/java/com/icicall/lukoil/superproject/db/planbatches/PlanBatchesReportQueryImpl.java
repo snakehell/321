@@ -449,6 +449,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .enlargedDirectionName(row.get(ENLARGED_DIRECTIONS.NAME))
                 .shippingPeriod(YearMonth.from(row.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                 .cargoName(buildCargoName(row, cargoType))
+                .cargoType(cargoType)
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .acceptedVolume(acceptedVolume)
                 .shippedVolume(shippedVolume)

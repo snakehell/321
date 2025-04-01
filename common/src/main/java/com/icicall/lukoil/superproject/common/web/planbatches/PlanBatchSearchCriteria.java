@@ -66,4 +66,5 @@ public class PlanBatchSearchCriteria {
     List<TransferStatus> paymentAssignmentTransferStatuses;
     List<TransferStatus> routeTelegramTransferStatuses;
     ReadinessStatus readinessStatus;
+    boolean emptyTransportationOrder;
 }

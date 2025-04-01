@@ -38,9 +38,9 @@
                                                   popupTitle="#{applicationBundle['planBatch']}"
                                                   value="#{planBatchEditor.chosenPlanBatch}"
                                                   cargoType="#{planBatch.cargoType}"
-                                                  planBatchType="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
-                                                                    ? PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                                    : PlanBatchType.AGENT_OIL}"
+                                                  planBatchTypes="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
+                                                                    ? [PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION]
+                                                                    : [PlanBatchType.AGENT_OIL]}"
                                                   parentless="true"
                                                   rendered="#{accessLevels.canWrite()
                                                                 and planBatch.planBatchType != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
