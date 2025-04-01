@@ -260,7 +260,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         setApprovedIfDeletion();
 
-        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon, volumeTonUom);
+        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon,
+                volumeTonUom, conversionTableNumber, density15, density20, massFractionWater, massFractionSediments,
+                massFractionSulfur, massFractionChlorineSalts, massFractionChlorineSaltsMg);
+
         var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
         if (CollectionUtils.isEmpty(messages)) {
