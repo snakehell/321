@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -162,6 +163,13 @@ public class TransshipmentActValidator {
                 messages.add(buildErrorMessage("documentDateIsGreaterThanNextDocuments",
                         List.of(nextDocumentDatesValidationResult)));
                 return messages;
+            }
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                if (!isValidQualitativeCharacteristics(holder.getOilQualityIndicators())) {
+                    messages.add(buildErrorMessage("allFieldsInQualitativeCharacteristicsMustBeFilledOrEmpty"));
+                    return messages;
+                }
             }
         }
 
@@ -337,6 +345,12 @@ public class TransshipmentActValidator {
             if (!StringUtils.isBlank(nextDocumentDatesValidationResult)) {
                 messages.add(buildInfoMessage("documentDateIsGreaterThanNextDocuments",
                         List.of(nextDocumentDatesValidationResult)));
+            }
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                if (!isValidQualitativeCharacteristics(holder.getOilQualityIndicators())) {
+                    messages.add(buildInfoMessage("allFieldsInQualitativeCharacteristicsMustBeFilledOrEmpty"));
+                }
             }
         }
 
@@ -656,6 +670,15 @@ public class TransshipmentActValidator {
         }
 
         return joiner.toString();
+    }
+
+    /**
+     * Метод позволяет провести валидацию качественных характеристик.
+     * <br>
+     * Условие валидных качественных характеристик: они должны быть либо все заполнены, либо все должны быть пустыми.
+     */
+    private boolean isValidQualitativeCharacteristics(List<OilQualityIndicator> oilQualityIndicators) {
+        return oilQualityIndicators.size() == 0 || oilQualityIndicators.size() == OilQualityIndicator.values().length;
     }
 
     private String validateTransferring(TransshipmentActDto transshipmentAct) {

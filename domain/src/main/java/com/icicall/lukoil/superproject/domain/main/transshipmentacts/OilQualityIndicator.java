@@ -25,11 +25,6 @@ public enum OilQualityIndicator {
     MASS_FRACTION_WATER,
 
     /**
-     * Содержание солей (массовая доля), %.
-     */
-    MASS_FRACTION_SALTS,
-
-    /**
      * Содержание механических примесей (массовая доля), %.
      */
     MASS_FRACTION_SEDIMENTS,
