@@ -5,12 +5,14 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -51,6 +53,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String enlargedDirectionName;
     YearMonth shippingPeriod;
     String cargoName;
+    CargoType cargoType;
     BigDecimal volume;
     VolumeInfo shippedVolume;
     VolumeInfo acceptedVolume;
@@ -163,6 +166,12 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
 
     public String getExecutiveNameWithInitials() {
         return extractField(lastUnloadedOrder, TransportationOrderDto::getExecutiveNameWithInitials, "");
+    }
+
+    public boolean isTransportationOrderTransferAvailable() {
+        return isDeleted()
+                && lastUnloadedOrder != null
+                && lastUnloadedOrder.getTransportationOrderType() == TransportationOrderType.SINGLE;
     }
 
     @FieldNameConstants

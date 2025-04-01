@@ -2,17 +2,21 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -146,5 +150,51 @@ public class TransportationOrderService {
     public Optional<TransportationOrderDto> findTransportationOrderWithPreviousChangeNumberBy(
             @NonNull Integer outgoingNumber, @NonNull UUID transportationContractId) {
         return multipleOrderWithLastChangeNumberFindQuery.perform(outgoingNumber, transportationContractId);
+    }
+
+    @Transactional
+    public RequestStatus transferTransportationOrder(Integer previousPlanBatchId,
+                                                     Integer targetPlanBatchId) {
+        val requestStatusBuilder = RequestStatus.builder();
+
+        TransportationOrderSearchCriteria previousPlanBatchSearchCriteria = TransportationOrderSearchCriteria.builder()
+                .planBatchId(previousPlanBatchId)
+                .build();
+
+        val previousPlanBatchTransportationOrders = transportationOrders.getAll(previousPlanBatchSearchCriteria);
+
+        TransportationOrderSearchCriteria targetPlanBatchSearchCriteria = TransportationOrderSearchCriteria.builder()
+                .planBatchId(targetPlanBatchId)
+                .build();
+
+        val targetPlanBatchTransportationOrders = transportationOrders.getAll(targetPlanBatchSearchCriteria);
+
+        if (CollectionUtils.isEmpty(previousPlanBatchTransportationOrders)
+                || !CollectionUtils.isEmpty(targetPlanBatchTransportationOrders)) {
+            return requestStatusBuilder.buildFailure("recordAlreadyChanged");
+        }
+
+        PlanBatch previousPlanBatch = planBatches.get(previousPlanBatchId);
+        PlanBatch targetPlanBatch = planBatches.get(targetPlanBatchId);
+
+        targetPlanBatch.setTransportationOrder(previousPlanBatch.getTransportationOrder());
+        targetPlanBatch.setTransportationOrderAuthorityDocument(
+                previousPlanBatch.getTransportationOrderAuthorityDocument());
+        targetPlanBatch.setRefineryConfirmationAuthorityDocument(
+                previousPlanBatch.getRefineryConfirmationAuthorityDocument());
+
+        previousPlanBatch.setTransportationOrder(null);
+        previousPlanBatch.setTransportationOrderAuthorityDocument(null);
+        previousPlanBatch.setRefineryConfirmationAuthorityDocument(null);
+
+        previousPlanBatchTransportationOrders.forEach(order -> {
+            order.setPlanBatch(targetPlanBatch);
+            transportationOrders.add(order);
+        });
+
+        planBatches.add(previousPlanBatch);
+        planBatches.add(targetPlanBatch);
+
+        return requestStatusBuilder.success().build();
     }
 }

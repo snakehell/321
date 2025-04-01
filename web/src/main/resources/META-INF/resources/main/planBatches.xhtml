@@ -16,6 +16,7 @@
         <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
         <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
+        <ui:include src="/dialogs/transportationOrderTransferCard.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
                            var="TransferStatus"/>
@@ -1289,6 +1290,15 @@
                                                    action="#{planBatchesManager.exportFreightCosts(item.id)}">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and item.transportationOrderTransferAvailable}">
+                                    <i:cardHandle card="transportationOrderTransferCardForm:transportationOrderTransferCard"
+                                                  listener="#{transportationOrderTransferCard.prepare(item)}"
+                                                  afterAction="#{planBatchesManager.update()}"
+                                                  renderAfterAction="planBatchesForm"
+                                                  parentComponent="planBatchesContainer"
+                                                  label="#{applicationBundle['transferToAnotherPlanBatch']}"
+                                                  icon="fa fa fa-exchange"/>
                                 </li>
                             </i:dropdown>
                         </p:column>

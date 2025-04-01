@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.YearMonth;
-import java.util.Collections;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus.COMPLETE;
@@ -46,10 +45,10 @@ public class PlanBatchChooser extends UINamingContainer {
                 .salesPlaceNameTemplate(salesPlace == null
                         ? strip(getSalesPlaceNameTemplateValue())
                         : null)
-                .planBatchTypes(getPlanBatchType() == null
-                        ? Collections.emptyList()
-                        : List.of(getPlanBatchType()))
+                .planBatchTypes(getPlanBatchTypes())
+                .showDeleted(showDeleted())
                 .parentless(isParentless())
+                .emptyTransportationOrder(isEmptyTransportationOrder())
                 .readinessStatus(COMPLETE)
                 .build();
     }
@@ -171,8 +170,16 @@ public class PlanBatchChooser extends UINamingContainer {
         return (String) getStateHelper().get(PropertyKeys.cargoNameTemplate);
     }
 
-    private PlanBatchType getPlanBatchType() {
-        return (PlanBatchType) getStateHelper().eval(PropertyKeys.planBatchType);
+    private List<PlanBatchType> getPlanBatchTypes() {
+        return (List<PlanBatchType>) getStateHelper().eval(PropertyKeys.planBatchTypes);
+    }
+
+    private boolean showDeleted() {
+        return (boolean) getAttributes().get("showDeleted");
+    }
+
+    private boolean isEmptyTransportationOrder() {
+        return (boolean) getAttributes().get("emptyTransportationOrder");
     }
 
     private boolean isParentless() {
@@ -191,6 +198,6 @@ public class PlanBatchChooser extends UINamingContainer {
         producerNameTemplate,
         salesPlace,
         salesPlaceNameTemplate,
-        planBatchType
+        planBatchTypes
     }
 }

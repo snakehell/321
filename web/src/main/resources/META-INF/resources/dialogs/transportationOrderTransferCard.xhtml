@@ -1,0 +1,100 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+
+    <c:set var="previousPlanBatch"
+           value="#{transportationOrderTransferCard.previousPlanBatch}"/>
+    <c:set var="chosenPlanBatch"
+           value="#{transportationOrderTransferCard.chosenPlanBatch}"/>
+
+    <h:form id="transportationOrderTransferCardForm">
+        <i:card id="transportationOrderTransferCard"
+                buttonTitle="#{applicationBundle['transfer']}"
+                buttonAction="#{transportationOrderTransferCard.transfer()}"
+                validator="#{transportationOrderTransferCard.validate()}"
+                title="#{applicationBundle['transferTransportationOrder']}">
+            <div class="row">
+                <i:inputText value="#{transportationOrderTransferCard.transportationOrderNumber}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+            </div>
+            <div class="row">
+                <h:outputText value="#{applicationBundle['choosePlanBatchToTransferTransportationOrder']}"
+                             styleClass="text"/>
+            </div>
+            <div class="row">
+                <super:planBatchChooser id="planBatchChooser"
+                                        label="#{applicationBundle['planBatch']}"
+                                        shippingPeriod="#{previousPlanBatch.shippingPeriod}"
+                                        value="#{transportationOrderTransferCard.chosenPlanBatch}"
+                                        cargoType="#{previousPlanBatch.cargoType}"
+                                        planBatchTypes="#{transportationOrderTransferCard.planBatchTypes}"
+                                        showDeleted="false"
+                                        emptyTransportationOrder="true"
+                                        required="true"
+                                        onChange="onPlanBatchChanged();"
+                                        styleClass="col s12 m6"/>
+
+                <p:remoteCommand name="onPlanBatchChanged"
+                                 process="@this planBatchChooser"
+                                 update="planBatchData"
+                                 partialSubmit="true"/>
+            </div>
+
+            <div jsf:id="planBatchData" class="row">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['planBatchDataShort']}"
+                                  styleClass="text"/>
+                </div>
+                <div class="row">
+                    <i:yearMonthChooser value="#{chosenPlanBatch.shippingPeriod}"
+                                        disabled="true"
+                                        label="#{applicationBundle['shippingMonth']}"
+                                        styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{not empty chosenPlanBatch
+                                      ? if:getEnumDescriptionFromBundle(enumsBundle, chosenPlanBatch.planBatchType)
+                                      : null}"
+                                 disabled="true"
+                                 label="#{applicationBundle['planBatchType']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{not empty chosenPlanBatch
+                                      ? if:getEnumDescriptionFromBundle(enumsBundle, chosenPlanBatch.cargoType)
+                                      : null}"
+                                 disabled="true"
+                                 label="#{applicationBundle['cargoType']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{chosenPlanBatch.amount.value}"
+                                 disabled="true"
+                                 label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                                 styleClass="col s12 m3">
+                        <f:converter for="input" converterId="super.amountConverter"/>
+                    </i:inputText>
+
+                    <i:inputText value="#{chosenPlanBatch.producer.name}"
+                                 disabled="true"
+                                 label="#{applicationBundle['producer']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{chosenPlanBatch.salesPlace.name}"
+                                 disabled="true"
+                                 label="#{applicationBundle['salesPlace']}"
+                                 styleClass="col s12 m6"/>
+                </div>
+            </div>
+        </i:card>
+    </h:form>
+</ui:composition>

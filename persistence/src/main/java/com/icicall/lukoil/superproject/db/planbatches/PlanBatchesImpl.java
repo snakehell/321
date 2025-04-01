@@ -226,6 +226,12 @@ public class PlanBatchesImpl implements PlanBatches {
             condition = condition.and(PLAN_BATCHES.READINESS_STATUS.eq(searchCriteria.getReadinessStatus().name()));
         }
 
+        if (searchCriteria.isEmptyTransportationOrder()) {
+            condition = condition.and(notExists(selectOne()
+                    .from(TRANSPORTATION_ORDERS)
+                    .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))));
+        }
+
         return condition;
     }
 
