@@ -46,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.LOADING_ORDERS;
@@ -89,6 +90,9 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.REFINERY_NAME;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SC_TANKER_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHIPMENT_ID;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_ID;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_INV;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_INV_POS;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHOULDER_NUMBER;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHOULDER_NUMBER_STRING;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SH_REFINERY;
@@ -100,9 +104,14 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildAllShipmentsAndInventories;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBasePositions;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBaseShipmentsAndInventories;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBaseShortages;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildChildRecords;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildInitialRows;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildPositions;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildPreviousRecords;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildShortages;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildShortagesChain;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupDocDate;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupDocNumber;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getChainGroupNumber;
@@ -111,6 +120,7 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getMtrId;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getMtrName;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getRefineryName;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getShoulderNumberField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
@@ -125,9 +135,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
-import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.select;
@@ -145,8 +153,11 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
         // Ищем подходящие под фильтры позиции актов.
         val basePositions = buildBasePositions(searchCriteria);
 
-        // Получаем id уникальных Отгрузок / Излишков из отфильтрованных позиций.
-        val baseShipmentsAndInventories = buildBaseShipmentsAndInventories(basePositions);
+        // Ищем подходящие под фильтры списания.
+        val baseShortages = buildBaseShortages(searchCriteria);
+
+        // Получаем id уникальных Отгрузок / Излишков из отфильтрованных позиций и списаний.
+        val baseShipmentsAndInventories = buildBaseShipmentsAndInventories(basePositions, baseShortages);
 
         // Получаем информацию для первых строк во всех группах (Отгрузка с НПЗ / Излишек).
         val initialRows = buildInitialRows(searchCriteria, baseShipmentsAndInventories);
@@ -168,19 +179,48 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 ? buildActsChain(allShipmentsAndInventories)
                 : buildActsChain(baseShipmentsAndInventories);
 
+        // Получаем списания связанные с каждой цепочкой актов.
+        val shortagesChain = buildShortagesChain(actsChain);
+
+        // Формируем только родительские позиции для подошедших по фильтру позиций актов.
+        // Необходимо для отображения дочерних элементов при выставленном фильтре "Предыдущие записи - Показывать".
+        val previousRecordsCte = searchCriteria.isShowPrevious()
+                ? buildPreviousRecords(basePositions)
+                : null;
+
+        // Формируем только дочерние позиции для подошедших по фильтру позиций актов.
+        // Необходимо для отображения дочерних элементов при выставленном фильтре "Дочерние записи - Показывать".
+        val childRecordsCte = searchCriteria.isShowChild()
+                ? buildChildRecords(basePositions)
+                : null;
+
         // Добавляем к отфильтрованным позициям предыдущие и дочерние записи,
         // а также позиции из дополнительных отгрузок / излишков,
         // в случае если есть необходимость в их отображении.
         // Данное CTE необходимо для вывода всех необходимых элементов цепочки,
         // используется на этапе join'а с ней.
-        val positions = buildPositions(searchCriteria, basePositions, additionalShipmentsAndInventories);
+        val positions = buildPositions(basePositions,
+                baseShortages,
+                additionalShipmentsAndInventories,
+                childRecordsCte,
+                previousRecordsCte);
+
+        // Добавляем к отфильтрованным списаниям, списания являющиеся дочерними для базовых актов,
+        // а также являющиеся дочерними к дополнительным отгрузкам / излишкам.
+        // Данное CTE необходимо для вывода всех необходимых элементов цепочки,
+        // используется на этапе join'а с ней.
+        val shortages = buildShortages(baseShortages, additionalShipmentsAndInventories, childRecordsCte);
+
         val cteList = List.of(basePositions,
+                baseShortages,
                 baseShipmentsAndInventories,
                 initialRows,
                 additionalShipmentsAndInventories,
                 allShipmentsAndInventories,
                 actsChain,
-                positions);
+                shortagesChain,
+                positions,
+                shortages);
 
         val actionTypeConverter = new ActionTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
@@ -211,11 +251,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
         val loadingOrdersInfo = buildLoadingOrdersInfo();
         val stampDatesInfo = buildStampDatesInfo();
 
-        val shoulderNumberField = cast(actsChain.field(SHOULDER_NUMBER), String.class);
         val defaultShoulderNumberField = inline(DEFAULT_SHOULDER_NUMBER).cast(String.class);
-        val shoulderNumberStringField = groupConcatDistinct(shoulderNumberField)
-                .orderBy(shoulderNumberField.desc())
-                .separator("/");
 
         val previousDocumentNumberField = coalesce(actsChain.field(PREVIOUS_DOCUMENT_NUMBER), SHIPMENTS.WAYBILL_NUMBER,
                 getInventoryNumber()).as(PREV_NUMBER);
@@ -226,6 +262,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
         val query = jooq.create()
                 .with(cteList)
                 .select(actsChain.field(POSITION_ID),
+                        inline((UUID) null).cast(UUID.class).as(SHORTAGE_ID),
                         actsChain.field(SHIPMENT_ID),
                         actsChain.field(INVENTORY_POSITION_ID),
                         getChainGroupNumber().as(CHAIN_GROUP_NUMBER),
@@ -236,7 +273,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         getMtrId().as(MTR_ID),
                         getMtrName().as(MTR_NAME),
                         actsChain.field(MAX_SHOULDER_NUMBER),
-                        shoulderNumberStringField.as(SHOULDER_NUMBER_STRING),
+                        getShoulderNumberField(actsChain).as(SHOULDER_NUMBER_STRING),
                         // При группировке позиций (в случае их схлопывания), их номер группы (ранг) высчитывается
                         // как максимальный ранг группируемых позиций максимального плеча,
                         // чтобы отображать их в соответствующей группе.
@@ -366,8 +403,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         SC_TANKER_ID,
                         actsChain.field(DELETED))
                 .having(buildCondition(searchCriteria,
-                        shoulderNumberStringField))
+                        getShoulderNumberField(actsChain)))
                 .unionAll(select(inline((UUID) null),
+                        inline((UUID) null),
                         initialRows.field(SHIPMENT_ID),
                         initialRows.field(INVENTORY_POSITION_ID),
                         initialRows.field(CHAIN_GROUP_NUMBER).as(CHAIN_GROUP_NUMBER),
@@ -413,6 +451,99 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         .from(initialRows)
                         .where(buildCondition(searchCriteria,
                                 defaultShoulderNumberField)))
+                .unionAll(select(inline((UUID) null),
+                        shortagesChain.field(SHORTAGE_ID),
+                        shortagesChain.field(SHIPMENT_ID),
+                        shortagesChain.field(INVENTORY_POSITION_ID),
+                        getChainGroupNumber().as(CHAIN_GROUP_NUMBER),
+                        getChainGroupDocNumber().as(CHAIN_GROUP_DOC_NUMBER),
+                        getChainGroupDocDate().as(CHAIN_GROUP_DOC_DATE),
+                        getContract().as(CONTRACT),
+                        getRefineryName().as(REFINERY_NAME),
+                        getMtrId().as(MTR_ID),
+                        getMtrName().as(MTR_NAME),
+                        shortagesChain.field(MAX_SHOULDER_NUMBER),
+                        getShoulderNumberField(shortagesChain),
+                        max(shortagesChain.field(GROUP_NUMBER))
+                                .filterWhere(shortagesChain.field(SHOULDER_NUMBER)
+                                        .eq(shortagesChain.field(MAX_SHOULDER_NUMBER))).as(GROUP_NUMBER),
+                        max(shortagesChain.field(STEP)).as(STEP),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((UUID) null),
+                        shortagesChain.field(VALUE),
+                        OPERATION_POINT.ID.as(OPERATION_POINT_ID),
+                        OPERATION_POINT.NAME.as(OPERATION_POINT_NAME),
+                        inline((UUID) null),
+                        inline((String) null),
+                        inline((String) null),
+                        getInventoryNumber(SHORTAGE_INV, SHORTAGE_INV_POS).as(DOCUMENT_NUMBER),
+                        inline((String) null),
+                        inline((BigDecimal) null),
+                        SHORTAGE_INV.DATE.as(DOCUMENT_DATE),
+                        inline((UUID) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        inline((String) null),
+                        shortagesChain.field(PREV_NUMBER).as(PREV_NUMBER),
+                        shortagesChain.field(PREV_DATE).as(PREV_DATE),
+                        inline((UUID) null),
+                        inline((UUID) null),
+                        inline((UUID) null),
+                        inline((Boolean) false))
+                        .from(shortagesChain)
+                        .join(shortages)
+                            .on(shortagesChain.field(SHORTAGE_ID).eq(shortages.field(SHORTAGE_ID)))
+                        .join(SHORTAGE_ALLOCATIONS)
+                            .on(shortagesChain.field(SHORTAGE_ID).eq(SHORTAGE_ALLOCATIONS.ID))
+                        .join(SHORTAGE_INV_POS)
+                            .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(SHORTAGE_INV_POS.ID))
+                        .join(SHORTAGE_INV)
+                            .on(SHORTAGE_INV_POS.INVENTORY_ID.eq(SHORTAGE_INV.ID))
+                        .join(OPERATION_POINT)
+                            .on(SHORTAGE_INV.TRANSSHIPMENT_POINT_ID.eq(OPERATION_POINT.ID))
+                        .leftJoin(SHIPMENTS)
+                            .on(shortagesChain.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
+                        .leftJoin(INVENTORY_POSITIONS)
+                            .on(shortagesChain.field(INVENTORY_POSITION_ID).eq(INVENTORY_POSITIONS.ID))
+                        .leftJoin(INVENTORIES)
+                            .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                        .leftJoin(CONTRACTS)
+                            .on(INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                        .leftJoin(SH_REFINERY)
+                            .on(SHIPMENTS.REFINERY_ID.eq(SH_REFINERY.ID))
+                        .leftJoin(INV_REFINERY)
+                            .on(INVENTORY_POSITIONS.REFINERY_ID.eq(INV_REFINERY.ID))
+                        .leftJoin(MATERIAL_TECHNICAL_RESOURCES)
+                            .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                        .leftJoin(INV_MTR)
+                            .on(INVENTORY_POSITIONS.MATERIAL_ID.eq(INV_MTR.ID))
+                        .groupBy(shortagesChain.field(SHORTAGE_ID),
+                                shortagesChain.field(SHIPMENT_ID),
+                                shortagesChain.field(INVENTORY_POSITION_ID),
+                                CHAIN_GROUP_NUMBER,
+                                CHAIN_GROUP_DOC_NUMBER,
+                                CHAIN_GROUP_DOC_DATE,
+                                CONTRACT,
+                                REFINERY_NAME,
+                                MTR_ID,
+                                MTR_NAME,
+                                MAX_SHOULDER_NUMBER,
+                                OPERATION_POINT.ID,
+                                OPERATION_POINT.NAME,
+                                shortagesChain.field(VALUE),
+                                DOCUMENT_NUMBER,
+                                DOCUMENT_DATE,
+                                PREV_NUMBER,
+                                PREV_DATE)
+                        .having(buildCondition(searchCriteria,
+                                getShoulderNumberField(shortagesChain))))
                 .orderBy(SHIPMENT_ID,
                         INVENTORY_POSITION_ID,
                         MAX_SHOULDER_NUMBER,
@@ -482,6 +613,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .approvalStatus(record.get(APPROVAL_STATUS, approvalStatusConverter))
                 .actId(record.get(ACT_ID))
                 .positionId(record.get(POSITION_ID))
+                .shortageId(record.get(SHORTAGE_ID))
                 .documentDate(record.get(DOCUMENT_DATE))
                 .documentNumber(record.get(DOCUMENT_NUMBER))
                 .vehicleNumber(record.get(DOC_VEHICLE_NUMBER))
@@ -548,16 +680,19 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .build();
     }
 
-    private ChainOperation resolveOperation(Record record,
-                                            ActionType actionType) {
-        if (actionType == null) {
-            return record.get(SHIPMENT_ID) != null
-                    ? ChainOperation.DISPATCH
-                    : ChainOperation.SURPLUS;
+    private ChainOperation resolveOperation(Record record, ActionType actionType) {
+        if (actionType != null) {
+            return actionType == ActionType.RECEIPT
+                    ? ChainOperation.RECEIPT
+                    : ChainOperation.DISPATCH;
         }
 
-        return actionType == ActionType.RECEIPT
-                ? ChainOperation.RECEIPT
-                : ChainOperation.DISPATCH;
+        if (record.get(SHORTAGE_ID) != null) {
+            return ChainOperation.SHORTAGE;
+        }
+
+        return record.get(SHIPMENT_ID) != null
+                ? ChainOperation.DISPATCH
+                : ChainOperation.SURPLUS;
     }
 }

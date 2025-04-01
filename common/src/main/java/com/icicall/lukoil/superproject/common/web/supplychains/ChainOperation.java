@@ -15,5 +15,9 @@ public enum ChainOperation {
     /**
      * Излишек.
      */
-    SURPLUS
+    SURPLUS,
+    /**
+     * Недостача.
+     */
+    SHORTAGE
 }

@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
+import com.icicall.lukoil.superproject.db.tables.Inventories;
+import com.icicall.lukoil.superproject.db.tables.InventoryPositions;
 import com.icicall.lukoil.superproject.db.tables.MaterialTechnicalResources;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -45,6 +47,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -68,9 +71,12 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
+import static org.jooq.impl.DSL.falseCondition;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.max;
@@ -122,6 +128,7 @@ class SupplyChainsInfoView {
     static final Field<UUID> ACT_SALES_ORDER_ID = field("act_sales_order_id", UUID.class);
     static final Field<UUID> ACT_SALES_ORDER_POSITION_ID = field("act_sales_order_position_id", UUID.class);
     static final Field<Integer> SC_TANKER_ID = field("sc_tanker_id", Integer.class);
+    static final Field<UUID> SHORTAGE_ID = field("shortage_id", UUID.class);
     static final MaterialTechnicalResources INV_MTR = MATERIAL_TECHNICAL_RESOURCES.as("inv_mtr");
     static final RouteNodes OPERATION_POINT = ROUTE_NODES.as("operation_point");
     static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
@@ -129,6 +136,8 @@ class SupplyChainsInfoView {
     static final Counterparties SH_REFINERY = COUNTERPARTIES.as("sh_refinery");
     static final Counterparties INV_REFINERY = COUNTERPARTIES.as("inv_refinery");
     static final Contracts SALES_ORDER = CONTRACTS.as("sales_order");
+    static final Inventories SHORTAGE_INV = INVENTORIES.as("shortage_inv");
+    static final InventoryPositions SHORTAGE_INV_POS = INVENTORY_POSITIONS.as("shortage_inv_pos");
 
     /**
      * Построение условия для основного результирующего запроса.
@@ -394,15 +403,112 @@ class SupplyChainsInfoView {
     }
 
     /**
+     * CTE, формирующее отфильтрованные списания, которые нужно отобразить в цепочках.
+     */
+    static CommonTableExpression<? extends Record> buildBaseShortages(
+            @NonNull SupplyChainsSearchCriteria searchCriteria) {
+        final String baseShortages = "base_shortages";
+
+        return name(baseShortages)
+                .as(select(SHORTAGE_ALLOCATIONS.ID.as(SHORTAGE_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.ID.as(POSITION_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(ACT_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(PREV_ACT_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.as(INVENTORY_POSITION_ID))
+                        .from(SHORTAGE_ALLOCATIONS)
+                        .join(INVENTORY_POSITIONS)
+                            .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                        .join(INVENTORIES)
+                            .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                        .join(TRANSSHIPMENT_ACT_POSITIONS)
+                            .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                        .join(CONTRACTS)
+                            .on(INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                        .where(buildBaseShortagesCondition(searchCriteria)));
+    }
+
+    private static Condition buildBaseShortagesCondition(@NonNull SupplyChainsSearchCriteria searchCriteria) {
+        Condition condition = INVENTORY_POSITIONS.DELETED.isFalse();
+
+        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())
+                || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
+                || searchCriteria.getShipmentConditionId() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())
+                || searchCriteria.getTankerId() != null
+                || searchCriteria.getDestinationPointId() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())
+                || searchCriteria.getSalesMarket() != null) {
+
+            return falseCondition();
+        }
+
+        if (searchCriteria.getSinceDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.ge(searchCriteria.getSinceDate()));
+        }
+
+        if (searchCriteria.getTillDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.le(searchCriteria.getTillDate()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getContractNumberTemplate())) {
+            val contractNumberTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
+
+            condition = condition.and(CONTRACTS.FULL_NUMBER.likeIgnoreCase(contractNumberTemplate));
+        }
+
+        if (searchCriteria.getMtrId() != null) {
+            condition = condition.and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrId()));
+        }
+
+        if (searchCriteria.getManufacturerId() != null) {
+            condition = condition.and(INVENTORY_POSITIONS.REFINERY_ID.eq(searchCriteria.getManufacturerId()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
+            condition = condition.and(buildDocumentNumberCondition(searchCriteria.getDocumentNumbers(),
+                    getInventoryNumber()));
+        }
+
+        if (searchCriteria.getOperationPointId() != null) {
+            condition = condition.and(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getOperationPointId()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            val idsFilter = searchCriteria.getIds();
+            if (idsFilter.size() == 1) {
+                val idTemplate = QueryUtils.getPatternToLikeCondition(idsFilter.get(0).trim());
+
+                condition = condition.and(INVENTORY_POSITIONS.ID.cast(String.class).likeIgnoreCase(idTemplate)
+                                .or(INVENTORIES.ID.cast(String.class).likeIgnoreCase(idTemplate)));
+            } else {
+                val ids = idsFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+
+                condition = condition.and(INVENTORY_POSITIONS.ID.cast(String.class).in(ids)
+                        .or(INVENTORIES.ID.cast(String.class).in(ids)));
+            }
+        }
+
+        return condition;
+    }
+
+    /**
      * CTE, формирующее уникальные сочетания отгрузок и излишков из отфильтрованных позиций.
      */
     static CommonTableExpression<? extends Record> buildBaseShipmentsAndInventories(
-            @NonNull CommonTableExpression<? extends Record> basePositions) {
+            @NonNull CommonTableExpression<? extends Record> basePositions,
+            @NonNull CommonTableExpression<? extends Record> baseShortages) {
 
         final String baseShipmentsAndInventories = "base_shipments_and_inventories";
         return name(baseShipmentsAndInventories)
                 .as(selectDistinct(SHIPMENT_ID, INVENTORY_POSITION_ID)
-                        .from(basePositions));
+                        .from(basePositions)
+                        .union(select(SHIPMENT_ID, INVENTORY_POSITION_ID)
+                                .from(baseShortages)));
     }
 
     /**
@@ -493,7 +599,8 @@ class SupplyChainsInfoView {
                             remainsField,
                             SHIPMENTS.ID,
                             INVENTORY_POSITIONS.ID,
-                            INVENTORIES.ID));
+                            INVENTORIES.ID,
+                            INVENTORY_POSITIONS.SHORTAGE_INDICATOR));
 
         val shipmentsRemainsField = getRemains(receiptInfo.field(VALUE), SHIPMENTS.WEIGHT);
         val additionalShipments = with(receiptInfo).select(
@@ -559,7 +666,8 @@ class SupplyChainsInfoView {
                                 shipmentsRemainsField,
                                 SHIPMENTS.ID,
                                 inline((UUID) null),
-                                inline((UUID) null))));
+                                inline((UUID) null),
+                                inline((Boolean) null))));
 
         val invRemainsField = getRemains(receiptInfo.field(VALUE), INVENTORY_POSITIONS.QUANTITY);
         val additionalInventories = with(receiptInfo).select(
@@ -624,7 +732,8 @@ class SupplyChainsInfoView {
                                 invRemainsField,
                                 inline((UUID) null),
                                 INVENTORY_POSITIONS.ID,
-                                INVENTORIES.ID)));
+                                INVENTORIES.ID,
+                                INVENTORY_POSITIONS.SHORTAGE_INDICATOR)));
 
         // Объединяем Отгрузки / Излишки из отфильтрованных позиций, с теми, которые попали
         // под общие условия фильтрации, и не присутствуют в отфильтрованных позициях.
@@ -670,9 +779,11 @@ class SupplyChainsInfoView {
                                                                    Field<BigDecimal> remainsField,
                                                                    Field<UUID> shipmentId,
                                                                    Field<UUID> invPositionId,
-                                                                   Field<UUID> invId) {
+                                                                   Field<UUID> invId,
+                                                                   Field<Boolean> shortage) {
 
-        Condition condition = noCondition();
+        // В случае, если строка инвентаризации - проверяем, что это именно излишек, а не списание
+        Condition condition = (shipmentId.isNotNull().or(shortage.isFalse()));
 
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(date.ge(searchCriteria.getSinceDate()));
@@ -1027,39 +1138,72 @@ class SupplyChainsInfoView {
     }
 
     /**
+     * CTE, получающее списания для каждой цепочки.
+     */
+    static CommonTableExpression<? extends Record> buildShortagesChain(
+            @NonNull CommonTableExpression<? extends Record> actsChain) {
+
+        final String shortagesChain = "shortages_chain";
+        CommonTableExpression<? extends Record> shortagesChainCte =  name(shortagesChain)
+                .as(select(SHORTAGE_ALLOCATIONS.ID.as(SHORTAGE_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.as(INVENTORY_POSITION_ID),
+                        SHORTAGE_ALLOCATIONS.VALUE.as(VALUE),
+                        // Номер группы и плечо оставляем такой же, как и у предыдущего плеча
+                        actsChain.field(GROUP_NUMBER).as(GROUP_NUMBER),
+                        actsChain.field(SHOULDER_NUMBER).as(SHOULDER_NUMBER),
+                        // Глубину рекурсии увеличиваем на 1, чтобы отобразить списание ниже акта приема
+                        actsChain.field(STEP).plus(1).as(STEP),
+                        actsChain.field(DOCUMENT_NUMBER).as(PREV_NUMBER),
+                        actsChain.field(DOCUMENT_DATE).as(PREV_DATE))
+                        .from(actsChain)
+                        .join(SHORTAGE_ALLOCATIONS)
+                            .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(actsChain.field(POSITION_ID)))
+                        .join(INVENTORY_POSITIONS)
+                            .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                        .join(TRANSSHIPMENT_ACT_POSITIONS)
+                            .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                        .where(INVENTORY_POSITIONS.DELETED.isFalse()));
+
+        return name(shortagesChain)
+                .as(withRecursive(shortagesChainCte)
+                        .select(shortagesChainCte.asterisk(),
+                                max(shortagesChainCte.field(SHOULDER_NUMBER)).over().partitionBy(SHORTAGE_ID)
+                                        .as(MAX_SHOULDER_NUMBER))
+                        .from(shortagesChainCte));
+    }
+
+    /**
      * CTE, формирующее список id позиций, которые необходимо отобразить в цепочке.
      * Используется для показа предыдущих и дочерних позиций, не подошедших по фильтру,
      * а также позиций, которые связаны с дополнительными Отгрузками / Излишками.
      */
     static CommonTableExpression<? extends Record> buildPositions(
-            @NonNull SupplyChainsSearchCriteria searchCriteria,
             @NonNull CommonTableExpression<? extends Record> basePositions,
-            @NonNull CommonTableExpression<? extends Record> additionalShipmentsAndInventories) {
-
-        final String previousRecords = "previous_records";
-        CommonTableExpression<? extends Record> previousRecordsCte = searchCriteria.isShowPrevious()
-                ? buildRelatedCte(basePositions,
-                    TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(getField(previousRecords, PREV_ACT_ID)),
-                    previousRecords)
-                : null;
-
-        final String childRecords = "child_records";
-        CommonTableExpression<? extends Record> childRecordsCte = searchCriteria.isShowChild()
-                ? buildRelatedCte(basePositions,
-                    TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(getField(childRecords, ACT_ID)),
-                    childRecords)
-                : null;
+            @NonNull CommonTableExpression<? extends Record> baseShortages,
+            @NonNull CommonTableExpression<? extends Record> additionalShipmentsAndInventories,
+            CommonTableExpression<? extends Record> childRecordsCte,
+            CommonTableExpression<? extends Record> previousRecordsCte) {
 
         Select<Record1<UUID>> selectQuery = selectDistinct(POSITION_ID)
                 .from(select(basePositions.field(POSITION_ID).as(POSITION_ID))
                         .from(basePositions));
 
-        // В случае показа предыдущих позиций, добавляем к отфильтрованным позициям их родительские записи.
+        // В случае показа предыдущих позиций, добавляем к отфильтрованным позициям их родительские записи,
+        // а также предыдущие записи для отфильтрованных списаний
         if (previousRecordsCte != null) {
-            selectQuery = selectQuery.unionAll(
-                    withRecursive(previousRecordsCte)
+            final String previousRecordsForShortages = "previous_records_for_shortages";
+            CommonTableExpression<? extends Record> previousRecordsForShortagesCte = buildRelatedCte(baseShortages,
+                    TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(getField(previousRecordsForShortages, PREV_ACT_ID)),
+                    previousRecordsForShortages);
+
+            selectQuery = selectQuery
+                    .unionAll(withRecursive(previousRecordsCte)
                             .select(previousRecordsCte.field(POSITION_ID))
-                            .from(previousRecordsCte));
+                            .from(previousRecordsCte))
+                    .unionAll(withRecursive(previousRecordsForShortagesCte)
+                            .select(previousRecordsForShortagesCte.field(POSITION_ID))
+                            .from(previousRecordsForShortagesCte));
         }
 
         // В случае показа дочерних позиций, добавляем к отфильтрованным позициям их дочерние записи,
@@ -1087,9 +1231,82 @@ class SupplyChainsInfoView {
     }
 
     /**
-     * CTE для получения родительских/дочерних позиций для отфильтрованных позиций актов.
+     * CTE, формирующее список id списаний, которые необходимо отобразить в цепочке.
+     * Используется для показа базовых, а также дочерних к базовым актам списаний, не подошедших по фильтру,
+     * и списаний, которые связаны с дополнительными Отгрузками / Излишками.
      */
-    static CommonTableExpression<? extends Record> buildRelatedCte(
+    static CommonTableExpression<? extends Record> buildShortages(
+            @NonNull CommonTableExpression<? extends Record> baseShortages,
+            @NonNull CommonTableExpression<? extends Record> additionalShipmentsAndInventories,
+            CommonTableExpression<? extends Record> childActPositions) {
+
+        Select<Record1<UUID>> selectQuery = selectDistinct(SHORTAGE_ID)
+                .from(select(baseShortages.field(SHORTAGE_ID).as(SHORTAGE_ID))
+                        .from(baseShortages));
+
+        if (childActPositions != null) {
+            selectQuery = selectQuery
+                    // В случае показа дочерних списаний, добавляем к отфильтрованным позициям их дочерние списания
+                    .unionAll(withRecursive(childActPositions)
+                            .select(SHORTAGE_ALLOCATIONS.ID.as(SHORTAGE_ID))
+                            .from(SHORTAGE_ALLOCATIONS)
+                            .join(TRANSSHIPMENT_ACT_POSITIONS)
+                                .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID
+                                        .eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                            .join(INVENTORY_POSITIONS)
+                                .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                            .where(INVENTORY_POSITIONS.DELETED.isFalse()))
+                    // а также дочерние списания для дополнительных Отгрузок / Излишков.
+                    .unionAll(with(additionalShipmentsAndInventories)
+                            .select(SHORTAGE_ALLOCATIONS.ID.as(SHORTAGE_ID))
+                            .from(SHORTAGE_ALLOCATIONS)
+                            .join(INVENTORY_POSITIONS)
+                                .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                            .join(TRANSSHIPMENT_ACT_POSITIONS)
+                                .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID
+                                        .eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
+                            .join(additionalShipmentsAndInventories)
+                                .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID
+                                        .isNotDistinctFrom(additionalShipmentsAndInventories.field(SHIPMENT_ID))
+                                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
+                                                .isNotDistinctFrom(additionalShipmentsAndInventories
+                                                        .field(INVENTORY_POSITION_ID))))
+                            .where(INVENTORY_POSITIONS.DELETED.isFalse()));
+        }
+
+        final String shortages = "shortages";
+        return name(shortages)
+                .as(selectQuery);
+    }
+
+    /**
+     * Формируем родительские позиции для подошедших по фильтру позиций актов.
+     */
+    static CommonTableExpression<? extends Record> buildPreviousRecords(
+            @NonNull CommonTableExpression<? extends Record> basePositions) {
+
+        final String previousRecords = "previous_records";
+        return buildRelatedCte(basePositions,
+                TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(getField(previousRecords, PREV_ACT_ID)),
+                previousRecords);
+    }
+
+    /**
+     * Формируем дочерние позиции для подошедших по фильтру позиций актов.
+     */
+    static CommonTableExpression<? extends Record> buildChildRecords(
+            @NonNull CommonTableExpression<? extends Record> basePositions) {
+
+        final String childRecords = "child_records";
+        return buildRelatedCte(basePositions,
+                TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(getField(childRecords, ACT_ID)),
+                childRecords);
+    }
+
+    /**
+     * CTE для получения родительских/дочерних позиций для отфильтрованных позиций актов и списаний.
+     */
+    private static CommonTableExpression<? extends Record> buildRelatedCte(
             @NonNull CommonTableExpression<? extends Record> basePositions,
             @NonNull Condition joinCondition,
             @NotBlank String cteName) {
@@ -1117,8 +1334,21 @@ class SupplyChainsInfoView {
                                                                 getField(cteName, INVENTORY_POSITION_ID)))))));
     }
 
+    static Field<String> getShoulderNumberField(CommonTableExpression<? extends Record> chain) {
+        Field<String> shoulderNumberField = cast(chain.field(SHOULDER_NUMBER), String.class);
+        return groupConcatDistinct(shoulderNumberField)
+                .orderBy(shoulderNumberField.desc())
+                .separator("/");
+    }
+
     static Field<String> getInventoryNumber() {
-        return concat(INVENTORIES.NUMBER, inline(" ("), INVENTORY_POSITIONS.NUMBER, inline(")"));
+        return getInventoryNumber(INVENTORIES, INVENTORY_POSITIONS);
+    }
+
+    static Field<String> getInventoryNumber(Inventories inventories,
+                                            InventoryPositions inventoryPositions) {
+
+        return concat(inventories.NUMBER, inline(" ("), inventoryPositions.NUMBER, inline(")"));
     }
 
     static Field<String> getChainGroupNumber() {
