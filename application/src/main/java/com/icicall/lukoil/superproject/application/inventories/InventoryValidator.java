@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
 import com.icicall.lukoil.superproject.common.web.inventories.ShortageAllocationDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -13,7 +14,9 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
@@ -29,6 +32,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateForm
 public class InventoryValidator {
 
     DraftTransshipmentActsFindQuery draftTransshipmentActsFindQuery;
+    InventoryLinkedTransshipmentActPositionsQuery linkedTransshipmentActPositionsQuery;
 
     public RequestStatus validate(@NonNull InventoryValidatorHolder validatorHolder) {
         RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
@@ -45,6 +49,13 @@ public class InventoryValidator {
 
                 return requestStatusBuilder.buildFailure(message);
             }
+        }
+
+        String linkedTransshipmentActPositionsValidationResult = validateLinkedTransshipmentActPositions(inventory);
+        if (!StringUtils.isBlank(linkedTransshipmentActPositionsValidationResult)) {
+            String message = validationBundle.getString(linkedTransshipmentActPositionsValidationResult);
+
+            return requestStatusBuilder.buildFailure(message);
         }
 
         return requestStatusBuilder.buildSuccess();
@@ -75,5 +86,18 @@ public class InventoryValidator {
         return !StringUtils.isBlank(result)
                 ? bundle.getString("transshipmentActs") + " - " + result
                 : null;
+    }
+
+    private String validateLinkedTransshipmentActPositions(InventoryDto inventory) {
+        val deletedPositionIds = inventory.getPositions()
+                .stream()
+                .filter(InventoryPositionDto::isDeleted)
+                .map(InventoryPositionDto::getId)
+                .toList();
+
+        return !CollectionUtils.isEmpty(deletedPositionIds)
+                && linkedTransshipmentActPositionsQuery.perform(inventory.getId(), deletedPositionIds)
+                    ? "unableToDeleteRecordThereAreRelatedDocuments"
+                    : null;
     }
 }
