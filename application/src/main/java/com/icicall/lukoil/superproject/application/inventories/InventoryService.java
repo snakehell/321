@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
-import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
@@ -35,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -61,6 +61,7 @@ public class InventoryService {
     ShortageAllocations shortageAllocations;
     ShortageAllocationMapper shortageAllocationMapper;
     InventoryValidator validator;
+    InventoryLinkedTransshipmentActPositionsQuery linkedTransshipmentActPositionsQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -161,39 +162,44 @@ public class InventoryService {
                 .orElseThrow(() -> new NoSuchElementException("Unknown inventory position id " + positionId));
     }
 
-    public InventoryDto getInventoryByPosition(@NonNull UUID positionId) {
-        return inventories.findInventoryBy(positionId.toString())
-                .map(mapper::mapToDto)
-                .orElseThrow(() -> new NoSuchElementException("Unknown inventory position id " + positionId));
-    }
-
     public List<InventoryPositionDataDto> getInventoryPositionsForChooser(
             @NonNull InventorySearchCriteria searchCriteria) {
         return inventoryPositionsFindQuery.perform(searchCriteria);
     }
 
     @Transactional
-    public RequestResult<Inventory> markDeleted(@NonNull UUID id) {
+    public RequestStatus markDeleted(@NonNull UUID id) {
         Inventory inventory = inventories.get(id);
 
         if (inventory.getApproval().getStatus() != Approval.Status.DRAFT) {
-            return RequestResult.buildFailureRequestResult("needToTransferDocumentToDraftStatus");
+            return RequestStatus.builder().buildFailure("needToTransferDocumentToDraftStatus");
+        }
+
+        if (hasLinkedTransshipmentActPositions(id)) {
+            return RequestStatus.builder()
+                    .failure()
+                    .withMessage("unableToDeleteLinkedDocument", List.of(inventory.getNumber()))
+                    .build();
         }
 
         if (!hasSentRequestStatuses(id)) {
             inventories.remove(inventory);
-            return RequestResult.buildSuccessRequestResult();
+            return RequestStatus.builder().buildSuccess();
         }
 
         if (!hasNonDeletedPositions(inventory)) {
-            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+            return RequestStatus.builder().buildFailure("selectedRecordHasAlreadyBeenDeleted");
         }
 
         inventory.getPositions()
                 .forEach(p -> p.setDeleted(true));
 
-        Inventory saved = save(inventory);
-        return RequestResult.buildSuccessRequestResult(saved);
+        save(inventory);
+        return RequestStatus.builder().buildSuccess();
+    }
+
+    private boolean hasLinkedTransshipmentActPositions(@NonNull UUID inventoryId) {
+        return linkedTransshipmentActPositionsQuery.perform(inventoryId, Collections.emptyList());
     }
 
     public boolean hasSentRequestStatuses(UUID id) {

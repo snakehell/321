@@ -2,17 +2,16 @@ package com.icicall.lukoil.superproject.web.inventories;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
-import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
@@ -99,11 +98,14 @@ public class InventoriesManager implements Serializable {
     }
 
     public void delete(UUID inventoryId) {
-        RequestResult<Inventory> result = inventoryService.markDeleted(inventoryId);
+        RequestStatus result = inventoryService.markDeleted(inventoryId);
 
-        if (result.isFailure() && !result.getMessages().isEmpty()) {
-            result.getMessages()
-                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
+        displayErrorMessageIfFailureRequestStatus(result);
+    }
+
+    private void displayErrorMessageIfFailureRequestStatus(RequestStatus requestStatus) {
+        if (requestStatus.isFailure() && requestStatus.hasMessages()) {
+            ToastAssistant.showError(requestStatus.getMessage(messagesBundle));
         }
     }
 
