@@ -24,38 +24,44 @@
                 buttonAction="#{transportationOrderTransferCard.transfer()}"
                 validator="#{transportationOrderTransferCard.validate()}"
                 title="#{applicationBundle['transferTransportationOrder']}">
-            <div class="row">
-                <i:inputText value="#{transportationOrderTransferCard.transportationOrderNumber}"
-                             disabled="true"
-                             styleClass="col s12 m6"/>
-            </div>
-            <div class="row">
-                <h:outputText value="#{applicationBundle['choosePlanBatchToTransferTransportationOrder']}"
-                             styleClass="text"/>
-            </div>
-            <div class="row">
-                <super:planBatchChooser id="planBatchChooser"
-                                        label="#{applicationBundle['planBatch']}"
-                                        shippingPeriod="#{previousPlanBatch.shippingPeriod}"
-                                        value="#{transportationOrderTransferCard.chosenPlanBatch}"
-                                        cargoType="#{previousPlanBatch.cargoType}"
-                                        planBatchTypes="#{transportationOrderTransferCard.planBatchTypes}"
-                                        showDeleted="false"
-                                        emptyTransportationOrder="true"
-                                        required="true"
-                                        onChange="onPlanBatchChanged();"
-                                        styleClass="col s12 m6"/>
-
-                <p:remoteCommand name="onPlanBatchChanged"
-                                 process="@this planBatchChooser"
-                                 update="planBatchData"
-                                 partialSubmit="true"/>
-            </div>
-
-            <div jsf:id="planBatchData" class="row">
+            <div class="card-block">
                 <div class="row">
-                    <h:outputText value="#{applicationBundle['planBatchDataShort']}"
-                                  styleClass="text"/>
+                    <i:inputText value="#{transportationOrderTransferCard.transportationOrderNumber}"
+                                 label="#{applicationBundle['orderNumber']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
+                </div>
+            </div>
+
+            <div class="card-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['choosePlanBatchToTransferTransportationOrder']}"
+                                 styleClass="card-block-title"/>
+                </div>
+                <div class="row">
+                    <super:planBatchChooser id="planBatchChooser"
+                                            label="#{applicationBundle['planBatch']}"
+                                            shippingPeriod="#{previousPlanBatch.shippingPeriod}"
+                                            value="#{transportationOrderTransferCard.chosenPlanBatch}"
+                                            cargoType="#{previousPlanBatch.cargoType}"
+                                            planBatchTypes="#{transportationOrderTransferCard.planBatchTypes}"
+                                            showDeleted="false"
+                                            emptyTransportationOrder="true"
+                                            required="true"
+                                            onChange="onPlanBatchChanged();"
+                                            styleClass="col s12 m6"/>
+
+                    <p:remoteCommand name="onPlanBatchChanged"
+                                     process="@this planBatchChooser"
+                                     update="planBatchData"
+                                     partialSubmit="true"/>
+                </div>
+            </div>
+
+            <div jsf:id="planBatchData" class="card-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['chosenPlanBatchData']}"
+                                  styleClass="card-block-title"/>
                 </div>
                 <div class="row">
                     <i:yearMonthChooser value="#{chosenPlanBatch.shippingPeriod}"
