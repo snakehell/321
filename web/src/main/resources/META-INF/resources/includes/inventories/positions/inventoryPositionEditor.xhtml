@@ -44,6 +44,7 @@
                 <div class="row">
                     <i:inputText value="#{position.number}"
                                  label="#{applicationBundle['positionNumber']}"
+                                 disabled="#{inventoryEditor.approved}"
                                  required="true"
                                  styleClass="col s12 m6"/>
 
@@ -52,6 +53,7 @@
                                                                       value="#{position.material}"
                                                                       cargoType="#{CargoType.OIL_PRODUCT}"
                                                                       selectOnlyFinalProduct="true"
+                                                                      disabled="#{inventoryEditor.approved}"
                                                                       required="true"
                                                                       onChange="onMaterialChange()"
                                                                       styleClass="col s12 m6"/>
@@ -66,6 +68,7 @@
                                                label="#{applicationBundle['refinery']}"
                                                value="#{position.refinery}"
                                                roles="#{[Role.NPZ]}"
+                                               disabled="#{inventoryEditor.approved}"
                                                required="true"
                                                onChange="onRefineryChange()"
                                                styleClass="col s12 m6"/>
@@ -81,6 +84,7 @@
                                            value="#{position.salesContract}"
                                            contractType="#{ContractType.SD}"
                                            initContractVersion="#{ContractVersion.MASTER}"
+                                           disabled="#{inventoryEditor.approved}"
                                            required="true"
                                            onChange="onSalesContractChange()"
                                            styleClass="col s12 m6"/>
@@ -93,12 +97,14 @@
 
                     <i:inputText value="#{inventoryPositionEditor.quantityTon}"
                                  label="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
+                                 disabled="#{inventoryEditor.approved}"
                                  required="true"
                                  styleClass="col s12 m6">
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
                     <i:selectOneMenu value="#{position.shortage}"
+                                     disabled="#{inventoryEditor.approved}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel="#{applicationBundle['shortage']}"
                                       itemValue="true"/>
@@ -114,6 +120,7 @@
 
                     <super:counterpartyChooser label="#{applicationBundle['resourceOwner']}"
                                                value="#{position.resourceOwner}"
+                                               disabled="#{inventoryEditor.approved}"
                                                required="true"
                                                styleClass="col s12 m6"/>
                 </div>
@@ -148,6 +155,7 @@
                                                                                         contractNumber="#{position.salesContract.fullNumber}"
                                                                                         operationPoint="#{position.inventory.transshipmentPoint}"
                                                                                         actionAfterChoosing="#{inventoryPositionEditor.processSelectedPositions()}"
+                                                                                        rendered="#{not inventoryEditor.approved}"
                                                                                         updateOnSave="inventoryEditorForm:inventoryEditor:shortageAllocationsTable"/>
                                 </f:facet>
                             </p:column>
@@ -187,6 +195,7 @@
                             <p:column headerText="#{applicationBundle['allocated']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
                                       styleClass="amount">
                                 <i:inputText value="#{shortageAllocation.value}"
+                                             disabled="#{inventoryEditor.approved}"
                                              required="true">
                                     <f:converter for="input" converterId="super.amountConverter"/>
                                     <f:validateDoubleRange for="input" minimum="0.001"/>
@@ -230,7 +239,7 @@
                                partialSubmit="true"
                                process="@this inventoryPositions"
                                action="#{inventoryPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite()}"
+                               rendered="#{accessLevels.canWrite() and not inventoryEditor.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="inventoryPositions">
                 </p:commandLink>

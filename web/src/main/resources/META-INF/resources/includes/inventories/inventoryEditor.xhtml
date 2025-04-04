@@ -35,6 +35,7 @@
                     <super:routeNodeChooser id="routeNodeChooser"
                                             label="#{applicationBundle['transshipmentPoint']}"
                                             value="#{inventory.transshipmentPoint}"
+                                            disabled="#{inventoryEditor.approved}"
                                             required="true"
                                             onChange="onTransshipmentPointChange()"
                                             styleClass="col s12 m6"/>
@@ -47,11 +48,13 @@
 
                     <i:inputText value="#{inventory.number}"
                                  label="#{applicationBundle['number']}"
+                                 disabled="#{inventoryEditor.approved}"
                                  required="true"
                                  styleClass="col s12 m6"/>
 
                     <i:datepicker id="inventoryDate"
                                   label="#{applicationBundle['actDate']}"
+                                  disabled="#{inventoryEditor.approved}"
                                   value="#{inventory.date}"
                                   required="true"
                                   styleClass="col s12 m6">
@@ -88,20 +91,20 @@
                                                        process="inventoryEditorForm:inventoryEditor:content"
                                                        update="inventoryEditorForm:inventoryEditor:content"
                                                        partialSubmit="true"
-                                                       rendered="#{accessLevels.canWrite()}">
+                                                       rendered="#{accessLevels.canWrite() and not inventoryEditor.approved}">
                                             <i class="fa fa-plus-circle"/>
                                             <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
                                         </p:commandLink>
                                     </f:facet>
 
                                     <p:commandLink styleClass="btn-flat"
-                                                   title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                                   title="#{portalBundle[(accessLevels.canWrite() and not inventoryEditor.approved) ? 'edit' : 'view']}"
                                                    action="#{inventoryPositionEditor.prepare(position)}"
                                                    rendered="#{not position.deleted}"
                                                    process="inventoryEditorForm:inventoryEditor:content"
                                                    update="inventoryEditorForm:inventoryEditor:content"
                                                    partialSubmit="true">
-                                        <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle')}"/>
+                                        <i class="fa #{(accessLevels.canWrite() and not inventoryEditor.approved ? 'fa-pencil' : 'fa-info-circle')}"/>
                                         <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
                                     </p:commandLink>
                                 </p:column>
