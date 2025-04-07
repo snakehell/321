@@ -96,7 +96,7 @@ public class InventoryValidator {
                 .toList();
 
         return !CollectionUtils.isEmpty(deletedPositionIds)
-                && linkedTransshipmentActPositionsQuery.perform(inventory.getId(), deletedPositionIds)
+                && linkedTransshipmentActPositionsQuery.perform(deletedPositionIds)
                     ? "unableToDeleteRecordThereAreRelatedDocuments"
                     : null;
     }

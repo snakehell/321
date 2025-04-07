@@ -44,10 +44,6 @@ public class InventoryEditor implements EditorController<InventoryDto> {
      * Поле хранит статус на момент открытия редактора.
      */
     ApprovalStatus previousStatus;
-    /**
-     * Поле показывает есть ли у Акта инвентаризации статус SENT.
-     */
-    boolean hasSentRequestStatus;
 
     @Getter
     InventoryDto inventory;
@@ -59,10 +55,6 @@ public class InventoryEditor implements EditorController<InventoryDto> {
         this.previousStatus = inventory.getApprovalStatus();
 
         positionEditor.close();
-
-        if (inventory.getId() != null) {
-            this.hasSentRequestStatus = inventoryService.hasSentRequestStatuses(inventory.getId());
-        }
     }
 
     @Override
@@ -89,11 +81,12 @@ public class InventoryEditor implements EditorController<InventoryDto> {
                 .id(UUID.randomUUID())
                 .inventory(inventory)
                 .resourceOwner(resourceOwner)
+                .recentlyAdded(true)
                 .build();
     }
 
     public void removePosition(InventoryPositionDto position) {
-        if (inventory.getId() == null || !hasSentRequestStatus) {
+        if (inventory.getId() == null || position.isRecentlyAdded()) {
             inventory.getPositions().remove(position);
             return;
         }

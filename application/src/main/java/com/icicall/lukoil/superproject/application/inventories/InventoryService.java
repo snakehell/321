@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryIntegrationRequestSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
@@ -28,13 +27,13 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -56,7 +55,6 @@ public class InventoryService {
     InventoryMapper mapper;
     IntegrationRequestService integrationRequestService;
     IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
-    InventoryHasRequestStatusesQuery inventoryHasRequestStatusesQuery;
     InventorySurplusBalanceQuery inventorySurplusBalanceQuery;
     ShortageAllocations shortageAllocations;
     ShortageAllocationMapper shortageAllocationMapper;
@@ -175,16 +173,16 @@ public class InventoryService {
             return RequestStatus.builder().buildFailure("needToTransferDocumentToDraftStatus");
         }
 
-        if (hasLinkedTransshipmentActPositions(id)) {
+        val deletablePositionIds = inventory.getPositions()
+                .stream()
+                .map(InventoryPosition::getId)
+                .toList();
+
+        if (linkedTransshipmentActPositionsQuery.perform(deletablePositionIds)) {
             return RequestStatus.builder()
                     .failure()
                     .withMessage("unableToDeleteLinkedDocument", List.of(inventory.getNumber()))
                     .build();
-        }
-
-        if (!hasSentRequestStatuses(id)) {
-            inventories.remove(inventory);
-            return RequestStatus.builder().buildSuccess();
         }
 
         if (!hasNonDeletedPositions(inventory)) {
@@ -196,21 +194,6 @@ public class InventoryService {
 
         save(inventory);
         return RequestStatus.builder().buildSuccess();
-    }
-
-    private boolean hasLinkedTransshipmentActPositions(@NonNull UUID inventoryId) {
-        return linkedTransshipmentActPositionsQuery.perform(inventoryId, Collections.emptyList());
-    }
-
-    public boolean hasSentRequestStatuses(UUID id) {
-        InventoryIntegrationRequestSearchCriteria searchCriteria =
-                InventoryIntegrationRequestSearchCriteria.builder()
-                        .inventoryId(id)
-                        .requestStatuses(
-                                List.of(com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT))
-                        .build();
-
-        return inventoryHasRequestStatusesQuery.perform(searchCriteria);
     }
 
     /**
