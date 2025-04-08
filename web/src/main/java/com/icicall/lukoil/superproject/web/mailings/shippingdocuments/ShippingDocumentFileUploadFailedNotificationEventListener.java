@@ -27,16 +27,14 @@ public class ShippingDocumentFileUploadFailedNotificationEventListener {
     MailingNotificationProcessor customSubjectMailingNotificationProcessor;
 
     @RabbitListener(queues = RabbitConfig.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE)
-    public boolean processMessage(ShippingDocumentFileUploadFailedData shippingDocumentFileUploadFailedData) {
+    public void processMessage(ShippingDocumentFileUploadFailedData shippingDocumentFileUploadFailedData) {
         try {
             if (shippingDocumentFileUploadFailedData != null) {
                 customSubjectMailingNotificationProcessor.process(
                         buildMailingNotificationEvent(shippingDocumentFileUploadFailedData));
             }
-            return true;
         } catch (Exception e) {
             log.error("Exception while process shipping document file upload failed notification event", e);
-            return false;
         }
     }
 

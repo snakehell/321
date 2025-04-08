@@ -31,15 +31,13 @@ public class ShippingDocumentNotificationEventListener {
     UploadDocumentService uploadDocumentService;
 
     @RabbitListener(queues = RabbitConfig.SHIPPING_DOCUMENT_NOTIFICATION_EVENT_QUEUE)
-    public boolean processMessage(ShippingDocumentData dto) {
+    public void processMessage(ShippingDocumentData dto) {
         try {
             if (dto != null) {
                 producerMailingNotificationProcessor.process(buildMailingNotificationEvent(dto));
             }
-            return true;
         } catch (Exception e) {
             log.error("Exception while process shipping document notification event", e);
-            return false;
         }
     }
 

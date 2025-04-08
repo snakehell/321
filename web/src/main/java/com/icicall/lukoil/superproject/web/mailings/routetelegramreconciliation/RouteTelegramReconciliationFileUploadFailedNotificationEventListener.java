@@ -44,13 +44,11 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
     }
 
     @RabbitListener(queues = RabbitConfig.ROUTE_TELEGRAM_RECONCILIATION_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE)
-    public boolean processMessage(RouteTelegramReconciliationFileUploadFailedData uploadFailedData) {
+    public void processMessage(RouteTelegramReconciliationFileUploadFailedData uploadFailedData) {
         try {
             process(uploadFailedData);
-            return true;
         } catch (Exception e) {
             log.error("Exception while process route telegram reconciliation file upload failed notification event", e);
-            return false;
         }
     }
 
