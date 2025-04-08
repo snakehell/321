@@ -5,7 +5,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -22,9 +21,6 @@ public class EmptyTankerShipmentCreationNotificationEventListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void process(EmptyTankerShipmentCreationEvent event) {
-        boolean eventPublished = Boolean.TRUE.equals(
-                rabbitTemplate.convertSendAndReceiveAsType(EMPTY_TANKER_SHIPMENT_CREATION_NOTIFICATION_EVENT_QUEUE,
-                        event,
-                        new ParameterizedTypeReference<Boolean>() {}));
+        rabbitTemplate.convertAndSend(EMPTY_TANKER_SHIPMENT_CREATION_NOTIFICATION_EVENT_QUEUE, event);
     }
 }
