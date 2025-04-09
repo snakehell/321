@@ -35,6 +35,7 @@ public class InventoryPositionDto implements Serializable, Identifiable<UUID> {
     CounterpartyDto resourceOwner;
     boolean deleted;
     boolean recentlyAdded;
+    boolean recentlyDeleted;
 
     @Builder.Default
     List<ShortageAllocationDto> shortageAllocations = new ArrayList<>();

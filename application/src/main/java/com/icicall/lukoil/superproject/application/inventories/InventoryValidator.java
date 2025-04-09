@@ -89,14 +89,21 @@ public class InventoryValidator {
     }
 
     private String validateLinkedTransshipmentActPositions(InventoryDto inventory) {
-        val deletedPositionIds = inventory.getPositions()
+        boolean isPresentRecentlyDeletedPosition = inventory.getPositions()
                 .stream()
-                .filter(InventoryPositionDto::isDeleted)
+                .anyMatch(InventoryPositionDto::isRecentlyDeleted);
+
+        if (!isPresentRecentlyDeletedPosition) {
+            return null;
+        }
+
+        val positionsIds = inventory.getPositions()
+                .stream()
                 .map(InventoryPositionDto::getId)
                 .toList();
 
-        return !CollectionUtils.isEmpty(deletedPositionIds)
-                && linkedTransshipmentActPositionsQuery.perform(deletedPositionIds)
+        return !CollectionUtils.isEmpty(positionsIds)
+                && linkedTransshipmentActPositionsQuery.perform(positionsIds)
                     ? "unableToDeleteRecordThereAreRelatedDocuments"
                     : null;
     }
