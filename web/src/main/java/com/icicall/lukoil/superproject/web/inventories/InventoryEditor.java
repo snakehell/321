@@ -92,6 +92,7 @@ public class InventoryEditor implements EditorController<InventoryDto> {
         }
 
         position.setDeleted(true);
+        position.setRecentlyDeleted(true);
     }
 
     public boolean isApproved() {
