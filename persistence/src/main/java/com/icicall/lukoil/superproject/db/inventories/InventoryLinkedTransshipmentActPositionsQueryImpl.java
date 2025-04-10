@@ -27,7 +27,7 @@ public class InventoryLinkedTransshipmentActPositionsQueryImpl
 
     /**
      * Метод предоставляет возможность проверить наличие связки позиций актов перевалки с позициями акта инвентаризации.
-     * @param inventoryPositionIds ID позиций акта инвентаризации, помеченных на удаление
+     * @param inventoryPositionIds ID позиций акта инвентаризации
      * @return true, если хотя бы одна позиция акта перевалки связана с позицией акта инвентаризации, иначе false
      */
     @Override
