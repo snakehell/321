@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdoc
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
 import lombok.AccessLevel;
@@ -50,7 +51,8 @@ public class UploadDocumentSendIntegrationRequestEventListener {
 
             PlanBatch planBatch = planBatches.get(shippingDocument.getPlanBatch().getId());
 
-            if (!planBatch.isDeleted() && isMultipleEventAllowed(event.getDataType(), event.getFileName())) {
+            if (!planBatch.isDeleted()
+                    && isMultipleEventAllowed(event.getDataType(), event.getFileName(), shippingDocument)) {
                 DataType savedDataType = convertToSaved(event.getDataType());
 
                 Optional<ShippingDocumentEvent> found = shippingDocumentEventService.find(
@@ -81,8 +83,15 @@ public class UploadDocumentSendIntegrationRequestEventListener {
         return List.of(TN_PAYMENT_DOCUMENT, TN_DP_PAY, TN_MPDOC, TN_DOP_MP);
     }
 
-    private boolean isMultipleEventAllowed(@NonNull DataType dataType, @NonNull String fileName) {
+    private boolean isMultipleEventAllowed(@NonNull DataType dataType,
+                                           @NonNull String fileName,
+                                           ShippingDocument shippingDocument) {
         return TN_DOP_MP == dataType
-                || (TN_DP_PAY == dataType && fileName.toLowerCase().contains("fpt"));
+                || (TN_DP_PAY == dataType && fileName.toLowerCase().contains("fpt"))
+                || (TN_PAYMENT_DOCUMENT == dataType
+                        && fileName.toLowerCase().contains("fpt")
+                        && shippingDocument.getTexts()
+                                .stream()
+                                .anyMatch(s -> s.getType() == DocumentText.Type.ROUTE_TELEGRAM_CORRECTION));
     }
 }
