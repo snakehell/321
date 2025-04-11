@@ -101,7 +101,7 @@
 
         <dependency>
             <groupId>net.sf.sevenzipjbinding</groupId>
-            <artifactId>sevenzipjbinding-all-platforms</artifactId>
+            <artifactId>sevenzipjbinding-all-linux</artifactId>
             <version>16.02-2.01</version>
             <scope>runtime</scope>
         </dependency>
