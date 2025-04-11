@@ -521,7 +521,8 @@ public class PlanBatchesManager implements Serializable {
     public void requestFreightCostsExternalLinkedDocuments() {
         val selectedItems = items.stream()
                 .filter(PlanBatchReportDto::isSelected)
-                .collect(Collectors.toList());
+                .map(PlanBatchReportDto::getId)
+                .collect(Collectors.toSet());
 
         if (selectedItems.isEmpty()) {
             ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));

@@ -7,9 +7,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.PlanBatchRe
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
-import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentIntegrationRequestSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
@@ -31,13 +29,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.integration.requests.DataFlow.FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.POSTED;
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.join;
 
 @Slf4j
 @Service
@@ -181,29 +179,22 @@ public class ShippingDocumentIntegrationService {
     }
 
     @Transactional
-    public RequestStatus requestFreightCostsLinkedDocuments(@NotNull Collection<PlanBatchReportDto> planBatches) {
-        List<Integer> planBatchesIds = planBatches.stream()
-                .map(PlanBatchReportDto::getId)
-                .collect(Collectors.toList());
-
+    public RequestStatus requestFreightCostsLinkedDocuments(@NotNull Set<Integer> planBatchesIds) {
         val planBatchIdsForExport = planBatchWithSuccessfulFreightCostExportStatusQuery.perform(planBatchesIds);
         List<UUID> shippingDocumentsIds = new ArrayList<>();
-        StringJoiner unsuitablePlanBatchIds = new StringJoiner(", ");
+        List<Integer> unsuitablePlanBatchIds = new ArrayList<>(planBatchesIds);
 
-        planBatches.forEach(p -> {
-            if (planBatchIdsForExport.contains(p.getId())) {
-                val shippingDocumentId = extractField(p.getShippingDocument(), ShippingDocumentDto::getId);
-                shippingDocumentsIds.add(shippingDocumentId);
-            } else {
-                unsuitablePlanBatchIds.add(p.getId().toString());
-            }
+        planBatchIdsForExport.forEach(p -> {
+            shippingDocumentsIds.add(p.getShippingDocumentId());
+            unsuitablePlanBatchIds.remove(p.getPlanBatchId());
         });
 
         val requestStatusBuilder = RequestStatus.builder();
 
-        if (unsuitablePlanBatchIds.length() != 0) {
-            requestStatusBuilder.withMessage(
-                    "freightCostsExternalLinkedDocumentsRequestWasNotSent", List.of(unsuitablePlanBatchIds.toString()));
+        if (unsuitablePlanBatchIds.size() != 0) {
+            String details = join(", ", unsuitablePlanBatchIds);
+
+            requestStatusBuilder.withMessage("freightCostsExternalLinkedDocumentsRequestWasNotSent", List.of(details));
         }
 
         if (!shippingDocumentsIds.isEmpty()) {

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchWithSuccessfulFreightCostExportStatusQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.planbatches.PlanBatchShippingDocumentShortData;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import lombok.AccessLevel;
@@ -32,7 +33,7 @@ public class PlanBatchWithSuccessfulFreightCostsExportStatusQueryImpl
     Jooq jooq;
 
     @Override
-    public List<Integer> perform(@NotNull Collection<Integer> planBatchesIds) {
+    public List<PlanBatchShippingDocumentShortData> perform(@NotNull Collection<Integer> planBatchesIds) {
         val currentFreightCostsRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
                         inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
@@ -49,6 +50,7 @@ public class PlanBatchWithSuccessfulFreightCostsExportStatusQueryImpl
                 .where(currentFreightCostsRequestStatus.field(STATUS).eq(TransferStatus.SUCCESS.name())
                         .and(PLAN_BATCHES.ID.in(planBatchesIds)));
 
-        return query.fetch(PLAN_BATCHES.ID);
+        return query.fetch(r ->
+                new PlanBatchShippingDocumentShortData(r.get(PLAN_BATCHES.ID), r.get(SHIPPING_DOCUMENTS.ID)));
     }
 }
