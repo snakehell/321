@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -36,19 +35,11 @@ public class ConvertShippingDocumentToExternalLinkedDocumentsRequest implements 
         String type = externalLinkedDocumentTypesService.findDocumentCode(searchKeyword)
                 .orElseThrow(() -> new NoSuchElementException("Code not found by search key word: " + searchKeyword));
 
-        val positionsIds = convertPositionsIds(entities);
-
-        return positionsIds.stream()
-                .map(positionId -> {
-                    ExternalLinkedDocumentsRequestDto exportDto = new ExternalLinkedDocumentsRequestDto();
-                    exportDto.setId(positionId);
-                    exportDto.setType(type);
-                    return exportDto;
-                })
-                .collect(Collectors.toList());
+        return convertPositionsIds(entities, type);
     }
 
-    private List<String> convertPositionsIds(Collection<ShippingDocument> shippingDocuments) {
+    private List<ExternalLinkedDocumentsRequestDto> convertPositionsIds(Collection<ShippingDocument> shippingDocuments,
+                                                                        String type) {
         return shippingDocuments.stream()
                 .flatMap(s -> s.getServices().stream())
                 .flatMap(s -> s.getPayments().stream())
@@ -56,6 +47,12 @@ public class ConvertShippingDocumentToExternalLinkedDocumentsRequest implements 
                 .map(ServicePayment::getId)
                 .filter(Objects::nonNull)
                 .map(UUID::toString)
+                .map(positionId -> {
+                    ExternalLinkedDocumentsRequestDto exportDto = new ExternalLinkedDocumentsRequestDto();
+                    exportDto.setId(positionId);
+                    exportDto.setType(type);
+                    return exportDto;
+                })
                 .collect(Collectors.toList());
     }
 }
