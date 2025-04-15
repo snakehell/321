@@ -49,7 +49,7 @@ public class UploadDocumentSendNotificationEventListener {
         log.debug("Process UploadDocumentSendNotification event on transaction commit");
 
         tryToSendShippingDocumentDataNotification(event);
-        tryToSendUploadFailedNotification(event);
+        //tryToSendUploadFailedNotification(event);
     }
 
     private void tryToSendShippingDocumentDataNotification(UploadDocumentSendNotificationEvent event) {
