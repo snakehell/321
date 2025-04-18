@@ -426,6 +426,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .outerApply(tankerName)
                 .outerApply(shipmentTankerName)
                 .outerApply(additionalDocumentsRequestStatus)
+                .outerApply(childDocuments)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
