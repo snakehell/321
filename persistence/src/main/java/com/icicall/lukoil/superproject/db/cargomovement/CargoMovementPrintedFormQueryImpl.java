@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.recalculationparams.RecalculationParamsView.buildVolumeWeightRecalcParams;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -360,10 +361,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         recalculationParams.field(SULFUR_MASS_PERCENTAGE),
                         recalculationParams.field(CHLORINE_SALTS_MASS_PERCENTAGE),
                         recalculationParams.field(CHLORINE_SALTS_MASS_CONCENTRATION),
-                        coalesce(SALES_CONTRACTS.PARENT_CONTRACT_NUMBER, SALES_CONTRACTS.FULL_NUMBER)
-                                .as(SALES_CONTRACT_NUMBER),
-                        coalesce(PURCHASE_CONTRACTS.PARENT_CONTRACT_NUMBER, PURCHASE_CONTRACTS.FULL_NUMBER)
-                                .as(PURCHASE_CONTRACT_NUMBER),
+                        when(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL_PRODUCT.name()),
+                                SHIPMENTS.CONTRACT_NUMBER)
+                                .otherwise(getContractNumberField(SALES_CONTRACTS)).as(SALES_CONTRACT_NUMBER),
+                        getContractNumberField(PURCHASE_CONTRACTS).as(PURCHASE_CONTRACT_NUMBER),
                         castNull(LocalDate.class).as(ARRIVAL_DATE))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
