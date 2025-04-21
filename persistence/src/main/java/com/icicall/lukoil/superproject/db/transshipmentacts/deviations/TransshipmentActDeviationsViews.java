@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.db.tables.Shipments;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
-import com.icicall.lukoil.superproject.db.views.JooqFields;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType;
 import lombok.AccessLevel;
@@ -13,6 +12,7 @@ import lombok.NonNull;
 import lombok.val;
 import org.jooq.CommonTableExpression;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 
@@ -20,6 +20,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDeviationData.Fields;
+import static com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType.MIRROR;
 import static com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType.PERCENT;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -28,21 +30,27 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.tables.CustomRevinfo.CUSTOM_REVINFO;
+import static com.icicall.lukoil.superproject.db.tables.RouteNodes.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.tables.TransshipmentActsAud.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.abs;
+import static org.jooq.impl.DSL.arrayAggDistinct;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.jsonbObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.name;
-import static org.jooq.impl.DSL.replace;
 import static org.jooq.impl.DSL.rowNumber;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.trunc;
+import static org.jooq.impl.DSL.withRecursive;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 class TransshipmentActDeviationsViews {
@@ -56,13 +64,14 @@ class TransshipmentActDeviationsViews {
     private static final Shipments INNER_SHIPMENT = SHIPMENTS.as("INNER_SHIPMENT");
 
     protected static final Field<UUID> ACT_ID = field("act_id", UUID.class);
-    protected static final Field<String> NUMBER = field("number", String.class);
-    protected static final Field<String> RESULT_VEHICLE_NUMBERS = field("result_vehicle_numbers", String.class);
-    protected static final Field<String> RESULT_POSITION_VOLUMES = field("result_position_volumes", String.class);
+    protected static final Field<String> TRANSSHIPMENT_POINT_NAME = field("transshipment_point_name", String.class);
+    protected static final Field<JSONB[]> RESULT_DEVIATION_DATA = field("result_deviation_data", JSONB[].class);
     protected static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
     protected static final Field<BigDecimal> POSITION_VOLUME = field("position_volume", BigDecimal.class);
     protected static final Field<BigDecimal> SHIPMENT_WEIGHT = field("shipment_weight", BigDecimal.class);
     protected static final Field<String> SHIPMENT_VEHICLE_NUMBER = field("shipment_vehicle_number", String.class);
+    protected static final Field<String> SHIPMENT_WAYBILL_NUMBER = field("shipment_waybill_number", String.class);
+    protected static final Field<String> SHIPMENT_CONTRACT_NUMBER = field("shipment_contract_number", String.class);
     protected static final Field<String> DEVIATION_TYPE = field("deviation_type", String.class);
     protected static final Field<LocalDateTime> LAST_MODIFY_DATE_TIME =
             field("last_modify_date_time", LocalDateTime.class);
@@ -99,14 +108,19 @@ class TransshipmentActDeviationsViews {
         return name(transshipmentActsDeviation)
                 .as(select(
                         ACT.ID.as(ACT_ID),
-                        ACT.NUMBER.as(NUMBER),
-                        ACT.DATE.as(JooqFields.DATE),
+                        ACT.NUMBER.as(DOCUMENT_NUMBER),
+                        ACT.DATE.as(DATE),
+                        ROUTE_NODES.NAME.as(TRANSSHIPMENT_POINT_NAME),
                         CURRENT_POSITION.ID,
                         CURRENT_POSITION.VALUE.as(POSITION_VOLUME),
                         CURRENT_SHIPMENT.WEIGHT.as(SHIPMENT_WEIGHT),
                         CURRENT_SHIPMENT.VEHICLE_NUMBER.as(SHIPMENT_VEHICLE_NUMBER),
+                        CURRENT_SHIPMENT.WAYBILL_NUMBER.as(SHIPMENT_WAYBILL_NUMBER),
+                        CURRENT_SHIPMENT.CONTRACT_NUMBER.as(SHIPMENT_CONTRACT_NUMBER),
                         rowNumber().over().orderBy(CURRENT_POSITION.ID).as(ROW_NUM))
                         .from(ACT)
+                        .join(ROUTE_NODES)
+                            .on(ROUTE_NODES.ID.eq(ACT.TRANSSHIPMENT_POINT_ID))
                         .join(CURRENT_POSITION)
                             .on(CURRENT_POSITION.ACT_ID.eq(ACT.ID))
                         .join(CURRENT_SHIPMENT)
@@ -128,12 +142,15 @@ class TransshipmentActDeviationsViews {
                                                 .and(CURRENT_POSITION.VALUE.eq(SHIPMENTS.WEIGHT))))))
                         .union(select(
                                 getField(transshipmentActsDeviation, ACT_ID),
-                                getField(transshipmentActsDeviation, NUMBER),
+                                getField(transshipmentActsDeviation, DOCUMENT_NUMBER),
                                 getField(transshipmentActsDeviation, DATE),
+                                getField(transshipmentActsDeviation, TRANSSHIPMENT_POINT_NAME),
                                 INNER_POSITION.ID,
                                 INNER_POSITION.VALUE,
                                 INNER_SHIPMENT.WEIGHT,
                                 INNER_SHIPMENT.VEHICLE_NUMBER,
+                                INNER_SHIPMENT.WAYBILL_NUMBER,
+                                INNER_SHIPMENT.CONTRACT_NUMBER,
                                 getField(transshipmentActsDeviation, ROW_NUM))
                                 .from(INNER_POSITION)
                                 .join(INNER_SHIPMENT)
@@ -150,11 +167,45 @@ class TransshipmentActDeviationsViews {
                                                         .eq(INNER_SHIPMENT.WEIGHT)))))));
     }
 
+    protected static Select<? extends Record> getSelectFromRecursiveQuery(
+            CommonTableExpression<? extends Record> deviations) {
+        val groupedDeviationResults = select(
+                deviations.field(ACT_ID),
+                deviations.field(DOCUMENT_NUMBER),
+                deviations.field(DATE),
+                deviations.field(TRANSSHIPMENT_POINT_NAME),
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(Fields.wagonNumber).value(deviations.field(SHIPMENT_VEHICLE_NUMBER)),
+                                key(Fields.waybillNumber).value(deviations.field(SHIPMENT_WAYBILL_NUMBER)),
+                                key(Fields.contractNumber).value(deviations.field(SHIPMENT_CONTRACT_NUMBER)),
+                                key(Fields.deviationVolume).value(deviations.field(POSITION_VOLUME)),
+                                key(Fields.deviationType).value(MIRROR.name()))
+                ).as(RESULT_DEVIATION_DATA),
+                inline(MIRROR.name()).as(DEVIATION_TYPE))
+                .from(deviations)
+                .groupBy(deviations.field(ACT_ID),
+                        deviations.field(DOCUMENT_NUMBER),
+                        deviations.field(DATE),
+                        deviations.field(TRANSSHIPMENT_POINT_NAME),
+                        deviations.field(ROW_NUM));
+
+        return withRecursive(deviations)
+                .select(asterisk())
+                .from(groupedDeviationResults)
+                .groupBy(groupedDeviationResults.field(ACT_ID),
+                        groupedDeviationResults.field(DOCUMENT_NUMBER),
+                        groupedDeviationResults.field(DATE),
+                        groupedDeviationResults.field(TRANSSHIPMENT_POINT_NAME),
+                        groupedDeviationResults.field(RESULT_DEVIATION_DATA),
+                        groupedDeviationResults.field(DEVIATION_TYPE));
+    }
+
     /**
      * Подзапрос, возвращающий акты приема с процентным отклонением при сливе с вагона.
      * <br>
      * Основным алгоритмом поиска таких актов является формула:<br>
-     * (Объем отгрузки - Объем позиции) / Объем отгрузки<br>
+     * (|Объем отгрузки - Объем позиции|) / Объем отгрузки<br>
      * Если результат отклонения более 5%, то включаем акт в результат.
      * @param actsWithPossibleDeviation подзапрос с множеством ID актов приема, которые могут быть с отклонениями
      */
@@ -164,14 +215,23 @@ class TransshipmentActDeviationsViews {
                     .div(SHIPMENTS.WEIGHT)
                 .multiply(100), 2);
 
-        val percentDeviationQuery = select(
+        return select(
                 TRANSSHIPMENT_ACTS.ID.as(ID),
-                TRANSSHIPMENT_ACTS.NUMBER.as(NUMBER),
+                TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
                 TRANSSHIPMENT_ACTS.DATE.as(DATE),
-                SHIPMENTS.VEHICLE_NUMBER.as(RESULT_VEHICLE_NUMBERS),
-                percentDeviation,
+                ROUTE_NODES.NAME.as(TRANSSHIPMENT_POINT_NAME),
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(Fields.wagonNumber).value(SHIPMENTS.VEHICLE_NUMBER),
+                                key(Fields.waybillNumber).value(SHIPMENTS.WAYBILL_NUMBER),
+                                key(Fields.contractNumber).value(SHIPMENTS.CONTRACT_NUMBER),
+                                key(Fields.deviationVolume).value(percentDeviation),
+                                key(Fields.deviationType).value(PERCENT.name()))
+                ).as(RESULT_DEVIATION_DATA),
                 inline(PERCENT.name()).as(DEVIATION_TYPE))
                 .from(TRANSSHIPMENT_ACTS)
+                .join(ROUTE_NODES)
+                    .on(ROUTE_NODES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID))
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .join(SHIPMENTS)
@@ -180,18 +240,14 @@ class TransshipmentActDeviationsViews {
                     .on(actsWithPossibleDeviation.field(ID).eq(TRANSSHIPMENT_ACTS.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
                         .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.VALUE.notEqual(SHIPMENTS.WEIGHT)));
-
-        return select(
-                percentDeviationQuery.field(ID),
-                percentDeviationQuery.field(NUMBER),
-                percentDeviationQuery.field(DATE),
-                percentDeviationQuery.field(RESULT_VEHICLE_NUMBERS),
-                replace(percentDeviationQuery.field(percentDeviation).cast(String.class), ".", ",")
-                        .as(RESULT_POSITION_VOLUMES),
-                percentDeviationQuery.field(DEVIATION_TYPE))
-                .from(percentDeviationQuery)
-                .where(percentDeviationQuery.field(percentDeviation).greaterThan(PERCENT_DEVIATION_BOUND));
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.VALUE.notEqual(SHIPMENTS.WEIGHT))
+                        .and(percentDeviation.greaterThan(PERCENT_DEVIATION_BOUND)))
+                .groupBy(TRANSSHIPMENT_ACTS.ID,
+                        TRANSSHIPMENT_ACTS.NUMBER,
+                        TRANSSHIPMENT_ACTS.DATE,
+                        ROUTE_NODES.NAME,
+                        SHIPMENTS.WEIGHT,
+                        TRANSSHIPMENT_ACT_POSITIONS.VALUE);
     }
 
     protected static Select<? extends Record> getChangedTransshipmentActIds(@NonNull LocalDateTime searchStartDate) {

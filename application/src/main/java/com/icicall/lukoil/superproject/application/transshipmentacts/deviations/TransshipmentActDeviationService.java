@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts.deviations;
 
-import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviation;
+import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDto;
 import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -32,7 +32,7 @@ public class TransshipmentActDeviationService {
      * @return Коллекцию актов с отклонениями<br>
      *         иначе пустую коллекцию, если поиск ничего не вернул.
      */
-    public Map<TransshipmentActDeviationType, List<TransshipmentActDeviation>> getDeviationActs(
+    public Map<TransshipmentActDeviationType, List<TransshipmentActDeviationDto>> getDeviationActs(
             @NonNull LocalDateTime searchStartDate) {
         return transshipmentActDeviations.perform(searchStartDate);
     }
