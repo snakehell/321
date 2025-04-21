@@ -8,7 +8,7 @@ import java.util.List;
  * Хранит данные акта приема с отклонениями.
  */
 @Value
-public class TransshipmentActDeviation {
+public class TransshipmentActDeviationDto {
     /**
      * Тип отклонения.
      */
@@ -25,7 +25,12 @@ public class TransshipmentActDeviation {
     String actDate;
 
     /**
+     * Транспортный узел акта приема.
+     */
+    String transshipmentPointName;
+
+    /**
      * Фактические данные.
      */
-    List<TransshipmentActDeviationDetail> deviationDetails;
+    List<TransshipmentActDeviationDetailDto> details;
 }

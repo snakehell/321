@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.cargomovement.deviations;
 import com.icicall.ideal.portal.spring.core.mailingnotifications.events.MailingNotificationEvent;
 import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.MailingNotificationProcessor;
 import com.icicall.lukoil.superproject.application.transshipmentacts.deviations.TransshipmentActDeviationService;
-import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviation;
 import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +31,7 @@ import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSH
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActDeviationTimer {
     TransshipmentActDeviationService transshipmentActDeviationService;
+    TransshipmentActDeviationMailingConverter transshipmentActDeviationMailingConverter;
     MailingNotificationProcessor defaultMailingNotificationProcessor;
 
     /**
@@ -50,7 +50,10 @@ public class TransshipmentActDeviationTimer {
             return;
         }
 
-        defaultMailingNotificationProcessor.process(buildMailingNotificationEvent(actsWithDeviation));
+        Map<TransshipmentActDeviationType, List<TransshipmentActDeviation>> convertedDeviationActs =
+                transshipmentActDeviationMailingConverter.convert(actsWithDeviation);
+
+        defaultMailingNotificationProcessor.process(buildMailingNotificationEvent(convertedDeviationActs));
     }
 
     private MailingNotificationEvent buildMailingNotificationEvent(

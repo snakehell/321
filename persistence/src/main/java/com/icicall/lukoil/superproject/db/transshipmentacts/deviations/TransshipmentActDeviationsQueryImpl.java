@@ -1,8 +1,9 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts.deviations;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.deviations.TransshipmentActDeviationsQuery;
-import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviation;
-import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDetail;
+import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDetailDto;
+import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDeviationData;
+import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationDto;
 import com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -12,7 +13,6 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.CommonTableExpression;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
@@ -21,28 +21,24 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.mailings.transshipmentacts.TransshipmentActDeviationType.MIRROR;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.ACT_ID;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.DEVIATION_TYPE;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.NUMBER;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.POSITION_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.RESULT_POSITION_VOLUMES;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.RESULT_VEHICLE_NUMBERS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.ROW_NUM;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.SHIPMENT_VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.RESULT_DEVIATION_DATA;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.TRANSSHIPMENT_POINT_NAME;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.getChangedTransshipmentActIds;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.getSelectFromRecursiveQuery;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.getTransshipmentActMirrorDeviations;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationsViews.getTransshipmentActPercentDeviations;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static org.jooq.impl.DSL.asterisk;
-import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.withRecursive;
 
 @Repository
 @Transactional(readOnly = true)
@@ -52,15 +48,15 @@ public class TransshipmentActDeviationsQueryImpl implements TransshipmentActDevi
     Jooq jooq;
 
     @Override
-    public Map<TransshipmentActDeviationType, List<TransshipmentActDeviation>> perform(
+    public Map<TransshipmentActDeviationType, List<TransshipmentActDeviationDto>> perform(
             @NonNull LocalDateTime searchStartDate) {
         val actsWithPossibleDeviation = getChangedTransshipmentActIds(searchStartDate);
 
         val actsWithMirrorDeviation = getTransshipmentActMirrorDeviations(actsWithPossibleDeviation);
         val actsWithPercentDeviation = getTransshipmentActPercentDeviations(actsWithPossibleDeviation);
 
-        Field<?>[] keys = {ACT_ID, NUMBER, DATE, DEVIATION_TYPE};
-        Field<?>[] values = {RESULT_VEHICLE_NUMBERS, RESULT_POSITION_VOLUMES};
+        Field<?>[] keys = {ACT_ID, DOCUMENT_NUMBER, DATE, TRANSSHIPMENT_POINT_NAME, DEVIATION_TYPE};
+        Field<?>[] values = {RESULT_DEVIATION_DATA};
 
         val resultQuery = jooq.create()
                 .select(asterisk())
@@ -73,40 +69,7 @@ public class TransshipmentActDeviationsQueryImpl implements TransshipmentActDevi
         return convertIntoResult(resultGroup, resultQuery);
     }
 
-    private Select<? extends Record> getSelectFromRecursiveQuery(CommonTableExpression<? extends Record> deviations) {
-        Field<String> groupedVehicleNumbers = field("string_agg(distinct {0}, ', ')",
-                String.class,
-                deviations.field(SHIPMENT_VEHICLE_NUMBER));
-
-        Field<String> groupedPositionVolumes = field("string_agg(distinct replace({0}, '.', ','), ' ')",
-                String.class,
-                deviations.field(POSITION_VOLUME).cast(String.class));
-
-        val groupedDeviationResults = select(
-                deviations.field(ACT_ID),
-                deviations.field(NUMBER),
-                deviations.field(DATE),
-                groupedVehicleNumbers.as(RESULT_VEHICLE_NUMBERS),
-                groupedPositionVolumes.as(RESULT_POSITION_VOLUMES),
-                inline(MIRROR.name()).as(DEVIATION_TYPE))
-                .from(deviations)
-                .groupBy(deviations.field(ACT_ID),
-                        deviations.field(NUMBER),
-                        deviations.field(DATE),
-                        deviations.field(ROW_NUM));
-
-        return withRecursive(deviations)
-                .select(asterisk())
-                .from(groupedDeviationResults)
-                .groupBy(groupedDeviationResults.field(ACT_ID),
-                        groupedDeviationResults.field(NUMBER),
-                        groupedDeviationResults.field(DATE),
-                        groupedDeviationResults.field(RESULT_VEHICLE_NUMBERS),
-                        groupedDeviationResults.field(RESULT_POSITION_VOLUMES),
-                        groupedDeviationResults.field(DEVIATION_TYPE));
-    }
-
-    private Map<TransshipmentActDeviationType, List<TransshipmentActDeviation>> convertIntoResult(
+    private Map<TransshipmentActDeviationType, List<TransshipmentActDeviationDto>> convertIntoResult(
             Map<Record, Result<Record>> result,
             Select<? extends Record> resultQuery) {
         TransshipmentActDeviationTypeConverter deviationTypeConverter = new TransshipmentActDeviationTypeConverter();
@@ -114,10 +77,10 @@ public class TransshipmentActDeviationsQueryImpl implements TransshipmentActDevi
         return result.entrySet()
                 .stream()
                 .map(deviationEntry -> convertActDeviationEntry(deviationEntry, resultQuery, deviationTypeConverter))
-                .collect(Collectors.groupingBy(TransshipmentActDeviation::getDeviationType));
+                .collect(Collectors.groupingBy(TransshipmentActDeviationDto::getDeviationType));
     }
 
-    private TransshipmentActDeviation convertActDeviationEntry(
+    private TransshipmentActDeviationDto convertActDeviationEntry(
             Map.Entry<Record, Result<Record>> actDeviationEntry,
             Select<? extends Record> resultQuery,
             TransshipmentActDeviationTypeConverter deviationTypeConverter) {
@@ -128,19 +91,23 @@ public class TransshipmentActDeviationsQueryImpl implements TransshipmentActDevi
                 .map(detail -> convertIntoDeviationDetail(detail, resultQuery))
                 .collect(Collectors.toList());
 
-        return new TransshipmentActDeviation(
+        return new TransshipmentActDeviationDto(
                 actInfo.get(resultQuery.field(DEVIATION_TYPE), deviationTypeConverter),
-                actInfo.get(resultQuery.field(NUMBER)),
+                actInfo.get(resultQuery.field(DOCUMENT_NUMBER)),
                 DateUtils.getDateFormatter().format(actInfo.get(resultQuery.field(DATE))),
+                actInfo.get(resultQuery.field(TRANSSHIPMENT_POINT_NAME)),
                 actDetailsInfo
         );
     }
 
-    private TransshipmentActDeviationDetail convertIntoDeviationDetail(Record record,
-                                                                       Select<? extends Record> resultQuery) {
-        return new TransshipmentActDeviationDetail(
-                record.get(resultQuery.field(RESULT_VEHICLE_NUMBERS)),
-                record.get(resultQuery.field(RESULT_POSITION_VOLUMES))
-        );
+    private TransshipmentActDeviationDetailDto convertIntoDeviationDetail(Record record,
+                                                                          Select<? extends Record> resultQuery) {
+        TransshipmentActDeviationDeviationData[] deviationDataArr = record.get(
+                resultQuery.field(RESULT_DEVIATION_DATA), TransshipmentActDeviationDeviationData[].class);
+
+        return Optional.ofNullable(deviationDataArr)
+                .map(Arrays::asList)
+                .map(TransshipmentActDeviationDetailDto::new)
+                .orElseGet(() -> new TransshipmentActDeviationDetailDto(Collections.emptyList()));
     }
 }
