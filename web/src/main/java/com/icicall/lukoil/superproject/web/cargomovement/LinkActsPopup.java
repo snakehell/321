@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.actslinkage.ActLinkageService;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -29,7 +29,7 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.STRING_FILTER_
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LinkActsPopup implements Serializable {
-    final TransshipmentActService service;
+    final ActLinkageService service;
 
     @Getter
     @Setter
@@ -44,6 +44,8 @@ public class LinkActsPopup implements Serializable {
     @Getter
     final List<ActsDistributionInfo> items = new ArrayList<>();
 
+    ActsDistributionInfoSearchCriteria lastSearchCriteria;
+
     public boolean prepare(String routeTelegram) {
         shippingPeriod = YearMonth.now();
         selectedAll = false;
@@ -55,7 +57,8 @@ public class LinkActsPopup implements Serializable {
 
     private void fillDistributionInfo() {
         items.clear();
-        items.addAll(service.getActsDistributionInfo(toSearchCriteria())
+        lastSearchCriteria = toSearchCriteria();
+        items.addAll(service.getActsDistributionInfo(lastSearchCriteria)
                 .stream()
                 .sorted(Comparator.comparing(ActsDistributionInfo::getRouteTelegramNumber))
                 .collect(Collectors.toList()));
@@ -79,12 +82,18 @@ public class LinkActsPopup implements Serializable {
     }
 
     public void linkPipeActs() {
-        val selectedItems = items.stream()
+        val selectedPlanBatchIds = items.stream()
                 .filter(ActsDistributionInfo::isSelected)
-                .collect(Collectors.toList());
+                .map(ActsDistributionInfo::getPlanBatchId)
+                .toList();
 
-        if (!CollectionUtils.isEmpty(selectedItems)) {
-            service.linkPipeActs(selectedItems);
+        if (!CollectionUtils.isEmpty(selectedPlanBatchIds)) {
+            ActsDistributionInfoSearchCriteria searchCriteria = ActsDistributionInfoSearchCriteria.builder()
+                    .planBatchIds(selectedPlanBatchIds)
+                    .shippingPeriod(lastSearchCriteria.getShippingPeriod())
+                    .build();
+
+            service.linkPipeActs(searchCriteria);
             update();
         }
     }
@@ -98,6 +107,9 @@ public class LinkActsPopup implements Serializable {
         val routeTelegrams = StringUtils.split(
                 strip(routeTelegram), STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
-        return new ActsDistributionInfoSearchCriteria(routeTelegrams, shippingPeriod);
+        return ActsDistributionInfoSearchCriteria.builder()
+                .routeTelegrams(routeTelegrams)
+                .shippingPeriod(shippingPeriod)
+                .build();
     }
 }

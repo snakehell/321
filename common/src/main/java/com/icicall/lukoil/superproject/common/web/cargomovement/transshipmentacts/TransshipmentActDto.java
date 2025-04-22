@@ -70,6 +70,11 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     @Builder.Default
     List<AdditionalDocumentDto> additionalDocuments = new ArrayList<>();
 
+    /**
+     * Поле используется при расчете остатка акта к распределению при связке актов по трубе Транснефть.
+     */
+    BigDecimal remains;
+
     @Override
     public String getEntityId() {
         return id == null
