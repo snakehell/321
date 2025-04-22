@@ -17,6 +17,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.calculateExpectedTailVolume;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
@@ -90,11 +91,24 @@ public class TransshipmentActDeviationUtils {
                                                             Field<UUID> shipmentId,
                                                             Field<UUID> inventoryPositionId) {
 
+        return buildRemainsInfo(positionId, actId, totalShipped, shipmentId, inventoryPositionId, null);
+    }
+
+    /**
+     * Получение остатка/отклонения для позиции акта.
+     */
+    public static Select<? extends Record> buildRemainsInfo(Field<UUID> positionId,
+                                                            Field<UUID> actId,
+                                                            Field<BigDecimal> totalShipped,
+                                                            Field<UUID> shipmentId,
+                                                            Field<UUID> inventoryPositionId,
+                                                            BigDecimal lossCoefficient) {
+
         // Строим CTE для получения ранжированного списка позиций этого же акта с такими же отгрузкой и излишком.
         // Ранжирование происходит на основании даты и номера предыдущего плеча для каждой позиции.
         val positionsQueue = buildActPositionsQueue(actId, shipmentId, inventoryPositionId);
         // На основании отсортированного списка позиций, распределяем в порядке очереди отгруженный объем.
-        val fifoCalculation = buildFifoCalculation(positionsQueue, totalShipped);
+        val fifoCalculation = buildFifoCalculation(positionsQueue, totalShipped, lossCoefficient);
 
         return withRecursive(positionsQueue, fifoCalculation)
                 .select(fifoCalculation.field(POSITION_REMAINS))
@@ -132,7 +146,12 @@ public class TransshipmentActDeviationUtils {
 
     private static CommonTableExpression<? extends Record> buildFifoCalculation(
             @NonNull CommonTableExpression<? extends Record> positionsQueue,
-            Field<BigDecimal> totalShipped) {
+            Field<BigDecimal> totalShipped,
+            BigDecimal lossCoefficient) {
+
+        Field<BigDecimal> value = lossCoefficient == null
+                ? positionsQueue.field(VALUE)
+                : calculateExpectedTailVolume(positionsQueue.field(VALUE), lossCoefficient);
 
         Condition isLastPosition = positionsQueue.field(ROW_NUM).eq(positionsQueue.field(COUNT));
 
@@ -142,16 +161,16 @@ public class TransshipmentActDeviationUtils {
                         positionsQueue.field(ROW_NUM).as(ROW_NUM),
                         // В случае если общий отгруженный объем больше, чем объем позиции,
                         // в остаток к распределению записываем Общий отгруженный объем - Объем позиции, иначе 0.
-                        when(totalShipped.gt(positionsQueue.field(VALUE)),
-                                totalShipped.minus(positionsQueue.field(VALUE)))
+                        when(totalShipped.gt(value),
+                                totalShipped.minus(value))
                                 .otherwise(BigDecimal.ZERO)
                                 .as(TOTAL_REMAINS),
                         // В случае если объем позиции больше, чем общий отгруженный объем,
                         // или позиция является последней к распределению,
                         // в остаток позиции записываем Объем позиции - Общий отгруженный объем, иначе 0.
-                        when((positionsQueue.field(VALUE).gt(totalShipped))
+                        when((value.gt(totalShipped))
                                         .or(isLastPosition),
-                                positionsQueue.field(VALUE).minus(totalShipped))
+                                value.minus(totalShipped))
                                 .otherwise(BigDecimal.ZERO)
                                 .as(POSITION_REMAINS))
                         .from(positionsQueue)
@@ -160,13 +179,13 @@ public class TransshipmentActDeviationUtils {
                                 positionsQueue.field(ROW_NUM),
                                 // Аналогичные операции повторяем для остальных позиций в очереди,
                                 // при этом используем остаток к распределению, рассчитанный на прошлом шаге.
-                                when(getField(fifoCalculation, TOTAL_REMAINS).gt(positionsQueue.field(VALUE)),
-                                        getField(fifoCalculation, TOTAL_REMAINS).minus(positionsQueue.field(VALUE)))
+                                when(getField(fifoCalculation, TOTAL_REMAINS).gt(value),
+                                        getField(fifoCalculation, TOTAL_REMAINS).minus(value))
                                         .otherwise(BigDecimal.ZERO)
                                         .as(TOTAL_REMAINS),
-                                when((positionsQueue.field(VALUE).gt(getField(fifoCalculation, TOTAL_REMAINS))
+                                when((value.gt(getField(fifoCalculation, TOTAL_REMAINS))
                                                 .or(isLastPosition)),
-                                        positionsQueue.field(VALUE).minus(getField(fifoCalculation, TOTAL_REMAINS)))
+                                        value.minus(getField(fifoCalculation, TOTAL_REMAINS)))
                                         .otherwise(BigDecimal.ZERO)
                                         .as(POSITION_REMAINS))
                                 .from(getTable(fifoCalculation))

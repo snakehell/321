@@ -17,4 +17,5 @@ public class AvailableDistribution {
     LocalDate date;
     String number;
     BigDecimal volume;
+    BigDecimal actRemains;
 }

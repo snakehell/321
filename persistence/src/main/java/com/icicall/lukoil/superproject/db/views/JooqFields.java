@@ -58,4 +58,5 @@ public class JooqFields {
     public static final Field<UUID> ROUTE_NODE_ID = field("route_node_id", UUID.class);
     public static final Field<String> INVENTORY_POSITION_NUMBER = field("inventory_position_number", String.class);
     public static final Field<String> TYPE = field("type", String.class);
+    public static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
 }

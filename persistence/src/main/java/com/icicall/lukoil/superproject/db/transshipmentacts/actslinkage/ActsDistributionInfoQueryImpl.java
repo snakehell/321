@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.db.transshipmentacts;
+package com.icicall.lukoil.superproject.db.transshipmentacts.actslinkage;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.ActsDistributionInfoQuery;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -26,7 +26,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -38,7 +37,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
+import static com.icicall.lukoil.superproject.common.utils.Constants.LINKAGE_ERROR_RATE;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
@@ -49,11 +48,12 @@ import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationV
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.LOSS_COEFFICIENT;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.calculateExpectedTailVolume;
 import static com.icicall.lukoil.superproject.db.tables.Counterparties.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROW_NUM;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
-import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
@@ -62,10 +62,12 @@ import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.nullif;
-import static org.jooq.impl.DSL.round;
+import static org.jooq.impl.DSL.partitionBy;
+import static org.jooq.impl.DSL.rowNumber;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -88,6 +90,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
     private static final Field<UUID> AVAILABLE_HEAD_ID = field("available_head_id", UUID.class);
     private static final Field<LocalDate> AVAILABLE_HEAD_DATE = field("available_head_date", LocalDate.class);
     private static final Field<String> AVAILABLE_HEAD_NUMBER = field("available_head_number", String.class);
+    private static final Field<BigDecimal> AVAILABLE_HEAD_REMAINS = field("available_head_remains", BigDecimal.class);
     private static final Field<BigDecimal> AVAILABLE_TAIL_VALUE = field("available_tail_value", BigDecimal.class);
     private static final Field<UUID> AVAILABLE_TAIL_ID = field("available_tail_id", UUID.class);
     private static final Field<LocalDate> AVAILABLE_TAIL_DATE = field("available_tail_date", LocalDate.class);
@@ -96,6 +99,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
     private static final Field<BigDecimal> SHIPPED_POSITIONS_VALUE =
             field("shipped_positions_value", BigDecimal.class);
     private static final Field<String> COUNTERPARTY_NAME = field("counterparty_name", String.class);
+    private static final Field<BigDecimal> ROUTE_TELEGRAM_REMAINS = field("route_telegram_remains", BigDecimal.class);
+    private static final Field<Boolean> IS_LAST_ACT = field("is_last_act", Boolean.class);
 
     private static final TransshipmentActs ACTS = TRANSSHIPMENT_ACTS.as("acts");
 
@@ -116,6 +121,9 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         val acts = name(actsName)
                 .as(select(
                 TRANSSHIPMENT_ACTS.ID,
+                TRANSSHIPMENT_ACTS.VALUE,
+                TRANSSHIPMENT_ACTS.DATE,
+                TRANSSHIPMENT_ACTS.NUMBER,
                 TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                 TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
                         field(select(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID)
@@ -143,15 +151,17 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                                 .asField().eq(1))));
 
         // Построение CTE для актов на голове
-        final String headActsName = "head_acts";
-        val headActs = buildActsCte(headActsName, acts, ActionType.DISPATCH);
+        val headActs = buildHeadActsCte(acts);
 
         // Построение CTE для актов на хвосте
-        final String tailActsName = "tail_acts";
-        val tailActs = buildActsCte(tailActsName, acts, ActionType.RECEIPT);
+        val tailActs = buildTailActsCte(acts);
 
-        val actValues = List.of(acts, headActs, tailActs);
+        // Построение CTE для получения суммы масс утвержденных актов на голове по каждому МП.
+        val routeTelegramHeadSum = buildRouteTelegramHeadSumCte(headActs);
 
+        val cteList = List.of(acts, headActs, tailActs, routeTelegramHeadSum);
+
+        val routeTelegramRemains = buildRouteTelegramRemains(LOSS_COEFFICIENT, routeTelegramHeadSum, tailActs);
         val distributedOnHead = buildDistributedOnHead(LOSS_COEFFICIENT, headActs);
         val distributedOnTail = buildDistributedOnTail(tailActs);
         val unavailableOnHead = buildUnavailableOnHead(headActs);
@@ -159,12 +169,14 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         val availableTail = buildAvailableOnTail(tailActs);
 
         val query = jooq.create()
-                .with(actValues)
+                .with(cteList)
                 .select(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                        PLAN_BATCHES.ID,
                         coalesce(COUNTERPARTIES.SHORT_NAME, COUNTERPARTIES.NAME).as(COUNTERPARTY_NAME),
                         LOSS_COEFFICIENT,
                         HEAD_VALUE,
                         TAIL_VALUE,
+                        ROUTE_TELEGRAM_REMAINS,
                         DISTRIBUTED_HEAD_ID,
                         DISTRIBUTED_HEAD_DATE,
                         DISTRIBUTED_HEAD_NUMBER,
@@ -181,6 +193,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         AVAILABLE_HEAD_ID,
                         AVAILABLE_HEAD_DATE,
                         AVAILABLE_HEAD_NUMBER,
+                        AVAILABLE_HEAD_REMAINS,
                         AVAILABLE_TAIL_VALUE,
                         AVAILABLE_TAIL_ID,
                         AVAILABLE_TAIL_DATE,
@@ -191,6 +204,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .leftJoin(COUNTERPARTIES)
                     .on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(pipeTransportationValues)
+                .outerApply(routeTelegramRemains)
                 .outerApply(distributedOnHead)
                 .outerApply(distributedOnTail)
                 .outerApply(unavailableOnHead)
@@ -200,10 +214,12 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
 
         Field<?>[] keys = {
                 SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                PLAN_BATCHES.ID,
                 COUNTERPARTY_NAME,
                 LOSS_COEFFICIENT,
                 HEAD_VALUE,
-                TAIL_VALUE
+                TAIL_VALUE,
+                ROUTE_TELEGRAM_REMAINS
         };
 
         Field<?>[] values = {
@@ -223,6 +239,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 AVAILABLE_HEAD_ID,
                 AVAILABLE_HEAD_DATE,
                 AVAILABLE_HEAD_NUMBER,
+                AVAILABLE_HEAD_REMAINS,
                 AVAILABLE_TAIL_VALUE,
                 AVAILABLE_TAIL_ID,
                 AVAILABLE_TAIL_DATE,
@@ -236,21 +253,68 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .collect(Collectors.toList());
     }
 
-    private CommonTableExpression<? extends Record> buildActsCte(@NonNull String cteName,
-                                                                 @NonNull CommonTableExpression<? extends Record> acts,
-                                                                 @NotNull ActionType actionType) {
-        return name(cteName)
+    private CommonTableExpression<? extends Record> buildHeadActsCte(
+            @NonNull CommonTableExpression<? extends Record> acts) {
+
+        // Запрос для получения всех актов на голове с учетом их ранжирования по дате и номеру
+        val rankedHeadActs = select(
+                acts.field(TRANSSHIPMENT_ACTS.ID),
+                rowNumber().over(partitionBy(acts.field(PLAN_BATCH_ID))
+                        .orderBy(acts.field(TRANSSHIPMENT_ACTS.DATE).desc(),
+                                acts.field(TRANSSHIPMENT_ACTS.NUMBER).desc())).as(ROW_NUM))
+                .from(acts)
+                .where(acts.field(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE).eq(ActionType.DISPATCH.name()));
+
+        final String headActsName = "head_acts";
+        return name(headActsName)
                 .as(select(acts.field(TRANSSHIPMENT_ACTS.ID),
+                        acts.field(TRANSSHIPMENT_ACTS.VALUE),
+                        acts.field(TRANSSHIPMENT_ACTS.DATE),
+                        acts.field(TRANSSHIPMENT_ACTS.NUMBER),
+                        acts.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS),
+                        acts.field(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE),
+                        acts.field(PLAN_BATCH_ID),
+                        when(rankedHeadActs.field(ROW_NUM).eq(1), true)
+                                .otherwise(false).as(IS_LAST_ACT))
+                        .from(acts)
+                        .join(rankedHeadActs)
+                            .on(rankedHeadActs.field(TRANSSHIPMENT_ACTS.ID).eq(acts.field(TRANSSHIPMENT_ACTS.ID))));
+    }
+
+    private CommonTableExpression<? extends Record> buildTailActsCte(
+            @NonNull CommonTableExpression<? extends Record> acts) {
+
+        final String tailActsName = "tail_acts";
+        return name(tailActsName)
+                .as(select(acts.field(TRANSSHIPMENT_ACTS.ID),
+                        acts.field(TRANSSHIPMENT_ACTS.VALUE),
+                        acts.field(TRANSSHIPMENT_ACTS.DATE),
+                        acts.field(TRANSSHIPMENT_ACTS.NUMBER),
                         acts.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS),
                         acts.field(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE),
                         acts.field(PLAN_BATCH_ID))
                         .from(acts)
-                        .where(acts.field(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE).eq(actionType.name())));
+                        .where(acts.field(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE).eq(ActionType.RECEIPT.name())));
     }
 
-    private Select<? extends Record> buildDistributedOnHead(@NonNull Field<BigDecimal> lossCoefficient,
-                                                            @NonNull CommonTableExpression<? extends Record> headActs) {
+    private CommonTableExpression<? extends Record> buildRouteTelegramHeadSumCte(
+            @NonNull CommonTableExpression<? extends Record> headActs) {
+
+        final String routeTelegramHeadSumName = "route_telegram_head_sum";
+        return name(routeTelegramHeadSumName)
+                .as(select(headActs.field(PLAN_BATCH_ID).as(PLAN_BATCH_ID),
+                        sum(headActs.field(TRANSSHIPMENT_ACTS.VALUE)).as(VALUE))
+                        .from(headActs)
+                        .where(headActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS).eq(ApprovalStatus.APPROVED.name()))
+                        .groupBy(headActs.field(PLAN_BATCH_ID)));
+    }
+
+    private Select<? extends Record> buildDistributedOnHead(
+            @NonNull Field<BigDecimal> lossCoefficient,
+            @NonNull CommonTableExpression<? extends Record> headActs) {
+
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(ACTS.ID);
+        val totalActRemains = buildTotalActRemains(ACTS.ID, lossCoefficient);
 
         return select(ACTS.VALUE.as(DISTRIBUTED_HEAD_VALUE),
                 ACTS.ID.as(DISTRIBUTED_HEAD_ID),
@@ -262,8 +326,9 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                             .and(headActs.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                             .and(headActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS)
                                     .eq(ApprovalStatus.APPROVED.name())))
+                .outerApply(totalActRemains)
                 .where(exists(linkedNextTransshipmentActPositions)
-                        .and(buildHeadActsCondition(lossCoefficient, true)));
+                        .and(buildHeadActsCondition(totalActRemains, true)));
     }
 
     private Select<? extends Record> buildDistributedOnTail(@NonNull CommonTableExpression<? extends Record> tailActs) {
@@ -291,19 +356,25 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                             .and(headActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS).eq(ApprovalStatus.DRAFT.name())));
     }
 
-    private Select<? extends Record> buildAvailableOnHead(@NonNull Field<BigDecimal> lossCoefficient,
-                                                          @NonNull CommonTableExpression<? extends Record> headActs) {
+    private Select<? extends Record> buildAvailableOnHead(
+            @NonNull Field<BigDecimal> lossCoefficient,
+            @NonNull CommonTableExpression<? extends Record> headActs) {
+
+        val totalActRemains = buildTotalActRemains(ACTS.ID, lossCoefficient);
+
         return select(ACTS.VALUE.as(AVAILABLE_HEAD_VALUE),
                 ACTS.ID.as(AVAILABLE_HEAD_ID),
                 ACTS.DATE.as(AVAILABLE_HEAD_DATE),
-                ACTS.NUMBER.as(AVAILABLE_HEAD_NUMBER))
+                ACTS.NUMBER.as(AVAILABLE_HEAD_NUMBER),
+                totalActRemains.field(VALUE).as(AVAILABLE_HEAD_REMAINS))
                 .from(ACTS)
                 .join(headActs)
                     .on(ACTS.ID.eq(headActs.field(TRANSSHIPMENT_ACTS.ID))
                             .and(headActs.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                             .and(headActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS)
                                     .eq(ApprovalStatus.APPROVED.name())))
-                .where(buildHeadActsCondition(lossCoefficient, false));
+                .outerApply(totalActRemains)
+                .where(buildHeadActsCondition(totalActRemains, false));
     }
 
     private Select<? extends Record> buildAvailableOnTail(@NonNull CommonTableExpression<? extends Record> tailActs) {
@@ -327,68 +398,80 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         return select(coalesce(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE), BigDecimal.ZERO).as(SHIPPED_POSITIONS_VALUE))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull())
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }
 
     /**
      * Построение условия для запроса актов на голове. <br>
-     * В случае "Распределено" строим условие: у акта нет ни одной позиции с остатком >= 1
-     * или сумма всех остатков <= 0. <br>
-     * В случае "Доступно к распределению": у акта есть хотя бы одна позиция с остатком >=1
-     * и суммой всех остатков > 0.
-     * @param lossCoefficient - коэффициент потерь.
+     * @param totalActRemains - остаток акта.
      * @param isDistributed - если @code{true} - "Распределено", иначе @code{false} - "Доступно к распределению".
      */
-    private Condition buildHeadActsCondition(@NotNull Field<BigDecimal> lossCoefficient,
+    private Condition buildHeadActsCondition(@NonNull Select<? extends Record> totalActRemains,
                                              boolean isDistributed) {
-        val expectedTailVolume = calculateExpectedTailVolume(lossCoefficient);
 
-        // Сумма масс позиций следующих актов с той же отгрузкой и текущим актом в роли предыдущего плеча
-        val nextActsInfo = buildNextActsInfo(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID);
-
-        val positionRemainsQuery = select(
-                expectedTailVolume.subtract(nextActsInfo.field(VALUE)).as(VALUE))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(TRANSSHIPMENT_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .outerApply(nextActsInfo)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                        .and(TRANSSHIPMENT_ACTS.ID.eq(ACTS.ID)));
-
-        // Получение позиций на голове с остатком к распределению >= 1
-        val positionWithRemains = selectOne()
-                .from(positionRemainsQuery)
-                .where(VALUE.ge(BigDecimal.ONE));
-
-        // Сумма всех остатков к распределению на голове
-        val totalActRemains = select(sum(VALUE))
-                .from(positionRemainsQuery)
-                .asField();
-
-        return isDistributed
-                ? notExists(positionWithRemains).or(totalActRemains.le(BigDecimal.ZERO))
-                : exists(positionWithRemains).and(totalActRemains.gt(BigDecimal.ZERO));
+        if (isDistributed) {
+            return ROUTE_TELEGRAM_REMAINS.le(LINKAGE_ERROR_RATE)
+                    .or(totalActRemains.field(VALUE).le(LINKAGE_ERROR_RATE)
+                            .and(IS_LAST_ACT.isFalse()));
+        } else {
+            return ROUTE_TELEGRAM_REMAINS.gt(LINKAGE_ERROR_RATE)
+                    .and(totalActRemains.field(VALUE).gt(LINKAGE_ERROR_RATE).or(IS_LAST_ACT.isTrue()));
+        }
     }
 
     /**
-     * Метод считает ожидаемое значение объема на "хвосте".
-     * Формула: Объем позиции * (100 - Коэффициент потерь) / 100
-     * @param  lossCoefficient Коэффициент потерь
-     * @return Ожидаемое значение объема на "хвосте"
+     * Остаток к распределению акта.
      */
-    private Field<BigDecimal> calculateExpectedTailVolume(Field<BigDecimal> lossCoefficient) {
-        return round(TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(
-                (cast(HUNDRED, BigDecimal.class).subtract(lossCoefficient)))
-                .divide(100), 3);
+    private Select<? extends Record> buildTotalActRemains(@NonNull Field<UUID> actId,
+                                                          @NonNull Field<BigDecimal> lossCoefficient) {
+
+        // Сумма масс позиций следующих актов с текущим актом в роли предыдущего плеча
+        val nextActsInfo = buildNextActsInfo();
+
+        return jooq.create()
+                .select(calculateExpectedTailVolume(TRANSSHIPMENT_ACTS.VALUE, lossCoefficient)
+                                .subtract(nextActsInfo.field(VALUE)).as(VALUE))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .outerApply(nextActsInfo)
+                .where(TRANSSHIPMENT_ACTS.ID.eq(actId));
+    }
+
+    /**
+     * Остаток к распределению МП.
+     */
+    private Select<? extends Record> buildRouteTelegramRemains(
+            @NonNull Field<BigDecimal> lossCoefficient,
+            @NonNull CommonTableExpression<? extends Record> routeTelegramHeadSum,
+            @NonNull CommonTableExpression<? extends Record> tailActs) {
+
+        // Сумма не удаленных позиций актов на хвосте с не пустым полем Номер документа предыдущего плеча и этим МП
+        val distributedRouteTelegramValue =
+                select(coalesce(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE), BigDecimal.ZERO).as(VALUE))
+                        .from(tailActs)
+                        .join(TRANSSHIPMENT_ACTS)
+                            .on(tailActs.field(TRANSSHIPMENT_ACTS.ID).eq(TRANSSHIPMENT_ACTS.ID))
+                        .join(TRANSSHIPMENT_ACT_POSITIONS)
+                            .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                        .where(tailActs.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID)
+                                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                                .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull()));
+
+        return select(
+                calculateExpectedTailVolume(routeTelegramHeadSum.field(VALUE), lossCoefficient)
+                        .subtract(distributedRouteTelegramValue.field(VALUE))
+                        .as(ROUTE_TELEGRAM_REMAINS))
+                .from(routeTelegramHeadSum)
+                .outerApply(distributedRouteTelegramValue)
+                .where(routeTelegramHeadSum.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID));
     }
 
     private Condition buildCondition(@NonNull ActsDistributionInfoSearchCriteria searchCriteria) {
         Condition condition = PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
-                .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
+                .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)))
+                .and(PLAN_BATCHES.DELETED.isFalse());
 
         if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
@@ -407,6 +490,10 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
             condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull());
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getPlanBatchIds())) {
+            condition = condition.and(PLAN_BATCHES.ID.in(searchCriteria.getPlanBatchIds()));
+        }
+
         return condition;
     }
 
@@ -423,10 +510,12 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         .collect(Collectors.toList())));
 
         return new ActsDistributionInfo(key.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER),
+                key.get(PLAN_BATCHES.ID),
                 key.get(COUNTERPARTY_NAME),
                 key.get(LOSS_COEFFICIENT),
                 key.get(HEAD_VALUE),
                 key.get(TAIL_VALUE),
+                key.get(ROUTE_TELEGRAM_REMAINS),
                 distribution.get(DistributionType.DISTRIBUTED_HEAD),
                 distribution.get(DistributionType.DISTRIBUTED_TAIL),
                 distribution.get(DistributionType.UNAVAILABLE_HEAD),
@@ -445,7 +534,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 return DistributionType.buildDistribution(row.get(DISTRIBUTED_TAIL_ID),
                         row.get(DISTRIBUTED_TAIL_DATE),
                         row.get(DISTRIBUTED_TAIL_NUMBER),
-                        row.get(DISTRIBUTED_TAIL_VALUE));
+                        row.get(DISTRIBUTED_TAIL_VALUE),
+                        null);
             }
         },
 
@@ -458,7 +548,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 return DistributionType.buildDistribution(row.get(DISTRIBUTED_HEAD_ID),
                         row.get(DISTRIBUTED_HEAD_DATE),
                         row.get(DISTRIBUTED_HEAD_NUMBER),
-                        row.get(DISTRIBUTED_HEAD_VALUE));
+                        row.get(DISTRIBUTED_HEAD_VALUE),
+                        null);
             }
         },
 
@@ -471,7 +562,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 return DistributionType.buildDistribution(row.get(UNAVAILABLE_HEAD_ID),
                         row.get(UNAVAILABLE_HEAD_DATE),
                         row.get(UNAVAILABLE_HEAD_NUMBER),
-                        row.get(UNAVAILABLE_HEAD_VALUE));
+                        row.get(UNAVAILABLE_HEAD_VALUE),
+                        null);
             }
         },
 
@@ -484,7 +576,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 return DistributionType.buildDistribution(row.get(AVAILABLE_HEAD_ID),
                         row.get(AVAILABLE_HEAD_DATE),
                         row.get(AVAILABLE_HEAD_NUMBER),
-                        row.get(AVAILABLE_HEAD_VALUE));
+                        row.get(AVAILABLE_HEAD_VALUE),
+                        row.get(AVAILABLE_HEAD_REMAINS));
             }
         },
 
@@ -497,7 +590,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 return DistributionType.buildDistribution(row.get(AVAILABLE_TAIL_ID),
                         row.get(AVAILABLE_TAIL_DATE),
                         row.get(AVAILABLE_TAIL_NUMBER),
-                        row.get(AVAILABLE_TAIL_VALUE));
+                        row.get(AVAILABLE_TAIL_VALUE),
+                        null);
             }
         };
 
@@ -506,7 +600,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         private static AvailableDistribution buildDistribution(UUID actId,
                                                                LocalDate date,
                                                                String number,
-                                                               BigDecimal volume) {
+                                                               BigDecimal volume,
+                                                               BigDecimal actRemains) {
             if (actId == null || volume == null) {
                 return null;
             }
@@ -516,6 +611,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                     .date(date)
                     .number(number)
                     .volume(volume)
+                    .actRemains(actRemains)
                     .build();
         }
     }
