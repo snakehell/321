@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -74,7 +75,7 @@ public class TransshipmentActDeviationMailingConverter {
                 .stream()
                 .map(data -> {
                     List<String> parts = new ArrayList<>();
-                    parts.add(extractField(data, TransshipmentActDeviationDeviationData::getWagonNumber, ""));
+                    parts.add(extractField(data.getWagonNumber(), Function.identity(), ""));
 
                     String waybillNumber = StringUtils.hasText(data.getWaybillNumber())
                             ? deviationsBundle.getString("waybillNumber") + " " + data.getWaybillNumber()
