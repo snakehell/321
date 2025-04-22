@@ -1561,6 +1561,18 @@
                                   sortBy="#{item.nominationPositions}">
                             <h:outputText value="#{item.nominationPositions.info}"/>
                         </p:column>
+
+                        <p:column id="massComparisonStatus"
+                                  displayPriority="#{columnOrderController.getColumnNumber('massComparisonStatus')}"
+                                  headerText="#{applicationBundle['massComparisonStatus']}"
+                                  rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT
+                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.massComparisonStatus.priority}">
+                            <i class="#{item.massComparisonStatus.iconStyle}"
+                               title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.massComparisonStatus)}"/>
+                        </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>
