@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementRep
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.NominationPositionsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
@@ -340,6 +341,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     NominationPositionsReportDto nominationPositions = buildNominationPositions(r);
 
                     ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, childDocuments);
+                    BigDecimal documentValue = r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE);
+                    MassComparisonStatus massComparisonStatus = resolveMassComparisonStatus(volume, documentValue);
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
@@ -359,7 +362,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                             .operation(operation)
                             .volume(volume)
-                            .documentValue(r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE))
+                            .documentValue(documentValue)
                             .salesOrder(buildSalesOrder(r))
                             .salesOrderPositionsId(r.get(CONTRACT_POSITIONS.ID))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
@@ -386,6 +389,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .salesContractNumbers(r.get(positionsInfo.field(SALES_CONTRACTS)))
                             .purchaseContractNumbers(r.get(positionsInfo.field(PURCHASE_CONTRACTS)))
                             .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
+                            .massComparisonStatus(massComparisonStatus)
                             .build();
                 });
     }
@@ -555,6 +559,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         }
 
         return NominationPositionsReportDto.of(List.of());
+    }
+
+    private MassComparisonStatus resolveMassComparisonStatus(BigDecimal volume,
+                                                             BigDecimal documentValue) {
+
+        if (documentValue == null) {
+            return MassComparisonStatus.NOT_COMPARED;
+        }
+
+        return documentValue.compareTo(volume) == 0
+                ? MassComparisonStatus.MATCHES
+                : MassComparisonStatus.MISMATCHES;
     }
 
     @Value

@@ -84,6 +84,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     String salesContractNumbers;
     String purchaseContractNumbers;
     NominationPositionsReportDto nominationPositions;
+    MassComparisonStatus massComparisonStatus;
     boolean hasExternalLinkedDocuments;
 
     boolean selected;
