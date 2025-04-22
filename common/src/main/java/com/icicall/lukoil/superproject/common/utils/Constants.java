@@ -8,4 +8,5 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Constants {
     public static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+    public static final BigDecimal LINKAGE_ERROR_RATE = BigDecimal.valueOf(0.001);
 }

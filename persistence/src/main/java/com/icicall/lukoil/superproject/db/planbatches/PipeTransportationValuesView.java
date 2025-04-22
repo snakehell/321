@@ -61,4 +61,32 @@ public class PipeTransportationValuesView {
                 .otherwise(cast(HUNDRED, BigDecimal.class)
                         .subtract(round(tailValue.divide(headValue), 6).multiply(100)));
     }
+
+    /**
+     * Метод считает ожидаемое значение объема на "хвосте".
+     * Формула: Объем позиции * (100 - Коэффициент потерь) / 100
+     * @param headValue        Объем на голове
+     * @param lossCoefficient  Коэффициент потерь
+     * @return Ожидаемое значение объема на "хвосте"
+     */
+    public static Field<BigDecimal> calculateExpectedTailVolume(Field<BigDecimal> headValue,
+                                                                Field<BigDecimal> lossCoefficient) {
+
+        return round(headValue.multiply(
+                        (cast(HUNDRED, BigDecimal.class).subtract(lossCoefficient)))
+                .divide(100), 3);
+    }
+
+    /**
+     * Перегруженный метод для случая, когда коэффициент потерь представлен как BigDecimal.
+     *
+     * @param headValue        Объем на голове
+     * @param lossCoefficient  Коэффициент потерь
+     * @return Ожидаемое значение объема на "хвосте"
+     */
+    public static Field<BigDecimal> calculateExpectedTailVolume(Field<BigDecimal> headValue,
+                                                                BigDecimal lossCoefficient) {
+
+        return calculateExpectedTailVolume(headValue, cast(lossCoefficient, BigDecimal.class));
+    }
 }

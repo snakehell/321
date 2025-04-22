@@ -7,20 +7,19 @@ import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ActsDistributionInfo {
     boolean selected;
     boolean disabled;
+    Integer planBatchId;
     String routeTelegramNumber;
     BigDecimal lossCoefficient;
     String producerName;
     BigDecimal headMass;
     BigDecimal tailMass;
+    BigDecimal routeTelegramRemains;
     BigDecimal distributedHeadValue;
     BigDecimal distributedTailValue;
     BigDecimal unavailableHeadValue;
@@ -33,10 +32,12 @@ public class ActsDistributionInfo {
     List<AvailableDistribution> availableTail;
 
     public ActsDistributionInfo(String routeTelegramNumber,
+                                Integer planBatchId,
                                 String producerName,
                                 BigDecimal lossCoefficient,
                                 BigDecimal headMass,
                                 BigDecimal tailMass,
+                                BigDecimal routeTelegramRemains,
                                 List<AvailableDistribution> distributedHead,
                                 List<AvailableDistribution> distributedTail,
                                 List<AvailableDistribution> unavailableHead,
@@ -48,10 +49,12 @@ public class ActsDistributionInfo {
                 || isNeedToDisable(unavailableHead, availableHead)
                 || isNeedToDisable(availableHead, distributedHead);
         this.routeTelegramNumber = routeTelegramNumber;
+        this.planBatchId = planBatchId;
         this.producerName = producerName;
         this.lossCoefficient = lossCoefficient;
         this.headMass = headMass;
         this.tailMass = tailMass;
+        this.routeTelegramRemains = routeTelegramRemains;
 
         this.distributedHeadValue = getTotal(distributedHead);
         this.distributedTailValue = getTotal(distributedTail);
@@ -71,12 +74,6 @@ public class ActsDistributionInfo {
                 .map(AvailableDistribution::getVolume)
                 .reduce(BigDecimal::add)
                 .orElse(null);
-    }
-
-    public List<UUID> getAllAvailableActIds() {
-        return Stream.concat(availableHead.stream(), availableTail.stream())
-                .map(AvailableDistribution::getActId)
-                .collect(Collectors.toList());
     }
 
     /**

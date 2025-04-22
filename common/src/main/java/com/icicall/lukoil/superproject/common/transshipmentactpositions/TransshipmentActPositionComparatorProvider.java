@@ -10,7 +10,6 @@ import java.util.Comparator;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.naturalOrder;
-import static java.util.Comparator.nullsFirst;
 import static java.util.Comparator.nullsLast;
 
 @UtilityClass
@@ -38,19 +37,8 @@ public class TransshipmentActPositionComparatorProvider {
                     .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getWaybillNumber),
                             nullsLast(naturalOrder()))
                     .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getVehicleNumber),
+                            nullsLast(naturalOrder()))
+                    .thenComparing(p -> extractField(p.getInventoryPositionSurplus(), InventoryPositionDto::getNumber),
                             nullsLast(naturalOrder()));
-    }
-
-    public Comparator<TransshipmentActPositionDto> getTailActPositionComparator() {
-        return Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
-                p -> p.getPreviousTransshipmentAct().getDate())
-                    .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                    .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getShipmentDate),
-                            nullsFirst(naturalOrder()))
-                    .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getWaybillNumber),
-                            nullsFirst(naturalOrder()))
-                    .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getVehicleNumber),
-                            nullsFirst(naturalOrder()))
-                    .thenComparing(p -> p.getAmount().getValue());
     }
 }
