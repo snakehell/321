@@ -1,10 +1,9 @@
-package com.icicall.lukoil.superproject.common.web.tankerloads;
+package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import lombok.AccessLevel;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import lombok.Builder;
-import lombok.Data;
-import lombok.experimental.FieldDefaults;
+import lombok.Value;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -13,9 +12,8 @@ import java.util.UUID;
 /**
  * Строка excel отчета из РМ "Танкерные номинации".
  */
+@Value
 @Builder
-@Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadPrintedForm {
 
     /**
@@ -137,4 +135,14 @@ public class TankerloadPrintedForm {
      * Наименование инспектора.
      */
     String surveyorName;
+
+    /**
+     * Дата чартера.
+     */
+    String charterPartyDates;
+
+    /**
+     * Контракт.
+     */
+    String contracts;
 }

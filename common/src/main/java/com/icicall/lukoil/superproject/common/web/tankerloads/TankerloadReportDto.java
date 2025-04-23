@@ -47,6 +47,8 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     String loadingInstructionCustomerName;
     String loadingInstructionNumber;
     LocalDate loadingInstructionCreationDate;
+    LocalDate charterPartyDate;
+    String contracts;
     String loadingInstructionDestination;
     BigDecimal loadingInstructionVolume;
     String tankerFlag;

@@ -24,7 +24,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedForm;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
@@ -95,6 +94,7 @@ public class TankerloadsManager implements Serializable {
     final TankerloadOrderPositionSorter orderPositionSorter;
     final TankerloadsExcelExporter excelExporter;
     final LocaleController localeController;
+    final TankerloadPrintedFormConverter tankerloadPrintedFormConverter;
 
     @Getter
     TankerloadSummaryInfo totalInfo = new TankerloadSummaryInfo();
@@ -225,7 +225,8 @@ public class TankerloadsManager implements Serializable {
     }
 
     public void prepareReport() {
-        printedForms = tankerloadService.getPrintedForms(filters.toSearchCriteria());
+        printedForms = tankerloadPrintedFormConverter.convert(
+                tankerloadService.getPrintedForms(filters.toSearchCriteria()));
 
         if (CollectionUtils.isEmpty(printedForms)) {
             String message = messagesBundle.getString("resultsNotFound");

@@ -7,6 +7,8 @@ public class Constants {
     public static final int CUSTOM_DECLARATION_DEADLINE_IN_MONTHS = 8;
     public static final String LINE_BREAK = "<br/>";
     public static final String LINE_SEPARATOR = System.lineSeparator();
+    public static final String COMMA_LINE_SEPARATOR = "," + System.lineSeparator();
+    public static final String COMMA = ", ";
     public static final String SEMICOLON = "; ";
     public static final String STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX = "(\\p{Z}|,)";
     public static final String STRING_CASE_INDEPENDENT_MATCHER_PATTERN_REGEX = "(?ui).*%s.*";

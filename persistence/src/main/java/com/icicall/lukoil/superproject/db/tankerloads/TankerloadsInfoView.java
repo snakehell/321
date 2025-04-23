@@ -1,10 +1,8 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
-import com.icicall.lukoil.superproject.db.SeparatePattern;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import org.jooq.Condition;
 import org.jooq.DatePart;
@@ -20,8 +18,6 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
-import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
-import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
@@ -29,12 +25,9 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.trunc;
-import static org.jooq.impl.DSL.when;
 
 class TankerloadsInfoView {
     protected static final Field<String> CARGO_NAME = field("cargo_name", String.class);
@@ -160,25 +153,5 @@ class TankerloadsInfoView {
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
                     .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(unloadPointId))));
-    }
-
-    protected static Select<? extends Record> buildCargoFromTankerloadPositions(SeparatePattern pattern) {
-        String stringPattern = pattern.getPattern();
-
-        return select(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()),
-            groupConcatDistinct(OIL_TYPES.NAME)
-                .separator(stringPattern))
-            .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
-                .separator(stringPattern))
-            .as(CARGO_NAME))
-            .from(TANKERLOAD_POSITIONS)
-            .leftJoin(PLAN_BATCHES)
-                .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-            .leftJoin(OIL_TYPES)
-                .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-            .join(MATERIAL_TECHNICAL_RESOURCES)
-                .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
-            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
-                .andNot(TANKERLOAD_POSITIONS.DELETED);
     }
 }

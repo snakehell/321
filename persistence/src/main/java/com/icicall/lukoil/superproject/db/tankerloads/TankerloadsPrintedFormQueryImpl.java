@@ -2,31 +2,43 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedForm;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.FieldNameConstants;
 import lombok.val;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.COMMA;
-import static com.icicall.lukoil.superproject.db.SeparatePattern.PRINTED_FORM_NEXT_LINE;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
@@ -36,45 +48,45 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static org.jooq.impl.DSL.arrayAgg;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.jsonObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQuery {
-    private static final Field<String> COUNTERPARTIES_NAME = field("counterparties_name", String.class);
-    private static final Field<String> LOADING_INSTRUCTIONS_NUMBER = field(
-            "loading_instruction_number", String.class);
-    private static final Field<String> LINKED_PLAN_BATCHES = field("linked_plan_batches", String.class);
     private static final Field<String> LINKED_TRANSSHIPMENT_ACTS = field("linked_transshipment_acts", String.class);
     Jooq jooq;
 
     @Override
-    public List<TankerloadPrintedForm> perform(SearchCriteria searchCriteria) {
+    public List<TankerloadPrintedFormDto> perform(SearchCriteria searchCriteria) {
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
-        val cargoNames = buildCargoFromTankerloadPositions(PRINTED_FORM_NEXT_LINE);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val linkedTransshipmentActs = buildTransshipmentActs();
-        val additionalInfo = buildAdditionalInfo();
+        val planBatchesDataField = field("plan_batches_data", JSONB[].class);
+        val planBatchesData = buildPlanBatchesData(planBatchesDataField);
+        val instructionsDataField = field("instructions_data", JSONB[].class);
+        val instructionsData = buildInstructionsData(instructionsDataField);
 
         return jooq.create()
             .select(TANKERLOADS.ID,
@@ -95,13 +107,10 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     actualLoadingData.field(MASS_GROSS),
                     actualLoadingData.field(SHIPPED_VOLUME),
                     actualLoadingData.field(BARREL_VOLUME),
-                    additionalInfo.field(DESTINATION),
-                    additionalInfo.field(COUNTERPARTIES_NAME),
-                    additionalInfo.field(LOADING_INSTRUCTIONS_NUMBER),
-                    cargoNames.field(CARGO_NAME),
-                    additionalInfo.field(LINKED_PLAN_BATCHES),
                     linkedTransshipmentActs.field(LINKED_TRANSSHIPMENT_ACTS),
-                    COUNTERPARTIES.NAME)
+                    COUNTERPARTIES.NAME,
+                    planBatchesDataField,
+                    instructionsDataField)
             .from(TANKERLOADS)
             .join(availableCargoTypes)
                 .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -111,11 +120,11 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
             .leftJoin(COUNTERPARTIES)
                 .on(TANKERLOADS.SURVEYOR_ID.eq(COUNTERPARTIES.ID))
-            .outerApply(cargoNames)
             .outerApply(actualLoadingData)
             .outerApply(tankerName)
             .outerApply(linkedTransshipmentActs)
-            .outerApply(additionalInfo)
+            .outerApply(planBatchesData)
+            .outerApply(instructionsData)
             .where(buildCondition(searchCriteria, actualLoadingData))
             .fetch(r -> {
                 TankerDto tanker = TankerDto.builder()
@@ -129,7 +138,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                         ? LoadingStatus.AWAITING
                         : LoadingStatus.LOADED;
 
-                return TankerloadPrintedForm.builder()
+                return TankerloadPrintedFormDto.builder()
                     .tankerloadId(r.get(TANKERLOADS.ID))
                     .cargoType(r.get(TANKERLOADS.CARGO_TYPE, new CargoTypeConverter()))
                     .deleted(r.get(TANKERLOADS.DELETED))
@@ -147,44 +156,73 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .shippedGrossVolume(r.get(actualLoadingData.field(MASS_GROSS)))
                     .shippedNetVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
                     .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
-                    .unloadPoint(r.get(additionalInfo.field(DESTINATION)))
-                    .loadingInstructionCustomerNames(r.get(additionalInfo.field(COUNTERPARTIES_NAME)))
-                    .loadingInstructionDocumentNumbers(r.get(additionalInfo.field(LOADING_INSTRUCTIONS_NUMBER)))
-                    .cargo(r.get(cargoNames.field(CARGO_NAME)))
-                    .linkedPlanBatches(r.get(additionalInfo.field(LINKED_PLAN_BATCHES)))
                     .linkedTransshipmentActs(r.get(linkedTransshipmentActs.field(LINKED_TRANSSHIPMENT_ACTS)))
                     .surveyorName(r.get(COUNTERPARTIES.NAME))
+                    .planBatches(buildPlanBatches(r, planBatchesDataField))
+                    .instructions(buildInstructions(r, instructionsDataField))
                     .build();
             });
     }
 
-    private Select<? extends Record> buildAdditionalInfo() {
-        return select(groupConcatDistinct(UNLOAD_POINTS.DESTINATION)
-                    .separator(COMMA.getPattern()).as(DESTINATION),
-                groupConcatDistinct(LOADING_INSTRUCTIONS.NUMBER)
-                    .separator(PRINTED_FORM_NEXT_LINE.getPattern()).as(LOADING_INSTRUCTIONS_NUMBER),
-                groupConcatDistinct(COUNTERPARTIES.NAME)
-                    .separator(PRINTED_FORM_NEXT_LINE.getPattern()).as(COUNTERPARTIES_NAME),
-                groupConcatDistinct(concat(
-                    PLAN_BATCHES.ID,
-                    field("CASE WHEN {0} IS NOT NULL THEN (' (' || {0} || ')') ELSE '' END",
-                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)))
-                    .separator(COMMA.getPattern()).as(LINKED_PLAN_BATCHES))
-            .from(TANKERLOAD_POSITIONS)
-            .leftJoin(LOADING_INSTRUCTIONS)
-                .on(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
-            .leftJoin(LOADING_INSTRUCTION_UNLOAD_POINTS)
-                .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
-            .leftJoin(UNLOAD_POINTS)
-                .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
-            .leftJoin(COUNTERPARTIES)
-                .on(LOADING_INSTRUCTIONS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
-            .join(PLAN_BATCHES)
-                .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
-            .leftJoin(SHIPPING_DOCUMENTS)
-                .on(SHIPPING_DOCUMENTS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
-                .andNot(TANKERLOAD_POSITIONS.DELETED);
+    private Select<? extends Record> buildPlanBatchesData(Field<JSONB[]> planBatchesDataField) {
+        return select(arrayAgg(
+                jsonObject(
+                        key(PlanBatchData.Fields.planBatchId)
+                                .value(PLAN_BATCHES.ID),
+                        key(PlanBatchData.Fields.contracts)
+                                .value(getContractNumberField(CONTRACTS)),
+                        key(PlanBatchData.Fields.routeTelegramNumber)
+                                .value(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER),
+                        key(PlanBatchData.Fields.cargo)
+                                .value(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()), OIL_TYPES.NAME)
+                                        .otherwise(MATERIAL_TECHNICAL_RESOURCES.NAME))))
+                .as(planBatchesDataField))
+                .from(TANKERLOAD_POSITIONS)
+                .join(PLAN_BATCHES)
+                    .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .leftJoin(CONTRACTS)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(SHIPPING_DOCUMENTS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(OIL_TYPES)
+                    .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                        .andNot(TANKERLOAD_POSITIONS.DELETED))
+                .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
+    }
+
+    private Select<? extends Record> buildInstructionsData(Field<JSONB[]> instructionsDataField) {
+        val destinationsField = field("destinations", String.class);
+        val destinations = buildDestinations(destinationsField);
+
+        return select(arrayAgg(
+                jsonObject(
+                        key(InstructionData.Fields.number)
+                                .value(LOADING_INSTRUCTIONS.NUMBER),
+                        key(InstructionData.Fields.creationDate)
+                                .value(LOADING_INSTRUCTIONS.CREATION_DATE.cast(String.class)),
+                        key(InstructionData.Fields.charterPartyDate)
+                                .value(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE.cast(String.class)),
+                        key(InstructionData.Fields.buyerName)
+                                .value(COUNTERPARTIES.NAME),
+                        key(InstructionData.Fields.unloadPoints)
+                                .value(destinationsField)))
+                .as(instructionsDataField))
+                .from(LOADING_INSTRUCTIONS)
+                .join(COUNTERPARTIES)
+                    .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
+                .outerApply(destinations)
+                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+    }
+
+    private Select<? extends Record> buildDestinations(Field<String> destinationsField) {
+        return select(arrayAgg(UNLOAD_POINTS.DESTINATION).as(destinationsField))
+                .from(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                .join(UNLOAD_POINTS)
+                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID));
     }
 
     private Select<? extends  Record> buildTransshipmentActs() {
@@ -200,5 +238,70 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
             .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED);
+    }
+
+    private List<TankerloadPrintedFormDto.PlanBatchData> buildPlanBatches(Record r,
+                                                                          Field<JSONB[]> planBatchesDataField) {
+        val planBatchesArray = r.get(planBatchesDataField, PlanBatchData[].class);
+
+        if (planBatchesArray != null && planBatchesArray.length > 0) {
+            return Arrays.stream(planBatchesArray)
+                    .map(p -> TankerloadPrintedFormDto.PlanBatchData.builder()
+                            .planBatchId(p.getPlanBatchId())
+                            .contracts(p.getContracts())
+                            .routeTelegramNumber(p.getRouteTelegramNumber())
+                            .cargo(p.getCargo())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+
+        return new ArrayList<>();
+    }
+
+    private List<TankerloadPrintedFormDto.InstructionData> buildInstructions(Record r,
+                                                                             Field<JSONB[]> instructionsDataField) {
+        val instructionsArray = r.get(instructionsDataField, InstructionData[].class);
+
+        if (instructionsArray != null && instructionsArray.length > 0) {
+            return Arrays.stream(instructionsArray)
+                    .sorted(Comparator.comparing(InstructionData::getCreationDate)
+                            .thenComparing(InstructionData::getNumber))
+                    .map(i -> TankerloadPrintedFormDto.InstructionData.builder()
+                            .number(i.getNumber())
+                            .charterPartyDate(i.getCharterPartyDate())
+                            .buyerName(i.getBuyerName())
+                            .unloadPoints(i.getUnloadPoints())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+
+        return new ArrayList<>();
+    }
+
+    @Value
+    @FieldNameConstants
+    private static class InstructionData {
+        String number;
+        String creationDate;
+        String charterPartyDate;
+        String buyerName;
+        List<String> unloadPoints;
+
+        LocalDate getCreationDate() {
+            return DateUtils.parse(creationDate);
+        }
+
+        LocalDate getCharterPartyDate() {
+            return DateUtils.parse(charterPartyDate);
+        }
+    }
+
+    @Value
+    @FieldNameConstants
+    private static class PlanBatchData {
+        Integer planBatchId;
+        String contracts;
+        String routeTelegramNumber;
+        String cargo;
     }
 }

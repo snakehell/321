@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.tankerloads;
 
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.tankerloads.TankerloadPrintedForm;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
