@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.Inventories;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
@@ -18,6 +19,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -128,5 +130,24 @@ public class InventoriesImpl implements Inventories {
         }
 
         return condition;
+    }
+
+    @Override
+    public Collection<InventoryPositionDataDto> getDeletedInventoryPositions(@NonNull Collection<UUID> ids) {
+        var query = jooq.create()
+                .select(INVENTORIES.NUMBER,
+                        INVENTORIES.DATE,
+                        INVENTORY_POSITIONS.NUMBER)
+                .from(INVENTORY_POSITIONS)
+                .join(INVENTORIES)
+                    .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                .where(INVENTORY_POSITIONS.ID.in(ids)
+                        .and(INVENTORY_POSITIONS.DELETED.isTrue()));
+
+        return query.fetch(r -> InventoryPositionDataDto.builder()
+                .inventoryNumber(r.get(INVENTORIES.NUMBER))
+                .inventoryDate(r.get(INVENTORIES.DATE))
+                .positionNumber(r.get(INVENTORY_POSITIONS.NUMBER))
+                .build());
     }
 }

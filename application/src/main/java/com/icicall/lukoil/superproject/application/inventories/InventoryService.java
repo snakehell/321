@@ -222,4 +222,8 @@ public class InventoryService {
                 .map(shortageAllocationMapper::mapToDto)
                 .collect(Collectors.toList());
     }
+
+    public Collection<InventoryPositionDataDto> getDeletedInventoryPositions(@NonNull Collection<UUID> ids) {
+        return inventories.getDeletedInventoryPositions(ids);
+    }
 }

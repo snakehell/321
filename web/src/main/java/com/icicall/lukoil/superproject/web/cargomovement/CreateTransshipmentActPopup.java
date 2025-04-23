@@ -544,7 +544,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
                 String deletedShipmentsValidationResult = validationHelper.validateDeletedShipments(actIds);
                 if (!StringUtils.isBlank(deletedShipmentsValidationResult)) {
-                    messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedRecords"),
+                    messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedShipments"),
                             deletedShipmentsValidationResult));
                 }
 

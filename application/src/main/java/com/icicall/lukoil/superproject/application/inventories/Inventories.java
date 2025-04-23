@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
@@ -29,4 +30,6 @@ public interface Inventories {
     Optional<Inventory> findInventoryBy(@NonNull String positionId);
 
     void remove(@NonNull Inventory inventory);
+
+    Collection<InventoryPositionDataDto> getDeletedInventoryPositions(@NonNull Collection<UUID> ids);
 }

@@ -40,6 +40,7 @@ public class SupplyChainsSearchCriteria {
     List<TransferStatus> additionalDocumentTransferStatuses;
     List<String> planBatches;
     List<String> ids;
+    boolean showDeleted;
     boolean showPrevious;
     boolean showChild;
     String shoulderNumber;
