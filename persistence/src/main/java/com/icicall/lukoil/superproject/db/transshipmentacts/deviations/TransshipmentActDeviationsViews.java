@@ -37,6 +37,7 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROW_NUM;
 import static org.jooq.impl.DSL.abs;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.asterisk;
@@ -66,7 +67,6 @@ class TransshipmentActDeviationsViews {
     protected static final Field<UUID> ACT_ID = field("act_id", UUID.class);
     protected static final Field<String> TRANSSHIPMENT_POINT_NAME = field("transshipment_point_name", String.class);
     protected static final Field<JSONB[]> RESULT_DEVIATION_DATA = field("result_deviation_data", JSONB[].class);
-    protected static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
     protected static final Field<BigDecimal> POSITION_VOLUME = field("position_volume", BigDecimal.class);
     protected static final Field<BigDecimal> SHIPMENT_WEIGHT = field("shipment_weight", BigDecimal.class);
     protected static final Field<String> SHIPMENT_VEHICLE_NUMBER = field("shipment_vehicle_number", String.class);

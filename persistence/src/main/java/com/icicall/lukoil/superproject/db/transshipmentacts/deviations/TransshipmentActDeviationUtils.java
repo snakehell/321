@@ -22,6 +22,7 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ROW_NUM;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
@@ -37,7 +38,6 @@ import static org.jooq.impl.DSL.withRecursive;
 public class TransshipmentActDeviationUtils {
 
     public static final Field<BigDecimal> POSITION_REMAINS = field("position_remains", BigDecimal.class);
-    private static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
     private static final Field<BigDecimal> TOTAL_REMAINS = field("total_remains", BigDecimal.class);
 
     /**
