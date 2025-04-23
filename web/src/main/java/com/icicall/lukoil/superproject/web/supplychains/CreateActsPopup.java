@@ -300,6 +300,20 @@ public class CreateActsPopup {
                 messages.add(messagesBundle.getString(messageKey));
             }
 
+            Set<UUID> surplusIds = getSurplusItems()
+                    .stream()
+                    .map(SupplyChainReportDto::getChainGroup)
+                    .map(ChainGroupDto::getId)
+                    .collect(Collectors.toSet());
+
+            if (!CollectionUtils.isEmpty(surplusIds)) {
+                String deletedSurplusesValidationResult = validationHelper.validateDeletedSurpluses(surplusIds);
+                if (!StringUtils.isBlank(deletedSurplusesValidationResult)) {
+                    messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedSurpluses"),
+                            deletedSurplusesValidationResult));
+                }
+            }
+
             List<SupplyChainReportDto> shippedDocuments = getShippedDocuments();
             if (!CollectionUtils.isEmpty(shippedDocuments)) {
                 StringJoiner joiner = new StringJoiner(", ");
@@ -338,7 +352,7 @@ public class CreateActsPopup {
 
                     String deletedShipmentsValidationResult = validationHelper.validateDeletedShipments(shipmentIds);
                     if (!StringUtils.isBlank(deletedShipmentsValidationResult)) {
-                        messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedRecords"),
+                        messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedShipments"),
                                 deletedShipmentsValidationResult));
                     }
                 }
@@ -477,6 +491,12 @@ public class CreateActsPopup {
                 .map(SupplyChainReportDto::getActType)
                 .map(TransshipmentActTypeDto::getActionType)
                 .anyMatch(actionType::equals);
+    }
+
+    private List<SupplyChainReportDto> getSurplusItems() {
+        return items.stream()
+                .filter(SupplyChainReportDto::isSurplus)
+                .collect(Collectors.toList());
     }
 
     private List<SupplyChainReportDto> getNonSurplusItems() {

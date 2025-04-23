@@ -427,6 +427,22 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
+                            <p:panel id="deletedRecordsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['deletedRecords']}"
+                                                     value="#{filters.showDeleted}">
+                                        <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                                      itemValue="false"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                                      itemValue="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
                             <p:panel id="previousRecordsFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">

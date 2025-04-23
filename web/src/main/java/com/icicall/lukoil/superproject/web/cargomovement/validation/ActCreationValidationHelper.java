@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.web.utils.InventoryPositionNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ShipmentNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
@@ -22,8 +24,10 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ActCreationValidationHelper {
     ShipmentService shipmentService;
+    InventoryService inventoryService;
     TransshipmentActService transshipmentActService;
     ShipmentNamingHelper shipmentNamingHelper;
+    InventoryPositionNamingHelper inventoryPositionNamingHelper;
     TransshipmentActNamingHelper transshipmentActNamingHelper;
 
     public String validateReceivedShipments(Set<UUID> ids) {
@@ -36,6 +40,12 @@ public class ActCreationValidationHelper {
         return formatInvalidObjects(ids,
                 shipmentService::getDeletedShipments,
                 shipmentNamingHelper::getShipmentName);
+    }
+
+    public String validateDeletedSurpluses(Set<UUID> ids) {
+        return formatInvalidObjects(ids,
+                inventoryService::getDeletedInventoryPositions,
+                inventoryPositionNamingHelper::getFormattedData);
     }
 
     public String validateMissingShipmentsOrSurplus(Set<UUID> ids) {

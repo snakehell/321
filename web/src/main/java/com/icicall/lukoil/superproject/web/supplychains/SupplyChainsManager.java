@@ -303,6 +303,7 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<Collection<TransferStatus>> additionalDocumentsTransferStatusesFilter;
         final WorkplaceFilter<String> planBatchFilter;
         final WorkplaceFilter<String> idFilter;
+        final WorkplaceFilter<Boolean> showDeletedFilter;
         final WorkplaceFilter<Boolean> showPreviousFilter;
         final WorkplaceFilter<Boolean> showChildFilter;
         final WorkplaceFilter<String> shoulderNumberFilter;
@@ -333,6 +334,7 @@ public class SupplyChainsManager implements Serializable {
         List<TransferStatus> additionalDocumentsTransferStatuses;
         String planBatch;
         String id;
+        boolean showDeleted;
         boolean showPrevious;
         boolean showChild;
         String shoulderNumber;
@@ -377,6 +379,7 @@ public class SupplyChainsManager implements Serializable {
                     "additionalDocumentsTransferStatusesFilter", TransferStatus.class);
             planBatchFilter = WorkplaceFilter.ofString("planBatchIdFilter");
             idFilter = WorkplaceFilter.ofString("idFilter");
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             showPreviousFilter = WorkplaceFilter.ofBoolean("showPreviousFilter");
             showChildFilter = WorkplaceFilter.ofBoolean("showChildFilter");
             shoulderNumberFilter = WorkplaceFilter.ofString("shoulderNumberFilter");
@@ -435,6 +438,8 @@ public class SupplyChainsManager implements Serializable {
                     .orElse(null);
             id = workplaceSettings.getFilterValue(idFilter)
                     .orElse(null);
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
             showPrevious = workplaceSettings.getFilterValue(showPreviousFilter)
                     .orElse(false);
             showChild = workplaceSettings.getFilterValue(showChildFilter)
@@ -470,6 +475,7 @@ public class SupplyChainsManager implements Serializable {
                     additionalDocumentsTransferStatuses);
             workplaceSettings.setFilterValue(planBatchFilter, planBatch);
             workplaceSettings.setFilterValue(idFilter, id);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(showPreviousFilter, showPrevious);
             workplaceSettings.setFilterValue(showChildFilter, showChild);
             workplaceSettings.setFilterValue(shoulderNumberFilter, shoulderNumber);
@@ -502,6 +508,7 @@ public class SupplyChainsManager implements Serializable {
             additionalDocumentsTransferStatuses = new ArrayList<>();
             planBatch = null;
             id = null;
+            showDeleted = false;
             showPrevious = false;
             showChild = false;
             shoulderNumber = null;
@@ -546,6 +553,7 @@ public class SupplyChainsManager implements Serializable {
                     .additionalDocumentTransferStatuses(additionalDocumentsTransferStatuses)
                     .planBatches(planBatches)
                     .ids(ids)
+                    .showDeleted(showDeleted)
                     .showPrevious(showPrevious)
                     .showChild(showChild)
                     .shoulderNumber(shoulderNumber)

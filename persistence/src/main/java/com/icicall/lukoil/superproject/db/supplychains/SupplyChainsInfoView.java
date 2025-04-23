@@ -17,6 +17,8 @@ import com.icicall.lukoil.superproject.db.tables.MaterialTechnicalResources;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.val;
 import org.jooq.CommonTableExpression;
@@ -91,6 +93,7 @@ import static org.jooq.impl.DSL.when;
 import static org.jooq.impl.DSL.with;
 import static org.jooq.impl.DSL.withRecursive;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 class SupplyChainsInfoView {
 
     static final Field<UUID> SHIPMENT_ID = field("shipment_id", UUID.class);
@@ -138,20 +141,6 @@ class SupplyChainsInfoView {
     static final Contracts SALES_ORDER = CONTRACTS.as("sales_order");
     static final Inventories SHORTAGE_INV = INVENTORIES.as("shortage_inv");
     static final InventoryPositions SHORTAGE_INV_POS = INVENTORY_POSITIONS.as("shortage_inv_pos");
-
-    /**
-     * Построение условия для основного результирующего запроса.
-     */
-    static Condition buildCondition(@NonNull SupplyChainsSearchCriteria searchCriteria,
-                                     Field<String> shoulderNumber) {
-        Condition condition = noCondition();
-
-        if (StringUtils.hasText(searchCriteria.getShoulderNumber())) {
-            condition = condition.and(shoulderNumber.eq(searchCriteria.getShoulderNumber()));
-        }
-
-        return condition;
-    }
 
     /**
      * CTE, формирующее отфильтрованные позиции актов, для которых нужно построить цепочки.
@@ -230,7 +219,6 @@ class SupplyChainsInfoView {
                         .and(SHIPMENTS.DEPARTURE_STATION_ID.isNotNull()));
 
         Condition condition = TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
-                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull()
                         .or(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNotNull()))
                 .and(shipmentsWithFilledRouteNodesCondition);
@@ -399,6 +387,10 @@ class SupplyChainsInfoView {
             }
         }
 
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse());
+        }
+
         return condition;
     }
 
@@ -429,7 +421,7 @@ class SupplyChainsInfoView {
     }
 
     private static Condition buildBaseShortagesCondition(@NonNull SupplyChainsSearchCriteria searchCriteria) {
-        Condition condition = INVENTORY_POSITIONS.DELETED.isFalse();
+        Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())
                 || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
@@ -491,6 +483,10 @@ class SupplyChainsInfoView {
                 condition = condition.and(INVENTORY_POSITIONS.ID.cast(String.class).in(ids)
                         .or(INVENTORIES.ID.cast(String.class).in(ids)));
             }
+        }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(INVENTORY_POSITIONS.DELETED.isFalse());
         }
 
         return condition;
@@ -600,7 +596,8 @@ class SupplyChainsInfoView {
                             SHIPMENTS.ID,
                             INVENTORY_POSITIONS.ID,
                             INVENTORIES.ID,
-                            INVENTORY_POSITIONS.SHORTAGE_INDICATOR));
+                            INVENTORY_POSITIONS.SHORTAGE_INDICATOR,
+                            coalesce(SHIPMENTS.DELETED, INVENTORY_POSITIONS.DELETED)));
 
         val shipmentsRemainsField = getRemains(receiptInfo.field(VALUE), SHIPMENTS.WEIGHT);
         val additionalShipments = with(receiptInfo).select(
@@ -667,7 +664,8 @@ class SupplyChainsInfoView {
                                 SHIPMENTS.ID,
                                 inline((UUID) null),
                                 inline((UUID) null),
-                                inline((Boolean) null))));
+                                inline((Boolean) null),
+                                SHIPMENTS.DELETED)));
 
         val invRemainsField = getRemains(receiptInfo.field(VALUE), INVENTORY_POSITIONS.QUANTITY);
         val additionalInventories = with(receiptInfo).select(
@@ -733,7 +731,8 @@ class SupplyChainsInfoView {
                                 inline((UUID) null),
                                 INVENTORY_POSITIONS.ID,
                                 INVENTORIES.ID,
-                                INVENTORY_POSITIONS.SHORTAGE_INDICATOR)));
+                                INVENTORY_POSITIONS.SHORTAGE_INDICATOR,
+                                INVENTORY_POSITIONS.DELETED)));
 
         // Объединяем Отгрузки / Излишки из отфильтрованных позиций, с теми, которые попали
         // под общие условия фильтрации, и не присутствуют в отфильтрованных позициях.
@@ -780,7 +779,8 @@ class SupplyChainsInfoView {
                                                                    Field<UUID> shipmentId,
                                                                    Field<UUID> invPositionId,
                                                                    Field<UUID> invId,
-                                                                   Field<Boolean> shortage) {
+                                                                   Field<Boolean> shortage,
+                                                                   Field<Boolean> deleted) {
 
         // В случае, если строка инвентаризации - проверяем, что это именно излишек, а не списание
         Condition condition = (shipmentId.isNotNull().or(shortage.isFalse()));
@@ -893,6 +893,10 @@ class SupplyChainsInfoView {
 
                 condition = condition.and(shipmentIdCondition.or(inventoryIdCondition));
             }
+        }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(deleted.isFalse());
         }
 
         return condition;
@@ -1036,6 +1040,7 @@ class SupplyChainsInfoView {
                         TRANSSHIPMENT_ACT_POSITIONS.VALUE.as(VALUE),
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.as(CUSTOM_CARGO_DECLARATION),
                         TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                        TRANSSHIPMENT_ACT_POSITIONS.DELETED.as(DELETED),
                         TRANSSHIPMENT_ACTS.ID.as(ACT_ID),
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS.as(APPROVAL_STATUS),
                         TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
@@ -1074,14 +1079,14 @@ class SupplyChainsInfoView {
                                     .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
                                             .isNotDistinctFrom(shipmentsAndInventories
                                                     .field(INVENTORY_POSITION_ID))))
-                        .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
-                                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()))
+                        .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
                         .unionAll(select(TRANSSHIPMENT_ACT_POSITIONS.ID,
                                 TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID,
                                 TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID,
                                 TRANSSHIPMENT_ACT_POSITIONS.VALUE,
                                 TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION,
                                 TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID,
+                                TRANSSHIPMENT_ACT_POSITIONS.DELETED,
                                 TRANSSHIPMENT_ACTS.ID,
                                 TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                                 TRANSSHIPMENT_ACTS.NUMBER,
@@ -1124,8 +1129,7 @@ class SupplyChainsInfoView {
                                 .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID
                                         .isNotDistinctFrom(getField(actsChain, SHIPMENT_ID))
                                         .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
-                                                .isNotDistinctFrom(getField(actsChain, INVENTORY_POSITION_ID))
-                                                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())))));
+                                                .isNotDistinctFrom(getField(actsChain, INVENTORY_POSITION_ID))))));
 
         // Добавляем к выборке столбец с расчетом максимального номера плеча для каждой позиции.
         // Он необходим для корректного расчета номера группы в случае последующего схлопывания этой позиции.
@@ -1155,15 +1159,15 @@ class SupplyChainsInfoView {
                         // Глубину рекурсии увеличиваем на 1, чтобы отобразить списание ниже акта приема
                         actsChain.field(STEP).plus(1).as(STEP),
                         actsChain.field(DOCUMENT_NUMBER).as(PREV_NUMBER),
-                        actsChain.field(DOCUMENT_DATE).as(PREV_DATE))
+                        actsChain.field(DOCUMENT_DATE).as(PREV_DATE),
+                        INVENTORY_POSITIONS.DELETED.as(DELETED))
                         .from(actsChain)
                         .join(SHORTAGE_ALLOCATIONS)
                             .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(actsChain.field(POSITION_ID)))
                         .join(INVENTORY_POSITIONS)
                             .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                         .join(TRANSSHIPMENT_ACT_POSITIONS)
-                            .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
-                        .where(INVENTORY_POSITIONS.DELETED.isFalse()));
+                            .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)));
 
         return name(shortagesChain)
                 .as(withRecursive(shortagesChainCte)
@@ -1221,8 +1225,7 @@ class SupplyChainsInfoView {
                                         .isNotDistinctFrom(additionalShipmentsAndInventories.field(SHIPMENT_ID))
                                         .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
                                                 .isNotDistinctFrom(additionalShipmentsAndInventories
-                                                        .field(INVENTORY_POSITION_ID))))
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+                                                        .field(INVENTORY_POSITION_ID)))));
         }
 
         final String positions = "positions";
@@ -1254,8 +1257,7 @@ class SupplyChainsInfoView {
                                 .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID
                                         .eq(TRANSSHIPMENT_ACT_POSITIONS.ID))
                             .join(INVENTORY_POSITIONS)
-                                .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
-                            .where(INVENTORY_POSITIONS.DELETED.isFalse()))
+                                .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID)))
                     // а также дочерние списания для дополнительных Отгрузок / Излишков.
                     .unionAll(with(additionalShipmentsAndInventories)
                             .select(SHORTAGE_ALLOCATIONS.ID.as(SHORTAGE_ID))
@@ -1270,8 +1272,7 @@ class SupplyChainsInfoView {
                                         .isNotDistinctFrom(additionalShipmentsAndInventories.field(SHIPMENT_ID))
                                         .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
                                                 .isNotDistinctFrom(additionalShipmentsAndInventories
-                                                        .field(INVENTORY_POSITION_ID))))
-                            .where(INVENTORY_POSITIONS.DELETED.isFalse()));
+                                                        .field(INVENTORY_POSITION_ID)))));
         }
 
         final String shortages = "shortages";
@@ -1326,12 +1327,10 @@ class SupplyChainsInfoView {
                                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                                 .join(getTable(cteName))
                                     .on(joinCondition)
-                                .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                                        .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID
+                                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID
                                                 .isNotDistinctFrom(getField(cteName, SHIPMENT_ID))
-                                                .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
-                                                        .isNotDistinctFrom(
-                                                                getField(cteName, INVENTORY_POSITION_ID)))))));
+                                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID
+                                                .isNotDistinctFrom(getField(cteName, INVENTORY_POSITION_ID))))));
     }
 
     static Field<String> getShoulderNumberField(CommonTableExpression<? extends Record> chain) {
