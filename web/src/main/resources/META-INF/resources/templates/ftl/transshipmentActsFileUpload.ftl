@@ -10,7 +10,7 @@
     </style>
 
     <#function formatDateTime dateTimeString pattern>
-        <#assign dateTime = dateTimeString?datetime("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")>
+        <#assign dateTime = dateTimeString?datetime("yyyy-MM-dd'T'HH:mm:ss")>
         <#return dateTime?string(pattern)>
     </#function>
 
