@@ -175,11 +175,6 @@
                         <h:outputText value="#{position.planBatch.producer.shortName}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['vehicleNumber']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{tankerNamingHelper.getShipmentTankerName(position.shipment)}"/>
-                    </p:column>
-
                     <p:column headerText="#{applicationBundle['waybillNumber']}"
                               styleClass="short-text">
                         <h:outputText value="#{position.shipment.waybillNumber}"/>
