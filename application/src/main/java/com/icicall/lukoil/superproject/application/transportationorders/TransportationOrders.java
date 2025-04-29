@@ -20,6 +20,6 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 
-    Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                          @NonNull UUID transportationContractId);
+    Optional<Integer> findMaxChangeNumberWithinMultipleOrder(@NonNull Integer outgoingNumber,
+                                                             @NonNull UUID transportationContractId);
 }

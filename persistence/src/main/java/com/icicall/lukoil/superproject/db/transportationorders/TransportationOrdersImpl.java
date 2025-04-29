@@ -84,9 +84,19 @@ public class TransportationOrdersImpl implements TransportationOrders {
         return jooq.fetchOptional(query, TransportationOrder.class);
     }
 
+    /**
+     * Метод позволяет найти максимальный номер изменения в рамках множественного заказа.
+     * <br>
+     * Для каждого транспортного заказа, входящий во множественный заказ, поле {@code outgoingNumber} одинаковое,
+     * а договор на транспортировку позволяет избегать коллизий в поле {@code outgoingNumber},
+     * т.к. каждый год счетчик этого поля обновляется.
+     * @param outgoingNumber Исходящий номер письма
+     * @param transportationContractId ID Договора на транспортировку
+     * @return Максимальный номер изменения в рамках множественного заказа.
+     */
     @Override
-    public Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                                 @NonNull UUID transportationContractId) {
+    public Optional<Integer> findMaxChangeNumberWithinMultipleOrder(@NonNull Integer outgoingNumber,
+                                                                    @NonNull UUID transportationContractId) {
         val maxChangeNumber = max(TRANSPORTATION_ORDERS.CHANGE_NUMBER);
 
         val query = jooq.create()
