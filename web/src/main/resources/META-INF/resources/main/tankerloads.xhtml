@@ -33,6 +33,7 @@
                                         showColumnToggler="true"
                                         showClearFiltersButton="true"
                                         showSettingsTemplates="true"
+                                        columnWidthController="#{columnWidthController}"
                                         filters="#{tankerloadsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
@@ -494,6 +495,10 @@
                                  rows="100"
                                  rowStyleClass="#{reportItem.deleted ? 'deleted' : ''}"
                                  draggableColumns="true"
+                                 resizableColumns="true"
+                                 liveResize="true"
+                                 resizeMode="expand"
+                                 widgetVar="tankerloadsTableWidget"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
@@ -502,13 +507,15 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="@form"/>
+                        <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort"
                                 oncomplete="initDropdowns()"/>
 
                         <p:column id="action"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false"
                                   groupRow="true">
                             <f:facet name="header">
@@ -542,8 +549,9 @@
 
                         <p:column id="menu"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
@@ -580,7 +588,8 @@
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('port')}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('port')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.departurePointName}"
                                   sortOrder="desc"
                                   groupRow="true">
@@ -592,6 +601,7 @@
                         <p:column id="loadingStatusField"
                                   headerText="#{portalBundle['status']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingStatusField')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingStatusField')}"
                                   styleClass="short-text"
                                   toggleable="false"
                                   sortBy="#{reportItem.loadingStatus}"
@@ -606,6 +616,7 @@
                         <p:column id="tanker"
                                   headerText="#{applicationBundle['tanker']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('tanker')}"
+                                  style="#{columnWidthController.getWidthStyle('tanker')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.tanker.displayName}"
                                   sortOrder="desc"
@@ -618,6 +629,7 @@
                         <p:column id="portLoadingOrderPosition"
                                   headerText="#{applicationBundle['position']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('portLoadingOrderPosition')}"
+                                  style="#{columnWidthController.getWidthStyle('portLoadingOrderPosition')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.loadingOrderPosition}"
                                   sortFunction="#{tankerloadOrderPositionSorter.sortOrderPositions}"
@@ -633,6 +645,7 @@
                         <p:column id="portLoadingDateInterval"
                                   headerText="#{applicationBundle['tankerloadDateInterval']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('portLoadingDateInterval')}"
+                                  style="#{columnWidthController.getWidthStyle('portLoadingDateInterval')}"
                                   styleClass="date-time #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.shippingDateSince}"
                                   sortOrder="desc"
@@ -645,6 +658,7 @@
                         <p:column id="cargoType"
                                   headerText="#{applicationBundle['cargoType']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargoType')}"
+                                  style="#{columnWidthController.getWidthStyle('cargoType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.cargoType}"
                                   sortOrder="desc"
@@ -657,6 +671,7 @@
                         <p:column id="plannedGrossVolume"
                                   headerText="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('plannedGrossVolume')}"
+                                  style="#{columnWidthController.getWidthStyle('plannedGrossVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.plannedGrossVolume}"
                                   sortOrder="desc"
@@ -671,6 +686,7 @@
                         <p:column id="shippedVolume"
                                   headerText="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
+                                  style="#{columnWidthController.getWidthStyle('shippedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.shippedVolume}"
                                   sortOrder="desc"
@@ -685,6 +701,7 @@
                         <p:column id="shippedGross"
                                   headerText="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedGross')}"
+                                  style="#{columnWidthController.getWidthStyle('shippedGross')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.shippedGross}"
                                   sortOrder="desc"
@@ -699,6 +716,7 @@
                         <p:column id="shippedBarrels"
                                   headerText="#{applicationBundle['actualLoadingVolumeBarrel']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedBarrels')}"
+                                  style="#{columnWidthController.getWidthStyle('shippedBarrels')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.shippedBarrels}"
                                   sortOrder="desc"
@@ -713,6 +731,7 @@
                         <p:column id="actualLoadingDate"
                                   headerText="#{applicationBundle['actualLoadingDateShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('actualLoadingDate')}"
+                                  style="#{columnWidthController.getWidthStyle('actualLoadingDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.actualLoadingDate}"
                                   sortOrder="desc"
@@ -725,6 +744,7 @@
                         <p:column id="loadingInstructionsBuyer"
                                   headerText="#{applicationBundle['buyer']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsBuyer')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingInstructionsBuyer')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionCustomerName}"/>
                         </p:column>
@@ -732,6 +752,7 @@
                         <p:column id="loadingInstructionsNumber"
                                   headerText="#{applicationBundle['loadingInstructionNum']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingInstructionsNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
                             <h:commandLink rendered="#{accessLevels.canWrite()}"
                                            value="#{reportItem.loadingInstructionNumber}"
@@ -743,6 +764,7 @@
                         <p:column id="loadingInstructionsDate"
                                   headerText="#{applicationBundle['instructionDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsDate')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingInstructionsDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:formatDateTime(reportItem.loadingInstructionCreationDate, 'dd.MM.yyyy')}"/>
                         </p:column>
@@ -750,6 +772,7 @@
                         <p:column id="charterPartyDate"
                                   headerText="#{applicationBundle['charterPartyDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('charterPartyDate')}"
+                                  style="#{columnWidthController.getWidthStyle('charterPartyDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:formatDateTime(reportItem.charterPartyDate, 'dd.MM.yyyy')}"/>
                         </p:column>
@@ -757,6 +780,7 @@
                         <p:column id="contract"
                                   headerText="#{applicationBundle['contract']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('contract')}"
+                                  style="#{columnWidthController.getWidthStyle('contract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.contracts}"
                                           escape="false"/>
@@ -765,6 +789,7 @@
                         <p:column id="loadingInstructionsQuantity"
                                   headerText="#{applicationBundle['loadingInstructionNetMassInTons']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsQuantity')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingInstructionsQuantity')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -774,6 +799,7 @@
                         <p:column id="loadingInstructionsDestination"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsDestination')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingInstructionsDestination')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionDestination}"/>
                         </p:column>
@@ -781,6 +807,7 @@
                         <p:column id="tankerFlag"
                                   headerText="#{applicationBundle['tankerFlag']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('tankerFlag')}"
+                                  style="#{columnWidthController.getWidthStyle('tankerFlag')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.tankerFlag}"
                                   sortOrder="desc"
@@ -793,7 +820,8 @@
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('cargo')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.cargo}"
                                   sortOrder="desc"
                                   groupRow="true">
@@ -806,6 +834,7 @@
                         <p:column id="surveyor"
                                   headerText="#{applicationBundle['surveyor']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('surveyor')}"
+                                  style="#{columnWidthController.getWidthStyle('surveyor')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.surveyorName}"
                                   sortOrder="desc"
