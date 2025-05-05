@@ -22,15 +22,12 @@ import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -50,7 +47,6 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE;
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -131,19 +127,6 @@ public class TransshipmentActDataProvider {
                 .orElseThrow(() -> new NoSuchElementException("Transshipment act type not found by action type:"
                         + ActionType.RECEIPT));
 
-        PlanBatchDto planBatch = transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
-                .findFirst()
-                .map(TransshipmentActPositionDto::getPlanBatch)
-                .get();
-
-        String documentNumber = extractField(planBatch.getShippingDocument(),
-                ShippingDocumentDto::getRouteTelegramNumber);
-        if (StringUtils.isBlank(documentNumber)) {
-            documentNumber = String.valueOf(planBatch.getId());
-        }
-
         RouteNodeDto transshipmentPoint = transportHubService.findTransshipmentUnitFor(
                         transshipmentAct.getTransshipmentPoint(),
                         PIPE,
@@ -158,7 +141,7 @@ public class TransshipmentActDataProvider {
                 .cargoType(CargoType.OIL)
                 .material(transshipmentAct.getMaterial())
                 .shipmentCondition(shipmentCondition)
-                .number(documentNumber)
+                .number(transshipmentAct.getNumber())
                 .date(transshipmentAct.getDate())
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(transshipmentPoint)
