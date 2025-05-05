@@ -44,6 +44,7 @@
                                         showColumnToggler="true"
                                         showClearFiltersButton="true"
                                         showSettingsTemplates="true"
+                                        columnWidthController="#{columnWidthController}"
                                         filters="#{supplyChainsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
@@ -576,6 +577,10 @@
                                  pageLinks="5"
                                  rows="100"
                                  draggableColumns="true"
+                                 resizableColumns="true"
+                                 liveResize="true"
+                                 resizeMode="expand"
+                                 widgetVar="supplyChainsTableWidget"
                                  paginator="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
@@ -587,6 +592,8 @@
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="supplyChainsForm:supplyChainsWrapper:supplyChainsTable
                                         supplyChainsForm:supplyChainsWrapper:supplyChainsColumnToggler"/>
+                        <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
+
 
                         <p:headerRow field="chainGroup"
                                      expandable="true">
@@ -625,15 +632,17 @@
                         </p:headerRow>
 
                         <p:column id="hider"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('hider')}"
                                   toggleable="false"/>
 
                         <p:column id="select"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('select')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:selectBooleanCheckbox id="allSelectedCheckbox"
@@ -659,7 +668,8 @@
                         </p:column>
 
                         <p:column id="action"
-                                  styleClass="action"
+                                  resizable="false"
+                                  styleClass="action column-width-bounded"
                                   draggable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
                                   toggleable="false">
@@ -678,6 +688,7 @@
                         <p:column id="shoulderNumber"
                                   headerText="#{applicationBundle['shoulderNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shoulderNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('shoulderNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shoulderNumberString}"/>
                         </p:column>
@@ -685,6 +696,7 @@
                         <p:column id="operation"
                                   headerText="#{applicationBundle['operation']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('operation')}"
+                                  style="#{columnWidthController.getWidthStyle('operation')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.chainOperation)}"/>
                         </p:column>
@@ -692,7 +704,8 @@
                         <p:column id="transferStatus"
                                   headerText="#{applicationBundle['primaryDocumentShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('transferStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
@@ -707,7 +720,8 @@
                         <p:column id="additionalDocumentsTransferStatus"
                                   headerText="#{applicationBundle['additionalDocumentShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('additionalDocumentsTransferStatus')}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('additionalDocumentsTransferStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.additionalDocumentsTransferStatus)}"
@@ -722,7 +736,8 @@
                         <p:column id="documentStatus"
                                   headerText="#{applicationBundle['documentStatusShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentStatus')}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}">
+                                  style="#{columnWidthController.getWidthStyle('documentStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}">
                             <i class="fa fa-pencil-square-o status-draft"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.approvalStatus)}"
                                jsf:rendered="#{item.approvalStatus == ApprovalStatus.DRAFT}"/>
@@ -734,6 +749,7 @@
                         <p:column id="documentNumber"
                                   headerText="#{applicationBundle['documentNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('documentNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.documentNumber}"/>
                         </p:column>
@@ -741,6 +757,7 @@
                         <p:column id="documentDate"
                                   headerText="#{applicationBundle['documentDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentDate')}"
+                                  style="#{columnWidthController.getWidthStyle('documentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.documentDate}"/>
                         </p:column>
@@ -748,6 +765,7 @@
                         <p:column id="vehicleNumber"
                                   headerText="#{applicationBundle['vehicleNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('vehicleNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('vehicleNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.vehicleNumber}"/>
                         </p:column>
@@ -755,6 +773,7 @@
                         <p:column id="volumeInTons"
                                   headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeInTons')}"
+                                  style="#{columnWidthController.getWidthStyle('volumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.volume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -764,6 +783,7 @@
                         <p:column id="remains"
                                   headerText="#{applicationBundle['deviationOrRemainder']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
+                                  style="#{columnWidthController.getWidthStyle('remains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.remains}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -773,6 +793,7 @@
                         <p:column id="percentRemains"
                                   headerText="#{applicationBundle['deviationOrRemainder']}, #{applicationBundle['percent']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('percentRemains')}"
+                                  style="#{columnWidthController.getWidthStyle('percentRemains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.percentRemains}">
                                 <f:converter converterId="super.percentConverter"/>
@@ -782,6 +803,7 @@
                         <p:column id="operationPoint"
                                   headerText="#{applicationBundle['operationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('operationPoint')}"
+                                  style="#{columnWidthController.getWidthStyle('operationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.operationPoint.name}"/>
                         </p:column>
@@ -789,6 +811,7 @@
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
+                                  style="#{columnWidthController.getWidthStyle('destinationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.destinationPoint.name}"/>
                         </p:column>
@@ -796,6 +819,7 @@
                         <p:column id="ccd"
                                   headerText="#{applicationBundle['ccd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('ccd')}"
+                                  style="#{columnWidthController.getWidthStyle('ccd')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
                         </p:column>
@@ -803,6 +827,7 @@
                         <p:column id="shipmentCondition"
                                   headerText="#{applicationBundle['shipmentCondition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentCondition')}"
+                                  style="#{columnWidthController.getWidthStyle('shipmentCondition')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shipmentCondition.name}"/>
                         </p:column>
@@ -810,6 +835,7 @@
                         <p:column id="transshipmentActType"
                                   headerText="#{applicationBundle['documentType']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transshipmentActType')}"
+                                  style="#{columnWidthController.getWidthStyle('transshipmentActType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{supplyChainsNamingHelper.getDocumentType(item)}"/>
                         </p:column>
@@ -817,6 +843,7 @@
                         <p:column id="loadingOrder"
                                   headerText="#{applicationBundle['loadingOrder']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingOrder')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingOrder')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.loadingOrdersInfo}"/>
                         </p:column>
@@ -824,6 +851,7 @@
                         <p:column id="stampDate"
                                   headerText="#{applicationBundle['stampDate']} #{applicationBundle['cargoManifestShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('stampDate')}"
+                                  style="#{columnWidthController.getWidthStyle('stampDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.stampDatesInfo}"/>
                         </p:column>
@@ -831,6 +859,7 @@
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('routeTelegramNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.routeTelegramNumber}"/>
                         </p:column>
@@ -838,6 +867,7 @@
                         <p:column id="previousDocument"
                                   headerText="#{applicationBundle['previousDocument']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('previousDocument')}"
+                                  style="#{columnWidthController.getWidthStyle('previousDocument')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{transshipmentActNamingHelper.getName(item.previousDocument)}"/>
                         </p:column>

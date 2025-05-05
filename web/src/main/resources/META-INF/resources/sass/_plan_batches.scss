@@ -9,6 +9,12 @@ table.plan-batches {
     }
 
     &.business-operation {
+      text-align: left;
+    }
+  }
+
+  td, th {
+    &.business-operation {
       width: 53px;
       min-width: 53px;
       max-width: 53px;

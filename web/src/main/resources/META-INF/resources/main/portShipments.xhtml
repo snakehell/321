@@ -29,6 +29,7 @@
                                         showColumnToggler="true"
                                         showClearFiltersButton="true"
                                         showSettingsTemplates="true"
+                                        columnWidthController="#{columnWidthController}"
                                         filters="#{portShipmentsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
@@ -332,11 +333,17 @@
                                  paginator="true"
                                  pageLinks="5"
                                  rows="100"
+                                 resizableColumns="true"
+                                 resizeMode="expand"
+                                 liveResize="true"
+                                 widgetVar="portShipmentsTableWidget"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight reporting-table port-shipments"
                                  emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
 
                         <p:headerRow field="port"
                                      styleClass="ui-helper-hidden">
@@ -348,6 +355,7 @@
                         <p:column id="ordinalNumber"
                                   headerText="#{applicationBundle['ordinalNumberShort']}"
                                   sortBy="#{item.number}"
+                                  style="#{columnWidthController.getWidthStyle('ordinalNumber')}"
                                   styleClass="code #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.number}"/>
                         </p:column>
@@ -356,6 +364,7 @@
                                   headerText="#{portShipmentsBundle['positionShort']}"
                                   sortFunction="#{tankerloadOrderPositionSorter.sortOrderPositions}"
                                   sortBy="#{item.position}"
+                                  style="#{columnWidthController.getWidthStyle('position')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.position}"/>
                         </p:column>
@@ -363,6 +372,7 @@
                         <p:column id="berthDates"
                                   headerText="#{portShipmentsBundle['berthDates']}"
                                   sortBy="#{item.shippingDateSince}"
+                                  style="#{columnWidthController.getWidthStyle('berthDates')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{dateIntervalNamingHelper.getDateIntervalNameWithoutYear(item.shippingDateSince, item.shippingDateTill)}"/>
                         </p:column>
@@ -370,12 +380,14 @@
                         <p:column id="notes"
                                   headerText="#{portShipmentsBundle['notes']}"
                                   sortBy="#{item.notes}"
+                                  style="#{columnWidthController.getWidthStyle('notes')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText escape="false" value="#{item.notes}"/>
                         </p:column>
 
                         <p:column id="shipDate"
                                   sortBy="#{item.firstShipDate}"
+                                  style="#{columnWidthController.getWidthStyle('shipDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <f:facet name="header">
                                 <h:outputText value="#{portShipmentsBundle['shipDateShort']}"
@@ -388,6 +400,7 @@
                         <p:column id="vessel"
                                   headerText="#{portShipmentsBundle['vessel']}"
                                   sortBy="#{item.tankerName}"
+                                  style="#{columnWidthController.getWidthStyle('vessel')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.tankerName}"/>
                         </p:column>
@@ -395,6 +408,7 @@
                         <p:column id="plan"
                                   headerText="#{portShipmentsBundle['plan']}"
                                   sortBy="#{item.plannedVolume}"
+                                  style="#{columnWidthController.getWidthStyle('plan')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.plannedVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -404,6 +418,7 @@
                         <p:column id="factGross"
                                   headerText="#{portShipmentsBundle['factGross']}"
                                   sortBy="#{item.summaryFactGross}"
+                                  style="#{columnWidthController.getWidthStyle('factGross')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.factGross}" escape="false"/>
                         </p:column>
@@ -411,6 +426,7 @@
                         <p:column id="factNet"
                                   headerText="#{portShipmentsBundle['factNet']}"
                                   sortBy="#{item.summaryFactNet}"
+                                  style="#{columnWidthController.getWidthStyle('factNet')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.factNet}" escape="false"/>
                         </p:column>
@@ -418,6 +434,7 @@
                         <p:column id="factBarrel"
                                   headerText="#{portShipmentsBundle['factBarrel']}"
                                   sortBy="#{item.summaryFactBbl}"
+                                  style="#{columnWidthController.getWidthStyle('factBarrel')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.factBbl}" escape="false"/>
                         </p:column>
@@ -425,6 +442,7 @@
                         <p:column id="destination"
                                   headerText="#{portShipmentsBundle['destination']}"
                                   sortBy="#{item.destination}"
+                                  style="#{columnWidthController.getWidthStyle('destination')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.destination}"/>
                         </p:column>
@@ -432,13 +450,15 @@
                         <p:column id="instruction"
                                   headerText="#{portShipmentsBundle['instructionShort']}"
                                   sortBy="#{item.hasLoadingInstructions}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}">
+                                  style="#{columnWidthController.getWidthStyle('instruction')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}">
                             <i class="fa fa-check status-approved" jsf:rendered="#{item.hasLoadingInstructions}"/>
                         </p:column>
 
                         <p:column id="situation"
                                   headerText="#{portShipmentsBundle['situation']}"
                                   sortBy="#{item.status}"
+                                  style="#{columnWidthController.getWidthStyle('situation')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"
                                           rendered="#{not empty item.status}"/>
@@ -447,19 +467,22 @@
                         <p:column id="grade"
                                   headerText="#{portShipmentsBundle['grade']}"
                                   sortBy="#{item.grade}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}">
+                                  style="#{columnWidthController.getWidthStyle('grade')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.grade}"/>
                         </p:column>
 
                         <p:column id="buyer"
                                   headerText="#{portShipmentsBundle['buyer']}"
                                   sortBy="#{item.buyer}"
+                                  style="#{columnWidthController.getWidthStyle('buyer')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.buyer}"/>
                         </p:column>
 
                         <p:column id="billOfLadingDate"
                                   sortBy="#{item.firstBlDate}"
+                                  style="#{columnWidthController.getWidthStyle('billOfLadingDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <f:facet name="header">
                                 <h:outputText value="#{portShipmentsBundle['billOfLadingDateShort']}"
@@ -472,6 +495,7 @@
                         <p:column id="flag"
                                   headerText="#{portShipmentsBundle['flag']}"
                                   sortBy="#{item.tankerFlag}"
+                                  style="#{columnWidthController.getWidthStyle('flag')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.tankerFlag}"/>
                         </p:column>
@@ -479,6 +503,7 @@
                         <p:column id="contract"
                                   headerText="#{portShipmentsBundle['contract']}"
                                   sortBy="#{item.contract}"
+                                  style="#{columnWidthController.getWidthStyle('contract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.contract}"/>
                         </p:column>
@@ -486,6 +511,7 @@
                         <p:column id="charterPartyDate"
                                   headerText="#{portShipmentsBundle['charterPartyDate']}"
                                   sortBy="#{item.firstCpDate}"
+                                  style="#{columnWidthController.getWidthStyle('charterPartyDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.cpDates}" escape="false"/>
                         </p:column>
@@ -493,7 +519,8 @@
                         <p:column id="surveyor"
                                   headerText="#{portShipmentsBundle['surveyor']}"
                                   sortBy="#{item.surveyorName}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}">
+                                  style="#{columnWidthController.getWidthStyle('surveyor')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.surveyorName}"/>
                         </p:column>
 

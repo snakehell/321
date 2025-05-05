@@ -48,6 +48,7 @@
                                         showSettingsTemplates="true"
                                         filters="#{cargoMovementManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        columnWidthController="#{columnWidthController}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
@@ -1099,6 +1100,10 @@
                                  pageLinks="5"
                                  rows="100"
                                  draggableColumns="true"
+                                 resizableColumns="true"
+                                 liveResize="true"
+                                 resizeMode="expand"
+                                 widgetVar="cargoMovementTableWidget"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
@@ -1108,11 +1113,13 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="@form"/>
+                        <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
 
                         <p:column id="select"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('select')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:selectBooleanCheckbox id="allSelectedCheckbox"
@@ -1140,8 +1147,9 @@
 
                         <p:column id="action"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:popupHandle popup=":createTransshipmentActPopup"
@@ -1170,8 +1178,9 @@
 
                         <p:column id="menu"
                                   draggable="false"
+                                  resizable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
-                                  styleClass="action"
+                                  styleClass="action column-width-bounded"
                                   toggleable="false"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                         or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
@@ -1222,7 +1231,8 @@
                         <p:column id="externalLinkedDocument"
                                   displayPriority="#{columnOrderController.getColumnNumber('externalLinkedDocument')}"
                                   headerText="#{applicationBundle['linkedDocumentShort']}"
-                                  styleClass="image"
+                                  style="#{columnWidthController.getWidthStyle('externalLinkedDocument')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                             or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   sortBy="#{item.hasExternalLinkedDocuments}">
@@ -1239,7 +1249,8 @@
                         <p:column id="documentStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentStatus')}"
                                   headerText="#{applicationBundle['documentStatusShort']}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('documentStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.approvalStatus}">
                             <i class="fa fa-pencil-square-o status-draft"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.approvalStatus)}"
@@ -1254,7 +1265,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                               or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('transferStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.transferStatus.styleClass}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
@@ -1272,7 +1284,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('additionalDocumentsTransferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                               or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('additionalDocumentsTransferStatus')}"
+                                  styleClass="image column-width-bounded#{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.additionalDocumentsTransferStatus.styleClass}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
@@ -1290,6 +1303,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('transshipmentActType')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                         or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  style="#{columnWidthController.getWidthStyle('transshipmentActType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.actType.name}">
                             <h:outputText value="#{item.actType.name}"/>
@@ -1298,6 +1312,7 @@
                         <p:column id="shipmentCondition"
                                   headerText="#{applicationBundle['shipmentCondition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentCondition')}"
+                                  style="#{columnWidthController.getWidthStyle('shipmentCondition')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shipmentCondition.name}">
                             <h:outputText value="#{item.shipmentCondition.name}"/>
@@ -1306,6 +1321,7 @@
                         <p:column id="documentNumber"
                                   headerText="#{applicationBundle['documentNumberShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('documentNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.number}">
                             <h:outputText value="#{item.number}"/>
@@ -1314,6 +1330,7 @@
                         <p:column id="documentDate"
                                   headerText="#{applicationBundle['documentDateShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentDate')}"
+                                  style="#{columnWidthController.getWidthStyle('documentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.date}">
                             <h:outputText value="#{item.date}"/>
@@ -1323,6 +1340,7 @@
                                   headerText="#{applicationBundle['arrivalDate']}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('arrivalDate')}"
+                                  style="#{columnWidthController.getWidthStyle('arrivalDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.arrivalDate}">
                             <h:outputText value="#{item.arrivalDate}"/>
@@ -1331,7 +1349,8 @@
                         <p:column id="product"
                                   headerText="#{applicationBundle['product']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('product')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.mtrName}">
                             <h:outputText value="#{item.mtrName}"/>
                         </p:column>
@@ -1339,6 +1358,7 @@
                         <p:column id="volumeInTons"
                                   headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeInTons')}"
+                                  style="#{columnWidthController.getWidthStyle('volumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}">
@@ -1351,6 +1371,7 @@
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                                     or cargoMovementManager.filters.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('grossVolumeInTons')}"
+                                  style="#{columnWidthController.getWidthStyle('grossVolumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.grossVolume}">
                             <h:outputText value="#{item.grossVolume}">
@@ -1362,6 +1383,7 @@
                                   headerText="#{applicationBundle['massTonGost']}, #{applicationBundle['tonnShort']}"
                                   rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gostVolumeInTons')}"
+                                  style="#{columnWidthController.getWidthStyle('gostVolumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.gostVolume}">
                             <h:outputText value="#{item.gostVolume}">
@@ -1373,6 +1395,7 @@
                                   headerText="#{applicationBundle['volumeBarrels']}"
                                   rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeBarrels')}"
+                                  style="#{columnWidthController.getWidthStyle('volumeBarrels')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.barrelVolume}">
                             <h:outputText value="#{item.barrelVolume}">
@@ -1383,6 +1406,7 @@
                         <p:column id="vehicleNumber"
                                   headerText="#{applicationBundle['vehicleNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('vehicleNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('vehicleNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.vehicleNumber}">
                             <h:outputText value="#{item.vehicleNumber}"/>
@@ -1391,6 +1415,7 @@
                         <p:column id="operationPoint"
                                   headerText="#{applicationBundle['operationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('operationPoint')}"
+                                  style="#{columnWidthController.getWidthStyle('operationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.operationPoint.name}">
                             <h:outputText value="#{item.operationPoint.name}"/>
@@ -1399,6 +1424,7 @@
                         <p:column id="shipmentPoint"
                                   headerText="#{applicationBundle['departurePoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentPoint')}"
+                                  style="#{columnWidthController.getWidthStyle('shipmentPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{filters.reportDataType == ReportDataType.SHIPMENT
                                                 ? item.shipmentPoint.name
@@ -1411,6 +1437,7 @@
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
+                                  style="#{columnWidthController.getWidthStyle('destinationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.destinationPoint.name}">
                             <h:outputText value="#{item.destinationPoint.name}"/>
@@ -1419,7 +1446,8 @@
                         <p:column id="manufacturer"
                                   headerText="#{applicationBundle['producer']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('manufacturer')}"
-                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('manufacturer')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.manufacturerName}">
                             <h:outputText value="#{item.manufacturerName}"/>
                         </p:column>
@@ -1427,6 +1455,7 @@
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
+                                  style="#{columnWidthController.getWidthStyle('routeTelegramNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortRouteTelegramNumbers}"
                                   sortBy="#{item}">
@@ -1436,6 +1465,7 @@
                         <p:column id="childDocument"
                                   headerText="#{applicationBundle['childDocument']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('childDocument')}"
+                                  style="#{columnWidthController.getWidthStyle('childDocument')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortChildDocuments}"
                                   sortBy="#{item.childDocumentsReport}">
@@ -1450,6 +1480,7 @@
                                                     ? applicationBundle['drainDeviation']
                                                     : applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
+                                  style="#{columnWidthController.getWidthStyle('remains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.drainDeviation}">
                             <h:outputText value="#{item.drainDeviation}">
@@ -1462,6 +1493,7 @@
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
                                               or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('drainDeviationPercent')}"
+                                  style="#{columnWidthController.getWidthStyle('drainDeviationPercent')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.drainDeviationPercent}">
                             <h:outputText value="#{item.drainDeviationPercent}">
@@ -1474,6 +1506,7 @@
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT
                                               and cargoMovementManager.filters.cargoType == CargoType.OIL_PRODUCT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('previousShoulderDeviation')}"
+                                  style="#{columnWidthController.getWidthStyle('previousShoulderDeviation')}"
                                   styleClass="amount previous-shoulder-deviation #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.previousShoulderDeviation}">
                             <h:outputText value="#{item.previousShoulderDeviation}">
@@ -1484,6 +1517,7 @@
                         <p:column id="ccd"
                                   headerText="#{applicationBundle['ccd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('ccd')}"
+                                  style="#{columnWidthController.getWidthStyle('ccd')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.customsCargoDeclaration}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
@@ -1503,6 +1537,7 @@
                         <p:column id="loadingOrder"
                                   headerText="#{applicationBundle['loadingOrder']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingOrder')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingOrder')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortLoadingOrders}"
                                   sortBy="#{item.loadingOrders}">
@@ -1512,6 +1547,7 @@
                         <p:column id="stampDate"
                                   headerText="#{applicationBundle['stampDate']} #{applicationBundle['cargoManifestShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('stampDate')}"
+                                  style="#{columnWidthController.getWidthStyle('stampDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortStampDates}"
                                   sortBy="#{item.stampDates}">
@@ -1523,6 +1559,7 @@
                                   headerText="#{applicationBundle['contract']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('contract')}"
                                   rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                  style="#{columnWidthController.getWidthStyle('contract')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.contractNumber}">
                             <h:outputText value="#{item.contractNumber}"/>
@@ -1535,6 +1572,7 @@
                                               or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
                                                   and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
                                                       or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  style="#{columnWidthController.getWidthStyle('salesContract')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.salesContractNumbers}">
                             <h:outputText value="#{item.salesContractNumbers}"/>
@@ -1547,6 +1585,7 @@
                                               or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
                                                   and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
                                                       or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  style="#{columnWidthController.getWidthStyle('purchaseContract')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.purchaseContractNumbers}">
                             <h:outputText value="#{item.purchaseContractNumbers}"/>
@@ -1556,6 +1595,7 @@
                                   headerText="#{applicationBundle['nominationPosition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('nominationPositions')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  style="#{columnWidthController.getWidthStyle('nominationPositions')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortNominationPositions}"
                                   sortBy="#{item.nominationPositions}">
@@ -1568,7 +1608,8 @@
                                   rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT
                                                   and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
                                                       or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
-                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  style="#{columnWidthController.getWidthStyle('massComparisonStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.massComparisonStatus.priority}">
                             <i class="#{item.massComparisonStatus.iconStyle}"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.massComparisonStatus)}"/>
