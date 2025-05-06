@@ -1753,6 +1753,18 @@
                             </h:outputText>
                         </p:column>
 
+                        <p:column id="leftGostVolumeToShip"
+                                  headerText="#{applicationBundle['shippedGostLeft']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('leftGostVolumeToShip')}"
+                                  style="#{columnWidthController.getWidthStyle('leftGostVolumeToShip')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
+                                  sortBy="#{item.shippedGostLeftVolume}">
+                            <h:outputText value="#{item.shippedGostLeftVolume}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column id="gostShippedVolume"
                                   headerText="#{applicationBundle['shippedGost']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gostShippedVolume')}"

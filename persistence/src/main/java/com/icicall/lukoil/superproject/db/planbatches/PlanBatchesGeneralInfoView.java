@@ -76,7 +76,7 @@ import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
-class PlanBatchesGeneralInfoView {
+public class PlanBatchesGeneralInfoView {
     protected static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     protected static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     protected static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
@@ -409,6 +409,25 @@ class PlanBatchesGeneralInfoView {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                     .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                     .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name()));
+    }
+
+    public static Select<? extends Record> buildGostVolumeQuery(@NonNull ActionType actionType,
+                                                                @NonNull Field<Integer> planBatchId) {
+
+        return select(coalesce(sum(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE), BigDecimal.ZERO).as(MASS_GOST))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .join(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
+                    .on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(select(UOMS.ID)
+                                    .from(UOMS)
+                                    .where(UOMS.CODE.eq(TON)))))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(planBatchId)
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name())));
     }
 
     protected static CompareStatus buildCompareStatus(BigDecimal massToCompare, BigDecimal quantityOut) {

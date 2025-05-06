@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionWrapperService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -20,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionWrapper;
+import com.icicall.lukoil.superproject.common.web.utils.PlanBatchVolumeUtils;
 import com.icicall.lukoil.superproject.web.cargoacceptance.AvailableCargoAcceptanceTypes;
 import com.icicall.lukoil.superproject.web.freightconditions.AvailableFreightConditions;
 import com.icicall.lukoil.superproject.web.signingconditions.AvailableSigningConditions;
@@ -45,8 +47,10 @@ import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -59,6 +63,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.isFieldNull;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.comparing;
@@ -73,6 +78,7 @@ import static java.util.stream.Collectors.joining;
 public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
+    final PlanBatchService planBatchService;
     final TankerloadPositionWrapperService tankerloadPositionWrapperService;
     final LoadingInstructionUnloadPointEditor unloadPointEditor;
     final AvailableFreightConditions availableFreightConditions;
@@ -240,6 +246,13 @@ public class LoadingInstructionEditor {
             }
         }
 
+        List<PlanBatchDto> planBatches = details.stream()
+                .map(TankerloadPositionWrapper::getTankerloadPosition)
+                .map(TankerloadPositionDto::getPlanBatch)
+                .toList();
+
+        fillGostVolume(planBatches);
+
         details.sort(comparing((TankerloadPositionWrapper wrapper) ->
                         wrapper.getTankerloadPosition().getBillOfLadingPlanNumber(), nullsLast(Integer::compareTo))
                 .thenComparing(wrapper -> wrapper.getTankerloadPosition().isBalance())
@@ -270,6 +283,11 @@ public class LoadingInstructionEditor {
     public void fillAllAvailablePlanBatches() {
         allAvailablePlanBatches.clear();
         allAvailablePlanBatches.addAll(tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction));
+    }
+
+    private void fillGostVolume(Collection<PlanBatchDto> planBatches) {
+        Map<Integer, BigDecimal> shippedGostVolumeMap = planBatchService.getShippedGostVolume(extractIds(planBatches));
+        planBatches.forEach(p -> p.setShippedGostVolume(shippedGostVolumeMap.get(p.getId())));
     }
 
     private ValidationResult validate() {
@@ -550,19 +568,23 @@ public class LoadingInstructionEditor {
         if (planBatch.getShippingDocument() != null
                 && StringUtils.hasText(planBatch.getShippingDocument().getRouteTelegramNumber())) {
 
+            final String quantityPattern = "#,##0.####";
             ShippingDocumentDto shippingDocument = planBatch.getShippingDocument();
+            BigDecimal shippedGostLeftVolume = PlanBatchVolumeUtils.buildGostLeftVolume(planBatch);
 
             if (shippingDocument.getRouteTelegramDate() == null) {
                 return MessageFormat.format(
                         loadingInstructionsBundle.getString("planBatchLabelWithoutRouteTelegramDate"),
                         shippingDocument.getRouteTelegramNumber(),
-                        FormatUtils.formatDecimalValue("#,##0.####", shippingDocument.getQuantityIn()));
+                        FormatUtils.formatDecimalValue(quantityPattern, shippingDocument.getQuantityIn()),
+                        FormatUtils.formatDecimalValue(quantityPattern, shippedGostLeftVolume));
             }
 
             return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
                     shippingDocument.getRouteTelegramNumber(),
                     DateUtils.getDateFormatter().format(shippingDocument.getRouteTelegramDate()),
-                    FormatUtils.formatDecimalValue("#,##0.####", shippingDocument.getQuantityIn()));
+                    FormatUtils.formatDecimalValue(quantityPattern, shippingDocument.getQuantityIn()),
+                    FormatUtils.formatDecimalValue(quantityPattern, shippedGostLeftVolume));
         }
 
         return planBatch.getId().toString();
@@ -574,7 +596,7 @@ public class LoadingInstructionEditor {
     }
 
     public void onPlanBatchChange(TankerloadPositionDto detail) {
-        detail.setNetVolume(detail.getPlanBatch().getAmount().getValue());
+        detail.setNetVolume(PlanBatchVolumeUtils.buildGostLeftVolume(detail.getPlanBatch()));
         detail.setMaterial(detail.getPlanBatch().getMaterial());
 
         if (detail.getPlanBatch().getCargoType() == CargoType.OIL) {

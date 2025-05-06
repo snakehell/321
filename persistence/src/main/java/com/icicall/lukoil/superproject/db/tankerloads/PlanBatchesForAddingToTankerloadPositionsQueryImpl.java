@@ -13,31 +13,29 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.DISPATCH;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildGostVolumeQuery;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.COMPLETE;
-import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.falseCondition;
-import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -49,9 +47,28 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
 
     Jooq jooq;
 
+    /**
+     * Метод выполняет следующие шаги:
+     * <ol>
+     *   <li>Строит запрос для получения подходящих плановых партий</li>
+     *   <li>Если партии не найдены - возвращает пустую мапу</li>
+     *   <li>Для найденных партий получает актуальные объемы "Отгружено нетто Гост" отдельным запросом</li>
+     *   <li>Формирует итоговую мапу соответствия партий и их объемов</li>
+     * </ol>
+     *
+     * <p>Разделение на два запроса необходимо из-за проблем с конвертацией в JOOQ.
+     *
+     * @param loadingInstruction погрузочная инструкция для фильтрации партий.
+     * @return Мапа партий и их объемов "Отгружено нетто Гост".
+     *         Если объем для партии не найден, заполняется нулем.
+     */
     @Override
-    public List<PlanBatch> perform(LoadingInstructionDto loadingInstruction) {
-        var query = jooq.create()
+    public Map<PlanBatch, BigDecimal> perform(LoadingInstructionDto loadingInstruction) {
+        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
+        val gostVolumeSubquery = buildGostVolumeQuery(DISPATCH, PLAN_BATCHES.ID);
+        val context = jooq.create();
+
+        List<PlanBatch> planBatches = jooq.fetch(context
                 .select(PLAN_BATCHES.asterisk())
                 .from(PLAN_BATCHES)
                 .join(SHIPPING_DOCUMENTS)
@@ -60,11 +77,37 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENT_CONDITIONS.ID.eq(BUSINESS_OPERATIONS.SHIPMENT_CONDITION_ID))
-                .where(buildCondition(loadingInstruction));
-        return jooq.fetch(query, PlanBatch.class);
+                .outerApply(pipeTransportationValues)
+                .outerApply(gostVolumeSubquery)
+                .where(buildCondition(loadingInstruction,
+                        pipeTransportationValues.field(TAIL_VALUE),
+                        gostVolumeSubquery.field(MASS_GOST))), PlanBatch.class);
+
+        if (planBatches.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        List<Integer> planBatchIds = planBatches.stream()
+                .map(PlanBatch::getId)
+                .toList();
+
+        Map<Integer, BigDecimal> volumes = context
+                .select(PLAN_BATCHES.ID, gostVolumeSubquery.field(MASS_GOST))
+                .from(PLAN_BATCHES)
+                .outerApply(gostVolumeSubquery)
+                .where(PLAN_BATCHES.ID.in(planBatchIds))
+                .fetchMap(PLAN_BATCHES.ID, gostVolumeSubquery.field(MASS_GOST));
+
+        return planBatches.stream()
+                .collect(Collectors.toMap(
+                        p -> p,
+                        p -> volumes.get(p.getId())
+                ));
     }
 
-    private Condition buildCondition(LoadingInstructionDto loadingInstruction) {
+    private Condition buildCondition(LoadingInstructionDto loadingInstruction,
+                                     Field<BigDecimal> tailValue,
+                                     Field<BigDecimal> massGost) {
         TankerloadDto tankerload = loadingInstruction.getTankerload();
         RouteNodeDto loadingInstructionPort = tankerload.getDeparturePoint();
 
@@ -99,28 +142,15 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                         .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.RIVER))
                         .and(PLAN_BATCHES.DESTINATION_POINT_ID.eq(loadingInstructionPort.getId()))));
 
-        condition = condition.and(buildVolumeCondition());
+        condition = condition.and(buildVolumeCondition(tailValue, massGost));
 
         return condition;
     }
 
-    private Condition buildVolumeCondition() {
-        val convertedNetAmount =
-                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
-                    .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+    private Condition buildVolumeCondition(Field<BigDecimal> tailValue,
+                                           Field<BigDecimal> massGost) {
 
-        val netVolume = select(sum(convertedNetAmount))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(UOMS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                .join(TRANSSHIPMENT_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(DISPATCH.name()));
-
-        return PLAN_BATCHES.QUANTITY_NET.gt(coalesce(netVolume, BigDecimal.ZERO).cast(BigDecimal.class));
+        return when(BUSINESS_OPERATIONS.TRANSPORTABLE.isTrue().and(tailValue.isNotNull()), tailValue)
+                .otherwise(PLAN_BATCHES.QUANTITY_NET).gt(massGost);
     }
 }

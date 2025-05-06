@@ -47,6 +47,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -92,6 +93,7 @@ public class PlanBatchService {
     PlanBatchHasLinkedActPositionsWithRequestStatusesQuery postedTransshipmentPositionsQuery;
     PlanBatchRelatedParentFindQuery planBatchRelatedParentFindQuery;
     PlanBatchesForExportFindQuery planBatchesForExportFindQuery;
+    PlanBatchShippedGostVolumesQuery planBatchShippedGostVolumesQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -418,6 +420,10 @@ public class PlanBatchService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public Map<Integer, BigDecimal> getShippedGostVolume(@NonNull Collection<Integer> planBatchIds) {
+        return planBatchShippedGostVolumesQuery.perform(planBatchIds);
     }
 
     private Map<ExportValidationGroup, List<PlanBatchExportDto>> splitOnValidationGroups(

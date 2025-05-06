@@ -41,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -410,10 +411,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> pipeTransportationValues,
                                        TankerloadDto initialTankerload,
                                        List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
+        val quantityOut = row.get(pipeTransportationValues.field(TAIL_VALUE));
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
-        PlanBatchReportDto.VolumeInfo acceptedVolume = buildVolumeInfo(row, acceptedAmount);
-        PlanBatchReportDto.VolumeInfo shippedVolume = buildVolumeInfo(row, shippedAmount);
+        PlanBatchReportDto.VolumeInfo acceptedVolume = buildVolumeInfo(row, acceptedAmount, quantityOut);
+        PlanBatchReportDto.VolumeInfo shippedVolume = buildVolumeInfo(row, shippedAmount, quantityOut);
         Integer acceptanceToCommissionActs
                 = row.get(acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT));
         String planBatchLinkOutboundCode = row.get(PLAN_BATCH_CODES.VALUE);
@@ -422,7 +424,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         Boolean freightCostsManualExportAvailable = row.get(FREIGHT_COSTS_EXPORT_AVAILABLE);
         boolean hasFreightCostsExternalLinkedDocuments = row.get(HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS);
 
-        val quantityOut = row.get(pipeTransportationValues.field(TAIL_VALUE));
         val reconciliationRouteTelegramMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS);
         val reconciliationActualMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ACTUAL_MASS);
         CompareStatus reconciliationRouteTelegramStatus
@@ -549,13 +550,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .build();
     }
 
-    private PlanBatchReportDto.VolumeInfo buildVolumeInfo(Record row, Table<? extends Record> volume) {
+    private PlanBatchReportDto.VolumeInfo buildVolumeInfo(Record row,
+                                                          Table<? extends Record> volume,
+                                                          BigDecimal quantityOut) {
         return new PlanBatchReportDto.VolumeInfo(
                 row.get(PLAN_BATCHES.QUANTITY_NET),
                 row.get(volume.field(NET_VOLUME)),
                 row.get(volume.field(MASS_GOST)),
                 row.get(volume.field(MASS_GROSS)),
-                row.get(volume.field(BARREL_VOLUME)));
+                row.get(volume.field(BARREL_VOLUME)),
+                quantityOut,
+                row.get(BUSINESS_OPERATIONS.TRANSPORTABLE));
     }
 
     private ShippingDocumentDto buildShippingDocument(Record row,
