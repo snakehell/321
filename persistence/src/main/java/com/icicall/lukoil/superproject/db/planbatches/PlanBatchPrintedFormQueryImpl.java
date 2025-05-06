@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedFo
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.utils.PlanBatchVolumeUtils;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.MarketConverter;
 import com.icicall.lukoil.superproject.db.converters.PaymentOrderStatusConverter;
@@ -38,6 +39,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARRE
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_ASTM;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
@@ -367,6 +369,13 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
 
             CompareStatus reconciliationActualStatus = buildCompareStatus(reconciliationActualMass, quantityOut);
 
+            BigDecimal shippedGostLeftVolume = r.get(availableMtrClasses.field(CARGO_TYPE)) == OIL.name()
+                    ? PlanBatchVolumeUtils.buildGostLeftVolume(r.get(PLAN_BATCHES.QUANTITY_NET),
+                        quantityOut,
+                        r.get(shippedVolume.field(MASS_GOST)),
+                        r.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
+                    : null;
+
             return PlanBatchPrintedForm.builder()
                     .id(r.get(PLAN_BATCHES.ID))
                     .creationDate(DateUtils.convertToDate(r.get(PLAN_BATCHES.CREATION_DATE)))
@@ -449,6 +458,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .acceptedNetVolume(r.get(acceptedVolume.field(NET_VOLUME)))
                     .shippedNetLeftVolume(buildNetLeftVolume(
                             r.get(PLAN_BATCHES.QUANTITY_NET), r.get(shippedVolume.field(NET_VOLUME))))
+                    .shippedGostLeftVolume(shippedGostLeftVolume)
                     .shippedGostVolume(r.get(shippedVolume.field(MASS_GOST)))
                     .shippedBarrelVolume(r.get(shippedVolume.field(BARREL_VOLUME)))
                     .shippedGrossVolume(r.get(shippedVolume.field(MASS_GROSS)))

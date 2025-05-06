@@ -321,8 +321,13 @@ public class TankerloadService {
 
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {
         return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction)
+                .entrySet()
                 .stream()
-                .map(planBatchMapper::mapToDto)
+                .map(entry -> {
+                    PlanBatchDto dto = planBatchMapper.mapToDto(entry.getKey());
+                    dto.setShippedGostVolume(entry.getValue());
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 

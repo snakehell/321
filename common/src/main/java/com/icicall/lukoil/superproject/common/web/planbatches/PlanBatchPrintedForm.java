@@ -89,6 +89,7 @@ public class PlanBatchPrintedForm {
     BigDecimal acceptedBarrelVolume;
     BigDecimal shippedNetVolume;
     BigDecimal shippedNetLeftVolume;
+    BigDecimal shippedGostLeftVolume;
     BigDecimal shippedGostVolume;
     BigDecimal shippedGrossVolume;
     BigDecimal shippedBarrelVolume;

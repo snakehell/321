@@ -35,6 +35,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -122,6 +123,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     String monthlyRequestNumber;
     LocalDate exportScheduleChangeDate;
     String exportScheduleChangeNumber;
+    BigDecimal shippedGostVolume;
 
     @Override
     public String getEntityId() {

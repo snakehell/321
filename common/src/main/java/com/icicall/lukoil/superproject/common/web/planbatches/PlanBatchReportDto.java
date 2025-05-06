@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.PlanBatchVolumeUtils.buildGostLeftVolume;
 
 @Data
 @Builder
@@ -134,6 +135,12 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
                 : shippedVolume.getBarrelVolume();
     }
 
+    public BigDecimal getShippedGostLeftVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getGostLeftVolume();
+    }
+
     public BigDecimal getAcceptedNetVolume() {
         return acceptedVolume == null
                 ? null
@@ -211,14 +218,22 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         BigDecimal grossVolume;
         BigDecimal barrelVolume;
         BigDecimal netLeftVolume;
+        BigDecimal gostLeftVolume;
 
-        public VolumeInfo(BigDecimal planBatchVolume, BigDecimal netVolume, BigDecimal gostVolume,
-                          BigDecimal grossVolume, BigDecimal barrelVolume) {
+        public VolumeInfo(BigDecimal planBatchVolume,
+                          BigDecimal netVolume,
+                          BigDecimal gostVolume,
+                          BigDecimal grossVolume,
+                          BigDecimal barrelVolume,
+                          BigDecimal quantityOut,
+                          boolean transportable) {
+
             this.netVolume = netVolume;
             this.gostVolume = gostVolume;
             this.grossVolume = grossVolume;
             this.barrelVolume = barrelVolume;
             this.netLeftVolume = buildNetLeftVolume(planBatchVolume, netVolume);
+            this.gostLeftVolume = buildGostLeftVolume(planBatchVolume, quantityOut, gostVolume, transportable);
         }
 
         private BigDecimal buildNetLeftVolume(BigDecimal planBatchVolume, BigDecimal netVolume) {
