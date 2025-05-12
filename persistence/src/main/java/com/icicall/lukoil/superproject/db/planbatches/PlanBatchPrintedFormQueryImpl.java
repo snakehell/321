@@ -369,7 +369,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
 
             CompareStatus reconciliationActualStatus = buildCompareStatus(reconciliationActualMass, quantityOut);
 
-            BigDecimal shippedGostLeftVolume = r.get(availableMtrClasses.field(CARGO_TYPE)) == OIL.name()
+            BigDecimal shippedGostLeftVolume = OIL.name().equals(r.get(availableMtrClasses.field(CARGO_TYPE)))
                     ? PlanBatchVolumeUtils.buildGostLeftVolume(r.get(PLAN_BATCHES.QUANTITY_NET),
                         quantityOut,
                         r.get(shippedVolume.field(MASS_GOST)),

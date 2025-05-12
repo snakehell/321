@@ -125,7 +125,8 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
 
         Condition condition = PLAN_BATCHES.CUSTOMER_ID.eq(loadingInstruction.getCustomer().getId())
                 .and(PLAN_BATCHES.READINESS_STATUS.eq(COMPLETE.name()))
-                .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull());
+                .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull())
+                .andNot(PLAN_BATCHES.DELETED);
 
         LocalDate startRange = dateSince.withDayOfMonth(1).minusMonths(2);
         LocalDate endRange = YearMonth.from(dateTill).atEndOfMonth();
