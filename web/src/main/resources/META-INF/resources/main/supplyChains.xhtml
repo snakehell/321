@@ -612,7 +612,7 @@
                             </p:column>
 
                             <p:column styleClass="group-row"
-                                      colspan="21">
+                                      colspan="#{columnVisibilityController.calculateColspan('action', 'previousDocument')}">
 
                                 <c:set var="chainGroup"
                                        value="#{item.chainGroup}"/>
