@@ -5,6 +5,7 @@ import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
+import com.icicall.ideal.portal.spring.web.user.AccessLevels;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
@@ -217,6 +218,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ConsigneeNamingHelper consigneeNamingHelper;
     final PrintedFormHelper printedFormHelper;
     final User currentUser;
+    final AccessLevels accessLevels;
     final SalesPlaceService salesPlaceService;
     final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
     final TransportationOrderHelper transportationOrderHelper;
@@ -435,7 +437,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     // В момент выполнения этого метода activeTabIndex уже имеет обновленное значение.
     public void onTabChange() {
-        validateRequiredFields();
+        if (accessLevels.canWrite()) {
+            validateRequiredFields();
+        }
 
         if (Faces.isValidationFailed()) {
             activeTabIndex = previousTabIndex;
