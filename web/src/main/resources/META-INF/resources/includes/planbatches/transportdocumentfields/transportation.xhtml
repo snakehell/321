@@ -219,7 +219,7 @@
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['placeOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder()}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
-                       disabled="#{planBatchEditor.transportationOrderButtonsDisabled}"
+                       disabled="#{not accessLevels.canWrite() or planBatchEditor.transportationOrderButtonsDisabled}"
                        partialSubmit="true"
                        onclick="jQuery(this).attr('disabled', 'true')">
             <p:confirm header="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['placeOrder'] : applicationBundle['correctOrder']}"
