@@ -1,0 +1,77 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.salesplaces.SalesPlaceChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="icon" type="java.lang.String"/>
+        <cc:attribute name="title" type="java.lang.String" required="false"/>
+        <cc:attribute name="update" type="java.lang.String"/>
+        <cc:attribute name="linkStyleClass" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="restricted" type="java.lang.Boolean" default="true"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:inlineChooser id="inlineChooser"
+                             value="#{cc.attrs.value}"
+                             label="#{cc.attrs.label}"
+                             searchAction="#{salesPlaceChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                             popupTitle="#{cc.attrs.popupTitle}"
+                             beforePopupOpen="#{cc.init()}"
+                             clearSearchResultBeforePopupOpen="true"
+                             renderOnSearch="nameTemplate"
+                             disabled="#{cc.attrs.disabled}"
+                             onChange="#{cc.attrs.onChange}"
+                             icon="#{cc.attrs.icon}"
+                             title="#{cc.attrs.title}"
+                             update="#{cc.attrs.update}"
+                             linkStyleClass="#{cc.attrs.linkStyleClass}"
+                             styleClass="#{cc.attrs.styleClass} chooser-with-details">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{item.name}"/>
+                    </div>
+
+                    <div class="details">
+                        #{applicationBundle['ksssCode']}: #{item.code}; #{applicationBundle['country']}: #{item.country.name};
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <i:inputText id="nameTemplate"
+                                 value="#{cc.nameTemplate}"
+                                 placeholder="#{portalBundle['name']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText id="code"
+                                 value="#{cc.code}"
+                                 placeholder="#{applicationBundle['ksssCode']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText id="countryNameTemplate"
+                                 value="#{cc.countryNameTemplate}"
+                                 placeholder="#{applicationBundle['country']}"
+                                 styleClass="col s12 m2"/>
+
+                    <i:selectBooleanCheckbox value="#{cc.onlyActive}"
+                                             label="#{applicationBundle['onlyActive']}"
+                                             styleClass="col s12 m4"/>
+                </div>
+            </i:inlineChooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

@@ -57,6 +57,7 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
@@ -169,10 +170,9 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                         SHIPMENT_CONDITIONS.ID,
                         UUID.class,
                         UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                         coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
+                        PLAN_BATCHES.SALES_PLACE_ID))
                 .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         UUID.class,

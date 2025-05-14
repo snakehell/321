@@ -63,6 +63,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_EN
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.asterisk;
@@ -476,17 +477,15 @@ public class TransshipmentActQueriesUtils {
     private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria,
                                                   Field<Boolean> deleted) {
 
-        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
-        val producerRestriction = buildUserRestrictionCondition(
-                searchCriteria.getUsername(),
-                coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
-                UUID.class,
-                UserRestrictionType.PRODUCER);
-
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
 
-        condition = condition.and(producerRestriction);
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
+                    PLAN_BATCHES.SALES_PLACE_ID));
+        }
 
+        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         condition = condition.and(permittedRouteNodeCondition(
                 searchCriteria.getUsername(),
                 coalesce(previousAct.TRANSSHIPMENT_POINT_ID,

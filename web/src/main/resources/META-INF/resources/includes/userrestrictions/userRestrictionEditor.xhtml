@@ -107,6 +107,58 @@
                 </div>
 
                 <div class="row">
+                    <h:outputText value="#{applicationBundle['salesPlaces']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div class="row">
+                    <!--@elvariable id="producer" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"-->
+                    <p:dataTable id="salesPlacesTable"
+                                 value="#{userRestriction.permittedSalesPlaces}"
+                                 var="salesPlace"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <super:salesPlaceInlineChooser id="salesPlaceInlineChooser"
+                                                               popupTitle="#{applicationBundle['salesPlace']}"
+                                                               value="#{userRestrictionEditor.chosenSalesPlace}"
+                                                               linkStyleClass="btn-flat"
+                                                               icon="fa fa-plus-circle"
+                                                               onChange="onSalesPlaceChosen()"
+                                                               restricted="false"
+                                                               title="#{portalBundle['add']}"/>
+
+                                <p:remoteCommand name="onSalesPlaceChosen"
+                                                 process="@this salesPlaceInlineChooser"
+                                                 update="salesPlacesTable"
+                                                 actionListener="#{userRestrictionEditor.addChosenSalesPlace()}"
+                                                 partialSubmit="true"/>
+                            </f:facet>
+
+                            <p:commandLink action="#{userRestrictionEditor.removeSalesPlace(salesPlace)}"
+                                           process="@this"
+                                           update="salesPlacesTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['name']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{salesPlace.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['ksssCode']}"
+                                  styleClass="code">
+                            <h:outputText value="#{salesPlace.code}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+
+                <div class="row">
                     <h:outputText value="#{applicationBundle['product']}"
                                   styleClass="editor-block-title"/>
                 </div>

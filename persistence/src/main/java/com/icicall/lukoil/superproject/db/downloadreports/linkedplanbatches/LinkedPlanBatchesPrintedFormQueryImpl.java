@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.PlanBatches;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -62,7 +61,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.LinkedPlanBatchesReportSettings.Type.DISPATCHING;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.LinkedPlanBatchesReportSettings.Type.EURO_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.LinkedPlanBatchesReportSettings.Type.TRANSPORTATION;
@@ -287,12 +286,9 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
                         searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1)));
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val producerRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
+            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                     agentPlanBatches.PRODUCER_ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
-
-            condition = condition.and(producerRestriction);
+                    agentPlanBatches.SALES_PLACE_ID));
         }
 
         return condition;

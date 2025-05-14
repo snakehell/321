@@ -16,11 +16,13 @@ public class SalesPlaceChooser extends UINamingContainer {
         setOnlyActive(true);
     }
 
-    public SalesPlaceSearchCriteria getSearchCriteria() {
+    public SalesPlaceSearchCriteria getSearchCriteria(String username) {
         return SalesPlaceSearchCriteria.builder()
                 .nameTemplate(strip(getNameTemplate()))
                 .code(strip(getCode()))
                 .countryNameTemplate(strip(getCountryNameTemplate()))
+                .username(username)
+                .restricted(isRestricted())
                 .onlyActive(getOnlyActive())
                 .build();
     }
@@ -55,6 +57,10 @@ public class SalesPlaceChooser extends UINamingContainer {
 
     public void setOnlyActive(boolean onlyActive) {
         getStateHelper().put(PropertyKeys.onlyActive, onlyActive);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

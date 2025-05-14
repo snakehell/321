@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +20,6 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -35,7 +33,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.selectOne;
@@ -128,15 +126,13 @@ public class TransshipmentActChooserSearchQueryImpl implements TransshipmentActC
     }
 
     private Condition addPositionCondition(TransshipmentActSearchCriteria searchCriteria) {
-        val producerRestriction = buildUserRestrictionCondition(
-                searchCriteria.getUsername(),
-                coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
-                UUID.class,
-                UserRestrictionType.PRODUCER);
-
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
 
-        condition = condition.and(producerRestriction);
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                    coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
+                    PLAN_BATCHES.SALES_PLACE_ID));
+        }
 
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)

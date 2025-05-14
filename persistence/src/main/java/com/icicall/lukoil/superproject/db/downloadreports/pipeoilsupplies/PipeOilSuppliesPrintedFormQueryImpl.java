@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplie
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -20,7 +19,6 @@ import org.springframework.util.StringUtils;
 
 import java.time.YearMonth;
 import java.util.List;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -41,7 +39,7 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 
 @Repository
 @Transactional(readOnly = true)
@@ -171,12 +169,11 @@ public class PipeOilSuppliesPrintedFormQueryImpl implements PipeOilSuppliesPrint
         }
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val producerRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
+            val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                     PLAN_BATCHES.PRODUCER_ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
+                    PLAN_BATCHES.SALES_PLACE_ID);
 
-            condition = condition.and(producerRestriction);
+            condition = condition.and(producerSalesPlaceRestriction);
         }
 
         return condition;

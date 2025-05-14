@@ -45,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
@@ -100,13 +101,12 @@ public class PlanBatchesImpl implements PlanBatches {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val producerRestriction = buildUserRestrictionCondition(
+            val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(
                     searchCriteria.getUsername(),
                     PLAN_BATCHES.PRODUCER_ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
+                    PLAN_BATCHES.SALES_PLACE_ID);
 
-            condition = condition.and(producerRestriction);
+            condition = condition.and(producerSalesPlaceRestriction);
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {

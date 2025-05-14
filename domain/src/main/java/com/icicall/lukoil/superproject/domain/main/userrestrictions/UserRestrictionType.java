@@ -15,6 +15,11 @@ public enum UserRestrictionType {
     PRODUCER,
 
     /**
+     * Ограничение по Району сбыта.
+     */
+    SALES_PLACE,
+
+    /**
      * Ограничение по доступным для выбора Нефтепродуктам.
      */
     PRODUCT,
