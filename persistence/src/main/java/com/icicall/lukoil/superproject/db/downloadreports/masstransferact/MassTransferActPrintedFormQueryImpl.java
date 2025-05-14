@@ -54,6 +54,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
@@ -195,10 +196,9 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                         SHIPMENT_CONDITIONS.ID,
                         UUID.class,
                         UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(username,
+                .and(buildProducerSalesPlaceRestriction(username,
                         PRODUCERS.ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
+                        SALES_PLACES.ID))
                 .and(permittedRouteNodeCondition(username,
                         coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
                                 PLAN_BATCHES.DEPARTURE_POINT_ID),

@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -60,9 +59,9 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -171,13 +170,12 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                                                              Field<UUID> actDestinationPoint) {
         String username = searchCriteria.getUsername();
 
-        return buildUserRestrictionCondition(
+        return buildProducerSalesPlaceRestriction(
                 username,
                 coalesce(SHIPMENTS.REFINERY_ID,
                         planBatch.field(PLAN_BATCHES.PRODUCER_ID),
                         INVENTORY_POSITIONS.REFINERY_ID),
-                UUID.class,
-                UserRestrictionType.PRODUCER)
+                planBatch.field(PLAN_BATCHES.SALES_PLACE_ID))
                 .and(permittedRouteNodeCondition(
                         searchCriteria.getUsername(),
                         coalesce(prevTransshipmentPoint,
@@ -209,7 +207,8 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
 
         return select(PLAN_BATCHES.ID,
                 PLAN_BATCHES.PRODUCER_ID,
-                PLAN_BATCHES.DEPARTURE_POINT_ID)
+                PLAN_BATCHES.DEPARTURE_POINT_ID,
+                PLAN_BATCHES.SALES_PLACE_ID)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS)
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))

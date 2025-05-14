@@ -65,6 +65,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.field;
@@ -167,10 +168,9 @@ public class BriefRegisterDataPrintedFormQueryImpl implements BriefRegisterShipm
                 SHIPMENT_CONDITIONS.ID,
                 UUID.class,
                 UserRestrictionType.SHIPMENT_CONDITION))
-            .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+            .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                 PLAN_BATCHES.PRODUCER_ID,
-                UUID.class,
-                UserRestrictionType.PRODUCER));
+                PLAN_BATCHES.SALES_PLACE_ID));
     }
 
     private Select<? extends Record> buildAdditionalVolume() {

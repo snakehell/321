@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.SEDIMENTS_MASS
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL;
@@ -341,11 +342,10 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
         condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(PLAN_BATCHES.DELETED.isFalse());
 
-        condition = condition.and(buildUserRestrictionCondition(
+        condition = condition.and(buildProducerSalesPlaceRestriction(
                         username,
                         PLAN_BATCHES.PRODUCER_ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
+                        PLAN_BATCHES.SALES_PLACE_ID))
                 .and(permittedRouteNodeCondition(
                         username,
                         PLAN_BATCHES.DEPARTURE_POINT_ID,

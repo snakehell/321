@@ -340,6 +340,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     CargoFlowDto previousCargoFlow;
 
+    /**
+     * Поле содержащее недоступное для выбора значение района сбыта из ПП.
+     */
+    SalesPlaceDto unavailableSalesPlace;
+
     @Getter
     boolean isCompleteStatusDisabled;
 
@@ -387,7 +392,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSelectedTransportationOrder();
         fillVolumeTon();
         fillOilTypes();
-        fillSalesPlaces();
+        fillAvailableSalesPlaces();
         fillTransportationContract();
         fillCounterparties();
         fillAcceptanceActs();
@@ -977,7 +982,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             resetSalesContractData();
 
             if (planBatch.isCommissionOilPlanBatch()) {
-                fillSalesPlaces();
+                updateSalesPlaces();
                 fillSearchBySupplyDirection();
             }
 
@@ -1170,8 +1175,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
     }
 
-    private void fillSalesPlaces() {
+    private void fillAvailableSalesPlaces() {
         availableSalesPlaces.clear();
+        unavailableSalesPlace = null;
 
         if (planBatch.getMarket() != null && planBatch.getProducer() != null) {
             UUID supplyDirectionId = null;
@@ -1191,15 +1197,29 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .cargoType(planBatch.getCargoType())
                     .supplyDirectionId(supplyDirectionId)
                     .businessOperationId(planBatch.getBusinessOperation().getId())
+                    .username(currentUser.getUsername())
                     .build();
             availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(searchCriteria);
 
-            if (!CollectionUtils.isEmpty(availableSalesPlaces) && availableSalesPlaces.size() == 1) {
-                planBatch.setSalesPlace(availableSalesPlaces.get(0));
+            if (planBatch.getSalesPlace() != null && !availableSalesPlaces.contains(planBatch.getSalesPlace())) {
+                unavailableSalesPlace = planBatch.getSalesPlace();
+                ToastAssistant.showInfo(messagesBundle.getString("salesPlaceDataNoLongerValid"));
+            }
+        }
 
-                if (isNeedToUpdateRelatedFieldsWithNewSalesPlace()) {
-                    updateRelatedFieldsWithSalesPlace();
-                }
+        if (planBatch.getSalesPlace() != null && !availableSalesPlaces.contains(planBatch.getSalesPlace())) {
+            availableSalesPlaces.add(planBatch.getSalesPlace());
+        }
+    }
+
+    private void updateSalesPlaces() {
+        fillAvailableSalesPlaces();
+
+        if (!CollectionUtils.isEmpty(availableSalesPlaces) && availableSalesPlaces.size() == 1) {
+            planBatch.setSalesPlace(availableSalesPlaces.get(0));
+
+            if (isNeedToUpdateRelatedFieldsWithNewSalesPlace()) {
+                updateRelatedFieldsWithSalesPlace();
             }
         }
     }
@@ -1956,7 +1976,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateTankerloads();
         }
 
-        fillSalesPlaces();
+        updateSalesPlaces();
         fillSearchBySupplyDirection();
     }
 
@@ -1979,7 +1999,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
             updateSalesContractData();
         }
-        fillSalesPlaces();
+        updateSalesPlaces();
         updateCargoFlow();
         updateTankerloads();
 
@@ -2044,7 +2064,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         boolean commissionOilPlanBatch = planBatch.isCommissionOilPlanBatch();
         if (commissionOilPlanBatch) {
-            fillSalesPlaces();
+            updateSalesPlaces();
             fillSearchBySupplyDirection();
         }
 
@@ -2104,7 +2124,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setTemporaryCustomCargoDeclaration(null);
             planBatch.setSalesPlace(null);
             planBatch.setDestinationCountry(extractField(planBatch.getCustomer(), CounterpartyDto::getCountry));
-            fillSalesPlaces();
+            updateSalesPlaces();
             fillSearchBySupplyDirection();
             updateSalesContractData();
         }
@@ -3094,6 +3114,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return planBatch != null
                 && ((planBatch.isCommissionOilPlanBatch() && planBatchHasLinkedActPositionWithPostStatus)
                     || planBatch.getProducer() == null);
+    }
+
+    public boolean isSalesPlaceUnavailable(SalesPlaceDto salesPlace) {
+        return Objects.equals(unavailableSalesPlace, salesPlace);
     }
 
     public boolean isConsigneeChooserDisabled() {

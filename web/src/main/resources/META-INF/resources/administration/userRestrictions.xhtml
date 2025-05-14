@@ -77,6 +77,13 @@
                                 <f:converter converterId="CounterpartiesConverter"/>
                             </h:outputText>
                         </p:column>
+
+                        <p:column headerText="#{applicationBundle['salesPlace']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.permittedSalesPlaces}">
+                                <f:converter converterId="SalesPlacesConverter"/>
+                            </h:outputText>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>

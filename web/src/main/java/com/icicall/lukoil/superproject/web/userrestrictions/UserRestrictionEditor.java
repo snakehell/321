@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -48,6 +49,10 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
     @Getter
     @Setter
     CounterpartyDto chosenProducer;
+
+    @Getter
+    @Setter
+    SalesPlaceDto chosenSalesPlace;
 
     @Getter
     @Setter
@@ -99,6 +104,14 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
 
     public void removeProducer(CounterpartyDto producer) {
         userRestriction.getPermittedProducers().remove(producer);
+    }
+
+    public void addChosenSalesPlace() {
+        userRestriction.getPermittedSalesPlaces().add(chosenSalesPlace);
+    }
+
+    public void removeSalesPlace(SalesPlaceDto salesPlace) {
+        userRestriction.getPermittedSalesPlaces().remove(salesPlace);
     }
 
     public void addChosenProduct() {

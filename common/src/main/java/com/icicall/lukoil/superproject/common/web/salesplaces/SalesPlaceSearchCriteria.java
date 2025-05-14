@@ -22,6 +22,8 @@ public class SalesPlaceSearchCriteria {
     CargoType cargoType;
     UUID supplyDirectionId;
     UUID businessOperationId;
+    String username;
+    boolean restricted;
     /**
     * Флаг для поиска районов сбыта, которые присутствуют в справочнике "Грузопотоки".
     */

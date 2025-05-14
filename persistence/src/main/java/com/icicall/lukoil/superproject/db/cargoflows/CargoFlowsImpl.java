@@ -108,7 +108,14 @@ public class CargoFlowsImpl implements CargoFlows {
                     UUID.class,
                     UserRestrictionType.PRODUCER);
 
-            condition = condition.and(producerRestriction);
+            val salesPlaceRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
+                    CARGO_FLOWS.SALES_PLACES_ID,
+                    UUID.class,
+                    UserRestrictionType.SALES_PLACE);
+
+            condition = condition
+                    .and(producerRestriction)
+                    .and(salesPlaceRestriction);
         }
 
         if (searchCriteria.getProducer() != null) {

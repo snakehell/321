@@ -53,6 +53,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
@@ -153,11 +154,10 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                         .or(remainsField.isNull()));
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val producerRestriction = buildUserRestrictionCondition(
+            val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(
                     searchCriteria.getUsername(),
                     COUNTERPARTIES.ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
+                    PLAN_BATCHES.SALES_PLACE_ID);
 
             val routeNodeRestriction = condition = condition.and(permittedRouteNodeCondition(
                     searchCriteria.getUsername(),
@@ -169,7 +169,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
             ));
 
             condition = condition
-                    .and(producerRestriction)
+                    .and(producerSalesPlaceRestriction)
                     .and(routeNodeRestriction);
         }
 

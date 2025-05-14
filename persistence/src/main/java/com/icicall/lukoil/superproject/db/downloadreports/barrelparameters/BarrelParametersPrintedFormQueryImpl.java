@@ -50,6 +50,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL;
@@ -157,11 +158,10 @@ public class BarrelParametersPrintedFormQueryImpl implements BarrelParametersPri
 
         String username = searchCriteria.getUsername();
 
-        condition = condition.and(buildUserRestrictionCondition(
+        condition = condition.and(buildProducerSalesPlaceRestriction(
                         username,
                         PLAN_BATCHES.PRODUCER_ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
+                        PLAN_BATCHES.SALES_PLACE_ID))
                 .and(permittedRouteNodeCondition(
                         username,
                         PLAN_BATCHES.DEPARTURE_POINT_ID,

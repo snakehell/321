@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.PRODUCER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.field;
@@ -231,11 +232,10 @@ public class FullRegisterShipmentsDataPrintedFormQueryImpl implements FullRegist
                     TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
                     UUID.class,
                     UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(
+                .and(buildProducerSalesPlaceRestriction(
                         username,
                         PLAN_BATCHES.PRODUCER_ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
+                        PLAN_BATCHES.SALES_PLACE_ID))
                 .and(permittedRouteNodeCondition(
                         username,
                         PLAN_BATCHES.DEPARTURE_POINT_ID,

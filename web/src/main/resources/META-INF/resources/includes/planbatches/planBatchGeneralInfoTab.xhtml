@@ -252,6 +252,7 @@
                 <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{planBatchEditor.availableSalesPlaces}"
                                var="salesPlace"
+                               itemDisabled="#{planBatchEditor.isSalesPlaceUnavailable(salesPlace)}"
                                itemLabel="#{salesPlace.name}"/>
                 <p:ajax event="change"
                         process="@this"

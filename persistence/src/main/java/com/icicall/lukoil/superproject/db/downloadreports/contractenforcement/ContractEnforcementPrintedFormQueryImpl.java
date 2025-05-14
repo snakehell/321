@@ -61,6 +61,7 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.DAF_CODE;
@@ -319,10 +320,9 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                         SHIPMENT_CONDITIONS.ID,
                         UUID.class,
                         UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                         PLAN_BATCHES.PRODUCER_ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER));
+                        PLAN_BATCHES.SALES_PLACE_ID));
     }
 
     private ContractEnforcementPrintedForm convert(Select<? extends Record> contractInfoQuery,

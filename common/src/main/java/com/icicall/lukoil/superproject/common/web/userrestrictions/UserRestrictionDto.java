@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -31,6 +32,9 @@ public class UserRestrictionDto implements Serializable, Identifiable<String>  {
 
     @Builder.Default
     List<CounterpartyDto> permittedProducers = new ArrayList<>();
+
+    @Builder.Default
+    List<SalesPlaceDto> permittedSalesPlaces = new ArrayList<>();
 
     @Builder.Default
     List<MaterialTechnicalResourceNodeDto> permittedProducts = new ArrayList<>();
