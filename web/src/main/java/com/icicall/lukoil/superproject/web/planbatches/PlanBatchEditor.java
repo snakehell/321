@@ -371,6 +371,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
+        prepareEditorData(planBatch);
+
+        // Если у нас происходит переход на вторую вкладку по ссылке, то у нас activeTabIndex будет равен 1,
+        // однако из-за кеширования в браузере не будет вызываться onTabChange, где происходит валидация полей,
+        // таким образом нам нужно выставлять activeTabIndex на первую вкладку, чтобы валидация сработала.
+        if (activeTabIndex != null) {
+            activeTabIndex = 0;
+        }
+    }
+
+    public void prepareEditorData(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
         previousSalesPlace = planBatch.getSalesPlace();

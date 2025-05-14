@@ -202,7 +202,7 @@
     <div jsf:id="placeOrderButton"
          class="row">
         <p:remoteCommand name="onTransportationOrderPlacement"
-                         actionListener="#{planBatchEditor.prepare(planBatch)}"
+                         actionListener="#{planBatchEditor.prepareEditorData(planBatch)}"
                          process="@this transportationOrderButton"
                          update="planBatchEditorForm:planBatchEditor:content
                                  planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
