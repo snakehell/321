@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.importer;
+package com.icicall.lukoil.superproject.mail.uploader.importer;
 
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;

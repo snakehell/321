@@ -1,20 +1,19 @@
-package com.icicall.lukoil.superproject.mail.config;
+package com.icicall.lukoil.superproject.mail.uploader.config;
 
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Параметры конфигурации стороннего сервиса.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@ConfigurationProperties(prefix = "icicall.super.mail.connection")
-public class MailConnectionConfigurationProperties {
+@ConfigurationProperties(prefix = "icicall.super.email.connector")
+public class EmailConnectorConfigurationProperties extends MailUploaderConfigurationProperties {
     /**
      * URI почтового сервера.
      */
@@ -35,16 +34,4 @@ public class MailConnectionConfigurationProperties {
      * Пароль пользователя.
      */
     String password;
-    /**
-     * Фильтр по заголовкам сообщений.
-     */
-    String searchMessageSubjects;
-
-    String getSearchMessageSubjectsExpression() {
-        return "'(?i).*?(?:" + searchMessageSubjects.replace(",", "|") + ").*?'";
-    }
-
-    Collection<String> getSearchMessageSubjectsCollection() {
-        return List.of(searchMessageSubjects.split(","));
-    }
 }

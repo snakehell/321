@@ -98,6 +98,12 @@ public class UploadDocumentEvent {
     String sourceHost;
 
     /**
+     * Идентификатор документа на стороне источника загрузки.
+     */
+    @Column(name = "source_document_id")
+    String sourceDocumentId;
+
+    /**
      * Дата/время возникновения события (для источника загрузки).
      */
     @Column(name = "occurrence_timestamp", nullable = false)

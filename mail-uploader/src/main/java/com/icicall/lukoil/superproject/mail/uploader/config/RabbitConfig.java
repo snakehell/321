@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.config;
+package com.icicall.lukoil.superproject.mail.uploader.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.importer;
+package com.icicall.lukoil.superproject.mail.uploader.importer;
 
 import com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentFileUploadFailedData;
 import lombok.AccessLevel;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import static com.icicall.lukoil.superproject.mail.config.RabbitConfig.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE;
+import static com.icicall.lukoil.superproject.mail.uploader.config.RabbitConfig.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED_NOTIFICATION_EVENT_QUEUE;
 
 @Component
 @RequiredArgsConstructor

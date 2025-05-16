@@ -1,10 +1,11 @@
-package com.icicall.lukoil.superproject.mail.uploader;
+package com.icicall.lukoil.superproject.mail.uploader.emailconnector;
 
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
-import com.icicall.lukoil.superproject.mail.config.MailConnectionConfigurationProperties;
-import com.icicall.lukoil.superproject.mail.utils.DateTimeUtils;
+import com.icicall.lukoil.superproject.mail.uploader.MessageProcessor;
+import com.icicall.lukoil.superproject.mail.uploader.config.EmailConnectorConfigurationProperties;
+import com.icicall.lukoil.superproject.mail.uploader.utils.DateTimeUtils;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +34,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
-@EnableConfigurationProperties(value = MailConnectionConfigurationProperties.class)
+@EnableConfigurationProperties(value = EmailConnectorConfigurationProperties.class)
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MailUploaderImpl implements MailUploader {
@@ -45,7 +46,7 @@ public class MailUploaderImpl implements MailUploader {
 
     public MailUploaderImpl(UploadMessageService uploadMessageService,
                             MessageProcessor messageProcessor,
-                            MailConnectionConfigurationProperties properties,
+                            EmailConnectorConfigurationProperties properties,
                             @Value("${icicall.super.mail.integration.sender.company.code}")
                             String senderCompanyCode) {
         this.uploadMessageService = uploadMessageService;
