@@ -65,6 +65,11 @@ public class TankerDto {
     BigDecimal maxDraught;
 
     /**
+     * Флаг.
+     */
+    String flag;
+
+    /**
      * Список названий танкера.
      */
     Collection<TankerNameDto> tankerNames;
