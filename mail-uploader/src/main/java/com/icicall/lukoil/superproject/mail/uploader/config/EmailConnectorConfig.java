@@ -1,9 +1,9 @@
-package com.icicall.lukoil.superproject.mail.config;
+package com.icicall.lukoil.superproject.mail.uploader.config;
 
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
-import com.icicall.lukoil.superproject.mail.uploader.MailUploader;
-import com.icicall.lukoil.superproject.mail.uploader.VerifyingPop3MailReceiver;
-import com.icicall.lukoil.superproject.mail.utils.DateTimeUtils;
+import com.icicall.lukoil.superproject.mail.uploader.emailconnector.MailUploader;
+import com.icicall.lukoil.superproject.mail.uploader.emailconnector.VerifyingPop3MailReceiver;
+import com.icicall.lukoil.superproject.mail.uploader.utils.DateTimeUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -47,19 +47,20 @@ import java.util.Properties;
 
 @Slf4j
 @Configuration
-@EnableConfigurationProperties(MailConnectionConfigurationProperties.class)
+@EnableConfigurationProperties(EmailConnectorConfigurationProperties.class)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
-public class MailReceiverConfig {
+@ConditionalOnProperty(prefix = "icicall.super.mail.integration.email.connector",
+        name = "enabled",
+        havingValue = "true")
+public class EmailConnectorConfig {
 
     MailUploader mailUploader;
     UploadMessageService uploadMessageService;
 
     @Bean
-    @ConditionalOnProperty(prefix = "icicall.super.mail.integration",
-            name = "protocol",
-            havingValue = "IMAP")
-    public MailReceiver imapMailReceiver(MailConnectionConfigurationProperties properties) {
+    @ConditionalOnProperty(prefix = "icicall.super.email.connector", name = "protocol", havingValue = "IMAP")
+    public MailReceiver imapMailReceiver(EmailConnectorConfigurationProperties properties) {
         val javaMailProperties = new Properties();
 
         javaMailProperties.setProperty("mail.imap.starttls.enable", "true");
@@ -84,10 +85,8 @@ public class MailReceiverConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "icicall.super.mail.integration",
-            name = "protocol",
-            havingValue = "POP3")
-    public MailReceiver pop3MailReceiver(MailConnectionConfigurationProperties properties) {
+    @ConditionalOnProperty(prefix = "icicall.super.email.connector", name = "protocol", havingValue = "POP3")
+    public MailReceiver pop3MailReceiver(EmailConnectorConfigurationProperties properties) {
         val javaMailProperties = new Properties();
         javaMailProperties.setProperty("mail.pop3.port", "995");
         javaMailProperties.setProperty("mail.pop3.starttls.enable", "true");
@@ -116,7 +115,7 @@ public class MailReceiverConfig {
         return mailReceiver;
     }
 
-    private String buildMailReceiverUrl(@NonNull String protocol, MailConnectionConfigurationProperties properties) {
+    private String buildMailReceiverUrl(@NonNull String protocol, EmailConnectorConfigurationProperties properties) {
         return String.format("%s://%s:%s@%s:%d/%s",
                 protocol,
                 URLEncoder.encode(properties.getUsername(), StandardCharsets.UTF_8),
@@ -126,10 +125,10 @@ public class MailReceiverConfig {
                 properties.getFolder());
     }
 
-    private Expression buildSelectorExpression(MailConnectionConfigurationProperties properties) {
+    private Expression buildSelectorExpression(EmailConnectorConfigurationProperties properties) {
         if (StringUtils.hasText(properties.getSearchMessageSubjects())) {
             return new SpelExpressionParser()
-                    .parseExpression("subject matches " + properties.getSearchMessageSubjectsExpression());
+                    .parseExpression("subject matches '" + properties.getSearchMessageSubjectsExpression() + "'");
         }
         return null;
     }
@@ -138,7 +137,7 @@ public class MailReceiverConfig {
         return "tn_mail_uploader_touched";
     }
 
-    private SearchTermStrategy buildSearchTermStrategy(MailConnectionConfigurationProperties properties) {
+    private SearchTermStrategy buildSearchTermStrategy(EmailConnectorConfigurationProperties properties) {
         return (supportedFlags, folder) -> {
             SearchTerm searchTerm = new SentDateTerm(6, DateTimeUtils.convertToDate(LocalDate.now()));
 
@@ -176,7 +175,9 @@ public class MailReceiverConfig {
 
     @Bean
     @InboundChannelAdapter(value = "emails",
-            poller = @Poller(fixedDelay = "${icicall.super.mail.integration.poller.delay}", maxMessagesPerPoll = "50"))
+            poller = @Poller(fixedDelay = "${icicall.super.email.connector.poller.delay}",
+                    cron = "${icicall.super.email.connector.poller.cron}",
+                    maxMessagesPerPoll = "50"))
     public MessageSource<Object> fileReadingMessageSource(MailReceiver mailReceiver) {
         return new MailReceivingMessageSource(mailReceiver);
     }

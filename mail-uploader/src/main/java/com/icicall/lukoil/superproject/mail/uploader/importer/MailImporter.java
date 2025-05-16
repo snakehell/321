@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.importer;
+package com.icicall.lukoil.superproject.mail.uploader.importer;
 
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventsToImportQuery;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
@@ -40,7 +40,7 @@ public class MailImporter {
     UploadDocumentEventsToImportQuery uploadDocumentEventsToImportQuery;
     MailImportService mailImportService;
 
-    @Scheduled(fixedRateString = "${icicall.super.mail.integration.schedulers.importer.rate.period}")
+    @Scheduled(fixedDelayString = "${icicall.super.mail.integration.schedulers.importer.rate.period}")
     public void doImport() {
         List<UploadDocumentEventDto> uploadDocumentEvents = uploadDocumentEventsToImportQuery.perform(geDataTypes());
 

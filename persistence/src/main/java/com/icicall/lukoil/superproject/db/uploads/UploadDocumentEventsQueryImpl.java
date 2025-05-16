@@ -65,6 +65,8 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP,
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID,
                         UPLOAD_DOCUMENT_EVENTS.SOURCE,
+                        UPLOAD_DOCUMENT_EVENTS.SOURCE_HOST,
+                        UPLOAD_DOCUMENT_EVENTS.SOURCE_DOCUMENT_ID,
                         UPLOAD_DOCUMENT_EVENTS.SUSPENDED)
                 .from(UPLOAD_DOCUMENT_EVENTS)
                 .where(buildCondition(searchCriteria))
@@ -83,6 +85,8 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         .processedTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP))
                         .uploadDocumentHeaderId(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID))
                         .source(row.get(UPLOAD_DOCUMENT_EVENTS.SOURCE, uploadDocumentSourceConverter))
+                        .sourceHost(row.get(UPLOAD_DOCUMENT_EVENTS.SOURCE_HOST))
+                        .sourceDocumentId(row.get(UPLOAD_DOCUMENT_EVENTS.SOURCE_DOCUMENT_ID))
                         .suspended(row.get(UPLOAD_DOCUMENT_EVENTS.SUSPENDED))
                         .build());
     }

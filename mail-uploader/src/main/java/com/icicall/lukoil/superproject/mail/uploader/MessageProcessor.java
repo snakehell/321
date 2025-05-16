@@ -133,6 +133,7 @@ public class MessageProcessor {
                 .uploadDocumentHeaderId(attachment.getUploadDocumentHeaderId())
                 .source(UploadDocumentEventSource.OUTSIDE_LOAD)
                 .sourceHost(message.getHost())
+                .sourceDocumentId(message.getMessageId())
                 .occurrenceTimestamp(occurrenceTimestamp)
                 .build();
 
@@ -211,6 +212,7 @@ public class MessageProcessor {
                                         .uploadDocumentHeaderId(UUID.randomUUID())
                                         .source(UploadDocumentEventSource.OUTSIDE_LOAD)
                                         .sourceHost(message.getHost())
+                                        .sourceDocumentId(message.getMessageId())
                                         .occurrenceTimestamp(occurrenceTimestamp)
                                         .build();
 

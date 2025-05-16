@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.utils;
+package com.icicall.lukoil.superproject.mail.uploader.utils;
 
 import lombok.experimental.UtilityClass;
 

@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.config;
+package com.icicall.lukoil.superproject.mail.uploader.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.DeserializationFeature;

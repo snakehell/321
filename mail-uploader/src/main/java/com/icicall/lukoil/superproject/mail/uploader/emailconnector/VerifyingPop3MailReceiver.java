@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.uploader;
+package com.icicall.lukoil.superproject.mail.uploader.emailconnector;
 
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import lombok.AccessLevel;

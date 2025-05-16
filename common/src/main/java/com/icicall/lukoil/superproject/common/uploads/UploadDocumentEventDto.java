@@ -33,6 +33,7 @@ public class UploadDocumentEventDto {
     UploadStatus status;
     UploadDocumentEventSource source;
     String sourceHost;
+    String sourceDocumentId;
     LocalDateTime occurrenceTimestamp;
     String uploadUsername;
     String uploadUserCompanyCode;

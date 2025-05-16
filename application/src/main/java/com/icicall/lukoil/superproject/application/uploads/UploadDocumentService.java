@@ -17,19 +17,19 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
+@Transactional(transactionManager = "docsTransactionManager")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentService {
 
     UploadDocuments uploadDocuments;
 
-    @Transactional(readOnly = true)
+    @Transactional(transactionManager = "docsTransactionManager", readOnly = true)
     public UploadDocumentDto getDocumentDtoByHeaderId(UUID id) {
         return mapDocumentToDto(uploadDocuments.getDocumentByHeader(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(transactionManager = "docsTransactionManager", readOnly = true)
     public List<UploadDocumentDto> getDocumentsByEntityId(@NonNull UUID entityId) {
         return uploadDocuments.getHeadersByEntityId(entityId)
                 .stream()

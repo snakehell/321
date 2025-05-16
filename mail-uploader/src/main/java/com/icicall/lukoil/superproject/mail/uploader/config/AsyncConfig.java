@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.mail.config;
+package com.icicall.lukoil.superproject.mail.uploader.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

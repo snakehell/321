@@ -57,7 +57,7 @@ public class UploadDocumentSendNotificationEventListener {
             String notifyType = resolveNotifyType(
                     event.getDataType(), event.getFileName());
             if (notifyType == null) {
-                log.error("Unknown notify type for data {}", event.getDataType());
+                log.debug("Unknown notify type for data {}", event.getDataType());
                 return;
             }
 

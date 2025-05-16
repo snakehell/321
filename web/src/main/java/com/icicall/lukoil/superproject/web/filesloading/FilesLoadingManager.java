@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -95,6 +96,14 @@ public class FilesLoadingManager {
 
         if (dto.getDataType() != null) {
             joiner.add("Data type: " + getEnumDescriptionFromBundle(enumsBundle, dto.getDataType()));
+        }
+
+        if (!StringUtils.isBlank(dto.getSourceHost())) {
+            joiner.add("Source host: " + dto.getSourceHost());
+        }
+
+        if (!StringUtils.isBlank(dto.getSourceDocumentId())) {
+            joiner.add("Source message ID: " + dto.getSourceDocumentId());
         }
 
         joiner.add("Status: " + getEnumDescriptionFromBundle(enumsBundle, dto.getStatus()));
