@@ -134,6 +134,13 @@ public class CustomCargoDeclaration {
     LocalDate registrationDate;
 
     /**
+     * Номер комиссионного контракта.
+     */
+    @ManyToOne
+    @JoinColumn(name = "commission_contract_id")
+    Contract commissionContract;
+
+    /**
      * Массив позиций таможенных деклараций.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "customCargoDeclaration", orphanRemoval = true)

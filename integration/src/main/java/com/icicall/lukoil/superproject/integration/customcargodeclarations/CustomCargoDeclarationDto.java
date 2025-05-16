@@ -118,6 +118,11 @@ public class CustomCargoDeclarationDto implements Identifiable {
     LocalDate registrationDate;
 
     /**
+     * Номер комиссионного контракта.
+     */
+    String commissionContractNumber;
+
+    /**
      * Массив позиций таможенных деклараций.
      */
     @Valid

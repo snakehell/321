@@ -124,6 +124,14 @@ public class CustomCargoDeclarationMergeStrategy
 
         entity.setRegistrationDate(dto.getRegistrationDate());
 
+        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.commissionContractNumber,
+                dto.getCommissionContractNumber(),
+                contractService::findByCode,
+                false,
+                entity::setCommissionContract,
+                status,
+                messageBundle);
+
         var positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
     }
