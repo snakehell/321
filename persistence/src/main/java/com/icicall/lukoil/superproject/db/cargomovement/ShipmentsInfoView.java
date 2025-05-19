@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
@@ -53,10 +54,10 @@ class ShipmentsInfoView {
     static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
 
     static Select<? extends Record> buildReceiptInfo() {
-        return buildReceiptInfo(false);
+        return buildReceiptInfo(null);
     }
 
-    static Select<? extends Record> buildReceiptInfo(boolean withActsInfo) {
+    static Select<? extends Record> buildReceiptInfo(Field<JSONB[]> childDocumentsDataField) {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
@@ -72,9 +73,9 @@ class ShipmentsInfoView {
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID));
 
-        if (withActsInfo) {
+        if (childDocumentsDataField != null) {
             val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
-            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS, tankerName));
+            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS, tankerName, childDocumentsDataField));
             nextActsInfo = nextActsInfo.outerApply(tankerName);
         }
 

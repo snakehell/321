@@ -9,7 +9,6 @@ import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
-import org.jooq.TableLike;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -18,15 +17,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.jsonbObject;
 import static org.jooq.impl.DSL.key;
-
-//TODO: get rid static field
 
 /**
  * Вспомогательный класс для получения данных дочерних актов в виде JSON.
@@ -35,14 +31,16 @@ import static org.jooq.impl.DSL.key;
 class ChildDocumentsUtils {
 
     static Field<JSONB[]> buildChildDocumentsDataField(TransshipmentActs childDocuments,
-                                                       Select<? extends Record> tankerName) {
+                                                       Select<? extends Record> tankerName,
+                                                       Field<JSONB[]> childDocumentsDataField) {
 
         return buildChildDocumentsDataField(childDocuments.ID,
                 childDocuments.DATE,
                 childDocuments.NUMBER,
                 coalesce(tankerName.field(TANKER_NAME_ENGLISH), childDocuments.VEHICLE_NUMBER),
                 inline((String) null),
-                inline(ChildDocumentDto.ChildDocumentType.NEXT_ACT.name()));
+                inline(ChildDocumentDto.ChildDocumentType.NEXT_ACT.name()),
+                childDocumentsDataField);
     }
 
     /**
@@ -55,7 +53,8 @@ class ChildDocumentsUtils {
                                                        Field<String> documentNumber,
                                                        Field<String> vehicleNumber,
                                                        Field<String> inventoryPositionNumber,
-                                                       Field<String> type) {
+                                                       Field<String> type,
+                                                       Field<JSONB[]> childDocumentsDataField) {
 
         return arrayAggDistinct(jsonbObject(
                 key(ChildDocumentsData.Fields.id).value(idField),
@@ -64,20 +63,19 @@ class ChildDocumentsUtils {
                 key(ChildDocumentsData.Fields.vehicleNumber).value(vehicleNumber),
                 key(ChildDocumentsData.Fields.inventoryPositionNumber).value(inventoryPositionNumber),
                 key(ChildDocumentsData.Fields.type).value(type)))
-                .as(CHILD_DOCUMENTS_DATA);
+                .as(childDocumentsDataField);
     }
 
     /**
      * Метод для извлечения дочерних актов из JSON объектов.
      *
      * @param row                     Строка запроса
-     * @param childDocumentsQueryPart Подзапрос для данных дочерних актов
+     * @param childDocumentsDataField Данные дочерних актов
      * @return Скомпонованные данные дочерних актов
      */
     static ChildDocumentsReportDto extractChildDocuments(Record row,
-                                                         TableLike<? extends Record> childDocumentsQueryPart) {
-        ChildDocumentsData[] childDocumentsData =
-                row.get(childDocumentsQueryPart.field(CHILD_DOCUMENTS_DATA), ChildDocumentsData[].class);
+                                                         Field<JSONB[]> childDocumentsDataField) {
+        ChildDocumentsData[] childDocumentsData = row.get(childDocumentsDataField, ChildDocumentsData[].class);
 
         if (childDocumentsData != null && childDocumentsData.length > 0) {
             List<ChildDocumentDto> childDocuments = Arrays.stream(childDocumentsData)
