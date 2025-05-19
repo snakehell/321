@@ -17,6 +17,7 @@ import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
@@ -99,10 +100,11 @@ public class TransshipmentActQueriesUtils {
     }
 
     static Select<? extends Record> buildChildDocuments(Field<UUID> actId) {
-        return buildChildDocuments(actId, false);
+        return buildChildDocuments(actId, null);
     }
 
-    static Select<? extends Record> buildChildDocuments(Field<UUID> actId, boolean withInfo) {
+    static Select<? extends Record> buildChildDocuments(Field<UUID> actId,
+                                                        Field<JSONB[]> childDocumentsDataField) {
         val nextActs = buildNextActs(actId);
         val shortageAllocations = buildShortageAllocations(actId);
 
@@ -114,13 +116,14 @@ public class TransshipmentActQueriesUtils {
         Collection<Field<?>> fields = new ArrayList<>();
         fields.add(sum(childDocuments.field(VALUE)).as(VOLUME_VALUE));
 
-        if (withInfo) {
+        if (childDocumentsDataField != null) {
             fields.add(buildChildDocumentsDataField(childDocuments.field(ID),
                     childDocuments.field(DOCUMENT_DATE),
                     childDocuments.field(DOCUMENT_NUMBER),
                     childDocuments.field(VEHICLE_NUMBER),
                     childDocuments.field(INVENTORY_POSITION_NUMBER),
-                    childDocuments.field(TYPE)));
+                    childDocuments.field(TYPE),
+                    childDocumentsDataField));
         }
 
         return select(fields)

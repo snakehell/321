@@ -105,7 +105,6 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
@@ -172,7 +171,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val additionalDocumentsTransferStatusField =
                 getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
         val positionsInfo = buildPositionsInfo();
-        val childDocuments = buildChildDocuments(TRANSSHIPMENT_ACTS.ID, true);
+        val childDocumentsDataField = field("child_documents_data", JSONB[].class);
+        val childDocuments = buildChildDocuments(TRANSSHIPMENT_ACTS.ID, childDocumentsDataField);
         val previousShoulderDeviation = buildPreviousShoulderDeviation();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
@@ -235,7 +235,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
                         childDocuments.field(VOLUME_VALUE),
-                        childDocuments.field(CHILD_DOCUMENTS_DATA),
+                        childDocumentsDataField,
                         previousShoulderDeviation.field(VALUE),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
@@ -340,7 +340,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
                     NominationPositionsReportDto nominationPositions = buildNominationPositions(r);
 
-                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, childDocuments);
+                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, childDocumentsDataField);
                     BigDecimal documentValue = r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE);
                     MassComparisonStatus massComparisonStatus = resolveMassComparisonStatus(volume, documentValue);
 

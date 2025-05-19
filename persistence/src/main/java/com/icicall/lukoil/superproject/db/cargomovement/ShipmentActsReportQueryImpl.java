@@ -18,6 +18,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -40,12 +41,12 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.field;
 
 @Repository
 @Transactional(readOnly = true)
@@ -61,7 +62,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
-        val receiptInfo = buildReceiptInfo(true);
+        val childDocumentsDataField = field("child_documents_data", JSONB[].class);
+        val receiptInfo = buildReceiptInfo(childDocumentsDataField);
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
@@ -95,7 +97,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
                         receiptValue.as(RECEIPT_VALUE),
-                        receiptInfo.field(CHILD_DOCUMENTS_DATA),
+                        childDocumentsDataField,
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         SHIPMENTS.DELETED,
                         SHIPMENTS.ARRIVAL_DATE)
@@ -127,7 +129,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
                             .build();
 
-                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, receiptInfo);
+                    ChildDocumentsReportDto childDocumentsReport = extractChildDocuments(r, childDocumentsDataField);
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(SHIPMENTS.ID))
