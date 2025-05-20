@@ -37,6 +37,7 @@ public class ConvertTankerToTankerDtoStrategy implements
                     dto.setWidth(t.getBeam());
                     dto.setMaxCapacity(t.getDwt());
                     dto.setMaxDraught(t.getDraught());
+                    dto.setFlag(t.getFlag());
 
                     Collection<TankerNameDto> tankerNames = t.getTankerNames()
                             .stream()
