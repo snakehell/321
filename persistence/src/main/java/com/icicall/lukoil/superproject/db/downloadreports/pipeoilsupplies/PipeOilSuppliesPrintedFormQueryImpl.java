@@ -148,7 +148,10 @@ public class PipeOilSuppliesPrintedFormQueryImpl implements PipeOilSuppliesPrint
                 .and(PLAN_BATCHES.DELETED.isFalse())
                 .and(BUSINESS_OPERATIONS.TRANSPORTABLE.isTrue())
                 .and(PLAN_BATCHES.SHIPPING_PERIOD.between(searchCriteria.getMonthSince().atDay(1),
-                                searchCriteria.getMonthTill().atDay(1)));
+                                searchCriteria.getMonthTill().atDay(1)))
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                        PLAN_BATCHES.PRODUCER_ID,
+                        PLAN_BATCHES.SALES_PLACE_ID));
 
         if (searchCriteria.getProducerId() != null) {
             condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducerId()));
@@ -166,14 +169,6 @@ public class PipeOilSuppliesPrintedFormQueryImpl implements PipeOilSuppliesPrint
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getEnlargedDirectionNameTemplate());
 
             condition = condition.and(ENLARGED_DIRECTIONS.NAME.likeIgnoreCase(template));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
-                    PLAN_BATCHES.PRODUCER_ID,
-                    PLAN_BATCHES.SALES_PLACE_ID);
-
-            condition = condition.and(producerSalesPlaceRestriction);
         }
 
         return condition;

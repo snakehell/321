@@ -11,7 +11,6 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
@@ -27,7 +26,7 @@ public class UserPlanBatchTypeRestrictionsQueryImpl implements UserPlanBatchType
     Jooq jooq;
 
     @Override
-    public List<PlanBatchType> perform(@NotBlank String username) {
+    public List<PlanBatchType> perform(String username) {
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val userCargoTypeRestrictions = buildUniqueUserCargoTypeRestrictions(username);
 

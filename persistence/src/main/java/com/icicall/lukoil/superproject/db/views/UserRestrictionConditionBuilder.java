@@ -1,6 +1,9 @@
 package com.icicall.lukoil.superproject.db.views;
 
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -10,6 +13,7 @@ import org.jooq.Select;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.falseCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -18,13 +22,16 @@ import static org.jooq.impl.DSL.selectOne;
  * Для ограничений по транспортным узлам используется отдельный класс.
  * {@link RouteNodeRestrictionConditionBuilder}
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserRestrictionConditionBuilder {
 
-    public static <T> Condition buildUserRestrictionCondition(@NonNull String username,
+    public static <T> Condition buildUserRestrictionCondition(String username,
                                                               @NonNull Field<T> targetId,
                                                               @NonNull Class<T> castClass,
                                                               @NonNull UserRestrictionType userRestrictionType) {
-        return buildUserRestrictionCondition(cast(username, String.class), targetId, castClass, userRestrictionType);
+
+        return applyUserBasedCondition(username,
+                buildUserRestrictionCondition(cast(username, String.class), targetId, castClass, userRestrictionType));
     }
 
     public static <T> Condition buildUserRestrictionCondition(@NonNull Field<String> username,
@@ -41,8 +48,16 @@ public class UserRestrictionConditionBuilder {
                 .or(hasNoRestrictions);
     }
 
+    public static Condition applyUserBasedCondition(String username,
+                                                    @NonNull Condition condition) {
+
+        return StringUtils.isBlank(username)
+                ? falseCondition()
+                : condition;
+    }
+
     public static Select<? extends Record> checkRestrictionExists(
-            @NonNull String username,
+            String username,
             @NonNull UserRestrictionType userRestrictionType,
             @NonNull Condition targetCondition) {
 
@@ -50,7 +65,7 @@ public class UserRestrictionConditionBuilder {
     }
 
     public static Select<? extends Record> checkRestrictionExists(
-            @NonNull String username,
+            String username,
             @NonNull UserRestrictionType userRestrictionType) {
 
         return checkRestrictionExists(cast(username, String.class), userRestrictionType);

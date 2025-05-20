@@ -66,6 +66,7 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.domain.main.enums.Market.INTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 import static org.jooq.impl.DSL.exists;
@@ -357,9 +358,11 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private Condition buildCondition(PlacementOrderSearchCriteria searchCriteria,
                                      Select<? extends Record> lastUnloadedOrders) {
-        Condition condition = PLAN_BATCHES.MARKET.eq(INTERNAL.name());
-
-        condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(OIL_PRODUCT.name()));
+        Condition condition = PLAN_BATCHES.MARKET.eq(INTERNAL.name())
+                .and(PLAN_BATCHES.CARGO_TYPE.eq(OIL_PRODUCT.name()))
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                        PLAN_BATCHES.PRODUCER_ID,
+                        PLAN_BATCHES.SALES_PLACE_ID));
 
         Field<UUID> lastUnloadedOrderId = lastUnloadedOrders.field(ID);
         TransportationOrderOperationType currentOperationType = searchCriteria.getOperationType();

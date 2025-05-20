@@ -31,4 +31,5 @@ public class TransshipmentActPositionSearchCriteria {
     String contractNumber;
     String customsCargoDeclaration;
     String username;
+    boolean restricted;
 }

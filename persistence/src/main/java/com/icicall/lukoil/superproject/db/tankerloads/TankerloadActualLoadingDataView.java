@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
-import lombok.NonNull;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -66,7 +65,7 @@ public class TankerloadActualLoadingDataView {
      * корректнее не выгружать данные вовсе (т.е. из основного запроса), а не ограничивать данные лишь в подзапросе.
      */
     public static Select<? extends Record> buildActualLoadingDataJoinWithRestrictions(
-            Field<UUID> tankerloadId, @NonNull String username) {
+            Field<UUID> tankerloadId, String username) {
 
         return buildActualLoadingDataSelect()
                 .leftJoin(PREVIOUS_ACTS)
@@ -126,7 +125,7 @@ public class TankerloadActualLoadingDataView {
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
     }
 
-    private static Condition buildUserRestrictionsCondition(@NonNull String username) {
+    private static Condition buildUserRestrictionsCondition(String username) {
         return buildUserRestrictionCondition(username,
                 SHIPMENT_CONDITIONS.ID,
                 UUID.class,

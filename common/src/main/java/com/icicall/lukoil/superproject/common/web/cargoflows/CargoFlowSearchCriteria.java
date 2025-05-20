@@ -29,4 +29,5 @@ public class CargoFlowSearchCriteria {
     List<BusinessOperationDto> businessOperations;
     Boolean active;
     String username;
+    boolean restricted;
 }

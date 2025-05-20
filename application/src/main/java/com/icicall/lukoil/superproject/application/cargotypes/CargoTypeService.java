@@ -7,7 +7,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 @Service
@@ -17,7 +16,7 @@ import java.util.List;
 public class CargoTypeService {
     UserCargoTypeRestrictionsQuery userCargoTypeRestrictionsQuery;
 
-    public List<CargoType> getAvailableCargoTypes(@NotBlank String username) {
+    public List<CargoType> getAvailableCargoTypes(String username) {
         return userCargoTypeRestrictionsQuery.perform(username);
     }
 }

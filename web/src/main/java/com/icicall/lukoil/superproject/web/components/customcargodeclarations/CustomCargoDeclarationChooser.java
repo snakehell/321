@@ -39,6 +39,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
                 .supplyConditionId(getSupplyConditionId())
                 .startDate(startDate)
                 .username(username)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -68,6 +69,10 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
 
     private YearMonth getSubmissionMonth() {
         return (YearMonth) getStateHelper().eval(PropertyKeys.submissionMonth);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

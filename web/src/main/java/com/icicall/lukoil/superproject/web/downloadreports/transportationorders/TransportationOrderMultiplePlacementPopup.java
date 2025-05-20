@@ -68,6 +68,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.TRANSPORTATION_ORDER_EXECUTIVE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 
 @Component
 @ViewScoped
@@ -347,6 +348,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
+
+        String complianceError = checkPlanBatchesCompliance(planBatches);
+        if (complianceError != null) {
+            ToastAssistant.showError(complianceError);
+            return;
+        }
+
         setAuthorityDocumentToPlanBatches(planBatches);
 
         var placementContext = TransportationOrderPlacementContext.builder()
@@ -372,6 +380,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
+
+        String complianceError = checkPlanBatchesCompliance(planBatches);
+        if (complianceError != null) {
+            ToastAssistant.showError(complianceError);
+            return;
+        }
+
         setAuthorityDocumentToPlanBatches(planBatches);
 
         var placementContext = TransportationOrderPlacementContext.builder()
@@ -386,6 +401,22 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), planBatches);
 
         clickHiddenDownloadButton();
+    }
+
+    /**
+     * Проверяет, что все выбранные плановые партии присутствуют в результирующем списке.
+     *
+     * @param planBatches список плановых партий для проверки
+     * @return строку с сообщением об ошибке, если не все выбранные партии найдены в {@code planBatches},
+     *         или {@code null}, если все выбранные партии присутствуют
+     */
+    private String checkPlanBatchesCompliance(List<PlanBatchDto> planBatches) {
+        var planBatchIds = new HashSet<>(extractIds(planBatches));
+        var selectedPlanBatchIds = extractIds(getSelectedPlanBatches());
+
+        return !planBatchIds.containsAll(selectedPlanBatchIds)
+                ? messagesBundle.getString("planBatchesDataNoLongerValid")
+                : null;
     }
 
     private void clickHiddenDownloadButton() {
@@ -459,16 +490,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private PlanBatchSearchCriteria buildSearchCriteria() {
-        var ids = getSelectedPlanBatches()
-                .stream()
-                .map(PlanBatchOrderPlacementDto::getId)
-                .collect(Collectors.toList());
-
         return PlanBatchSearchCriteria
                 .builder()
-                .ids(ids)
+                .ids(extractIds(getSelectedPlanBatches()))
                 .username(currentUser.getUsername())
                 .showDeleted(isCorrection())
+                .restricted(true)
                 .build();
     }
 

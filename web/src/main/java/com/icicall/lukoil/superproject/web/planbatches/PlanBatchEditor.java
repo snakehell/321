@@ -1647,6 +1647,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .businessOperation(planBatch.getBusinessOperation())
                     .active(true)
                     .username(currentUser.getUsername())
+                    .restricted(true)
                     .build();
 
             cargoFlowService.findSingle(searchCriteria)
@@ -2672,6 +2673,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .resourceOwner(getLukoilCounterparty())
                         .parentless(true)
                         .showDeleted(false)
+                        .restricted(true)
                     .build())
                 .stream()
                 .filter(p -> !isAlreadyAdded(p))

@@ -9,11 +9,9 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -48,17 +46,12 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
     }
 
     private Condition buildCondition(@NonNull SalesPlaceSearchCriteria searchCriteria) {
-        Condition condition = CARGO_FLOWS.ACTIVE.isTrue();
-
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
-            val salesPlaceRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    SALES_PLACES.ID,
-                    UUID.class,
-                    UserRestrictionType.SALES_PLACE);
-
-            condition = condition.and(salesPlaceRestriction);
-        }
+        Condition condition = CARGO_FLOWS.ACTIVE.isTrue()
+                .and(buildUserRestrictionCondition(
+                        searchCriteria.getUsername(),
+                        SALES_PLACES.ID,
+                        UUID.class,
+                        UserRestrictionType.SALES_PLACE));
 
         if (searchCriteria.getMarket() != null) {
             condition = condition.and(CARGO_FLOWS.MARKET.eq(searchCriteria.getMarket().name()));

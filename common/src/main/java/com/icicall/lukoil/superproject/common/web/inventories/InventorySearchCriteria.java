@@ -27,6 +27,7 @@ public class InventorySearchCriteria {
     Boolean shortageIndicator;
     boolean showDeleted;
     String username;
+    boolean restricted;
     Collection<UUID> positionIds;
     ApprovalStatus approvalStatus;
     Collection<UUID> previousActPositionIds;

@@ -99,7 +99,9 @@ public class PlanBatchesGeneralInfoView {
                                               Field<String> currentRequestStatus,
                                               Field<String> currentPaymentAssignmentRequestStatus,
                                               Field<String> currentRouteTelegramRequestStatus) {
-        Condition condition = noCondition();
+        Condition condition = buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                PLAN_BATCHES.PRODUCER_ID,
+                PLAN_BATCHES.SALES_PLACE_ID);
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
@@ -224,12 +226,6 @@ public class PlanBatchesGeneralInfoView {
 
         if (!searchCriteria.isShowDeleted()) {
             condition = condition.and(PLAN_BATCHES.DELETED.eq(false));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
-                    PLAN_BATCHES.PRODUCER_ID,
-                    PLAN_BATCHES.SALES_PLACE_ID));
         }
 
         if (StringUtils.hasText(searchCriteria.getExecutive())) {

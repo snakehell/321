@@ -7,7 +7,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 @Service
@@ -17,7 +16,7 @@ import java.util.List;
 public class PlanBatchTypeService {
     UserPlanBatchTypeRestrictionsQuery userPlanBatchTypeRestrictionsQuery;
 
-    public List<PlanBatchType> getAvailablePlanBatchTypes(@NotBlank String username) {
+    public List<PlanBatchType> getAvailablePlanBatchTypes(String username) {
         return userPlanBatchTypeRestrictionsQuery.perform(username);
     }
 }

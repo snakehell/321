@@ -93,6 +93,7 @@ public class CargoFlowManager implements Serializable {
                     .username(username)
                     .businessOperations(businessOperations)
                     .active(active)
+                    .restricted(true)
                     .build();
         }
     }

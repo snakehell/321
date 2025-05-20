@@ -71,7 +71,7 @@ public class SalesPlacesImpl implements SalesPlaces {
     private Condition buildCondition(SalesPlaceSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getUsername()) && searchCriteria.isRestricted()) {
+        if (searchCriteria.isRestricted()) {
             val salesPlaceRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     SALES_PLACES.ID,

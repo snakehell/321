@@ -60,6 +60,7 @@ public class CustomCargoDeclarationManager implements Serializable {
             return CustomCargoDeclarationSearchCriteria.builder()
                     .template(strip(template))
                     .username(username)
+                    .restricted(true)
                     .build();
         }
     }

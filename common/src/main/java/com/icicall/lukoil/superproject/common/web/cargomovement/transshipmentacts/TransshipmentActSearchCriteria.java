@@ -62,4 +62,5 @@ public class TransshipmentActSearchCriteria {
     Boolean emptyDestinationPoint;
     Integer tankerId;
     Boolean emptyTanker;
+    boolean restricted;
 }

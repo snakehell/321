@@ -22,7 +22,6 @@ import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -273,7 +272,7 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
                                      PlanBatches commissionPlanBatches,
                                      BusinessOperations agentBusinessOperations,
                                      BusinessOperations commissionBusinessOperations) {
-        Condition condition = agentPlanBatches.MARKET.eq(Market.EXPORT.name())
+        return agentPlanBatches.MARKET.eq(Market.EXPORT.name())
                 .and(agentPlanBatches.CARGO_TYPE.eq(CargoType.OIL.name()))
                 .and(commissionPlanBatches.CARGO_TYPE.eq(CargoType.OIL.name()))
                 .and(agentPlanBatches.DELETED.isFalse())
@@ -283,14 +282,9 @@ public class LinkedPlanBatchesPrintedFormQueryImpl implements LinkedPlanBatchesP
                 .and(commissionBusinessOperations.PLAN_BATCH_TYPE
                         .eq(PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()))
                 .and(agentPlanBatches.SHIPPING_PERIOD.between(
-                        searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1)));
-
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
-                    agentPlanBatches.PRODUCER_ID,
-                    agentPlanBatches.SALES_PLACE_ID));
-        }
-
-        return condition;
+                        searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1)))
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                        agentPlanBatches.PRODUCER_ID,
+                        agentPlanBatches.SALES_PLACE_ID));
     }
 }

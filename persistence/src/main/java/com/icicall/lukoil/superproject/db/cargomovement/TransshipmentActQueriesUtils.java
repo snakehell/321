@@ -480,13 +480,10 @@ public class TransshipmentActQueriesUtils {
     private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria,
                                                   Field<Boolean> deleted) {
 
-        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
-
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
-                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
-                    PLAN_BATCHES.SALES_PLACE_ID));
-        }
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                        coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
+                        PLAN_BATCHES.SALES_PLACE_ID));
 
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         condition = condition.and(permittedRouteNodeCondition(

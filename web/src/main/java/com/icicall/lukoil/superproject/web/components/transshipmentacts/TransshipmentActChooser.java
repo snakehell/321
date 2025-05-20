@@ -30,6 +30,7 @@ public class TransshipmentActChooser extends UINamingContainer {
                 .shipmentConditionId(extractField(getChosenShipmentCondition(), ShipmentConditionDto::getId))
                 .materialId(extractField(getMaterialTechnicalResource(), MaterialTechnicalResourceNodeDto::getId))
                 .username(username)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -116,6 +117,10 @@ public class TransshipmentActChooser extends UINamingContainer {
 
     private MaterialTechnicalResourceNodeDto getMaterialTechnicalResource() {
         return (MaterialTechnicalResourceNodeDto) getStateHelper().eval(PropertyKeys.materialTechnicalResource);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

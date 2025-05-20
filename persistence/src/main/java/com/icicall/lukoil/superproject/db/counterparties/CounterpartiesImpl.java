@@ -90,7 +90,7 @@ public class CounterpartiesImpl implements Counterparties {
     private Condition buildCondition(CounterpartySearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getUsername()) && searchCriteria.isRestricted()) {
+        if (searchCriteria.isRestricted()) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     COUNTERPARTIES.ID,

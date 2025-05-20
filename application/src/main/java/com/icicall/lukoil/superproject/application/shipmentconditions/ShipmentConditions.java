@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.application.shipmentconditions;
 
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -17,7 +16,7 @@ public interface ShipmentConditions {
 
     Collection<ShipmentCondition> getAll();
 
-    Collection<ShipmentCondition> getAllWithRestrictions(@NonNull String username);
+    Collection<ShipmentCondition> getAllWithRestrictions(String username);
 
     ShipmentCondition get(UUID id);
 }

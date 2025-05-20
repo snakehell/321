@@ -119,7 +119,7 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
                     CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE.ge(searchCriteria.getStartDate()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID,

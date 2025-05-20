@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.applyUserBasedCondition;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
@@ -18,20 +19,22 @@ import static org.jooq.impl.DSL.selectOne;
 
 public class RouteNodeRestrictionConditionBuilder {
 
-    public static Condition permittedRouteNodePointTypeCondition(@NonNull String username,
+    public static Condition permittedRouteNodePointTypeCondition(String username,
                                                                  @NonNull RouteNodePointType pointType,
                                                                  @NonNull Field<UUID> pointId) {
         Field<UUID> targetId = pointType == RouteNodePointType.DEPARTURE_POINT
                 ? USER_RESTRICTION_ROUTE_NODES.DEPARTURE_POINT_ID
                 : USER_RESTRICTION_ROUTE_NODES.DESTINATION_POINT_ID;
 
-        return routeNodeCondition(cast(username, String.class), buildFieldCondition(pointId, targetId));
+        return applyUserBasedCondition(username,
+                routeNodeCondition(cast(username, String.class), buildFieldCondition(pointId, targetId)));
     }
 
-    public static Condition permittedRouteNodeCondition(@NonNull String username,
+    public static Condition permittedRouteNodeCondition(String username,
                                                         @NonNull Field<UUID> departurePoint,
                                                         @NonNull Field<UUID> destinationPoint) {
-        return routeNodeCondition(cast(username, String.class), buildFullCondition(departurePoint, destinationPoint));
+        return applyUserBasedCondition(username,
+                routeNodeCondition(cast(username, String.class), buildFullCondition(departurePoint, destinationPoint)));
     }
 
     public static Condition permittedRouteNodeCondition(@NonNull Field<String> username,

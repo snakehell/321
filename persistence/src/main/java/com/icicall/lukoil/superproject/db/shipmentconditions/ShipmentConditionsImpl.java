@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import lombok.AccessLevel;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -63,7 +62,7 @@ public class ShipmentConditionsImpl implements ShipmentConditions {
     }
 
     @Override
-    public Collection<ShipmentCondition> getAllWithRestrictions(@NonNull String username) {
+    public Collection<ShipmentCondition> getAllWithRestrictions(String username) {
         val shipmentConditionWithRestriction = buildShipmentRestriction(username);
         val query = jooq.create()
                 .select()

@@ -65,6 +65,7 @@ public class TransshipmentActPlacementService {
         PlanBatchSearchCriteria planBatchSearchCriteria = PlanBatchSearchCriteria.builder()
                 .ids(planBatchIds)
                 .username(username)
+                .restricted(true)
                 .build();
         Collection<PlanBatchDto> selectedPlanBatches = planBatchService.getAll(planBatchSearchCriteria);
         TransshipmentActPlacementResult.Builder result = TransshipmentActPlacementResult.builder();

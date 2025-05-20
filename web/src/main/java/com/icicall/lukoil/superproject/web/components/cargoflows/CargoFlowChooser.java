@@ -28,6 +28,7 @@ public class CargoFlowChooser extends UINamingContainer {
                 .businessOperation(getBusinessOperation())
                 .active(true)
                 .username(username)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -85,6 +86,10 @@ public class CargoFlowChooser extends UINamingContainer {
 
     private BusinessOperationDto getBusinessOperation() {
         return (BusinessOperationDto) getStateHelper().eval(PropertyKeys.businessOperation);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

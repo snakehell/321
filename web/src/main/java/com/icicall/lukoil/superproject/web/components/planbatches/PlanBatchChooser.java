@@ -50,6 +50,7 @@ public class PlanBatchChooser extends UINamingContainer {
                 .parentless(isParentless())
                 .emptyTransportationOrder(isEmptyTransportationOrder())
                 .readinessStatus(COMPLETE)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -184,6 +185,10 @@ public class PlanBatchChooser extends UINamingContainer {
 
     private boolean isParentless() {
         return (boolean) getAttributes().get("parentless");
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {
