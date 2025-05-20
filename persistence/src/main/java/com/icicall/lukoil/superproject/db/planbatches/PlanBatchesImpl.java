@@ -100,7 +100,7 @@ public class PlanBatchesImpl implements PlanBatches {
                                      Table<? extends Record> availableMtrClasses) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(
                     searchCriteria.getUsername(),
                     PLAN_BATCHES.PRODUCER_ID,

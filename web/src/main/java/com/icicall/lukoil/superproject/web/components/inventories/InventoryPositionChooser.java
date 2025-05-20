@@ -37,6 +37,7 @@ public class InventoryPositionChooser extends UINamingContainer {
                 .sinceDate(getSinceDate())
                 .tillDate(getChosenTillDate())
                 .shortageIndicator(getChosenType())
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -128,6 +129,10 @@ public class InventoryPositionChooser extends UINamingContainer {
 
     private Boolean isShortage() {
         return (Boolean) getStateHelper().eval(PropertyKeys.shortage);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

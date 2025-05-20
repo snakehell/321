@@ -272,7 +272,7 @@ public class ShipmentsImpl implements Shipments {
     private Condition buildCondition(ShipmentSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     SHIPMENTS.REFINERY_ID,

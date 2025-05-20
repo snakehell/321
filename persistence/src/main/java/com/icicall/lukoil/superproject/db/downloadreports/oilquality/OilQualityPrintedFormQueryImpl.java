@@ -23,7 +23,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
@@ -336,7 +335,7 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
         return condition;
     }
 
-    private Condition buildPositionsCondition(@NotBlank String username) {
+    private Condition buildPositionsCondition(String username) {
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
 
         condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())

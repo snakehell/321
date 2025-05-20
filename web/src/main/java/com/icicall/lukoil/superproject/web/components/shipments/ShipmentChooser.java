@@ -70,6 +70,7 @@ public class ShipmentChooser extends UINamingContainer {
                 .username(username)
                 .onlyActive(true)
                 .filledTransshipmentStations(true)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -211,6 +212,10 @@ public class ShipmentChooser extends UINamingContainer {
 
     private TransshipmentActChooserDto getTransshipmentAct() {
         return (TransshipmentActChooserDto) getStateHelper().eval(PropertyKeys.transshipmentAct);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

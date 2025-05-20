@@ -168,10 +168,8 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                                                              Select<? extends Record> planBatch,
                                                              Field<UUID> prevTransshipmentPoint,
                                                              Field<UUID> actDestinationPoint) {
-        String username = searchCriteria.getUsername();
-
         return buildProducerSalesPlaceRestriction(
-                username,
+                searchCriteria.getUsername(),
                 coalesce(SHIPMENTS.REFINERY_ID,
                         planBatch.field(PLAN_BATCHES.PRODUCER_ID),
                         INVENTORY_POSITIONS.REFINERY_ID),

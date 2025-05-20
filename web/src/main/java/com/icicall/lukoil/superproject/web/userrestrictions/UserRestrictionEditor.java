@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto;
@@ -88,18 +89,31 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
     }
 
     public void validate() {
-        boolean hasEmptyPair = userRestriction.getPermittedRouteNodes()
-                .stream()
+        List<UserRestrictionRouteNodesDto> nodes = userRestriction.getPermittedRouteNodes();
+
+        boolean hasEmptyPair = nodes.stream()
                 .anyMatch(rnp -> rnp.getDestinationPoint() == null && rnp.getDeparturePoint() == null);
 
         if (hasEmptyPair) {
             ToastAssistant.showError(messagesBundle.getString("needToFillAtLeastOneFieldForRouteNodes"));
             Faces.validationFailed();
         }
+
+        record RoutePair(RouteNodeDto departure, RouteNodeDto destination) {}
+
+        boolean hasDuplicates = nodes.stream()
+                .map(node -> new RoutePair(node.getDeparturePoint(), node.getDestinationPoint()))
+                .distinct()
+                .count() != nodes.size();
+
+        if (hasDuplicates) {
+            ToastAssistant.showError(messagesBundle.getString("duplicateRouteNodePairsFound"));
+            Faces.validationFailed();
+        }
     }
 
     public void addChosenProducer() {
-        userRestriction.getPermittedProducers().add(chosenProducer);
+        addRestriction(userRestriction.getPermittedProducers(), chosenProducer);
     }
 
     public void removeProducer(CounterpartyDto producer) {
@@ -107,7 +121,7 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
     }
 
     public void addChosenSalesPlace() {
-        userRestriction.getPermittedSalesPlaces().add(chosenSalesPlace);
+        addRestriction(userRestriction.getPermittedSalesPlaces(), chosenSalesPlace);
     }
 
     public void removeSalesPlace(SalesPlaceDto salesPlace) {
@@ -115,7 +129,7 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
     }
 
     public void addChosenProduct() {
-        userRestriction.getPermittedProducts().add(chosenProduct);
+        addRestriction(userRestriction.getPermittedProducts(), chosenProduct);
     }
 
     public void removeProduct(MaterialTechnicalResourceNodeDto product) {
@@ -132,5 +146,13 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
 
     public void removeRouteNodes(UserRestrictionRouteNodesDto routeNodesPair) {
         userRestriction.getPermittedRouteNodes().remove(routeNodesPair);
+    }
+
+    private <T> void addRestriction(Collection<T> restrictions, T item) {
+        if (restrictions.contains(item)) {
+            ToastAssistant.showError(messagesBundle.getString("selectedUserRestrictionAlreadyExists"));
+        } else {
+            restrictions.add(item);
+        }
     }
 }

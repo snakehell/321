@@ -25,6 +25,7 @@ public class ShipmentSearchCriteria {
     String shipmentRequest;
     Collection<UUID> ids;
     String code;
+    boolean restricted;
     String username;
     Boolean drainVolumeExist;
     LocalDate drainDateTill;

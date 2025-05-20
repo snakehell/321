@@ -101,7 +101,7 @@ public class CargoFlowsImpl implements CargoFlows {
             condition = condition.and(CARGO_FLOWS.ACTIVE.eq(searchCriteria.getActive()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     CARGO_FLOWS.PRODUCER_ID,

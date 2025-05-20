@@ -153,7 +153,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .and(remainsField.gt(BigDecimal.ZERO)
                         .or(remainsField.isNull()));
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(
                     searchCriteria.getUsername(),
                     COUNTERPARTIES.ID,

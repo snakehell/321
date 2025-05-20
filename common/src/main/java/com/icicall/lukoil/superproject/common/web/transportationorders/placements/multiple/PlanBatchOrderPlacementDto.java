@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.transportationorders.placements.multiple;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -21,7 +22,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlanBatchOrderPlacementDto {
+public class PlanBatchOrderPlacementDto implements Identifiable<Integer> {
     @EqualsAndHashCode.Include
     Integer id;
     PlanBatchType planBatchType;

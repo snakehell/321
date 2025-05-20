@@ -87,6 +87,7 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         }
 
         popupFilters.setUsername(username);
+        popupFilters.setRestricted(isRestricted());
 
         return true;
     }
@@ -159,6 +160,10 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         return (RouteNodeDto) getAttributes().get(Attributes.OPERATION_POINT);
     }
 
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get(Attributes.RESTRICTED);
+    }
+
     @SuppressWarnings("unchecked")
     private List<TransshipmentActTypeDto> getTransshipmentActTypes() {
         return (List<TransshipmentActTypeDto>) getAttributes().get(Attributes.TRANSSHIPMENT_ACT_TYPES);
@@ -179,6 +184,7 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         private static final String CONTRACT_NUMBER = "contractNumber";
         private static final String OPERATION_POINT = "operationPoint";
         private static final String TRANSSHIPMENT_ACT_TYPES = "transshipmentActTypes";
+        private static final String RESTRICTED = "restricted";
     }
 
     @Getter
@@ -204,6 +210,7 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
         String contractNumber;
         String customsCargoDeclaration;
         String username;
+        boolean restricted;
 
         TransshipmentActPositionSearchCriteria toSearchCriteria() {
             val documentNumbers = StringUtils.split(
@@ -236,6 +243,7 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
                     .contractNumber(contractNumber)
                     .customsCargoDeclaration(customsCargoDeclaration)
                     .username(username)
+                    .restricted(restricted)
                     .build();
         }
     }

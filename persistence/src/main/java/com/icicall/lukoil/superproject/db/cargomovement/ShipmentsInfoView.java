@@ -103,11 +103,11 @@ class ShipmentsInfoView {
     }
 
     static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
-                                              Table<? extends Record> inspectorPermissions,
-                                              Table<? extends Record> availableMtrClasses,
-                                              Field<BigDecimal> receiptValue) {
-        Condition condition = buildUserRestrictionCondition(
-                searchCriteria.getUsername(),
+                                    Table<? extends Record> inspectorPermissions,
+                                    Table<? extends Record> availableMtrClasses,
+                                    Field<BigDecimal> receiptValue) {
+
+        Condition condition = buildUserRestrictionCondition(searchCriteria.getUsername(),
                 SHIPMENTS.REFINERY_ID,
                 UUID.class,
                 UserRestrictionType.PRODUCER);

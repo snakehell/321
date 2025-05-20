@@ -128,7 +128,7 @@ public class TransshipmentActChooserSearchQueryImpl implements TransshipmentActC
     private Condition addPositionCondition(TransshipmentActSearchCriteria searchCriteria) {
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
 
-        if (StringUtils.hasText(searchCriteria.getUsername())) {
+        if (searchCriteria.isRestricted()) {
             condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                     coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
                     PLAN_BATCHES.SALES_PLACE_ID));
