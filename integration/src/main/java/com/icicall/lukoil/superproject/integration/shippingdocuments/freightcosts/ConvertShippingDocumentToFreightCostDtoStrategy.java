@@ -2,10 +2,10 @@ package com.icicall.lukoil.superproject.integration.shippingdocuments.freightcos
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldHandler;
+import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.FreightCosts;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
-import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.FreightCost;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
@@ -18,10 +18,9 @@ import lombok.val;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Objects;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -31,7 +30,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<FreightCostDto>> {
-    ShippingDocumentFieldHandler fieldHandler;
+    FreightCosts freightCosts;
 
     @Override
     public Collection<FreightCostDto> convert(
@@ -70,8 +69,12 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
     }
 
     private FreightCostDto buildFreightCost(ShippingDocument shippingDocument) {
-        BigDecimal completionRate = shippingDocument.getClosureQuantity()
-                .divide(fieldHandler.defineQuantityOut(shippingDocument).get(), 100, RoundingMode.HALF_UP);
+        Collection<FreightCost> foundFreightCosts = freightCosts.findBy(shippingDocument.getId());
+        val deletedFreightCosts = foundFreightCosts.stream().allMatch(FreightCost::isDeleted);
+
+        Collection<FreightCostPositionDto> positions = foundFreightCosts.stream()
+                .map(this::buildPosition)
+                .collect(Collectors.toList());
 
         FreightCostDto freightCost = new FreightCostDto();
 
@@ -79,49 +82,43 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         freightCost.setPaymentAssignmentNumber(shippingDocument.getPaymentAssignmentNumber());
         freightCost.setPaymentAssignmentDate(shippingDocument.getPaymentAssignmentDate());
         freightCost.setMaterialCode(shippingDocument.getPlanBatch().getMaterial().getCode());
-        freightCost.setQuantityOut(fieldHandler.defineQuantityOut(shippingDocument).get()
-                .multiply(completionRate)
-                .setScale(3, RoundingMode.HALF_UP));
-        freightCost.setQuantityIn(fieldHandler.defineQuantityIn(shippingDocument).get()
-                .multiply(completionRate)
-                .setScale(3, RoundingMode.HALF_UP));
+        freightCost.setQuantityOut(findQuantityOut(foundFreightCosts, deletedFreightCosts));
+        freightCost.setQuantityIn(findQuantityIn(foundFreightCosts, deletedFreightCosts));
         freightCost.setUomCode(KsssCodeConstants.Uom.TON);
-        freightCost.setPositions(buildPositions(shippingDocument, completionRate));
+        freightCost.setPositions(positions);
 
         return freightCost;
     }
 
-    private Collection<FreightCostPositionDto> buildPositions(ShippingDocument shippingDocument,
-                                                              BigDecimal completionRate) {
-        return shippingDocument.getServices()
-                .stream()
-                .flatMap(i -> i.getPayments().stream())
-                .filter(i -> Objects.requireNonNullElse(i.getPaymentSum(), BigDecimal.ZERO).signum() != 0)
-                .map(i -> buildPosition(i, completionRate))
-                .collect(Collectors.toList());
+    private BigDecimal findQuantityOut(Collection<FreightCost> foundFreightCosts, boolean deletedFreightCosts) {
+        return foundFreightCosts.stream()
+                .filter(f -> deletedFreightCosts || !f.isDeleted())
+                .min(Comparator.comparing(FreightCost::getQuantityOut, Comparator.naturalOrder()))
+                .map(FreightCost::getQuantityOut)
+                .get();
     }
 
-    private FreightCostPositionDto buildPosition(ServicePayment servicePayment, BigDecimal completionRate) {
+    private BigDecimal findQuantityIn(Collection<FreightCost> foundFreightCosts, boolean deletedFreightCosts) {
+        return foundFreightCosts.stream()
+                .filter(f -> deletedFreightCosts || !f.isDeleted())
+                .max(Comparator.comparing(FreightCost::getQuantityIn, Comparator.naturalOrder()))
+                .map(FreightCost::getQuantityIn)
+                .get();
+    }
+
+    private FreightCostPositionDto buildPosition(FreightCost freightCost) {
         FreightCostPositionDto position = new FreightCostPositionDto();
 
-        position.setPaymentAssignmentId(servicePayment.getId().toString());
-        position.setQuantityIn(servicePayment.getQuantityIn()
-                .multiply(completionRate)
-                .setScale(3, RoundingMode.HALF_UP));
-        position.setQuantityOut(servicePayment.getQuantityOut()
-                .multiply(completionRate)
-                .setScale(3, RoundingMode.HALF_UP));
-        position.setTariff(fieldHandler.calcTariff(servicePayment));
-        position.setPaymentSum(servicePayment.getPaymentSum());
-        position.setVat(servicePayment.getTaxSum());
-        if (servicePayment.getTaxRate() != null) {
-            position.setVatRate(servicePayment.getTaxRate().intValue());
+        position.setPaymentAssignmentId(freightCost.getServicePayment().getId().toString());
+        position.setQuantityIn(freightCost.getQuantityIn());
+        position.setQuantityOut(freightCost.getQuantityOut());
+        position.setTariff(freightCost.getTariff());
+        position.setPaymentSum(freightCost.getPaymentSum());
+        position.setVat(freightCost.getTaxSum());
+        if (freightCost.getTaxRate() != null) {
+            position.setVatRate(freightCost.getTaxRate().intValue());
         }
-        boolean deletedShippingDocument = servicePayment.getOrderService()
-                .getShippingDocument()
-                .isDeleted();
-
-        position.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.isDeleted() || deletedShippingDocument));
+        position.setDeleted(EntityUtils.resolveDeletedSign(freightCost.isDeleted()));
 
         return position;
     }

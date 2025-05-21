@@ -21,14 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -96,46 +94,6 @@ public class ShippingDocumentIntegrationService {
     @Transactional
     public void exportRouteTelegram(@NotNull UUID shippingDocumentId) {
         exportRouteTelegram(shippingDocumentId, null);
-    }
-
-    @Transactional
-    public void exportFreightCosts(ShippingDocument shippingDocument, boolean receiptVolumeCalculationEnabled) {
-        Optional<BigDecimal> quantityOut;
-
-        if (receiptVolumeCalculationEnabled) {
-            quantityOut = planBatchReceiptVolumeCalculationQuery.perform(
-                    shippingDocument.getPlanBatch().getId());
-        } else {
-            quantityOut = shippingDocumentFieldHandler.defineQuantityOut(shippingDocument);
-        }
-
-        if (quantityOut.isEmpty()) {
-            log.error("Shipping document {} (plan batch {}) have no service quantities",
-                    shippingDocument.getId(),
-                    shippingDocument.getPlanBatch().getId());
-        } else {
-            shippingDocument.setClosureQuantity(quantityOut.get());
-
-            shippingDocuments.add(shippingDocument);
-            exportFreightCosts(shippingDocument.getId());
-        }
-    }
-
-    @Transactional
-    public void exportFreightCosts(@NotNull UUID shippingDocumentId) {
-        integrationRequestService.post(DataFlow.FREIGHT_COSTS,
-                new ExportEntity() {
-                    @Override
-                    public String getEntityId() {
-                        return shippingDocumentId.toString();
-                    }
-
-                    @Override
-                    public Instant getEntityIntegrationVersion() {
-                        return null;
-                    }
-                },
-                ShippingDocumentIntegrationRequestStatus::new);
     }
 
     public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID shippingDocumentId) {

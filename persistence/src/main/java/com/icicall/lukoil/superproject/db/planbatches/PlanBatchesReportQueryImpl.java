@@ -23,6 +23,7 @@ import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
+import com.icicall.lukoil.superproject.db.shippingdocuments.freightcosts.FreightCostsInfoView;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -49,17 +50,14 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
-import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_LINKED_DOCUMENT_HEADERS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
-import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
@@ -96,6 +94,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesToFreightCostsView.getFreightCosts;
+import static com.icicall.lukoil.superproject.db.shippingdocuments.freightcosts.FreightCostsInfoView.checkFreightCostsExternalLinkedDocumentsExist;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
@@ -123,7 +122,6 @@ import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -138,6 +136,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
     private static final Field<Boolean> HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS
             = field("has_freight_costs_external_linked_documents", Boolean.class);
+    private static final Field<Boolean> FREIGHT_COSTS_EXIST = field("freight_costs_exist", Boolean.class);
 
     Jooq jooq;
 
@@ -189,6 +188,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 currentRouteTelegramRequestStatus,
                 currentRequestStatus,
                 acceptedVolume.field(NET_VOLUME));
+        val freightCostsExistCondition = FreightCostsInfoView.buildPresenceCheckCondition(SHIPPING_DOCUMENTS, false);
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
@@ -280,8 +280,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         tankerName.field(TANKER_NAME_RU),
                         PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS,
                         field(exists(freightCostsManualExportAvailable)).as(FREIGHT_COSTS_EXPORT_AVAILABLE),
-                        field(exists(checkFreightCostsExternalLinkedDocumentsExist()))
-                                .as(HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS))
+                        field(exists(checkFreightCostsExternalLinkedDocumentsExist(SHIPPING_DOCUMENTS.ID, true)))
+                                .as(HAS_FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS),
+                        field(freightCostsExistCondition).as(FREIGHT_COSTS_EXIST))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS)
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -483,6 +484,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .modified(row.get(MODIFIED))
                 .freightCostsManualExportAvailable(freightCostsManualExportAvailable)
                 .hasFreightCostsExternalLinkedDocuments(hasFreightCostsExternalLinkedDocuments)
+                .freightCostsExist(row.get(FREIGHT_COSTS_EXIST))
                 .build();
     }
 
@@ -580,15 +582,5 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .paymentOrderStatus(
                         row.get(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS, paymentOrderStatusConverter))
                 .build();
-    }
-
-    private Select<? extends Record> checkFreightCostsExternalLinkedDocumentsExist() {
-        return selectOne()
-                .from(EXTERNAL_LINKED_DOCUMENT_HEADERS)
-                .join(SERVICE_PAYMENTS)
-                    .on(EXTERNAL_LINKED_DOCUMENT_HEADERS.PREVIOUS_DOCUMENT_ID.eq(SERVICE_PAYMENTS.ID))
-                .join(ORDER_SERVICES)
-                    .on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
-                .where(ORDER_SERVICES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID));
     }
 }

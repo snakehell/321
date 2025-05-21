@@ -89,6 +89,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     boolean modified;
     Boolean freightCostsManualExportAvailable;
     boolean hasFreightCostsExternalLinkedDocuments;
+    boolean freightCostsExist;
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;

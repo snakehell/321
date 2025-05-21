@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.FreightCostService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -56,6 +57,7 @@ public class MessageImporter {
     ServicePaymentService servicePaymentService;
     RouteService routeService;
     TankerService tankerService;
+    FreightCostService freightCostService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
     public void doImport(ProcessingStatusMessageDto dto) {
@@ -139,7 +141,7 @@ public class MessageImporter {
                 process(response,
                         (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
                                 integrationRequest, r),
-                        (e, c) -> {},
+                        (e, c) -> freightCostService.updateExternalCode(UUID.fromString(e), c),
                         () -> new ShippingDocumentIntegrationRequestStatus(
                                 integrationRequest,
                                 shippingDocumentService.getShippingDocumentFor(response.getEntityId())),

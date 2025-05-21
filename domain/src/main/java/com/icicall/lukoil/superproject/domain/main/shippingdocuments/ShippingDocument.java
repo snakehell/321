@@ -185,6 +185,7 @@ public class ShippingDocument {
     /**
      * Объем при закрытии, т.
      */
+    @Deprecated
     @Column(name = "closure_quantity")
     BigDecimal closureQuantity;
 

@@ -1248,6 +1248,19 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </li>
+                                <li jsf:rendered="#{accessLevels.canDelete()
+                                                        and item.transportable
+                                                        and item.freightCostsExist
+                                                        and item.hasFreightCostsExternalLinkedDocuments}">
+                                    <p:commandLink value="#{applicationBundle['freightCosts']} - #{portalBundle['delete']}"
+                                                   action="#{planBatchesManager.deleteFreightCosts(item.id)}"
+                                                   process="@this"
+                                                   oncomplete="updatePlanBatches();">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </li>
                                 <li jsf:rendered="#{accessLevels.canWrite() and item.completeDocument and item.exportable}">
                                     <p:commandLink value="#{applicationBundle['planBatch']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
@@ -1882,6 +1895,15 @@
                                   sortBy="#{item.shippingDocument.paymentOrderStatus}">
                             <i class="fa fa-money #{item.shippingDocument.paymentOrderStatus.styleClass}"
                                jsf:rendered="#{item.shippingDocument.paymentOrderStatus ne null}"/>
+                        </p:column>
+
+                        <p:column id="freightCostsExistence"
+                                  headerText="#{applicationBundle['freightCostsExistence']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('freightCostsExistence')}"
+                                  style="#{columnWidthController.getWidthStyle('freightCostsExistence')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.freightCostsExist}">
+                            <i class="fa fa-check green-text" jsf:rendered="#{item.freightCostsExist}"/>
                         </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
