@@ -44,7 +44,6 @@ import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getCon
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
@@ -71,6 +70,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     private static final Field<BigDecimal> LOADING_INSTRUCTION_VOLUME = field(
             "loading_instruction_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_POSITIONS = field("has_linked_positions", Boolean.class);
+    private static final Field<String> CARGO_NAME = field("cargo_name", String.class);
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {

@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoinWithRestrictions;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -95,7 +96,6 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     private static final Field<JSON> ACTS_DATA = field("acts_data", JSON.class);
     private static final Field<JSON> PLAN_BATCHES_DATA = field("plan_batches_data", JSON.class);
     private static final Field<JSON> INSTRUCTIONS_DATA = field("instructions_data", JSON.class);
-    private static final Field<String> DESTINATIONS = field("destinations", String.class);
 
     Jooq jooq;
 
@@ -390,7 +390,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     }
 
     private Select<? extends Record> buildInstructionsData() {
-        val destinations = buildDestinations();
+        val destinationsField = field("destinations", String.class);
+        val destinations = buildDestinations(destinationsField, LOADING_INSTRUCTIONS.ID);
 
         return select(arrayAgg(
                 jsonObject(
@@ -401,21 +402,13 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                         key(InstructionData.Fields.charterPartyDate)
                                 .value(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE.cast(String.class)),
                         key(InstructionData.Fields.destinations)
-                                .value(destinations.field(DESTINATIONS))))
+                                .value(destinationsField)))
                 .as(INSTRUCTIONS_DATA))
                 .from(LOADING_INSTRUCTIONS)
                 .join(COUNTERPARTIES)
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
                 .outerApply(destinations)
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
-    }
-
-    private Select<? extends Record> buildDestinations() {
-        return select(arrayAgg(UNLOAD_POINTS.DESTINATION).as(DESTINATIONS))
-                .from(LOADING_INSTRUCTION_UNLOAD_POINTS)
-                .join(UNLOAD_POINTS)
-                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
-                .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID));
     }
 
     private PortShipmentDto convert(Record r,

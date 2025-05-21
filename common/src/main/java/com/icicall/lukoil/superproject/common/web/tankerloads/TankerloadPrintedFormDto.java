@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import lombok.Builder;
 import lombok.Value;
 
@@ -30,8 +31,8 @@ public class TankerloadPrintedFormDto {
     BigDecimal shippedGrossVolume;
     BigDecimal shippedNetVolume;
     BigDecimal shippedBarrels;
-    String linkedTransshipmentActs;
     String surveyorName;
+    List<TransshipmentActContent> transshipmentActs;
     List<PlanBatchData> planBatches;
     List<InstructionData> instructions;
 

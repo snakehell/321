@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
+import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +11,7 @@ import javax.faces.view.ViewScoped;
 import java.text.MessageFormat;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -21,11 +22,18 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA_LINE_SEP
 
 @Component
 @ViewScoped
-@RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 public class TankerloadPrintedFormConverter {
 
     ResourceBundle applicationBundle;
+    TransshipmentActNamingHelper transshipmentActNamingHelper;
+
+    public TankerloadPrintedFormConverter(TransshipmentActNamingHelper transshipmentActNamingHelper) {
+        final String applicationRu = "com.icicall.lukoil.superproject.web.Application";
+        applicationBundle = ResourceBundle.getBundle(applicationRu, new Locale("ru"));
+
+        this.transshipmentActNamingHelper = transshipmentActNamingHelper;
+    }
 
     public List<TankerloadPrintedForm> convert(List<TankerloadPrintedFormDto> items) {
         return items.stream()
@@ -57,7 +65,7 @@ public class TankerloadPrintedFormConverter {
                 .loadingInstructionDocumentNumbers(buildLoadingInstructionDocumentNumbers(item))
                 .cargo(buildCargo(item))
                 .linkedPlanBatches(buildLinkedPlanBatches(item))
-                .linkedTransshipmentActs(item.getLinkedTransshipmentActs())
+                .linkedTransshipmentActs(buildLinkedTransshipmentActs(item))
                 .surveyorName(item.getSurveyorName())
                 .charterPartyDates(buildCharterPartyDates(item))
                 .contracts(buildContracts(item))
@@ -111,6 +119,14 @@ public class TankerloadPrintedFormConverter {
                     .map(num -> MessageFormat.format(applicationBundle.getString("bracketsFormat"), num))
                     .map(message -> " " + message)
                     .orElse("");
+    }
+
+    private String buildLinkedTransshipmentActs(TankerloadPrintedFormDto item) {
+        return item.getTransshipmentActs()
+                .stream()
+                .map(act -> transshipmentActNamingHelper.getName(act, applicationBundle))
+                .distinct()
+                .collect(Collectors.joining(COMMA));
     }
 
     private String buildCharterPartyDates(TankerloadPrintedFormDto item) {

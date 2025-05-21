@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
@@ -22,18 +24,20 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
+import static org.jooq.impl.DSL.arrayAgg;
 import static org.jooq.impl.DSL.exists;
-import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.trunc;
 
-class TankerloadsInfoView {
-    protected static final Field<String> CARGO_NAME = field("cargo_name", String.class);
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class TankerloadsInfoView {
 
-    protected static Condition buildCondition(SearchCriteria searchCriteria,
-                                     Select<? extends Record> actualLoadingData) {
+    static Condition buildCondition(SearchCriteria searchCriteria,
+                                    Select<? extends Record> actualLoadingData) {
         Condition condition = noCondition();
 
         ShippingPeriodType periodType = searchCriteria.getPeriodType();
@@ -153,5 +157,14 @@ class TankerloadsInfoView {
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
                     .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(unloadPointId))));
+    }
+
+    public static Select<? extends Record> buildDestinations(Field<String> destinationsField,
+                                                             Field<UUID> loadingInstructionId) {
+        return select(arrayAgg(UNLOAD_POINTS.DESTINATION).as(destinationsField))
+                .from(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                .join(UNLOAD_POINTS)
+                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId));
     }
 }
