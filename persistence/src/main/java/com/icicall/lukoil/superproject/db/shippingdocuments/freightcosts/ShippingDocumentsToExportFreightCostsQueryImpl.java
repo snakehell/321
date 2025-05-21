@@ -29,6 +29,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.not;
 
 @Repository
 @Transactional(readOnly = true)
@@ -58,7 +59,8 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                         .asTable("route_telegram_transfer_status");
 
         Condition condition = SHIPPING_DOCUMENTS.DELETED.isFalse()
-                .and(SHIPPING_DOCUMENTS.CLOSURE_QUANTITY.isNull())
+                .and(PLAN_BATCHES.DELETED.isFalse())
+                .and(not(FreightCostsInfoView.buildPresenceCheckCondition(SHIPPING_DOCUMENTS, true)))
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.isNotNull())
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE.isNotNull())
                 .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull())
@@ -67,7 +69,6 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                         Constants.ShippingDocumentStatuses.SHIPPED,
                         Constants.ShippingDocumentStatuses.COMPLETED,
                         Constants.ShippingDocumentStatuses.VOLUME_CHANGED)))
-                .and(PLAN_BATCHES.DELETED.isFalse())
                 .and(pipeTransportationValues.field(TAIL_VALUE).eq(receiptVolumeValues.field(receiptVolume)))
                 .and(receiptVolumeValues.field(receiptSuccessfullyTransferred).isTrue())
                 .and(currentPaymentAssignmentRequestStatus.field(STATUS).eq(TransferStatus.SUCCESS.name()))

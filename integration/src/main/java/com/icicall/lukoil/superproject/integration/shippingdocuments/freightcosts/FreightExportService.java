@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts;
 
-import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.FreightCostService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.ShippingDocumentsToExportFreightCostsQuery;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
@@ -20,7 +20,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class FreightExportService {
     ShippingDocumentsToExportFreightCostsQuery shippingDocumentsToExportFreightCostsQuery;
-    ShippingDocumentIntegrationService shippingDocumentIntegrationService;
+    FreightCostService freightCostService;
 
     @Transactional
     @Async("freightExportExecutor")
@@ -30,7 +30,6 @@ public class FreightExportService {
 
         log.info("Found {} shipping document(s) to export freight costs", shippingDocumentsToExportFreightCosts.size());
 
-        shippingDocumentsToExportFreightCosts.forEach(
-                s -> shippingDocumentIntegrationService.exportFreightCosts(s, false));
+        shippingDocumentsToExportFreightCosts.forEach(freightCostService::calculateFreightCosts);
     }
 }

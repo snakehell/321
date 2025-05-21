@@ -9,8 +9,8 @@ import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.planbatches.PlanBatchToExportFreightCostsQuery;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.FreightCostService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -67,7 +67,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
@@ -107,6 +106,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final ShippingDocumentIntegrationService shippingDocumentIntegrationService;
+    final FreightCostService freightCostService;
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter dataTableContextSorter;
     final CounterpartyService counterpartyService;
@@ -115,7 +115,6 @@ public class PlanBatchesManager implements Serializable {
     final AvailableCargoTypes availableCargoTypes;
     final LocaleController localeController;
     final TransportationOrderNamingHelper transportationOrderNamingHelper;
-    final PlanBatchToExportFreightCostsQuery planBatchToExportFreightCostsQuery;
 
     @Getter
     final Filters filters;
@@ -391,12 +390,16 @@ public class PlanBatchesManager implements Serializable {
         shippingDocumentIntegrationService.exportRouteTelegram(transportationOrderId);
     }
 
-    @Transactional
     public void exportFreightCosts(Integer planBatchId) {
-        planBatchToExportFreightCostsQuery.perform(planBatchId)
-                .ifPresentOrElse(sd -> shippingDocumentIntegrationService.exportFreightCosts(sd, true),
-                        () -> ToastAssistant.showError(
-                                messagesBundle.getString("freightCostsExportConditionsAreNotFollowed")));
+        RequestStatus requestStatus = freightCostService.recalculateFreightCosts(planBatchId);
+
+        if (requestStatus.hasMessages()) {
+            if (requestStatus.isFailure()) {
+                ToastAssistant.showError(requestStatus.getMessage(messagesBundle));
+            } else {
+                ToastAssistant.showInfo(requestStatus.getMessage(messagesBundle));
+            }
+        }
     }
 
     public void delete(Integer planBatchId) {
@@ -405,6 +408,18 @@ public class PlanBatchesManager implements Serializable {
         if (result.isFailure() && !result.getMessages().isEmpty()) {
             result.getMessages()
                     .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
+        }
+    }
+
+    public void deleteFreightCosts(UUID shippingDocumentId) {
+        RequestStatus requestStatus = freightCostService.deleteFreightCosts(shippingDocumentId);
+
+        if (requestStatus.hasMessages()) {
+            if (requestStatus.isFailure()) {
+                ToastAssistant.showError(requestStatus.getMessage(messagesBundle));
+            } else {
+                ToastAssistant.showInfo(requestStatus.getMessage(messagesBundle));
+            }
         }
     }
 
