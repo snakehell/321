@@ -21,6 +21,10 @@ public class TransshipmentActNamingHelper {
     ResourceBundle applicationBundle;
 
     public String getName(TransshipmentActContent act) {
+        return getName(act, applicationBundle);
+    }
+
+    public String getName(TransshipmentActContent act, ResourceBundle messageFormats) {
         if (act == null) {
             return "";
         }
@@ -29,9 +33,9 @@ public class TransshipmentActNamingHelper {
         String formattedDate = DateUtils.getDateFormatter().format(act.getDate());
 
         if (StringUtils.isBlank(number)) {
-            return MessageFormat.format(applicationBundle.getString("bracketsFormat"), formattedDate);
+            return MessageFormat.format(messageFormats.getString("bracketsFormat"), formattedDate);
         }
 
-        return MessageFormat.format(applicationBundle.getString("numberFromDateFormat"), number, formattedDate);
+        return MessageFormat.format(messageFormats.getString("numberFromDateFormat"), number, formattedDate);
     }
 }
