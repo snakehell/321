@@ -35,6 +35,11 @@ public class PaymentAssignmentPositionDto {
     String serviceProviderCode;
 
     /**
+     * Порядковый номер транспортной услуги контрагента.
+     */
+    String serviceSerialNumber;
+
+    /**
      * Код услуги (код продукта справочника КССС «Продукты»).
      */
     String serviceCode;

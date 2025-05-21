@@ -218,6 +218,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
 
         dto.setId(servicePayment.getId().toString());
         dto.setServiceProviderCode(servicePayment.getOrderService().getServiceProvider().getCode());
+        dto.setServiceSerialNumber(String.valueOf(servicePayment.getOrderService().getServiceSerialNumber()));
         dto.setServiceCode(servicePayment.getService().getCode());
         dto.setUomCode(KsssCodeConstants.Uom.TON);
         dto.setCurrencyCode(servicePayment.getCurrency().getCode());
