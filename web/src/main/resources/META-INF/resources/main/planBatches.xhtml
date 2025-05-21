@@ -1250,10 +1250,11 @@
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canDelete()
                                                         and item.transportable
+                                                        and not empty item.shippingDocument
                                                         and item.freightCostsExist
                                                         and item.hasFreightCostsExternalLinkedDocuments}">
                                     <p:commandLink value="#{applicationBundle['freightCosts']} - #{portalBundle['delete']}"
-                                                   action="#{planBatchesManager.deleteFreightCosts(item.id)}"
+                                                   action="#{planBatchesManager.deleteFreightCosts(item.shippingDocument.id)}"
                                                    process="@this"
                                                    oncomplete="updatePlanBatches();">
                                         <p:confirm header="#{portalBundle['deleteRecord']}"
