@@ -43,8 +43,7 @@ pip3 install --user ansible
 ```
 где необходимо указать ваши LDAP логин и пароль.
 
-В проекте используется Java 11, версия 11.0.4 или выше  
-(см. https://stackoverflow.com/questions/54775253/jdk-11-0-2-compilation-fails-with-javac-npe-on-anonymous-parameterized-class-typ)
+В проекте используется Java 17
 
 Сборка:
 ```
