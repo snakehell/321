@@ -8,5 +8,6 @@ public enum ExternalEncodingDictionaryDocumentType {
     PRODUCT,
     CURRENCY,
     ROUTE_NODE,
-    SHIPMENT_CONDITION
+    SHIPMENT_CONDITION,
+    SALES_PLACE
 }
