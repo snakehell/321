@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentevents;
 
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
@@ -33,8 +34,7 @@ public class ShippingDocumentEventService {
 
     @Transactional(readOnly = true)
     public Optional<ShippingDocumentEvent> find(@NonNull String shippingDocumentExternalCode,
-                                                @NonNull DataType dataType,
-                                                @NonNull ShippingDocumentEventType eventType) {
-        return shippingDocumentEvents.find(shippingDocumentExternalCode, dataType, eventType);
+                                                @NonNull DataFlow dataFlow) {
+        return shippingDocumentEvents.find(shippingDocumentExternalCode, dataFlow);
     }
 }

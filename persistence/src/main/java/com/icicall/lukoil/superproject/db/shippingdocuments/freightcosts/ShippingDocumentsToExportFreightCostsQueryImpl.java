@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.db.shippingdocuments.freightcosts;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.freightcosts.ShippingDocumentsToExportFreightCostsQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -10,6 +12,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.jooq.Condition;
+import org.jooq.Record;
+import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +24,7 @@ import java.util.List;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_EVENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
@@ -30,6 +35,8 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.not;
+import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.select;
 
 @Repository
 @Transactional(readOnly = true)
@@ -65,7 +72,8 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
 
         Condition condition = SHIPPING_DOCUMENTS.DELETED.isFalse()
                 .and(PLAN_BATCHES.DELETED.isFalse())
-                .and(not(freightCostsExistCondition))
+                .and(not(freightCostsExistCondition)
+                        .or(notExists(buildShippingDocumentEventCondition())))
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.isNotNull())
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE.isNotNull())
                 .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull())
@@ -98,5 +106,15 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                 .crossApply(freightCostsExistQuery)
                 .where(condition);
         return jooq.fetch(query, ShippingDocument.class);
+    }
+
+    private SelectConditionStep<Record> buildShippingDocumentEventCondition() {
+        return select()
+                .from(SHIPPING_DOCUMENT_EVENTS)
+                .where(SHIPPING_DOCUMENTS.EXTERNAL_CODE.eq(SHIPPING_DOCUMENT_EVENTS.SHIPPING_DOCUMENT_EXTERNAL_CODE)
+                        .and(SHIPPING_DOCUMENT_EVENTS.EVENT_TYPE
+                                .eq(ShippingDocumentEventType.INTEGRATION_REQUEST.name()))
+                        .and(SHIPPING_DOCUMENT_EVENTS.DATA_FLOW.eq(DataFlow.FREIGHT_COSTS.name()))
+                        .and(SHIPPING_DOCUMENT_EVENTS.EVENT_STATUS.eq(ShippingDocumentEventStatus.ACTIVE.name())));
     }
 }

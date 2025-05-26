@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.shippingdocuments;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentsToExportPaymentAssignmentsQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
-import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -79,7 +78,7 @@ public class ShippingDocumentsToExportPaymentAssignmentsQueryImpl
                 .where(SHIPPING_DOCUMENTS.EXTERNAL_CODE.eq(SHIPPING_DOCUMENT_EVENTS.SHIPPING_DOCUMENT_EXTERNAL_CODE)
                         .and(SHIPPING_DOCUMENT_EVENTS.EVENT_TYPE
                                 .eq(ShippingDocumentEventType.INTEGRATION_REQUEST.name()))
-                        .and(SHIPPING_DOCUMENT_EVENTS.DATA_TYPE.eq(DataType.TN_PAYMENT_DOCUMENT.name()))
+                        .and(SHIPPING_DOCUMENT_EVENTS.DATA_FLOW.eq(DataFlow.PAYMENT_ASSIGNMENTS.name()))
                         .and(SHIPPING_DOCUMENT_EVENTS.EVENT_STATUS.eq(ShippingDocumentEventStatus.ACTIVE.name())));
     }
 

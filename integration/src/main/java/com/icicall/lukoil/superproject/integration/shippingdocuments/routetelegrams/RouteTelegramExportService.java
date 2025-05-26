@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.shippingdocuments.routeteleg
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentsToExportRouteTelegramsQuery;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentevents.ShippingDocumentEventService;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
 import lombok.AccessLevel;
@@ -15,9 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-
-import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
-import static com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType.INTEGRATION_REQUEST;
 
 @Slf4j
 @Component
@@ -41,8 +39,8 @@ public class RouteTelegramExportService {
     }
 
     private void exportRouteTelegram(ShippingDocument shippingDocument) {
-        ShippingDocumentEvent event = shippingDocumentEventService.find(
-                        shippingDocument.getExternalCode(), TN_MPDOC, INTEGRATION_REQUEST)
+        ShippingDocumentEvent event = shippingDocumentEventService.find(shippingDocument.getExternalCode(),
+                        DataFlow.ROUTE_TELEGRAMS)
                 .orElseGet(() -> buildEvent(shippingDocument));
 
         if (event.getStatus() == ShippingDocumentEvent.EventStatus.ACTIVE) {
@@ -62,6 +60,7 @@ public class RouteTelegramExportService {
         newEvent.setExternalCode(shippingDocument.getExternalCode());
         newEvent.setOrderNumber(shippingDocument.getOrderNumber());
         newEvent.setDataType(com.icicall.lukoil.superproject.domain.main.uploads.DataType.TN_MPDOC);
+        newEvent.setDataFlow(com.icicall.lukoil.superproject.domain.main.requests.DataFlow.ROUTE_TELEGRAMS);
         newEvent.setType(ShippingDocumentEvent.EventType.INTEGRATION_REQUEST);
 
         return newEvent;

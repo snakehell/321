@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.domain.main.shippingdocuments;
 
+import com.icicall.lukoil.superproject.domain.main.requests.DataFlow;
 import com.icicall.lukoil.superproject.domain.main.uploads.DataType;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.Column;
@@ -59,6 +61,13 @@ public class ShippingDocumentEvent {
     DataType dataType;
 
     /**
+     * Поток интеграции.
+     */
+    @Column(name = "data_flow")
+    @Enumerated(EnumType.STRING)
+    DataFlow dataFlow;
+
+    /**
      * Статус загрузки/обработки.
      */
     @Column(name = "event_type", nullable = false)
@@ -80,6 +89,13 @@ public class ShippingDocumentEvent {
     @Column(name = "created_timestamp", updatable = false)
     @CreatedDate
     Instant createdTimestamp;
+
+    /**
+     * Дата и время последнего изменения записи.
+     */
+    @Column(name = "modified_timestamp")
+    @LastModifiedDate
+    Instant modifiedTimestamp;
 
     public enum EventType {
         NOTIFICATION,
