@@ -70,12 +70,8 @@ public class PlanBatchPrintedForm {
     TransferStatus freightCostsStatus;
     String temporaryCustomCargoDeclarationNumber;
     Date temporaryCustomCargoDeclarationDate;
-    BigDecimal temporaryCustomCargoDeclarationBrut;
-    BigDecimal temporaryCustomCargoDeclarationNet;
     String customCargoDeclarationNumber;
     Date customCargoDeclarationDate;
-    BigDecimal customCargoDeclarationBrut;
-    BigDecimal customCargoDeclarationNet;
     String licenseAreaNames;
     String note;
     String actsNumbers;

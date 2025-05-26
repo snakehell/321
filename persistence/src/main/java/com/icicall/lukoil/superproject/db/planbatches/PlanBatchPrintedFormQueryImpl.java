@@ -19,7 +19,6 @@ import com.icicall.lukoil.superproject.db.converters.PaymentOrderStatusConverter
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
-import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarationPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +43,6 @@ import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
-import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_REVINFO;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
@@ -125,8 +123,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
     private static final Counterparties SELLER = COUNTERPARTIES.as("seller");
     private static final Field<BigDecimal> SUM_AGENT_OUT = field("sum_agent_out", BigDecimal.class);
     private static final Field<String> ACTS_NUMBERS = field("acts_numbers", String.class);
-    private static final CustomCargoDeclarationPositions TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS
-            = CUSTOM_CARGO_DECLARATION_POSITIONS.as("temporary_custom_cargo_declarations_positions");
     Jooq jooq;
 
     @Override
@@ -227,12 +223,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         currentRouteTelegramRequestStatus.field(STATUS),
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE,
-                        TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.GROSS_WEIGHT,
-                        TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.NET_WEIGHT,
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE,
-                        CUSTOM_CARGO_DECLARATION_POSITIONS.GROSS_WEIGHT,
-                        CUSTOM_CARGO_DECLARATION_POSITIONS.NET_WEIGHT,
                         licenseAreaNames.field(NAME),
                         PLAN_BATCHES.NOTE,
                         actsNumbers.field(ACTS_NUMBERS),
@@ -296,11 +288,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .leftJoin(UNLOAD_POINTS).on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
-                .leftJoin(CUSTOM_CARGO_DECLARATION_POSITIONS)
-                    .on(CUSTOM_CARGO_DECLARATION_POSITIONS.CUSTOM_CARGO_DECLARATION_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
-                .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS)
-                    .on(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.TEMPORARY_CUSTOM_DECLARATION_ID
-                            .eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
@@ -435,14 +422,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .temporaryCustomCargoDeclarationNumber(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                     .temporaryCustomCargoDeclarationDate(
                             DateUtils.convertToDate(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE)))
-                    .temporaryCustomCargoDeclarationBrut(
-                            r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.GROSS_WEIGHT))
-                    .temporaryCustomCargoDeclarationNet(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS.NET_WEIGHT))
                     .customCargoDeclarationNumber(r.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                     .customCargoDeclarationDate(
                             DateUtils.convertToDate(r.get(CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE)))
-                    .customCargoDeclarationBrut(r.get(CUSTOM_CARGO_DECLARATION_POSITIONS.GROSS_WEIGHT))
-                    .customCargoDeclarationNet(r.get(CUSTOM_CARGO_DECLARATION_POSITIONS.NET_WEIGHT))
                     .licenseAreaNames(r.get(licenseAreaNames.field(NAME)))
                     .note(r.get(PLAN_BATCHES.NOTE))
                     .actsNumbers((r.get(actsNumbers.field(ACTS_NUMBERS))))
