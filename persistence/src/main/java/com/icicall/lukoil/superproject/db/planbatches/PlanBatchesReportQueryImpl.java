@@ -188,7 +188,14 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 currentRouteTelegramRequestStatus,
                 currentRequestStatus,
                 acceptedVolume.field(NET_VOLUME));
-        val freightCostsExistCondition = FreightCostsInfoView.buildPresenceCheckCondition(SHIPPING_DOCUMENTS, false);
+
+        val freightCostsExist = field("freight_costs_exist", Boolean.class);
+        val freightCostsDeleted = field("freight_costs_deleted", Boolean.class);
+        val freightCostsExistQuery = FreightCostsInfoView.buildPresenceCheckQuery(
+                SHIPPING_DOCUMENTS.ID, freightCostsExist, freightCostsDeleted);
+        val freightCostsExistCondition = FreightCostsInfoView.buildPresenceCheckCondition(
+                freightCostsExist, freightCostsDeleted, SHIPPING_DOCUMENTS);
+
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
@@ -347,6 +354,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(pipeTransportationValues)
                 .outerApply(acceptanceToCommissionActsInfo)
                 .outerApply(tankerName)
+                .outerApply(freightCostsExistQuery)
                 .crossApply(subsoilTractsVolumesWithLicence)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
