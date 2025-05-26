@@ -57,10 +57,15 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                             SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                             DataFlow.ROUTE_TELEGRAMS)
                         .asTable("route_telegram_transfer_status");
+        final var freightCostsExist = field("freight_costs_exist", Boolean.class);
+        final var freightCostsExistQuery = FreightCostsInfoView.buildPresenceCheckQuery(
+                SHIPPING_DOCUMENTS.ID, freightCostsExist);
+        final var freightCostsExistCondition = FreightCostsInfoView.buildPresenceCheckCondition(
+                freightCostsExist, SHIPPING_DOCUMENTS);
 
         Condition condition = SHIPPING_DOCUMENTS.DELETED.isFalse()
                 .and(PLAN_BATCHES.DELETED.isFalse())
-                .and(not(FreightCostsInfoView.buildPresenceCheckCondition(SHIPPING_DOCUMENTS, true)))
+                .and(not(freightCostsExistCondition))
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.isNotNull())
                 .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE.isNotNull())
                 .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull())
@@ -90,6 +95,7 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                 .crossApply(receiptVolumeValues)
                 .crossApply(currentPaymentAssignmentRequestStatus)
                 .crossApply(currentRouteTelegramRequestStatus)
+                .crossApply(freightCostsExistQuery)
                 .where(condition);
         return jooq.fetch(query, ShippingDocument.class);
     }
