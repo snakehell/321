@@ -62,6 +62,7 @@ import static com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMat
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.EXTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.OUTBOUND;
+import static com.icicall.lukoil.superproject.integration.utils.Constants.PIPE_VEHICLE_NUMBER;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
 import static java.util.stream.Collectors.toList;
@@ -366,8 +367,6 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
     @Value
     @Builder
     private static class PositionGroup {
-        private static final String PIPE_VEHICLE_NUMBER = "ТП";
-
         //TODO: get rid
         /**
          * Временное поле для корректной группировки позиций актов по нефти.

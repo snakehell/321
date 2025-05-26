@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 
 /**
  * Позиции актов слива, отгрузки и перевалки (СУПер).
@@ -68,4 +69,9 @@ public class InventoryActPositionDto {
      * пусто - не удалено
      */
     Boolean deleted;
+
+    /**
+     * Списания недостач.
+     */
+    Collection<ShortageAllocationDto> shortageAllocations;
 }
