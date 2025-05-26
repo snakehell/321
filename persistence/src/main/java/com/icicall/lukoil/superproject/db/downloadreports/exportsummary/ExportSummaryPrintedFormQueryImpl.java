@@ -195,7 +195,7 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
         return ExportSummaryPrintedForm.ExportDeal.builder()
                 .cargoType(r.get(TANKERLOADS.CARGO_TYPE, cargoTypeConverter))
                 .amount(value != null && value.signum() != 0
-                        ? value.divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP)
+                        ? value.divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP)
                         : null)
                 .vesselName(r.get(TANKER_NAME_ENGLISH))
                 .vesselImo(r.get(TANKER_IMO))
