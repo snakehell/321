@@ -32,6 +32,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.Constants.THOUSAND;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.DISPATCH;
@@ -124,8 +125,6 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
     private static final Field<Boolean> IS_DAF = field("is_daf", Boolean.class);
 
     private static final int SCALE = 9;
-
-    private static final BigDecimal DIVISOR = BigDecimal.valueOf(1000);
 
     Jooq jooq;
 
@@ -365,7 +364,7 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                         r -> ContractEnforcementPrintedForm.ContractInfo.builder()
                                 .supplyConditionName(r.get(SUPPLY_CONDITION_NAME))
                                 .shipmentsCount(r.get(UNIQUE_CONTRACTS_COUNT))
-                                .mass(divide(r.get(NET_MASS_IN_TONS), DIVISOR, SCALE))
+                                .mass(divide(r.get(NET_MASS_IN_TONS), THOUSAND, SCALE))
                                 .descriptionGroups(groupedIntersections.get(r.get(SUPPLY_CONDITION_NAME)))
                                 .build(),
                         (a, b) -> a
@@ -381,8 +380,8 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
             return ContractEnforcementPrintedForm.TransportTypeInfo.builder()
                     .transportType(r.get(SHIPMENT_CONDITION_DESCRIPTION))
                     .externalCode(r.get(SHIPMENT_CONDITION_EXTERNAL_CODE))
-                    .massAfter(divide(massAfter, DIVISOR, SCALE))
-                    .massBefore(divide(massBefore, DIVISOR, SCALE))
+                    .massAfter(divide(massAfter, THOUSAND, SCALE))
+                    .massBefore(divide(massBefore, THOUSAND, SCALE))
                     .build();
         });
     }
@@ -395,7 +394,7 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .countryName(r.get(COUNTRY_NAME))
                     .countryCode(r.get(COUNTRY_CODE))
                     .customerName(r.get(COUNTERPARTY_NAME))
-                    .mass(divide(mass, DIVISOR, SCALE))
+                    .mass(divide(mass, THOUSAND, SCALE))
                     .build();
         });
     }
@@ -409,7 +408,7 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .portCode(r.get(ROUTE_NODE_EXTERNAL_CODE))
                     .countryName(r.get(COUNTRY_NAME))
                     .countryCode(r.get(COUNTRY_CODE))
-                    .mass(divide(mass, DIVISOR, SCALE))
+                    .mass(divide(mass, THOUSAND, SCALE))
                     .build();
         });
     }

@@ -1,0 +1,408 @@
+package com.icicall.lukoil.superproject.web.plannedorders;
+
+import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
+import com.icicall.lukoil.superproject.application.contracts.ContractService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.Division;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeGroupKey;
+import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.omnifaces.util.Faces;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+
+import javax.faces.view.ViewScoped;
+import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
+
+@ViewScoped
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class PlannedOrderSettingsManager {
+
+    final CargoFlowService cargoFlowService;
+    final ResourceBundle messagesBundle;
+    final ContractService contractService;
+
+    @Getter
+    PlannedOrderDto plannedOrder;
+
+    // кэш, в рамках которого выбираются столбцы и строки по всем продуктам
+    List<CargoFlowDto> cargoFlows = new ArrayList<>();
+
+    @Getter
+    List<SettingDto> settings = new ArrayList<>();
+
+    public boolean prepare(PlannedOrderDto plannedOrder) {
+        settings.clear();
+
+        if (plannedOrder.getCargoType() == CargoType.OIL) {
+            this.plannedOrder = plannedOrder;
+
+            fillCargoFlows(plannedOrder);
+
+            if (!CollectionUtils.isEmpty(plannedOrder.getSettings())) {
+                fillSettingsDataFromOrder(plannedOrder);
+            }
+
+            fillSettingsDataWithProducts();
+            fillSettingsDataWithProducerRouteNodes();
+            fillSettingsDataWithSalesPlaces();
+        }
+        fillTransportationContract();
+
+        return true;
+    }
+
+    private void fillSettingsDataWithSalesPlaces() {
+        settings.forEach(s -> {
+            s.getProducerRouteNodes()
+                    .stream()
+                    .filter(ProducerRouteNodeDto::isSelected)
+                    .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint()))
+                    .flatMap(Collection::stream)
+                    .forEach(p -> {
+                        var salesPlaces = s.getGroupedSalesPlaces();
+
+                        if (!salesPlaces.contains(p)) {
+                            salesPlaces.add(p);
+                        }
+                    });
+        });
+    }
+
+    private void fillSettingsDataWithProducerRouteNodes() {
+        // добавляем в кеш данные из грузопотоков, которые не были в настройках ранее, но доступны для выбора
+        settings.forEach(s -> {
+            s.getProducerRouteNodes().addAll(getDataFromNewCargoFlows(s,  s.getProduct()));
+
+            val sorted = s.getProducerRouteNodes()
+                    .stream()
+                    .sorted()
+                    .collect(Collectors.toList());
+
+            s.setProducerRouteNodes(sorted);
+        });
+    }
+
+    private void fillSettingsDataWithProducts() {
+        Set<MaterialTechnicalResourceNodeDto> products = cargoFlows.stream()
+                .map(CargoFlowDto::getProducts)
+                .flatMap(Collection::stream)
+                .collect(Collectors.toSet());
+
+        // добавляем новые продукты по необходимости
+        products.stream()
+                .filter(p -> settings.stream()
+                        .noneMatch(s -> Objects.equals(s.getProduct(), p)))
+                .forEach(p -> settings.add(buildSetting(p)));
+    }
+
+    private SettingDto buildSetting(MaterialTechnicalResourceNodeDto product) {
+        return SettingDto.builder()
+                .product(product)
+                .build();
+    }
+
+    private void fillSettingsDataFromOrder(PlannedOrderDto plannedOrder) {
+        // добавляем в кеш, с которым работаем, настройки из бд,
+        settings = plannedOrder.getSettings()
+                .stream()
+                .map(SettingDto::copySetting)
+                .collect(Collectors.toList());
+
+        // проставляем у них признак активности
+        settings.forEach(setting -> {
+            setting.getProducerRouteNodes()
+                    .forEach(p -> {
+                        p.setGroupKey(new ProducerRouteNodeGroupKey(
+                                p.getProducer(), p.getSortNumber(), true));
+                        p.setSelected(true);
+                    });
+
+            setting.getGroupedSalesPlaces().forEach(g -> g.setSelected(true));
+            setting.setShowSalesPlaces(true);
+        });
+    }
+
+    private void fillCargoFlows(PlannedOrderDto plannedOrder) {
+        cargoFlows.clear();
+
+        val searchCriteria = CargoFlowSearchCriteria.builder()
+                .transportable(true)
+                .active(true)
+                .cargoType(plannedOrder.getCargoType())
+                .build();
+
+        this.cargoFlows = cargoFlowService.getAll(searchCriteria);
+    }
+
+    public void validate() {
+        if (settings.stream()
+                .map(SettingDto::getProducerRouteNodes)
+                .flatMap(Collection::stream)
+                .noneMatch(ProducerRouteNodeDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
+            Faces.validationFailed();
+        }
+
+        if (settings.stream()
+                .map(SettingDto::getGroupedSalesPlaces)
+                .flatMap(Collection::stream)
+                .noneMatch(SettingSalesPlaceDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
+            Faces.validationFailed();
+        }
+    }
+
+    public void applyChanges() {
+        settings.forEach(setting -> {
+            var pr = setting.getProducerRouteNodes()
+                    .stream()
+                    .filter(ProducerRouteNodeDto::isSelected)
+                    .collect(Collectors.toList());
+
+            setting.setProducerRouteNodes(pr);
+
+            var sp = setting.getGroupedSalesPlaces()
+                    .stream()
+                    .filter(SettingSalesPlaceDto::isSelected)
+                    .collect(Collectors.toList());
+
+            setting.setGroupedSalesPlaces(sp);
+        });
+
+        plannedOrder.setInitiated(true);
+        plannedOrder.setSettings(List.copyOf(settings));
+    }
+
+    public void sortNumberChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+        filteredItemsByGroup(setting, groupKey)
+                .forEach(item -> {
+                    item.setSortNumber(groupKey.getSortNumber());
+                    item.getGroupKey().setSortNumber(groupKey.getSortNumber());
+                });
+    }
+
+    private Integer parseString(String value) {
+        return value != null
+                ? Integer.parseInt(value)
+                : null;
+    }
+
+    private List<ProducerRouteNodeDto> filteredItemsByGroup(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+        return setting.getProducerRouteNodes()
+                .stream()
+                .filter(item -> item.getGroupKey().equals(groupKey))
+                .collect(Collectors.toList());
+    }
+
+    public boolean isAnyItemChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+        return filteredItemsByGroup(setting, groupKey).stream().anyMatch(ProducerRouteNodeDto::isSelected);
+    }
+
+    public void onProducerRouteNodeSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+        val groupItems = filteredItemsByGroup(setting, groupKey);
+
+        boolean allItemsSelected = groupItems.stream()
+                .allMatch(ProducerRouteNodeDto::isSelected);
+
+        groupItems.forEach(i -> i.getGroupKey().setSelectedGroup(allItemsSelected));
+
+        setting.setSelectedAllProducerRouteNodes(
+                setting.getProducerRouteNodes()
+                        .stream()
+                        .allMatch(ProducerRouteNodeDto::isSelected));
+    }
+
+    public void onProducerGroupSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+        filteredItemsByGroup(setting, groupKey).stream()
+                .filter(s -> setting.isSelectedAllProducerRouteNodes() || !isProducerRouteNodeBlocked(s))
+                .forEach(item -> item.setSelected(groupKey.isSelectedGroup()));
+
+        setting.setSelectedAllProducerRouteNodes(
+                setting.getProducerRouteNodes()
+                        .stream()
+                        .allMatch(ProducerRouteNodeDto::isSelected));
+    }
+
+    public void onAllProducersGroupsSelected(SettingDto setting) {
+        setting.getProducerRouteNodes()
+                .stream()
+                .filter(s -> setting.isSelectedAllProducerRouteNodes() || !isProducerRouteNodeBlocked(s))
+                .peek(p -> p.setSelected(setting.isSelectedAllProducerRouteNodes()))
+                .map(ProducerRouteNodeDto::getGroupKey)
+                .forEach(g -> g.setSelectedGroup(setting.isSelectedAllProducerRouteNodes()));
+    }
+
+    public void onSalesPlaceItemSelected(SettingDto setting) {
+        setting.setSelectedAllSalesPlaces(
+                setting.getGroupedSalesPlaces()
+                        .stream()
+                        .allMatch(SettingSalesPlaceDto::isSelected));
+    }
+
+    public void onAllSalesPlacesSelected(SettingDto setting) {
+        setting.getGroupedSalesPlaces()
+                .stream()
+                .filter(s -> setting.isSelectedAllSalesPlaces() || !isSalesPlaceBlocked(s))
+                .forEach(s -> s.setSelected(setting.isSelectedAllSalesPlaces()));
+    }
+
+    private Set<ProducerRouteNodeDto> getDataFromNewCargoFlows(SettingDto setting,
+                                                               MaterialTechnicalResourceNodeDto product) {
+        return cargoFlows.stream()
+                .filter(c -> c.getProducts().contains(product))
+                .filter(c -> !setting.producerRouteNodeExists(c.getProducer(), c.getDeparturePoint()))
+                .map(c -> convert(setting, c))
+                .collect(Collectors.toSet());
+    }
+
+    private ProducerRouteNodeDto convert(SettingDto setting, CargoFlowDto cargoFlow) {
+        ProducerRouteNodeGroupKey groupKey = getGroupKey(setting, cargoFlow.getProducer());
+
+        return ProducerRouteNodeDto.builder()
+                .producer(cargoFlow.getProducer())
+                .departurePoint(cargoFlow.getDeparturePoint())
+                .id(UUID.randomUUID())
+                .selected(false)
+                .groupKey(groupKey)
+                .sortNumber(groupKey.getSortNumber())
+                .build();
+    }
+
+    private ProducerRouteNodeGroupKey getGroupKey(SettingDto setting, CounterpartyDto producer) {
+        if (CollectionUtils.isEmpty(setting.getProducerRouteNodes())) {
+            return new ProducerRouteNodeGroupKey(producer, null, false);
+        }
+
+        return  setting.getProducerRouteNodes()
+                .stream()
+                .filter(p -> Objects.equals(producer, p.getProducer()))
+                .map(ProducerRouteNodeDto::getGroupKey)
+                .peek(g -> g.setSelectedGroup(false))
+                .findFirst()
+                .orElse(new ProducerRouteNodeGroupKey(producer, null, false));
+    }
+
+    private Set<SettingSalesPlaceDto> findSalesPlace(@NotNull CounterpartyDto producer,
+                                                     @NotNull RouteNodeDto departurePoint) {
+        return cargoFlows.stream()
+                .filter(c -> producer.equals(c.getProducer()) && departurePoint.equals(c.getDeparturePoint()))
+                .map(CargoFlowDto::getSalesPlace)
+                .distinct()
+                .map(this::convertSalesPlace)
+                .collect(Collectors.toSet());
+    }
+
+    private SettingSalesPlaceDto convertSalesPlace(SalesPlaceDto salesPlace) {
+        return SettingSalesPlaceDto.builder()
+                .salesPlace(salesPlace)
+                .selected(false)
+                .build();
+    }
+
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace) {
+        return plannedOrder.getPlannedOrderItems()
+                .stream()
+                .filter(i -> i.getSalesPlace() != null
+                        && Objects.equals(i.getSalesPlace(), groupedSalesPlace.getSalesPlace()))
+                .anyMatch(i -> i.getAmount() != null);
+    }
+
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode) {
+        return plannedOrder.getPlannedOrderItems()
+                .stream()
+                .filter(i -> i.getDeparturePoint() != null
+                        && i.getProducer() != null
+                        && Objects.equals(i.getProducer(), producerRouteNode.getProducer())
+                        && Objects.equals(i.getDeparturePoint(), producerRouteNode.getDeparturePoint()))
+                .anyMatch(i -> i.getAmount() != null);
+    }
+
+    public void producersRouteNodeSelected(SettingDto setting) {
+        setting.setShowSalesPlaces(true);
+
+        val newList = setting.getProducerRouteNodes()
+                .stream()
+                .filter(ProducerRouteNodeDto::isSelected)
+                .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint()))
+                .flatMap(Collection::stream)
+                .collect(Collectors.toSet());
+
+        val toDelete = setting.getGroupedSalesPlaces()
+                        .stream()
+                        .filter(s -> !s.isSelected())
+                        .filter(s -> !newList.contains(s))
+                        .collect(Collectors.toSet());
+
+        setting.getGroupedSalesPlaces().removeAll(toDelete);
+
+        newList.stream()
+                .filter(s -> !setting.getGroupedSalesPlaces().contains(s))
+                .forEach(s -> setting.getGroupedSalesPlaces().add(s));
+    }
+
+    private void fillTransportationContract() {
+        if (plannedOrder.getId() == null) {
+            updateTransportationContract();
+        }
+    }
+
+    private void updateTransportationContract() {
+        Division division;
+        switch (plannedOrder.getCargoType()) {
+            case OIL:
+                division = Division.OIL;
+                break;
+
+            case OIL_PRODUCT:
+                division = Division.OIL_PRODUCT;
+                break;
+            default:
+                return;
+        }
+
+        ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
+                        .contractType(ContractType.MM)
+                        .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
+                        .division(division)
+                        .startDate(plannedOrder.getPeriod().atDay(1))
+                        .endDate(plannedOrder.getPeriod().atEndOfMonth())
+                        .skipDeleted(true)
+                        .onlyActive(true)
+                        .build())
+                .stream()
+                .findFirst()
+                .orElse(null);
+
+        plannedOrder.setTransportationContract(transportationContract);
+    }
+}

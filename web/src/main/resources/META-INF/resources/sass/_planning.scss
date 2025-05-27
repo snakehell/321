@@ -1,0 +1,17 @@
+table.planned-orders {
+  tbody tr td {
+    &.outdated {
+      background-color: #ffe0e0 !important;
+    }
+  }
+
+  thead th, tbody td, tfoot td, tfoot th {
+    &.total {
+      text-align: right;
+    }
+  }
+
+  tbody tr:not(td.modified:hover) td.outdated {
+    background-color: #ffe0e0 !important;
+  }
+}

@@ -45,5 +45,15 @@ public enum PrintedFormAuthority {
     /**
      * Ответственное лицо в отчете "Исполнение контрактов".
      */
-    CONTRACTS_FULFILLMENT_RESPONSIBLE
+    CONTRACTS_FULFILLMENT_RESPONSIBLE,
+
+    /**
+     * Исполнитель в месячной заявке на транспортировку.
+     */
+    PLANNED_ORDER_EXECUTIVE,
+
+    /**
+     * Подписант в месячной заявке на транспортировку.
+     */
+    PLANNED_ORDER_SIGNATORY
 }

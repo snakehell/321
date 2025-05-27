@@ -28,6 +28,7 @@ public class CargoFlowSearchCriteria {
     @Singular(ignoreNullCollections = true)
     List<BusinessOperationDto> businessOperations;
     Boolean active;
+    Boolean transportable;
     String username;
     boolean restricted;
 }
