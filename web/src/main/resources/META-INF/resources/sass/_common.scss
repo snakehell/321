@@ -227,3 +227,13 @@ table {
 .item-spacing {
   margin-bottom: 20px;
 }
+
+.numeric-input-text {
+  text-align: right;
+}
+
+.ui-accordion .ui-accordion-header {
+  &.no-outline {
+    outline: none;
+  }
+}

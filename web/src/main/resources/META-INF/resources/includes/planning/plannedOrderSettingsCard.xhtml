@@ -1,0 +1,236 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                       var="TradeDocumentType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
+                       var="SalesPlaceDirection"/>
+
+    <h:form id="plannedOrderSettingsCard">
+        <i:card id="plannedOrderEditor"
+                title="#{applicationBundle['plannedOrderSettings']}"
+                buttonTitle="#{applicationBundle['apply']}"
+                buttonAction="#{plannedOrderSettingsManager.applyChanges()}"
+                validator="#{plannedOrderSettingsManager.validate()}"
+                styleClass="wide-container">
+
+            <c:set var="plannedOrder"
+                   value="#{plannedOrderSettingsManager.plannedOrder}"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <div class="row">
+                        <i:inputText value="#{plannedOrder.id}"
+                                     label="#{portalBundle['id']}"
+                                     disabled="true"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{plannedOrder.outgoingNumber}"
+                                     label="#{applicationBundle['outgoingNumber']}"
+                                     required="true"
+                                     styleClass="col s12 m3"/>
+
+                        <i:datepicker label="#{portalBundle['date']}"
+                                      value="#{plannedOrder.letterDate}"
+                                      required="true"
+                                      styleClass="col s12 m3"/>
+
+                        <super:contractChooser value="#{plannedOrder.transportationContract}"
+                                               label="#{applicationBundle['transportationContract']}"
+                                               contractType="#{ContractType.MM}"
+                                               tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
+                                               division="#{plannedOrder.cargoType.division}"
+                                               period="#{plannedOrder.period}"
+                                               required="true"
+                                               styleClass="col s12 m3"/>
+                    </div>
+
+                    <div jsf:id="settings" class="editor-block">
+                        <p:accordionPanel multiple="true"
+                                          value="#{plannedOrderSettingsManager.settings}"
+                                          dynamic="false"
+                                          activeIndex=""
+                                          var="setting">
+                            <p:tab titleStyleClass="no-outline editor-block-title"
+                                   titletip="#{applicationBundle['showData']}"
+                                   title="#{setting.product.name}">
+                                <div class="row">
+                                    <div class="editor-block-title">
+                                        <h:outputText value="#{applicationBundle['producer']} / #{applicationBundle['routeNodeShort']}:"/>
+                                    </div>
+                                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto"-->
+                                    <p:dataTable id="producersTable"
+                                                 value="#{setting.producerRouteNodes}"
+                                                 var="item"
+                                                 tableStyleClass="if-data-table highlight"
+                                                 emptyMessage="#{dataTableBundle['noData']}"
+                                                 lazy="true">
+                                        <p:headerRow groupBy="#{item.groupKey}"
+                                                     expandable="true"
+                                                     expanded="false">
+                                            <p:column styleClass="group-row action"/>
+
+                                            <p:column styleClass="group-row action">
+                                                <i:selectBooleanCheckbox id="groupSelectedCheckbox"
+                                                                         value="#{item.groupKey.selectedGroup}">
+                                                    <p:ajax event="change"
+                                                            process="@this"
+                                                            update="@(:checkbox[id*='allSelectedCheckbox'], :checkbox[id*='itemSelectedCheckbox'])"
+                                                            listener="#{plannedOrderSettingsManager.onProducerGroupSelected(setting, item.groupKey)}"
+                                                            partialSubmit="true"/>
+                                                </i:selectBooleanCheckbox>
+                                            </p:column>
+                                            <p:column styleClass="group-row number">
+                                                <i:inputText id="sortNumber"
+                                                             value="#{item.groupKey.sortNumber}"
+                                                             required="#{plannedOrderSettingsManager.isAnyItemChosen(setting, item.groupKey)}">
+                                                    <p:ajax event="change"
+                                                            process="@this"
+                                                            listener="#{plannedOrderSettingsManager.sortNumberChosen(setting, item.groupKey)}"
+                                                            update="sortNumber"
+                                                            partialSubmit="true"/>
+                                                    <f:validateLongRange for="input" minimum="0"/>
+                                                </i:inputText>
+                                            </p:column>
+                                            <p:column styleClass="group-row long-text" colspan="2">
+                                                <h:outputText value="#{item.groupKey.producer.name}
+                                                     #{item.groupKey.producer.thirdParty
+                                                            ? applicationBundle['thirdParty']
+                                                            : ''}"/>
+                                            </p:column>
+                                        </p:headerRow>
+
+                                        <p:column styleClass="action">
+                                        </p:column>
+
+                                        <p:column styleClass="action">
+                                            <f:facet name="header">
+                                                <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                                         value="#{setting.selectedAllProducerRouteNodes}">
+                                                    <p:ajax event="change"
+                                                            process="@this"
+                                                            listener="#{plannedOrderSettingsManager.onAllProducersGroupsSelected(setting)}"
+                                                            update="@(:checkbox[id*='itemSelectedCheckbox'], :checkbox[id*='groupSelectedCheckbox'])"
+                                                            partialSubmit="true"/>
+                                                </i:selectBooleanCheckbox>
+                                            </f:facet>
+                                            <i:selectBooleanCheckbox id="itemSelectedCheckbox"
+                                                                     disabled="#{plannedOrderSettingsManager.isProducerRouteNodeBlocked(item)}"
+                                                                     value="#{item.selected}">
+                                                <p:ajax event="change"
+                                                        process="@this"
+                                                        update="@(:checkbox[id*='allSelectedCheckbox'], :checkbox[id*='groupSelectedCheckbox'])"
+                                                        listener="#{plannedOrderSettingsManager.onProducerRouteNodeSelected(setting, item.groupKey)}"
+                                                        partialSubmit="true"/>
+                                            </i:selectBooleanCheckbox>
+                                        </p:column>
+                                        <p:column styleClass="action"
+                                                  headerText="#{applicationBundle['serialNumber']}">
+                                        </p:column>
+                                        <p:column headerText="#{portalBundle['name']}"
+                                                  styleClass="long-text">
+                                            <h:outputText value="#{item.departurePoint.name}"/>
+                                        </p:column>
+                                        <p:column headerText="#{applicationBundle['remainsEqualZero']}"
+                                                  styleClass="action">
+                                            <i:selectBooleanCheckbox value="#{item.endOfThePeriodRemainsEqualZero}"/>
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+
+                                <div class="row">
+                                    <p:commandLink id="okButton"
+                                                   value="#{applicationBundle['updateSalesPlaces']}"
+                                                   action="#{plannedOrderSettingsManager.producersRouteNodeSelected(setting)}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   styleClass="btn-small btn-outlined"
+                                                   update="@([id$=salesPlacesRow], [id$=salesPlacesTable])"/>
+                                </div>
+
+                                <div jsf:id="salesPlacesRow" class="#{setting.showSalesPlaces ? 'row' : 'hide'}">
+                                    <div class="editor-block-title">
+                                        <h:outputText id="salesPlacesHeader"
+                                                      value="#{applicationBundle['salesPlaces']}:"/>
+                                    </div>
+
+                                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto"-->
+                                    <p:dataTable id="salesPlacesTable"
+                                                 value="#{setting.groupedSalesPlaces}"
+                                                 var="item"
+                                                 tableStyleClass="if-data-table highlight"
+                                                 emptyMessage="#{dataTableBundle['noData']}">
+                                        <p:column styleClass="action">
+                                            <f:facet name="header">
+                                                <i:selectBooleanCheckbox id="selectedAllSalesPlaces"
+                                                                         value="#{setting.selectedAllSalesPlaces}">
+                                                    <p:ajax event="change"
+                                                            process="@this"
+                                                            listener="#{plannedOrderSettingsManager.onAllSalesPlacesSelected(setting)}"
+                                                            update="@(:checkbox[id*='selectedSalesPlace'])"
+                                                            partialSubmit="true"/>
+                                                </i:selectBooleanCheckbox>
+                                            </f:facet>
+                                            <i:selectBooleanCheckbox id="selectedSalesPlace"
+                                                                     disabled="#{plannedOrderSettingsManager.isSalesPlaceBlocked(item)}"
+                                                                     value="#{item.selected}">
+                                                <p:ajax event="change"
+                                                        process="@this"
+                                                        update="@(:checkbox[id*='selectedAllSalesPlaces'])"
+                                                        listener="#{plannedOrderSettingsManager.onSalesPlaceItemSelected(setting)}"
+                                                        partialSubmit="true"/>
+                                            </i:selectBooleanCheckbox>
+                                        </p:column>
+
+                                        <p:column headerText="#{applicationBundle['name']}"
+                                                  styleClass="short-text">
+                                            <h:outputText value="#{item.salesPlace.name}"/>
+                                        </p:column>
+
+                                        <p:column id="supplies"
+                                                  headerText="#{applicationBundle['supplies']}"
+                                                  styleClass="number">
+                                            <i:selectOneMenu value="#{item.direction}"
+                                                             required="#{item.selected}"
+                                                             styleClass="col s12">
+                                                <f:selectItem/>
+                                                <f:selectItems value="#{SalesPlaceDirection.values()}"
+                                                               var="salesPlaceGroup"
+                                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, salesPlaceGroup)}"/>
+                                                <p:ajax event="change"
+                                                        process="@this"
+                                                        update="@([id$=salesPlacesTable])"
+                                                        partialSubmit="true"/>
+                                            </i:selectOneMenu>
+                                        </p:column>
+
+                                        <p:column styleClass="short-text"
+                                                  headerText="#{applicationBundle['comment']}">
+                                            <i:inputText value="#{item.comment}">
+                                                <p:ajax event="change"
+                                                        process="@this"
+                                                        update="@([id$=salesPlacesTable])"
+                                                        partialSubmit="true"/>
+                                            </i:inputText>
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+                            </p:tab>
+                        </p:accordionPanel>
+                    </div>
+                </div>
+            </div>
+        </i:card>
+    </h:form>
+</ui:composition>

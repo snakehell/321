@@ -9,4 +9,5 @@ import java.math.BigDecimal;
 public class Constants {
     public static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
     public static final BigDecimal LINKAGE_ERROR_RATE = BigDecimal.valueOf(0.001);
+    public static final BigDecimal THOUSAND = BigDecimal.valueOf(1000);
 }

@@ -57,4 +57,8 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID>, Locali
 
         return getName();
     }
+
+    public boolean isThirdParty() {
+        return hasRole(Role.THIRD_PARTY);
+    }
 }

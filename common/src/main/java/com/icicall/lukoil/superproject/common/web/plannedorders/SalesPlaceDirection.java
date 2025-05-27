@@ -1,0 +1,23 @@
+package com.icicall.lukoil.superproject.common.web.plannedorders;
+
+/**
+ * Направление района сбыта.
+ */
+public enum SalesPlaceDirection {
+    /**
+     * Внутренний рынок.
+     */
+    INTERNAL_MARKET,
+    /**
+     * ЕАЭС.
+     */
+    EAEU,
+    /**
+     * Экспорт.
+     */
+    EXPORT,
+    /**
+     * Прочие.
+     */
+    OTHERS
+}

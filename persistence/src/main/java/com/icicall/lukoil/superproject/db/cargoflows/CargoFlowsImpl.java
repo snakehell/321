@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -185,6 +186,15 @@ public class CargoFlowsImpl implements CargoFlows {
                     .from(CARGO_FLOWS_BUSINESS_OPERATIONS)
                     .where(CARGO_FLOWS_BUSINESS_OPERATIONS.CARGO_FLOW_ID.eq(CARGO_FLOWS.ID)
                             .and(CARGO_FLOWS_BUSINESS_OPERATIONS.BUSINESS_OPERATION_ID.in(businessOperationIds))));
+        }
+
+        if (searchCriteria.getTransportable() != null) {
+            condition = condition.andExists(selectOne()
+                    .from(CARGO_FLOWS_BUSINESS_OPERATIONS)
+                    .join(BUSINESS_OPERATIONS)
+                        .on(BUSINESS_OPERATIONS.ID.eq(CARGO_FLOWS_BUSINESS_OPERATIONS.BUSINESS_OPERATION_ID))
+                    .where(CARGO_FLOWS_BUSINESS_OPERATIONS.CARGO_FLOW_ID.eq(CARGO_FLOWS.ID)
+                            .and(BUSINESS_OPERATIONS.TRANSPORTABLE.eq(searchCriteria.getTransportable()))));
         }
 
         return condition;

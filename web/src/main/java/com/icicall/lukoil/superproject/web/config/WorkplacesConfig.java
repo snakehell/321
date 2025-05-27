@@ -482,4 +482,15 @@ public class WorkplacesConfig {
                 .path("/administration/userRestrictions.xhtml")
                 .build();
     }
+
+    /**
+     * Планирование "Заявки (нефть)".
+     */
+    @Bean
+    public Workplace plannedOrdersByOilWorkplace() {
+        return Workplace.builder()
+                .id("planning.plannedOrdersByOil")
+                .path("/planning/plannedOrdersByOil.xhtml")
+                .build();
+    }
 }
