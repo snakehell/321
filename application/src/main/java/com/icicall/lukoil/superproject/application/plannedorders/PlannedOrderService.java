@@ -12,6 +12,7 @@ import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.Optional;
 
 @Service
@@ -29,8 +30,17 @@ public class PlannedOrderService {
                 .map(mapper::mapToDto);
     }
 
+    public Collection<Integer> getVersions(@NonNull PlannedOrdersSearchCriteria searchCriteria) {
+        return plannedOrders.getVersions(searchCriteria);
+    }
+
     @Transactional
     public RequestResult<PlannedOrderDto> save(PlannedOrderDto plannedOrder) {
+        if (isNextVersionExists(plannedOrder)) {
+            return RequestResult.buildFailureRequestResult(plannedOrder,
+                    "recordWithNewerVersionForPeriodAlreadyExists");
+        }
+
         val searchCriteria = PlannedOrdersSearchCriteria.builder()
                 .period(plannedOrder.getPeriod())
                 .version(plannedOrder.getChangeNumber())
@@ -43,7 +53,7 @@ public class PlannedOrderService {
 
         if (sameVersionExists) {
             return RequestResult.buildFailureRequestResult(
-                    plannedOrder, "recordWithSuchVersionAndPeriodAlreadyChanged");
+                    plannedOrder, "recordWithSuchVersionAndPeriodAlreadyExists");
         }
 
         if (plannedOrder.getId() != null) {
@@ -59,5 +69,16 @@ public class PlannedOrderService {
         plannedOrders.add(mapper.mapToEntity(plannedOrder));
 
         return RequestResult.buildSuccessRequestResult(plannedOrder);
+    }
+
+    public boolean isNextVersionExists(@NonNull PlannedOrderDto plannedOrder) {
+        val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                .period(plannedOrder.getPeriod())
+                .version(plannedOrder.getChangeNumber() + 1)
+                .cargoType(plannedOrder.getCargoType())
+                .type(plannedOrder.getType())
+                .build();
+
+        return plannedOrderAlreadyExistsInTheSamePeriodQuery.perform(searchCriteria);
     }
 }

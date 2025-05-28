@@ -12,12 +12,14 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeGroupKey;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -37,6 +39,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
@@ -50,9 +53,11 @@ public class PlannedOrderSettingsManager {
     final CargoFlowService cargoFlowService;
     final ResourceBundle messagesBundle;
     final ContractService contractService;
+    final SettingCopyStrategy settingCopyStrategy;
 
     @Getter
     PlannedOrderDto plannedOrder;
+    PlannedOrderDto previousPlannedOrder;
 
     // кэш, в рамках которого выбираются столбцы и строки по всем продуктам
     List<CargoFlowDto> cargoFlows = new ArrayList<>();
@@ -60,11 +65,13 @@ public class PlannedOrderSettingsManager {
     @Getter
     List<SettingDto> settings = new ArrayList<>();
 
-    public boolean prepare(PlannedOrderDto plannedOrder) {
+    public boolean prepare(PlannedOrderDto plannedOrder,
+                           PlannedOrderDto previousPlannedOrder) {
         settings.clear();
 
         if (plannedOrder.getCargoType() == CargoType.OIL) {
             this.plannedOrder = plannedOrder;
+            this.previousPlannedOrder = previousPlannedOrder;
 
             fillCargoFlows(plannedOrder);
 
@@ -135,7 +142,7 @@ public class PlannedOrderSettingsManager {
         // добавляем в кеш, с которым работаем, настройки из бд,
         settings = plannedOrder.getSettings()
                 .stream()
-                .map(SettingDto::copySetting)
+                .map(settingCopyStrategy::copy)
                 .collect(Collectors.toList());
 
         // проставляем у них признак активности
@@ -209,12 +216,6 @@ public class PlannedOrderSettingsManager {
                     item.setSortNumber(groupKey.getSortNumber());
                     item.getGroupKey().setSortNumber(groupKey.getSortNumber());
                 });
-    }
-
-    private Integer parseString(String value) {
-        return value != null
-                ? Integer.parseInt(value)
-                : null;
     }
 
     private List<ProducerRouteNodeDto> filteredItemsByGroup(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
@@ -330,21 +331,43 @@ public class PlannedOrderSettingsManager {
     }
 
     public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace) {
-        return plannedOrder.getPlannedOrderItems()
+        return hasSalesPlaceMatchingCondition(plannedOrder, groupedSalesPlace, i -> i.getAmount() != null)
+                || previousPlannedOrder != null
+                    && hasSalesPlaceMatchingCondition(previousPlannedOrder,
+                        groupedSalesPlace,
+                        i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    private boolean hasSalesPlaceMatchingCondition(PlannedOrderDto order,
+                                                   SettingSalesPlaceDto groupedSalesPlace,
+                                                   Predicate<PlannedOrderItemDto> predicate) {
+
+        return order.getPlannedOrderItems()
                 .stream()
                 .filter(i -> i.getSalesPlace() != null
                         && Objects.equals(i.getSalesPlace(), groupedSalesPlace.getSalesPlace()))
-                .anyMatch(i -> i.getAmount() != null);
+                .anyMatch(predicate);
     }
 
     public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode) {
-        return plannedOrder.getPlannedOrderItems()
+        return hasProduceRouteNodeMatchingCondition(plannedOrder, producerRouteNode, i -> i.getAmount() != null)
+                || previousPlannedOrder != null
+                    && hasProduceRouteNodeMatchingCondition(previousPlannedOrder,
+                        producerRouteNode,
+                        i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    private boolean hasProduceRouteNodeMatchingCondition(PlannedOrderDto order,
+                                                         ProducerRouteNodeDto producerRouteNode,
+                                                         Predicate<PlannedOrderItemDto> predicate) {
+
+        return order.getPlannedOrderItems()
                 .stream()
                 .filter(i -> i.getDeparturePoint() != null
                         && i.getProducer() != null
                         && Objects.equals(i.getProducer(), producerRouteNode.getProducer())
                         && Objects.equals(i.getDeparturePoint(), producerRouteNode.getDeparturePoint()))
-                .anyMatch(i -> i.getAmount() != null);
+                .anyMatch(predicate);
     }
 
     public void producersRouteNodeSelected(SettingDto setting) {

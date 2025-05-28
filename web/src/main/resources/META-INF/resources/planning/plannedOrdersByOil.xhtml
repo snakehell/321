@@ -7,6 +7,7 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 template="/templates/layout.xhtml"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
@@ -15,6 +16,9 @@
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
                            var="SalesPlaceDirection"/>
+
+        <c:set var="chosenPlannedOrder"
+               value="#{plannedOrdersManager.chosenPlannedOrder}"/>
 
         <div id="plannedOrdersByOilContainer" class="extra-wide-container">
             <h:form id="plannedOrdersByOilForm">
@@ -35,8 +39,10 @@
                                      jsf:rendered="#{not empty plannedOrdersManager.filters.period}">
                                     <h:outputText value="#{applicationBundle['planningPeriod']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{plannedOrdersManager.periodName}"
-                                                  styleClass="value"/>
+                                    <h:outputText value="#{plannedOrdersManager.filters.period}"
+                                                  styleClass="value">
+                                        <f:converter converterId="LocalizedYearMonthConverter"/>
+                                    </h:outputText>
                                 </div>
 
                                 <div jsf:id="orderVersionId" class="col s12 m4
@@ -50,11 +56,12 @@
 
                                 <div jsf:id="letterNumberId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('letterNumberId')}"
-                                     jsf:rendered="#{plannedOrdersManager.plannedOrderExists}">
+                                     jsf:rendered="#{not empty chosenPlannedOrder.outgoingNumber and not empty chosenPlannedOrder.letterDate}">
                                     <h:outputText value="#{applicationBundle['letterNumber']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{plannedOrdersManager.chosenPlannedOrder.outgoingNumber} #{applicationBundle['sinceDate']} #{if:formatDateTime(plannedOrdersManager.chosenPlannedOrder.letterDate, 'dd.MM.yyyy')}"
-                                                  styleClass="value"/>
+                                    <h:outputText value="#{of:format2(applicationBundle['numberFromDateFormat'],
+                                                                      chosenPlannedOrder.outgoingNumber,
+                                                                      if:formatDateTime(chosenPlannedOrder.letterDate, 'dd.MM.yyyy'))}"/>
                                 </div>
                             </div>
 
@@ -83,21 +90,29 @@
                             <p:remoteCommand name="onPeriodChange"
                                              process="@this plannedOrderPeriod"
                                              update="plannedOrdersByOilForm:plannedOrdersByOilWrapper:info
-                                                     plannedOrderPeriod
+                                                     filtersBlock
                                                      plannedOrdersTable
                                                      toolbarItems"
                                              actionListener="#{plannedOrdersManager.onPeriodChange()}"
                                              partialSubmit="true"/>
 
-                            <i:selectOneMenu value="#{filters.version}"
+                            <i:selectOneMenu id="plannedOrderVersion"
+                                             value="#{filters.version}"
                                              label="#{applicationBundle['plannedOrderVersion']}"
                                              disabled="#{plannedOrdersManager.editMode}"
                                              required="true"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{plannedOrdersManager.versions}"
+                                <f:selectItems value="#{filters.versions}"
                                                var="version"
                                                itemLabel="#{version}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="plannedOrdersByOilForm:plannedOrdersByOilWrapper:info
+                                                plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable
+                                                plannedOrdersByOilForm:plannedOrdersByOilWrapper:toolbarItems"
+                                        listener="#{plannedOrdersManager.onVersionChange()}"
+                                        partialSubmit="true"/>
                             </i:selectOneMenu>
                         </div>
                     </f:facet>
@@ -120,9 +135,11 @@
                         <i:toolbarItem id="createPlannedOrder"
                                        rendered="#{accessLevels.canWrite() and plannedOrdersManager.viewIsCreated and not plannedOrdersManager.plannedOrderExists and not plannedOrdersManager.editMode}">
                             <i:cardHandle card="plannedOrderSettingsCard:plannedOrderEditor"
-                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.createPlannedOrder())}"
+                                          inspectBeforeShow="#{plannedOrdersManager.inspectBeforeCreation()}"
+                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.createPlannedOrder(), plannedOrdersManager.previousPlannedOrder)}"
                                           parentComponent="plannedOrdersByOilContainer"
-                                          afterAction="#{plannedOrdersManager.initiateMainTableAfterCreation()}"
+                                          render="@form"
+                                          afterAction="#{plannedOrdersManager.initiateMainTableAfterSetup()}"
                                           renderAfterAction="plannedOrdersByOilForm"
                                           icon="fa fa-plus-circle"
                                           title="#{applicationBundle['createPlannedOrder']}"
@@ -131,9 +148,9 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="setupPlannedOrders"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.viewIsCreated and plannedOrdersManager.editMode}">
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editMode}">
                             <i:cardHandle card="plannedOrderSettingsCard:plannedOrderEditor"
-                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.editPlannedOrder())}"
+                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.editPlannedOrder(), plannedOrdersManager.previousPlannedOrder)}"
                                           parentComponent="plannedOrdersByOilContainer"
                                           afterAction="#{plannedOrdersManager.initiateMainTableAfterEdit()}"
                                           renderAfterAction="plannedOrdersByOilForm"
@@ -143,7 +160,7 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="savePlannedOrderItems"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.viewIsCreated and plannedOrdersManager.editMode}">
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editMode}">
                             <p:commandLink action="#{plannedOrdersManager.save()}"
                                            process="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                            partialSubmit="true"
@@ -157,7 +174,7 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="editPlannedOrderItems"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.viewIsCreated and plannedOrdersManager.editable}">
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editable}">
                             <p:commandLink action="#{plannedOrdersManager.edit()}"
                                            process="@this"
                                            partialSubmit="true"
@@ -165,6 +182,20 @@
                                            title="#{portalBundle['edit']}"
                                            oncomplete="updatePlannedOrders();">
                                 <i class="fa fa-pencil"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="createCorrection"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editable}">
+                            <p:commandLink action="#{plannedOrdersManager.createCorrection()}"
+                                           process="@this"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect"
+                                           title="#{applicationBundle['createCorrection']}"
+                                           update="plannedOrdersByOilForm">
+                                <p:confirm header="#{applicationBundle['createCorrection']}"
+                                           message="#{of:format1(messagesBundle['confirmPlannedOrderCorrection'], chosenPlannedOrder.changeNumber + 1)}"/>
+                                <i class="fa fa-files-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
                     </f:facet>
