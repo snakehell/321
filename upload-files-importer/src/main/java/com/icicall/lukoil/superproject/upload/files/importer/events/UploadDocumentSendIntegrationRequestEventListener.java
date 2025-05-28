@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.events;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentevents.ShippingDocumentEventService;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,7 +28,6 @@ import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
-import static com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType.INTEGRATION_REQUEST;
 
 @Slf4j
 @Component
@@ -53,14 +54,15 @@ public class UploadDocumentSendIntegrationRequestEventListener {
 
             if (!planBatch.isDeleted()
                     && isMultipleEventAllowed(event.getDataType(), event.getFileName(), shippingDocument)) {
-                DataType savedDataType = convertToSaved(event.getDataType());
 
-                Optional<ShippingDocumentEvent> found = shippingDocumentEventService.find(
-                        shippingDocument.getExternalCode(), savedDataType, INTEGRATION_REQUEST);
-                if (found.isPresent()) {
-                    ShippingDocumentEvent existedEvent = found.get();
-                    existedEvent.setStatus(ShippingDocumentEvent.EventStatus.DISABLED);
-                    shippingDocumentEventService.save(existedEvent);
+                for (DataFlow dataFlow : getDataFlows(event.getDataType())) {
+                    Optional<ShippingDocumentEvent> found = shippingDocumentEventService.find(
+                            shippingDocument.getExternalCode(), dataFlow);
+                    if (found.isPresent()) {
+                        ShippingDocumentEvent existedEvent = found.get();
+                        existedEvent.setStatus(ShippingDocumentEvent.EventStatus.DISABLED);
+                        shippingDocumentEventService.save(existedEvent);
+                    }
                 }
             }
         } else {
@@ -68,15 +70,17 @@ public class UploadDocumentSendIntegrationRequestEventListener {
         }
     }
 
-    //TODO: get rid
-    private DataType convertToSaved(DataType dataType) {
-        if (dataType == TN_DOP_MP) {
-            return TN_MPDOC;
+    private Collection<DataFlow> getDataFlows(DataType dataType) {
+        if (dataType == TN_PAYMENT_DOCUMENT) {
+            return List.of(DataFlow.PAYMENT_ASSIGNMENTS);
+        }
+        if (dataType == TN_DOP_MP || dataType == TN_MPDOC) {
+            return List.of(DataFlow.ROUTE_TELEGRAMS);
         }
         if (dataType == TN_DP_PAY) {
-            return TN_PAYMENT_DOCUMENT;
+            return List.of(DataFlow.PAYMENT_ASSIGNMENTS, DataFlow.FREIGHT_COSTS);
         }
-        return dataType;
+        return List.of();
     }
 
     private List<DataType> processedDataTypes() {
