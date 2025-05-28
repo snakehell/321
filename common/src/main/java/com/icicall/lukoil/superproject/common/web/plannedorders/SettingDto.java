@@ -13,8 +13,10 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Data
 @Builder
@@ -37,5 +39,19 @@ public class SettingDto implements Serializable, Identifiable<UUID> {
         return producerRouteNodes.stream()
                 .anyMatch(p -> departurePoint.equals(p.getDeparturePoint())
                         && producer.equals(p.getProducer()));
+    }
+
+    public void updateSelectedAllSalesPlaces() {
+        selectedAllSalesPlaces = isAllSelected(groupedSalesPlaces, SettingSalesPlaceDto::isSelected);
+    }
+
+    public void updateSelectedAllProducerRouteNodes() {
+        selectedAllProducerRouteNodes = isAllSelected(producerRouteNodes, ProducerRouteNodeDto::isSelected);
+    }
+
+    private <T> boolean isAllSelected(Collection<T> collection, Predicate<T> predicate) {
+        return !collection.isEmpty()
+                && collection.stream()
+                .allMatch(predicate);
     }
 }

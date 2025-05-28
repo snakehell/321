@@ -102,6 +102,8 @@ public class PlannedOrderSettingsManager {
                             salesPlaces.add(p);
                         }
                     });
+
+            s.updateSelectedAllSalesPlaces();
         });
     }
 
@@ -236,22 +238,14 @@ public class PlannedOrderSettingsManager {
                 .allMatch(ProducerRouteNodeDto::isSelected);
 
         groupItems.forEach(i -> i.getGroupKey().setSelectedGroup(allItemsSelected));
-
-        setting.setSelectedAllProducerRouteNodes(
-                setting.getProducerRouteNodes()
-                        .stream()
-                        .allMatch(ProducerRouteNodeDto::isSelected));
+        setting.updateSelectedAllProducerRouteNodes();
     }
 
     public void onProducerGroupSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
         filteredItemsByGroup(setting, groupKey).stream()
                 .filter(s -> setting.isSelectedAllProducerRouteNodes() || !isProducerRouteNodeBlocked(s))
                 .forEach(item -> item.setSelected(groupKey.isSelectedGroup()));
-
-        setting.setSelectedAllProducerRouteNodes(
-                setting.getProducerRouteNodes()
-                        .stream()
-                        .allMatch(ProducerRouteNodeDto::isSelected));
+        setting.updateSelectedAllProducerRouteNodes();
     }
 
     public void onAllProducersGroupsSelected(SettingDto setting) {
@@ -264,10 +258,7 @@ public class PlannedOrderSettingsManager {
     }
 
     public void onSalesPlaceItemSelected(SettingDto setting) {
-        setting.setSelectedAllSalesPlaces(
-                setting.getGroupedSalesPlaces()
-                        .stream()
-                        .allMatch(SettingSalesPlaceDto::isSelected));
+        setting.updateSelectedAllSalesPlaces();
     }
 
     public void onAllSalesPlacesSelected(SettingDto setting) {
@@ -373,7 +364,7 @@ public class PlannedOrderSettingsManager {
     public void producersRouteNodeSelected(SettingDto setting) {
         setting.setShowSalesPlaces(true);
 
-        val newList = setting.getProducerRouteNodes()
+        val newSalesPlaces = setting.getProducerRouteNodes()
                 .stream()
                 .filter(ProducerRouteNodeDto::isSelected)
                 .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint()))
@@ -382,15 +373,17 @@ public class PlannedOrderSettingsManager {
 
         val toDelete = setting.getGroupedSalesPlaces()
                         .stream()
-                        .filter(s -> !s.isSelected())
-                        .filter(s -> !newList.contains(s))
+                        .filter(s -> !isSalesPlaceBlocked(s))
+                        .filter(s -> !newSalesPlaces.contains(s))
                         .collect(Collectors.toSet());
 
         setting.getGroupedSalesPlaces().removeAll(toDelete);
 
-        newList.stream()
+        newSalesPlaces.stream()
                 .filter(s -> !setting.getGroupedSalesPlaces().contains(s))
                 .forEach(s -> setting.getGroupedSalesPlaces().add(s));
+
+        setting.updateSelectedAllSalesPlaces();
     }
 
     private void fillTransportationContract() {
@@ -413,7 +406,7 @@ public class PlannedOrderSettingsManager {
                 return;
         }
 
-        ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
+        List<ContractDto> transportationContracts = contractService.getAll(ContractSearchCriteria.builder()
                         .contractType(ContractType.MM)
                         .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
                         .division(division)
@@ -421,11 +414,12 @@ public class PlannedOrderSettingsManager {
                         .endDate(plannedOrder.getPeriod().atEndOfMonth())
                         .skipDeleted(true)
                         .onlyActive(true)
-                        .build())
-                .stream()
-                .findFirst()
-                .orElse(null);
+                        .build());
 
-        plannedOrder.setTransportationContract(transportationContract);
+        if (transportationContracts.size() == 1) {
+            plannedOrder.setTransportationContract(transportationContracts.get(0));
+        } else {
+            plannedOrder.setTransportationContract(null);
+        }
     }
 }

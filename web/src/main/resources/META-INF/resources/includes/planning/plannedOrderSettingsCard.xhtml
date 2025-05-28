@@ -100,7 +100,7 @@
                                                             listener="#{plannedOrderSettingsManager.sortNumberChosen(setting, item.groupKey)}"
                                                             update="sortNumber"
                                                             partialSubmit="true"/>
-                                                    <f:validateLongRange for="input" minimum="0"/>
+                                                    <f:validateLongRange for="input" minimum="1"/>
                                                 </i:inputText>
                                             </p:column>
                                             <p:column styleClass="group-row long-text" colspan="2">
@@ -200,7 +200,7 @@
 
                                         <p:column id="supplies"
                                                   headerText="#{applicationBundle['supplies']}"
-                                                  styleClass="number">
+                                                  styleClass="long-text">
                                             <i:selectOneMenu value="#{item.direction}"
                                                              required="#{item.selected}"
                                                              styleClass="col s12">
@@ -215,7 +215,7 @@
                                             </i:selectOneMenu>
                                         </p:column>
 
-                                        <p:column styleClass="short-text"
+                                        <p:column styleClass="long-text"
                                                   headerText="#{applicationBundle['comment']}">
                                             <i:inputText value="#{item.comment}">
                                                 <p:ajax event="change"
