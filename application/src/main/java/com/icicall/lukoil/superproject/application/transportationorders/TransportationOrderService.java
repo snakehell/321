@@ -2,12 +2,25 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
+import com.icicall.lukoil.superproject.application.planbatches.TransportationOrderDiffersFromPlanBatchQuery;
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersons;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocuments;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Role;
+import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.Authority;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.AuthorityDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -18,10 +31,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
+import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY;
+import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -34,6 +54,9 @@ public class TransportationOrderService {
     TransportationOrderMapper transportationOrderMapper;
     PlanBatches planBatches;
     PlanBatchService planBatchService;
+    TransportationOrderDiffersFromPlanBatchQuery transportationOrderDiffersFromPlanBatchQuery;
+    ResponsiblePersons responsiblePersons;
+    AuthorityDocuments authorityDocuments;
 
     public List<TransportationOrderDto> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria) {
         return transportationOrders.getAll(searchCriteria)
@@ -174,14 +197,21 @@ public class TransportationOrderService {
             return requestStatusBuilder.buildFailure("recordAlreadyChanged");
         }
 
+        TransportationOrder lastTransportationOrder = previousPlanBatchTransportationOrders.stream()
+                .max(Comparator.comparing(TransportationOrder::getSerialNumber, Comparator.naturalOrder())
+                        .thenComparing(TransportationOrder::getChangeNumber, Comparator.naturalOrder()))
+                .get();
         PlanBatch previousPlanBatch = planBatches.get(previousPlanBatchId);
         PlanBatch targetPlanBatch = planBatches.get(targetPlanBatchId);
+        boolean isTransportationOrderDifferentFromPlanBatch = transportationOrderDiffersFromPlanBatchQuery.perform(
+                targetPlanBatchId, lastTransportationOrder.getId());
 
-        targetPlanBatch.setTransportationOrder(previousPlanBatch.getTransportationOrder());
-        targetPlanBatch.setTransportationOrderAuthorityDocument(
-                previousPlanBatch.getTransportationOrderAuthorityDocument());
-        targetPlanBatch.setRefineryConfirmationAuthorityDocument(
-                previousPlanBatch.getRefineryConfirmationAuthorityDocument());
+        if (!isTransportationOrderDifferentFromPlanBatch) {
+            targetPlanBatch.setTransportationOrder(lastTransportationOrder);
+        }
+
+        setAuthority(previousPlanBatch, targetPlanBatch, false);
+        setAuthority(previousPlanBatch, targetPlanBatch, true);
 
         previousPlanBatch.setTransportationOrder(null);
         previousPlanBatch.setTransportationOrderAuthorityDocument(null);
@@ -196,5 +226,66 @@ public class TransportationOrderService {
         planBatches.add(targetPlanBatch);
 
         return requestStatusBuilder.success().build();
+    }
+
+    private void setAuthority(PlanBatch previousPlanBatch,
+                              PlanBatch targetPlanBatch,
+                              boolean refineryConfirmation) {
+        if (refineryConfirmation
+                && (targetPlanBatch.getBusinessOperation().getPlanBatchType() != PlanBatchType.AGENT_OIL
+                || targetPlanBatch.getSubConsignee() == null
+                || !targetPlanBatch.getSubConsignee().getRoles().contains(Role.NPZ))) {
+
+            return;
+        }
+
+        PrintedFormAuthority authority = refineryConfirmation
+                ? REFINERY_CONFIRMATION_SIGNATORY
+                : TRANSPORTATION_ORDER_SIGNATORY;
+
+        Function<PlanBatch, AuthorityDocument> authorityDocumentGetter = refineryConfirmation
+                ? PlanBatch::getRefineryConfirmationAuthorityDocument
+                : PlanBatch::getTransportationOrderAuthorityDocument;
+
+        Consumer<AuthorityDocument> authorityDocumentSetter = refineryConfirmation
+                ? targetPlanBatch::setRefineryConfirmationAuthorityDocument
+                : targetPlanBatch::setTransportationOrderAuthorityDocument;
+
+        Function<PlanBatch, Counterparty> counterpartyGetter = refineryConfirmation
+                ? PlanBatch::getSubConsignee
+                : PlanBatch::getProducer;
+
+        AuthorityDocument previousAuthorityDocument = authorityDocumentGetter.apply(previousPlanBatch);
+
+        Optional.ofNullable(previousAuthorityDocument)
+                .map(AuthorityDocument::getAuthority)
+                .map(Authority::getResponsiblePerson)
+                .filter(signatory -> isValidSignatory(signatory, authority))
+                .filter(signatory -> isDocumentAvailable(
+                        previousAuthorityDocument, authority, counterpartyGetter.apply(targetPlanBatch), signatory))
+                .ifPresent(signatory -> authorityDocumentSetter.accept(previousAuthorityDocument));
+    }
+
+    private boolean isValidSignatory(ResponsiblePerson signatory, PrintedFormAuthority authority) {
+        return responsiblePersons.getAll(
+                        ResponsiblePersonsSearchCriteria.builder()
+                                .printedFormAuthority(authority)
+                                .build())
+                .contains(signatory);
+    }
+
+    private boolean isDocumentAvailable(AuthorityDocument authorityDocument,
+                                        PrintedFormAuthority authority,
+                                        Counterparty counterparty,
+                                        ResponsiblePerson signatory) {
+        return authorityDocuments.getAll(
+                        AuthorityDocumentSearchCriteria.builder()
+                                .counterpartyId(counterparty.getId())
+                                .printedFormAuthority(authority)
+                                .date(LocalDate.now())
+                                .responsiblePersonsIds(Set.of(signatory.getId()))
+                                .documentType(DocumentType.POWER_OF_ATTORNEY)
+                                .build())
+                .contains(authorityDocument);
     }
 }
