@@ -138,7 +138,8 @@ public class TankerloadService {
 
     @Transactional
     public void saveRiverload(TankerloadDto riverload) {
-        saveTankerload(riverload);
+        TankerloadDto savedRiverload = tankerloadMapper.mapToDto(saveTankerload(riverload));
+        exportTankerloads(List.of(savedRiverload.getId()));
     }
 
     @Transactional
@@ -175,6 +176,8 @@ public class TankerloadService {
                 .forEach(p -> p.setDeleted(true));
 
         Tankerload savedTankerload = tankerloads.add(tankerload);
+
+        exportTankerloads(List.of(tankerload.getId()));
 
         return RequestResult.buildSuccessRequestResult(savedTankerload);
     }
