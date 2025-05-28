@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 public class ConvertTankerLoadToTankerLoadDtoStrategy
@@ -21,8 +22,20 @@ public class ConvertTankerLoadToTankerLoadDtoStrategy
         exportDto.setId(entity.getId());
         exportDto.setDeparturePointCode(extractField(entity.getDeparturePoint(), RouteNode::getCode));
         exportDto.setTankerId(entity.getTanker().getId().toString());
-        exportDto.setShippingDateSince(entity.getShippingDateSince());
-        exportDto.setShippingDateTill(entity.getShippingDateTill());
+
+        if (entity.getShipmentCondition().getCode().equals(RIVER)) {
+            exportDto.setShippingDateSince(entity.getLoadingDate());
+            exportDto.setShippingDateTill(entity.getLoadingDate());
+        } else {
+            exportDto.setShippingDateSince(entity.getShippingDateSince() != null
+                    ? entity.getShippingDateSince()
+                    : entity.getPlanBatchSince().atDay(1));
+            exportDto.setShippingDateTill(entity.getShippingDateTill() != null
+                    ? entity.getShippingDateTill()
+                    : entity.getPlanBatchTill().atEndOfMonth());
+        }
+
+        exportDto.setShipmentConditionCode(entity.getShipmentCondition().getCode());
         exportDto.setDeleted(entity.isDeleted());
         exportDto.setPositions(entity.getTankerloadPositions()
                 .stream()
