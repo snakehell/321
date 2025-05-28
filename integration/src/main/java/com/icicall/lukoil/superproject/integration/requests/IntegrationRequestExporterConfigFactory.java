@@ -39,7 +39,6 @@ import com.icicall.lukoil.superproject.integration.exporter.EntityValidationStra
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ResponseHandleStrategy;
 import com.icicall.lukoil.superproject.integration.externallinkeddocumentsrequests.ExternalLinkedDocumentsRequestDto;
-import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
@@ -121,6 +120,8 @@ public class IntegrationRequestExporterConfigFactory {
     EntityValidationStrategy<ShippingDocument> asFreightCostValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Reconciliation, ReconciliationDto>
             convertReconciliationToReconciliationDtoStrategy;
+
+    ConvertEntityToRequestDtoStrategy<Inventory, InventoryActDto> convertInventoryToInventoryDtoStrategy;
     ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
@@ -285,7 +286,7 @@ public class IntegrationRequestExporterConfigFactory {
                         }),
                 (entity, exportResult) -> {},
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        new ConvertInventoryToInventoryDtoStrategy()),
+                        convertInventoryToInventoryDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject() == null) {
                         exportResult.skipExport("Empty export entities");

@@ -2,31 +2,39 @@ package com.icicall.lukoil.superproject.integration.inventoryacts;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMatcher;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.counterparties.CounterpartyCode;
-import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.inventories.ShortageAllocation;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
-import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.PositionGroupData;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
+import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-import static com.icicall.lukoil.superproject.integration.utils.Constants.PIPE_VEHICLE_NUMBER;
 
+@Component
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class ConvertInventoryToInventoryDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Inventory, InventoryActDto> {
+    TransshipmentActService transshipmentActService;
+
     @Override
     public InventoryActDto convert(Inventory inventory, ExportResult.Builder exportResult) {
         InventoryActDto dto = new InventoryActDto();
@@ -80,32 +88,21 @@ public class ConvertInventoryToInventoryDtoStrategy implements
                 .map(sa -> {
                     ShortageAllocationDto dto = new ShortageAllocationDto();
 
-                    TransshipmentAct act = sa.getTransshipmentActPosition().getTransshipmentAct();
-                    TransportationType transportationType = act.getShipmentCondition().getTransportationType();
+                    PositionGroupData positionData = PositionGroupData.of(sa.getTransshipmentActPosition(),
+                            transshipmentActService.findPreviousStageActData(sa.getTransshipmentActPosition().getId()));
 
-                    dto.setNumber(act.getNumber());
-                    dto.setDate(act.getDate());
+                    dto.setNumber(positionData.getActNumberPrevious());
+                    dto.setDate(positionData.getActDatePrevious());
+                    dto.setVehicleId(positionData.getVehicleCodePrevious());
+                    dto.setVehicleNumber(positionData.getVehicleNumberPrevious());
+                    dto.setVehicleNameId(positionData.getVehicleNameIdPrevious());
 
-                    if (transportationType == TransportationType.WATER) {
-                        Optional.ofNullable(act.getTanker())
-                                .ifPresent(tanker -> {
-                                    dto.setVehicleId(tanker.getId().toString());
-                                    TankerNameByDateMatcher.findByDate(tanker.getTankerNames(),
-                                                    TankerName::getSinceDate,
-                                                    TankerName::getTillDate,
-                                                    act.getDate())
-                                            .ifPresent(tankerName -> {
-                                                dto.setVehicleNumber(tankerName.getName());
-                                                dto.setVehicleNameId(tankerName.getId().toString());
-                                            });
-                                });
-                    } else if (transportationType == TransportationType.PIPE) {
-                        dto.setVehicleNumber(PIPE_VEHICLE_NUMBER);
-                    } else {
-                        dto.setVehicleNumber(act.getVehicleNumber());
-                    }
+                    val transportationTypeCode = sa.getTransshipmentActPosition()
+                            .getTransshipmentAct()
+                            .getShipmentCondition()
+                            .getCode();
 
-                    dto.setTransportationTypeCode(act.getShipmentCondition().getCode());
+                    dto.setTransportationTypeCode(transportationTypeCode);
                     dto.setQuantityNet(sa.getValue());
                     dto.setUomCode(KsssCodeConstants.Uom.TON);
 
