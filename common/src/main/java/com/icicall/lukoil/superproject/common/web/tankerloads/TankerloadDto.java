@@ -6,7 +6,9 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.riverloads.VettingInspectionStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -45,6 +47,10 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     CounterpartyDto surveyor;
     boolean transferring;
     Integer originalCertificatesNumber;
+    ShipmentConditionDto shipmentCondition;
+    LocalDate approachDate;
+    LocalDate loadingDate;
+    VettingInspectionStatus vettingInspectionStatus;
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.COMPLETE;
     @Builder.Default

@@ -171,12 +171,17 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.andNot(TANKERLOAD_POSITIONS.DELETED);
         }
 
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
+        }
+
         return condition;
     }
 
     private Condition buildCondition(@NonNull TransshipmentActDto transshipmentAct) {
         Condition condition = TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name())
-                .and(TANKERLOAD_POSITIONS.DELETED.isFalse());
+                .and(TANKERLOAD_POSITIONS.DELETED.isFalse())
+                .and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(transshipmentAct.getShipmentCondition().getId()));
 
         if (transshipmentAct.getCargoType() != null) {
             condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(transshipmentAct.getCargoType().name()));

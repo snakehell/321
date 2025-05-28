@@ -1277,6 +1277,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .readinessStatus(ReadinessStatus.COMPLETE)
                 .draft(false)
                 .onlyActive(true)
+                .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
                 .build();
     }
 

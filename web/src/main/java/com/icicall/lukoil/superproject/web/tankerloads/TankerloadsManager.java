@@ -8,7 +8,6 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
@@ -49,7 +48,6 @@ import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -73,18 +71,17 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
 @ViewScoped
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadsManager implements Serializable {
     final TankerloadService tankerloadService;
     final TankerloadCopyStrategy copyStrategy;
-    final ShipmentConditions shipmentConditions;
     final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
     final LoadingInstructionPrintedFormMapper printedFormMapper;
     final UserService userService;
@@ -103,11 +100,45 @@ public class TankerloadsManager implements Serializable {
     final Filters filters;
 
     @Getter
+    final ShipmentConditionDto shipmentCondition;
+
+    @Getter
     List<TankerloadReportDto> items;
 
     boolean viewIsCreated = false;
 
     List<TankerloadPrintedForm> printedForms;
+
+    public TankerloadsManager(TankerloadService tankerloadService,
+                              TankerloadCopyStrategy copyStrategy,
+                              LoadingInstructionExcelExporter loadingInstructionExcelExporter,
+                              LoadingInstructionPrintedFormMapper printedFormMapper,
+                              UserService userService,
+                              User user,
+                              ResourceBundle messagesBundle,
+                              DataTableContextSorter dataTableContextSorter,
+                              TankerloadOrderPositionSorter orderPositionSorter,
+                              TankerloadsExcelExporter excelExporter,
+                              LocaleController localeController,
+                              TankerloadPrintedFormConverter tankerloadPrintedFormConverter,
+                              Filters filters,
+                              ShipmentConditions shipmentConditions) {
+
+        this.tankerloadService = tankerloadService;
+        this.copyStrategy = copyStrategy;
+        this.loadingInstructionExcelExporter = loadingInstructionExcelExporter;
+        this.printedFormMapper = printedFormMapper;
+        this.userService = userService;
+        this.user = user;
+        this.messagesBundle = messagesBundle;
+        this.dataTableContextSorter = dataTableContextSorter;
+        this.orderPositionSorter = orderPositionSorter;
+        this.excelExporter = excelExporter;
+        this.localeController = localeController;
+        this.tankerloadPrintedFormConverter = tankerloadPrintedFormConverter;
+        this.filters = filters;
+        this.shipmentCondition = shipmentConditions.getByCode(SEA);
+    }
 
     @PostConstruct
     private void init() {
@@ -121,7 +152,7 @@ public class TankerloadsManager implements Serializable {
             return;
         }
 
-        items = tankerloadService.getReport(filters.toSearchCriteria());
+        items = tankerloadService.getReport(filters.toSearchCriteria(shipmentCondition.getId()));
         sortItems();
         totalInfo.recalculate(getDistinctStream());
         filters.save();
@@ -158,6 +189,7 @@ public class TankerloadsManager implements Serializable {
 
     public TankerloadDto create() {
         return TankerloadDto.builder()
+                .shipmentCondition(shipmentCondition)
                 .build();
     }
 
@@ -183,10 +215,6 @@ public class TankerloadsManager implements Serializable {
             result.getMessages()
                     .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
-    }
-
-    public ShipmentConditionDto getSeaShipmentCondition() {
-        return shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
     }
 
     public boolean isCargoTypeOil() {
@@ -226,7 +254,7 @@ public class TankerloadsManager implements Serializable {
 
     public void prepareReport() {
         printedForms = tankerloadPrintedFormConverter.convert(
-                tankerloadService.getPrintedForms(filters.toSearchCriteria()));
+                tankerloadService.getPrintedForms(filters.toSearchCriteria(shipmentCondition.getId())));
 
         if (CollectionUtils.isEmpty(printedForms)) {
             String message = messagesBundle.getString("resultsNotFound");
@@ -451,7 +479,7 @@ public class TankerloadsManager implements Serializable {
             surveyors = new ArrayList<>();
         }
 
-        public SearchCriteria toSearchCriteria() {
+        public SearchCriteria toSearchCriteria(UUID shipmentConditionId) {
             return SearchCriteria.builder()
                     .username(username)
                     .periodType(periodType)
@@ -472,6 +500,7 @@ public class TankerloadsManager implements Serializable {
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
                     .surveyorIds(extractIds(surveyors))
+                    .shipmentConditionId(shipmentConditionId)
                     .build();
         }
 

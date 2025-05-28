@@ -44,6 +44,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Речные номинации.
+     */
+    @Bean
+    public Workplace riverloadsWorkplace() {
+        return Workplace.builder()
+                .id("main.riverloads")
+                .path("/main/riverloads.xhtml")
+                .build();
+    }
+
+    /**
      * "Цепочки поставок".
      */
     @Bean
