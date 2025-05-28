@@ -52,14 +52,6 @@ public class PlannedOrder {
     UUID id = UUID.randomUUID();
 
     /**
-     * Статус заявки.
-     */
-    @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
-    @NotNull
-    PlannedOrderStatus status;
-
-    /**
      * Период заявки.
      */
     @NotNull

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSea
 import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrder;
 
 import javax.validation.constraints.NotNull;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,4 +14,6 @@ public interface PlannedOrders {
     PlannedOrder add(PlannedOrder plannedOrder);
 
     PlannedOrder get(UUID id);
+
+    Collection<Integer> getVersions(@NotNull PlannedOrdersSearchCriteria searchCriteria);
 }

@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.web.plannedorders;
 
+import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.components.datatable.ColumnModel;
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
-import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesPlanningDataQuery;
@@ -19,7 +19,6 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPlanningD
 import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
-import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderStatus;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
@@ -29,8 +28,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.IntegerFilterConverter;
-import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -47,6 +44,7 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.MessageFormat;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,6 +54,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -82,7 +81,9 @@ public class PlannedOrdersManager implements Serializable {
 
     final CargoFlowService cargoFlowService;
 
-    final LocaleController localeController;
+    final ResourceBundle applicationBundle;
+
+    final PlannedOrderCopyStrategy plannedOrderCopyStrategy;
 
     final User currentUser;
 
@@ -90,17 +91,16 @@ public class PlannedOrdersManager implements Serializable {
 
     List<CargoFlowDto> cargoFlows = new ArrayList<>();
 
-    //// TODO: 14.01.2025 Переделать, когда будет доступны корректировки
-    @Getter
-    List<Integer> versions = List.of(0);
-
     Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> planBatches = new HashMap<>();
-    Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> previousPlanBatches = new HashMap<>();
+    Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> lastPeriodPlanBatches = new HashMap<>();
 
     @Getter
     PlannedOrderDto chosenPlannedOrder;
 
+    @Getter
     PlannedOrderDto previousPlannedOrder;
+
+    PlannedOrderDto lastPeriodPlannedOrder;
 
     @Getter
     List<PlannedOrderReportDto> reports = new ArrayList<>();
@@ -121,9 +121,8 @@ public class PlannedOrdersManager implements Serializable {
         viewIsCreated = true;
 
         clearData();
-        fillPreviousPlannedOrder();
+        fillPlannedOrders();
 
-        chosenPlannedOrder = plannedOrderService.find(filters.toSearchCriteria()).orElse(null);
         if (chosenPlannedOrder != null) {
             initiateMainTable();
         }
@@ -133,7 +132,13 @@ public class PlannedOrdersManager implements Serializable {
     }
 
     public void onPeriodChange() {
-        editMode = false;
+        viewIsCreated = false;
+
+        clearData();
+        filters.fillVersions();
+    }
+
+    public void onVersionChange() {
         viewIsCreated = false;
 
         clearData();
@@ -141,6 +146,9 @@ public class PlannedOrdersManager implements Serializable {
 
     public void exitWithoutSaving() {
         editMode = false;
+
+        filters.fillVersions();
+        update();
     }
 
     public PlannedOrderDto editPlannedOrder() {
@@ -149,12 +157,38 @@ public class PlannedOrdersManager implements Serializable {
         return chosenPlannedOrder;
     }
 
-    public PlannedOrderDto createPlannedOrder() {
+    public InspectionResult inspectBeforeCreation() {
+        InspectionResult result = InspectionResult.createEmpty();
         update();
 
-        chosenPlannedOrder = previousPlannedOrder == null
-                ? createNewPlannedOrder()
-                : copyPlannedOrder(previousPlannedOrder);
+        if (chosenPlannedOrder != null) {
+            result.addError(messagesBundle.getString("recordWithSuchPeriodAlreadyExists"));
+
+            // Обновляем версию на случай, если существует не только первоначальная заявка, но и ее корректировки
+            filters.fillVersions();
+            update();
+        }
+
+        return result;
+    }
+
+    public PlannedOrderDto createPlannedOrder() {
+        val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                .type(PlannedOrderType.MONTH)
+                .period(filters.getPeriod().minusMonths(1))
+                .cargoType(CargoType.OIL)
+                .build();
+
+        plannedOrderService.find(searchCriteria)
+                .ifPresentOrElse(
+                        po -> {
+                            lastPeriodPlannedOrder = po;
+                            chosenPlannedOrder = plannedOrderCopyStrategy.copy(po, filters.getPeriod());
+                        },
+                        () -> {
+                            lastPeriodPlannedOrder = null;
+                            chosenPlannedOrder = createNewPlannedOrder();
+                        });
 
         return chosenPlannedOrder;
     }
@@ -166,7 +200,7 @@ public class PlannedOrdersManager implements Serializable {
     public boolean isEditable() {
         return isPlannedOrderExists()
                 && !editMode
-                && isLastVersionOpen();
+                && isLastVersion();
     }
 
     public int getColumnAmount(SalesPlaceDirection direction) {
@@ -178,23 +212,35 @@ public class PlannedOrdersManager implements Serializable {
     }
 
     private void clearData() {
-        reports.clear();
-        planBatches.clear();
-        previousPlanBatches.clear();
-        columns.clear();
-        cargoFlows.clear();
-
+        clearCache();
         chosenPlannedOrder = null;
     }
 
-    private void fillPreviousPlannedOrder() {
-        val searchCriteria = PlannedOrdersSearchCriteria.builder()
-                .type(PlannedOrderType.MONTH)
-                .period(filters.getPeriod().minusMonths(1))
-                .cargoType(CargoType.OIL)
-                .build();
+    private void clearCache() {
+        reports.clear();
+        planBatches.clear();
+        lastPeriodPlanBatches.clear();
+        columns.clear();
+        cargoFlows.clear();
+    }
 
-        previousPlannedOrder = plannedOrderService.find(searchCriteria).orElse(null);
+    private void fillPlannedOrders() {
+        lastPeriodPlannedOrder = null;
+        previousPlannedOrder = null;
+        chosenPlannedOrder = plannedOrderService.find(filters.toSearchCriteria())
+                .orElse(null);
+
+        if (chosenPlannedOrder != null && !chosenPlannedOrder.isFirstVersion()) {
+            val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                    .type(PlannedOrderType.MONTH)
+                    .period(filters.getPeriod())
+                    .cargoType(CargoType.OIL)
+                    .version(chosenPlannedOrder.getChangeNumber() - 1)
+                    .build();
+
+            previousPlannedOrder = plannedOrderService.find(searchCriteria)
+                    .orElse(null);
+        }
     }
 
     private void initiateMainTable() {
@@ -207,14 +253,14 @@ public class PlannedOrdersManager implements Serializable {
         sortReports();
     }
 
-    public void initiateMainTableAfterCreation() {
+    public void initiateMainTableAfterSetup() {
         editMode = true;
         initiateMainTable();
     }
 
     public void initiateMainTableAfterEdit() {
         planBatches.clear();
-        previousPlanBatches.clear();
+        lastPeriodPlanBatches.clear();
         fillCargoFlows();
         fillPlanBatches();
         updateReports();
@@ -298,8 +344,8 @@ public class PlannedOrdersManager implements Serializable {
             planBatches = findPlanBatches(chosenPlannedOrder);
         }
 
-        if (previousPlannedOrder != null) {
-            previousPlanBatches = findPlanBatches(previousPlannedOrder);
+        if (lastPeriodPlannedOrder != null) {
+            lastPeriodPlanBatches = findPlanBatches(lastPeriodPlannedOrder);
         }
     }
 
@@ -487,18 +533,53 @@ public class PlannedOrdersManager implements Serializable {
                 .findAny();
     }
 
-    public String getPeriodName() {
-        val locale = localeController.getLocale();
-
-        return FormatUtils.getLocalizedYearMonth(filters.getPeriod(), locale);
-    }
-
     public void edit() {
         update();
+
+        if (handleNewerVersionCheck()) {
+            filters.fillVersions();
+            return;
+        }
+
         editMode = true;
     }
 
+    public void createCorrection() {
+        if (handleNewerVersionCheck()) {
+            filters.fillVersions();
+            update();
+            return;
+        }
+
+        PlannedOrderDto copy = plannedOrderCopyStrategy.copy(chosenPlannedOrder);
+        previousPlannedOrder = chosenPlannedOrder;
+        chosenPlannedOrder = copy;
+        clearCache();
+
+        initiateMainTableAfterSetup();
+
+        int nextChangeNumber = chosenPlannedOrder.getChangeNumber();
+        filters.getVersions().add(nextChangeNumber);
+        filters.setVersion(nextChangeNumber);
+    }
+
+    private boolean handleNewerVersionCheck() {
+        if (plannedOrderService.isNextVersionExists(chosenPlannedOrder)) {
+            ToastAssistant.showInfo(messagesBundle.getString("recordWithNewerVersionForPeriodAlreadyExists"));
+            return true;
+        }
+
+        return false;
+    }
+
     public void save() {
+        String emptyFieldValidationResult = validateEmptyFields();
+        if (emptyFieldValidationResult != null) {
+            ToastAssistant.showError(emptyFieldValidationResult);
+            Faces.validationFailed();
+            return;
+        }
+
         fillItemsData();
 
         if (isRequiredAmountNotFilled()) {
@@ -529,6 +610,24 @@ public class PlannedOrdersManager implements Serializable {
         reports = reports.stream()
                 .sorted(Comparator.comparing(PlannedOrderReportDto::getProducerRouteNode))
                 .collect(Collectors.toList());
+    }
+
+    private String validateEmptyFields() {
+        List<String> emptyFieldNames = new ArrayList<>();
+        if (!StringUtils.hasText(chosenPlannedOrder.getOutgoingNumber())) {
+            emptyFieldNames.add(applicationBundle.getString("outgoingNumber"));
+        }
+
+        if (chosenPlannedOrder.getLetterDate() == null) {
+            emptyFieldNames.add(applicationBundle.getString("plannedOrderDate"));
+        }
+
+        if (!emptyFieldNames.isEmpty()) {
+            String errorMessage = messagesBundle.getString("plannedOrderFieldsNotFilled");
+            return MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames));
+        }
+
+        return null;
     }
 
     private boolean isRequiredAmountNotFilled() {
@@ -572,36 +671,17 @@ public class PlannedOrdersManager implements Serializable {
         chosenPlannedOrder.setPlannedOrderItems(items);
     }
 
-    private PlannedOrderDto copyPlannedOrder(PlannedOrderDto plannedOrder) {
-        return PlannedOrderDto.builder()
-                .cargoType(plannedOrder.getCargoType())
-                .type(plannedOrder.getType())
-                .status(plannedOrder.getStatus())
-                .period(filters.getPeriod())
-                .settings(copySettings(plannedOrder))
-                .changeNumber(0)
-                .build();
-    }
-
-    private List<SettingDto> copySettings(PlannedOrderDto plannedOrder) {
-        return plannedOrder.getSettings()
-                .stream()
-                .map(SettingDto::copySetting)
-                .collect(Collectors.toList());
-    }
-
     private PlannedOrderDto createNewPlannedOrder() {
         return PlannedOrderDto.builder()
                 .cargoType(CargoType.OIL)
                 .type(PlannedOrderType.MONTH)
-                .status(PlannedOrderStatus.OPEN)
                 .period(filters.getPeriod())
+                .changeNumber(0)
                 .build();
     }
 
-    private boolean isLastVersionOpen() {
-        // пока не доступны корректировки, всегда возвращаем true
-        return true;
+    private boolean isLastVersion() {
+        return filters.getLastVersion().equals(chosenPlannedOrder.getChangeNumber());
     }
 
     private boolean existsInCargoFlows(PlannedOrderItemDto item) {
@@ -676,6 +756,7 @@ public class PlannedOrdersManager implements Serializable {
         boolean itemExists = existingItems.containsKey(producerRouteNode);
         BigDecimal amount = chosenPlannedOrder.getId() == null
                 && type == START_OF_THE_PERIOD_REMAINS
+                && chosenPlannedOrder.isFirstVersion()
                         ? getStartOfThePeriodRemainsInitialAmount(producerRouteNode, product)
                         : null;
 
@@ -690,14 +771,12 @@ public class PlannedOrdersManager implements Serializable {
 
     private BigDecimal getStartOfThePeriodRemainsInitialAmount(ProducerRouteNodeDto producerRouteNode,
                                                                MaterialTechnicalResourceNodeDto product) {
-        // TODO: 04.12.2024 реализацию необходимо немного изменить при появлении возможности корректировки
-
-        if (previousPlannedOrder == null
-                || !containsProducerRouteNode(previousPlannedOrder, producerRouteNode, product)) {
+        if (lastPeriodPlannedOrder == null
+                || !containsProducerRouteNode(lastPeriodPlannedOrder, producerRouteNode, product)) {
             return null;
         }
 
-        BigDecimal planBatchVolume = previousPlanBatches.getOrDefault(producerRouteNode, Collections.emptyList())
+        BigDecimal planBatchVolume = lastPeriodPlanBatches.getOrDefault(producerRouteNode, Collections.emptyList())
                 .stream()
                 .map(PlanBatchPlanningDataDto::getAmount)
                 .filter(Objects::nonNull)
@@ -705,7 +784,7 @@ public class PlannedOrdersManager implements Serializable {
                 .reduce(BigDecimal::add)
                 .orElse(ZERO);
 
-        BigDecimal startOfThePeriodRemains = previousPlannedOrder.getPlannedOrderItems()
+        BigDecimal startOfThePeriodRemains = lastPeriodPlannedOrder.getPlannedOrderItems()
                 .stream()
                 .filter(p -> Objects.equals(p.getProducer(), producerRouteNode.getProducer())
                         && Objects.equals(p.getDeparturePoint(), producerRouteNode.getDeparturePoint()))
@@ -716,7 +795,7 @@ public class PlannedOrdersManager implements Serializable {
                 .reduce(BigDecimal::add)
                 .orElse(ZERO);
 
-        BigDecimal change = previousPlannedOrder.getPlannedOrderItems()
+        BigDecimal change = lastPeriodPlannedOrder.getPlannedOrderItems()
                 .stream()
                 .filter(p -> Objects.equals(p.getProducer(), producerRouteNode.getProducer())
                         && Objects.equals(p.getDeparturePoint(), producerRouteNode.getDeparturePoint()))
@@ -936,19 +1015,19 @@ public class PlannedOrdersManager implements Serializable {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
-
         final WorkplaceFilter<YearMonth> periodFilter;
-        final WorkplaceFilter<Integer> versionFilter;
+        final PlannedOrderService plannedOrderService;
+        final List<Integer> versions = new ArrayList<>();
 
         YearMonth period;
-        Integer version;
+        int version;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       IntegerFilterConverter integerFilterConverter) {
+                       PlannedOrderService plannedOrderService) {
             this.workplaceSettings = workplaceSettings;
+            this.plannedOrderService = plannedOrderService;
 
             periodFilter = WorkplaceFilter.ofYearMonth("periodFilter");
-            versionFilter = new WorkplaceFilter<>("versionFilter", integerFilterConverter);
 
             setFiltersValues();
         }
@@ -956,20 +1035,43 @@ public class PlannedOrdersManager implements Serializable {
         public void setFiltersValues() {
             period = workplaceSettings.getFilterValue(periodFilter)
                     .orElseGet(YearMonth::now);
-            version = workplaceSettings.getFilterValue(versionFilter)
-                    .orElse(0);
+
+            fillVersions();
+        }
+
+        private void fillVersions() {
+            versions.clear();
+
+            val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                    .cargoType(CargoType.OIL)
+                    .type(PlannedOrderType.MONTH)
+                    .period(period)
+                    .build();
+
+            Collection<Integer> versions = plannedOrderService.getVersions(searchCriteria);
+
+            this.versions.addAll(versions.isEmpty()
+                    ? List.of(0)
+                    : versions);
+
+            version = getLastVersion();
+        }
+
+        private Integer getLastVersion() {
+            return versions.stream()
+                    .max(Integer::compareTo)
+                    .orElseThrow(() -> new NoSuchElementException("No versions available"));
         }
 
         public void save() {
             workplaceSettings.setFilterValue(periodFilter, period);
-            workplaceSettings.setFilterValue(versionFilter, version);
             workplaceSettings.save();
         }
 
         @Override
         public void clear() {
             period = YearMonth.now();
-            version = 0;
+            fillVersions();
         }
 
         public PlannedOrdersSearchCriteria toSearchCriteria() {

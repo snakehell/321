@@ -24,7 +24,6 @@ import java.util.UUID;
 public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
-    PlannedOrderStatus status;
     YearMonth period;
     CargoType cargoType;
     String outgoingNumber;
@@ -39,4 +38,8 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     List<PlannedOrderItemDto> plannedOrderItems = new ArrayList<>();
 
     boolean initiated;
+
+    public boolean isFirstVersion() {
+        return getChangeNumber() == 0;
+    }
 }

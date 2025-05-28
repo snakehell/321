@@ -1,15 +1,18 @@
 package com.icicall.lukoil.superproject.db.plannedorders;
 
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.jooq.Condition;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLANNED_ORDERS;
 import static org.jooq.impl.DSL.noCondition;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 class PlannedOrdersGeneralInfoView {
 
-    protected static Condition buildCondition(@NonNull PlannedOrdersSearchCriteria searchCriteria) {
+    static Condition buildCondition(@NonNull PlannedOrdersSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (searchCriteria.getPeriod() != null) {
