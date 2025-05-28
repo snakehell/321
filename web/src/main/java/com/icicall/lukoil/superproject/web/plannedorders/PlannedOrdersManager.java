@@ -335,7 +335,7 @@ public class PlannedOrdersManager implements Serializable {
                 CargoFlowSearchCriteria.builder()
                         .transportable(true)
                         .active(true)
-                        .cargoType(chosenPlannedOrder.getCargoType())
+                        .cargoType(CargoType.OIL)
                         .build());
     }
 
