@@ -35,4 +35,5 @@ public class SearchCriteria {
     UUID tankerSubTypeId;
     UUID tankerSubSubTypeId;
     List<UUID> surveyorIds;
+    UUID shipmentConditionId;
 }

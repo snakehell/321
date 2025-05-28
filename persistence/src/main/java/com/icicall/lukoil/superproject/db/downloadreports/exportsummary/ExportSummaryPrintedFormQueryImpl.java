@@ -186,7 +186,8 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                         TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
-                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
+                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
+                .and(SHIPMENT_CONDITIONS.ID.eq(TANKERLOADS.SHIPMENT_CONDITION_ID));
     }
 
     private ExportSummaryPrintedForm.ExportDeal convert(Record r, CargoTypeConverter cargoTypeConverter) {

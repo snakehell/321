@@ -42,6 +42,7 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
     ContractDto salesContract;
     TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
     boolean deleted;
+    boolean copyOrNew;
 
     public boolean isAssociatedWithBuyer(@NonNull CounterpartyDto buyer) {
         return planBatch != null

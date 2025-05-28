@@ -29,4 +29,5 @@ public class TankerloadPositionsSearchCriteria {
     UUID currentTankerloadPositionId;
     ReadinessStatus readinessStatus;
     boolean onlyActive;
+    UUID shipmentConditionId;
 }

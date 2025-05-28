@@ -1,0 +1,734 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/riverloads/riverloadEditor.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.riverloads.VettingInspectionStatus"
+                           var="VettingInspectionStatusEnum"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
+                           var="ShippingPeriodType"/>
+
+        <div id="riverloadsContainer" class="extra-wide-container">
+            <h:form id="riverloadsForm">
+                <i:dataComponentWrapper id="riverloadsWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{riverloadsManager.update}"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
+                                        showColumnToggler="true"
+                                        showClearFiltersButton="true"
+                                        showSettingsTemplates="true"
+                                        columnWidthController="#{columnWidthController}"
+                                        filters="#{riverloadsManager.filters}"
+                                        settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
+                                        workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        styleClass="card">
+
+                    <c:set var="totalInfo"
+                           value="#{riverloadsManager.totalInfo}"/>
+
+                    <f:facet name="info">
+                        <div jsf:id="subtotals">
+                            <div class="row info-row">
+                                <div jsf:id="monthSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('monthSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.month}">
+                                    <h:outputText value="#{applicationBundle['shippingInterval']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.period}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="portSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('portSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.port}">
+                                    <h:outputText value="#{applicationBundle['port']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.filters.port.name}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="berthSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('berthStatusSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.berth}">
+                                    <h:outputText value="#{applicationBundle['berth']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.filters.berth}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="mtrNodeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('mtrNodeStatusSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.mtrNode}">
+                                    <h:outputText value="#{applicationBundle['cargo']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.filters.mtrNode.name}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="tankerSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tankerStatusSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.tanker.name}">
+                                    <h:outputText value="#{applicationBundle['tanker']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.filters.tanker.name}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="vettingInspectionStatusSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('vettingInspectionStatusSubtotalId')}"
+                                     jsf:rendered="#{not empty riverloadsManager.filters.vettingInspectionStatuses}">
+                                    <h:outputText value="#{applicationBundle['vettingInspectionStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{riverloadsManager.filters.vettingInspectionStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{vettingInspectionStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
+                            </div>
+
+                            <div class="row info-row">
+                                <div jsf:id="numberOfRecordsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
+                                    <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{totalInfo.count}"
+                                                  styleClass="value"/>
+                                </div>
+                            </div>
+
+                            <div class="row info-row">
+                                <div jsf:id="plannedNetLoadingMassSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('plannedNetLoadingMassSubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{totalInfo.plannedMassNet}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+                            </div>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <p:dashboard id="filtersBoard"
+                                     model="#{filterOrderController.model}"
+                                     styleClass="dashboard-filters">
+                            <p:ajax event="reorder" listener="#{filterOrderController.handleReorder}"/>
+
+                            <c:set var="filters"
+                                   value="#{riverloadsManager.filters}"/>
+
+                            <p:panel id="periodTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['range']}"
+                                                     value="#{filters.periodType}">
+                                        <f:selectItems value="#{ShippingPeriodType.values()}"
+                                                       var="periodType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, periodType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="riverloadsForm:riverloadsWrapper:monthFilter
+                                                        riverloadsForm:riverloadsWrapper:sinceFilter
+                                                        riverloadsForm:riverloadsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="monthFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.MONTH ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{portalBundle['month']}"
+                                                        value="#{filters.month}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="sinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['shippingMonthSince']}"
+                                                        value="#{filters.since}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['shippingMonthTill']}"
+                                                        value="#{filters.till}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="portFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser value="#{filters.port}"
+                                                            label="#{applicationBundle['port']}"
+                                                            shipmentCondition="#{riverloadsManager.shipmentCondition}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="berthFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText value="#{filters.berth}"
+                                                 label="#{applicationBundle['berth']}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="mtrChooserFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                      value="#{filters.mtrNode}"
+                                                                                      selectOnlyFinalProduct="true"
+                                                                                      label="#{applicationBundle['cargo']}"
+                                                                                      cargoType="#{CargoType.OIL_PRODUCT}"
+                                                                                      styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="tankerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:tankerChooser id="tankerChooser"
+                                                         label="#{applicationBundle['tanker']}"
+                                                         value="#{filters.tanker}"
+                                                         styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="vettingInspectionStatuses"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.vettingInspectionStatuses}"
+                                                     label="#{applicationBundle['vettingInspectionStatus']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{VettingInspectionStatusEnum.values()}"
+                                                       var="vettingInspectionStatusEnum"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, vettingInspectionStatusEnum)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="deletedRecordsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['deletedRecords']}"
+                                                     value="#{filters.showDeleted}">
+                                        <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                                      itemValue="false"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                                      itemValue="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+                        </p:dashboard>
+
+                        <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
+                    </f:facet>
+
+                    <p:columnToggler datasource="riverloadsTable"
+                                     trigger="columnToggler:columnTogglerButton">
+                        <p:ajax listener="#{columnVisibilityController.onToggle}"
+                                process="@this"
+                                partialSubmit="true"
+                                oncomplete="updateRiverloadsTable();"/>
+                    </p:columnToggler>
+
+                    <p:remoteCommand name="updateRiverloads"
+                                     process="@this"
+                                     update="riverloadsForm"
+                                     actionListener="#{riverloadsManager.update}"
+                                     partialSubmit="true"/>
+
+                    <p:remoteCommand name="updateRiverloadsTable"
+                                     process="@this"
+                                     update="riverloadsTable"
+                                     partialSubmit="true"/>
+
+                    <h:outputText id="editTitleText" style="display:none" value="#{applicationBundle['editInTable']}" />
+                    <h:outputText id="saveTitleText" style="display:none" value="#{portalBundle['save']}" />
+                    <h:outputText id="cancelTitleText" style="display:none" value="#{applicationBundle['exitWithoutSaving']}" />
+
+                    <i:stickyTableHeader for="riverloadsTable"/>
+                    <!--@elvariable id="reportItem" type="com.icicall.lukoil.superproject.common.web.riverloads.RiverloadReportDto"-->
+                    <p:dataTable id="riverloadsTable"
+                                 value="#{riverloadsManager.items}"
+                                 var="reportItem"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 rowStyleClass="#{reportItem.deleted ? 'deleted' : ''}"
+                                 draggableColumns="true"
+                                 resizableColumns="true"
+                                 editable="#{accessLevels.canWrite() and not reportItem.deleted}"
+                                 editMode="row"
+                                 liveResize="true"
+                                 sortMode="single"
+                                 resizeMode="expand"
+                                 widgetVar="riverloadsTableWidget"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight reporting-table riverloads-table"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="colReorder"
+                                listener="#{columnOrderController.onColumnReorder}"
+                                update="@form"/>
+                        <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
+                        <p:ajax event="sort"
+                                oncomplete="initDropdowns()"/>
+                        <p:ajax event="rowEdit"
+                                process="@this"
+                                listener="#{riverloadsManager.saveRow}"
+                                oncomplete="if (!args.validationFailed) {
+                                                checkEditingAndShowButtons(),
+                                                initDropdowns(),
+                                                updateRiverloads()
+                                            } else {
+                                                hideAllButtons();
+                                            }"/>
+                        <p:ajax event="rowEditInit"
+                                process="@this"
+                                listener="#{riverloadsManager.prepareToEditingRow}"
+                                onstart="hideAllButtons()"/>
+                        <p:ajax event="rowEditCancel"
+                                process="@this"
+                                listener="#{riverloadsManager.prepareToCancelEditingRow}"
+                                oncomplete="checkEditingAndShowButtons(), initDropdowns(), updateRiverloads()"/>
+
+                        <p:headerRow field="portAndBerth"
+                                     styleClass="ui-helper-hidden">
+                            <p:column styleClass="group-row" colspan="#{columnVisibilityController.calculateColspan('action', 'comment')}">
+                                <h:outputText value="#{reportItem.portAndBerth.getLocalizedName(localeController.locale)}, #{applicationBundle['berth']} #{reportItem.portAndBerth.berth}"/>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column id="action"
+                                  draggable="false"
+                                  resizable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('action')}"
+                                  styleClass="action column-width-bounded"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:editorHandle
+                                        editor="riverloadEditorForm:riverloadEditor"
+                                        object="#{riverloadsManager.create()}"
+                                        parentComponent="riverloadsContainer"
+                                        afterSave="#{riverloadsManager.update()}"
+                                        renderAfterSave="riverloadsForm"
+                                        icon="fa fa-plus-circle"
+                                        rendered="#{accessLevels.canWrite()}"
+                                        title="#{applicationBundle['createRiverload']}"
+                                        styleClass="btn-flat rendered-buttons"/>
+                            </f:facet>
+                                <i:editorHandle
+                                        editor="riverloadEditorForm:riverloadEditor"
+                                        object="#{riverloadsManager.get(reportItem.id)}"
+                                        parentComponent="riverloadsContainer"
+                                        afterSave="#{riverloadsManager.update()}"
+                                        renderAfterSave="riverloadsForm"
+                                        icon="fa #{accessLevels.canWrite() and not reportItem.deleted
+                                                   ? 'fa-pencil'
+                                                   : 'fa-info-circle'}"
+                                        title="#{portalBundle[accessLevels.canWrite() and not reportItem.deleted
+                                                 ? 'edit'
+                                                 : 'view']}"
+                                        styleClass="btn-flat rendered-buttons"/>
+                        </p:column>
+
+                        <p:column id="rowEditorColumn"
+                                  draggable="false"
+                                  resizable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('rowEditorColumn')}"
+                                  styleClass="editor-action"
+                                  toggleable="false">
+                            <p:rowEditor id="rowEditor"
+                                         rendered="#{accessLevels.canWrite() and not reportItem.deleted}"/>
+                        </p:column>
+
+                        <p:column id="menu"
+                                  draggable="false"
+                                  resizable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('menu')}"
+                                  styleClass="action column-width-bounded"
+                                  toggleable="false">
+                            <super:dropdown id="dropdownMenu"
+                                            icon="fa fa-ellipsis-v"
+                                            title="#{portalBundle['menu']}"
+                                            styleClass="rendered-buttons"
+                                            constrainWidth="false"
+                                            handleStyleClass="btn-flat">
+                                <li jsf:rendered="#{accessLevels.canWrite()}">
+                                    <i:editorHandle
+                                            editor="riverloadEditorForm:riverloadEditor"
+                                            object="#{riverloadsManager.copy(reportItem.id)}"
+                                            parentComponent="riverloadsContainer"
+                                            afterSave="#{riverloadsManager.update()}"
+                                            renderAfterSave="riverloadsForm"
+                                            label="#{portalBundle['copy']}"
+                                            icon="fa fa-copy"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canDelete() and not reportItem.deleted}">
+                                    <p:commandLink action="#{riverloadsManager.delete(reportItem.id)}"
+                                                   oncomplete="updateRiverloads();"
+                                                   value="#{portalBundle['delete']}"
+                                                   process="@this">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </li>
+                            </super:dropdown>
+                        </p:column>
+
+                        <p:column id="port"
+                                  headerText="#{applicationBundle['port']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('port')}"
+                                  style="#{columnWidthController.getWidthStyle('port')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.portAndBerth.getLocalizedName(localeController.locale)}"/>
+                        </p:column>
+
+                        <p:column id="berth"
+                                  headerText="#{applicationBundle['berth']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('berth')}"
+                                  style="#{columnWidthController.getWidthStyle('berth')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.portAndBerth.berth}"/>
+                        </p:column>
+
+                        <p:column id="position"
+                                  headerText="#{applicationBundle['position']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('position')}"
+                                  style="#{columnWidthController.getWidthStyle('position')}"
+                                  styleClass="code #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.number}">
+                            <h:outputText value="#{reportItem.number}"/>
+                        </p:column>
+
+                        <p:column id="tanker"
+                                  headerText="#{applicationBundle['tanker']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('tanker')}"
+                                  style="#{columnWidthController.getWidthStyle('tanker')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.tanker.displayName}">
+
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{reportItem.tanker.displayName}"/>
+                                </f:facet>
+
+                                <f:facet name="input">
+                                    <super:tankerChooser id="tankerChooser"
+                                                         label="#{applicationBundle['tanker']}"
+                                                         value="#{reportItem.tanker}"
+                                                         required="true"
+                                                         dateToSearchTankerName="#{reportItem.loadingDate}"
+                                                         onChange="onTankerChange()"/>
+
+                                    <p:remoteCommand name="onTankerChange"
+                                                     process="@this tankerChooser"
+                                                     update="@this"
+                                                     partialSubmit="true"/>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+
+                        <p:column id="approachDate"
+                                  headerText="#{applicationBundle['approachDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('approachDate')}"
+                                  style="#{columnWidthController.getWidthStyle('approachDate')}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.approachDate}">
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{if:formatDateTime(reportItem.approachDate, 'dd.MM.yyyy')}"/>
+                                </f:facet>
+
+                                <f:facet name="input">
+                                    <i:datepicker value="#{reportItem.approachDate}" label="#{applicationBundle['approachDate']}"/>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+
+                        <p:column id="loadingDate"
+                                  headerText="#{applicationBundle['loadingDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingDate')}"
+                                  style="#{columnWidthController.getWidthStyle('loadingDate')}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.loadingDate}">
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{if:formatDateTime(reportItem.loadingDate, 'dd.MM.yyyy')}"/>
+                                </f:facet>
+
+                                <f:facet name="input">
+                                    <i:datepicker id="loadingDatePicker"
+                                                  value="#{reportItem.loadingDate}"
+                                                  label="#{applicationBundle['loadingDate']}"
+                                                  required="true">
+                                        <p:ajax event="change"
+                                                process="@this loadingDatePicker"
+                                                update="@([id*=tankerChooser])"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+
+                        <p:column id="positionCargo"
+                                  headerText="#{applicationBundle['cargo']}"
+                                  style="#{columnWidthController.getWidthStyle('positionCargo')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('positionCargo')}"
+                                  styleClass="long-text no-padding-column #{columnVisibilityHelper.styleColumn}">
+
+                            <p:dataTable value="#{reportItem.positions}"
+                                         var="position"
+                                         tableStyleClass="nested-table hidden-thead-table"
+                                         rendered="#{not empty reportItem.positions}"
+                                         rowStyleClass="#{position.deleted ? 'deleted-row' : ''}">
+                                <p:column>
+                                    <p:cellEditor>
+                                        <f:facet name="output">
+                                            <h:outputText value="#{position.material.getLocalizedName(localeController.locale)}"/>
+                                        </f:facet>
+
+                                        <f:facet name="input">
+                                            <i:inputText value="#{position.material.name}"
+                                                         disabled="true">
+                                            </i:inputText>
+                                        </f:facet>
+                                    </p:cellEditor>
+                                </p:column>
+                            </p:dataTable>
+                        </p:column>
+
+                        <p:column id="positionCargoMass"
+                                  headerText="#{applicationBundle['cargoMassNet']}, #{applicationBundle['tonnShort']}"
+                                  style="#{columnWidthController.getWidthStyle('positionCargoMass')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('positionCargoMass')}"
+                                  draggable="false"
+                                  styleClass="amount no-padding-column #{columnVisibilityHelper.styleColumn}">
+
+                            <p:dataTable value="#{reportItem.positions}"
+                                         var="position"
+                                         tableStyleClass="nested-table hidden-thead-table"
+                                         rendered="#{not empty reportItem.positions}"
+                                         rowStyleClass="#{position.deleted ? 'deleted-row' : ''}">
+                                <p:column styleClass="amount">
+                                    <p:cellEditor>
+                                        <f:facet name="output">
+                                            <h:outputText value="#{position.netVolume}">
+                                                <f:converter converterId="super.amountConverter"/>
+                                            </h:outputText>
+                                        </f:facet>
+
+                                        <f:facet name="input">
+                                            <i:inputText value="#{position.netVolume}"
+                                                         disabled="#{position.deleted}"
+                                                         label="#{applicationBundle['cargoMassNet']}, #{applicationBundle['tonnShort']}"
+                                                         required="true">
+                                                <f:converter for="input" converterId="super.amountConverter"/>
+                                            </i:inputText>
+                                        </f:facet>
+                                    </p:cellEditor>
+                                </p:column>
+                            </p:dataTable>
+                        </p:column>
+
+                        <p:column id="plannedNetLoadingMass"
+                                  headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('plannedNetLoadingMass')}"
+                                  style="#{columnWidthController.getWidthStyle('plannedNetLoadingMass')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  draggable="false"
+                                  sortBy="#{reportItem.plannedNetLoadingMass}">
+                            <h:outputText value="#{reportItem.plannedNetLoadingMass}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="vettingInspectionStatus"
+                                  headerText="#{applicationBundle['vettingInspectionStatus']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('vettingInspectionStatus')}"
+                                  style="#{columnWidthController.getWidthStyle('vettingInspectionStatus')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  draggable="false"
+                                  sortBy="#{reportItem.vettingInspectionStatus}">
+
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.vettingInspectionStatus)}"
+                                                  rendered="#{not empty reportItem.vettingInspectionStatus}"/>
+                                </f:facet>
+
+                                <f:facet name="input">
+                                    <i:selectOneMenu value="#{reportItem.vettingInspectionStatus}">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{VettingInspectionStatusEnum.values()}"
+                                                       var="vettingInspectionStatusEnum"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, vettingInspectionStatusEnum)}"/>
+                                    </i:selectOneMenu>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+
+                        <p:column id="note"
+                                  headerText="#{applicationBundle['note']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('note')}"
+                                  style="#{columnWidthController.getWidthStyle('note')}"
+                                  draggable="false"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.comment.comment}">
+
+                            <p:cellEditor>
+                                <f:facet name="output">
+                                    <h:outputText value="#{reportItem.comment.comment}"
+                                                  escape="false"/>
+                                </f:facet>
+
+                                <f:facet name="input">
+                                    <i:inputText value="#{reportItem.comment.comment}">
+                                    </i:inputText>
+                                </f:facet>
+                            </p:cellEditor>
+                        </p:column>
+
+                        <p:summaryRow>
+                            <p:column styleClass="group-total"
+                                      colspan="#{columnVisibilityController.calculateColspan('action', 'positionCargoMass') - 1}"
+                                      rendered="#{columnVisibilityController.calculateColspan('action', 'positionCargoMass') > 1}">
+                                <h:outputText value="#{applicationBundle['total']}"/>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('positionCargoMass')}">
+                                <h:outputText value="#{riverloadsManager.getTotalCargoMass(reportItem.portAndBerth)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="amount total"
+                                      rendered="#{columnVisibilityController.isVisibleColumn('plannedNetLoadingMass')}">
+                                <h:outputText value="#{riverloadsManager.getTotalPlannedNetLoadingMass(reportItem.portAndBerth)}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="total"
+                                      colspan="#{columnVisibilityController.calculateColspan('plannedNetLoadingMass', null) - 1}"
+                                      rendered="#{columnVisibilityController.calculateColspan('plannedNetLoadingMass', null) > 1}">
+                            </p:column>
+                        </p:summaryRow>
+                    </p:dataTable>
+
+                    <script>
+                        function initDropdowns() {
+                            const options = {
+                                container: document.body,
+                                coverTrigger: false,
+                                hover: false,
+                                constrainWidth: false,
+                                autoFocus: false,
+                            };
+
+                            $('.menu-dropdown-trigger').each(function () {
+                                M.Dropdown.init($(this), options);
+                            })
+                        }
+
+                        function applyRowEditorTitles() {
+                            const editTitle = document.querySelector('[id$="editTitleText"]')?.textContent;
+                            const saveTitle = document.querySelector('[id$="saveTitleText"]')?.textContent;
+                            const cancelTitle = document.querySelector('[id$="cancelTitleText"]')?.textContent;
+
+                            document.querySelectorAll('.ui-row-editor').forEach(editor => {
+                            const pencil = editor.querySelector('.ui-row-editor-pencil');
+                            const check = editor.querySelector('.ui-row-editor-check');
+                            const close = editor.querySelector('.ui-row-editor-close');
+
+                            if (pencil) pencil.setAttribute('title', editTitle);
+                            if (check) check.setAttribute('title', saveTitle);
+                            if (close) close.setAttribute('title', cancelTitle);
+                            });
+                        }
+
+                        $(document).ready(applyRowEditorTitles);
+                        $(document).on('pfAjaxComplete', applyRowEditorTitles);
+                        $(document).ready(function () {
+                            initDropdowns();
+                        });
+
+                        function hideAllButtons() {
+                            document.querySelectorAll('.riverloads-table .rendered-buttons').forEach(btn => {
+                                btn.classList.add('button-hidden');
+                            });
+
+                            document.querySelectorAll('.ui-row-editor-pencil').forEach(btn => {
+                                btn.classList.add('button-hidden');
+                            });
+                        }
+
+                        function checkEditingAndShowButtons() {
+                            // Проверяем: есть ли строки, которые ещё в режиме редактирования
+                            const editingRows = document.querySelectorAll('tr.ui-row-editing');
+                            if (editingRows.length === 0) {
+                                document.querySelectorAll('.riverloads-table .rendered-buttons').forEach(btn => {
+                                    btn.classList.remove('button-hidden');
+                                });
+
+                                document.querySelectorAll('.ui-row-editor-pencil').forEach(btn => {
+                                    btn.classList.remove('button-hidden');
+                                });
+                            }
+                        }
+                    </script>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

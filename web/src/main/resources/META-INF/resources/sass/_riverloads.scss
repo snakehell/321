@@ -1,0 +1,117 @@
+.riverloads-table {
+  thead th, tbody td {
+    &.group-total {
+      text-align: right;
+      font-weight: bold;
+    }
+
+    &.no-padding-column {
+      margin: 0 !important;
+      padding: 0 !important;
+      border-right: none !important;
+      border-top: none !important;
+    }
+  }
+
+  .button-hidden {
+    display: none !important;
+  }
+
+  .nested-table {
+    width: 100% !important;
+    border-collapse: collapse;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  .riverloads-table .nested-table.ui-datatable.ui-widget {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .nested-table .deleted-row {
+    background-color: #ffe0e0;
+  }
+  .nested-table,
+  .nested-table tbody {
+    margin: 0 !important;
+    padding: 0 !important;
+
+    > tr:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .nested-table tr:first-child td {
+    padding-top: 0 !important;
+  }
+
+  .nested-table tr:last-child td {
+    padding-bottom: 0 !important;
+  }
+
+  .nested-table td,
+  .nested-table th {
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+  }
+
+  thead th, tbody td, tfoot td, tfoot th {
+    &.editor-action {
+      align-items: center;
+      gap: 0.5rem;
+      width: 70px;
+      min-width: 70px;
+      max-width: 70px;
+    }
+  }
+
+   .ui-row-editor {
+     display: flex !important;
+     align-items: center;
+     gap: 0.5rem;
+     justify-content: center;
+
+     .ui-row-editor-pencil::before {
+       content: "\f044"; // fa-pencil-square-o
+       color: #333;
+     }
+
+     .ui-row-editor-check::before {
+       content: "\f0c7"; // fa-floppy-o
+       color: green;
+     }
+
+     .ui-row-editor-close::before {
+       content: "\f0e2"; // fa-undo
+       color: red;
+     }
+
+     .ui-icon {
+       background: none !important;
+       text-indent: 0 !important;
+       width: auto;
+       height: auto;
+       font-size: 1rem;
+     }
+   }
+}
+
+table.riverload-positions-table {
+  td, th {
+    &.amount {
+      min-width: 200px;
+      max-width: 200px;
+      width: 200px;
+    }
+  }
+
+  tfoot td.group-total {
+    text-align: right;
+    font-weight: bold;
+  }
+}

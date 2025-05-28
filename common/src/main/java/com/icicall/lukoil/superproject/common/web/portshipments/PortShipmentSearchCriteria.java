@@ -33,4 +33,5 @@ public class PortShipmentSearchCriteria {
     UUID tankerSubTypeId;
     UUID tankerSubSubTypeId;
     List<UUID> surveyorIds;
+    UUID shipmentConditionId;
 }

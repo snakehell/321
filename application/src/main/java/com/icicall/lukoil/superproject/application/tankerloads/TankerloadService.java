@@ -13,6 +13,8 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadReportDto;
+import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
@@ -58,6 +60,7 @@ import static java.util.stream.Collectors.minBy;
 public class TankerloadService {
     TransshipmentActService transshipmentActService;
     TankerloadsReportQuery reportQuery;
+    RiverloadsReportQuery riverloadsReportQuery;
     TankerloadActualLoadingDataQuery actualLoadingDataQuery;
     Tankerloads tankerloads;
     LoadingInstructions loadingInstructions;
@@ -76,9 +79,14 @@ public class TankerloadService {
     UnloadPointService unloadPointService;
     TankerloadPrintedFormQuery printedFormQuery;
     IntegrationRequestService integrationRequestService;
+    RiverloadTankerAssignmentConflictQuery riverloadTankerAssignmentConflictQuery;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
+    }
+
+    public List<RiverloadReportDto> getReport(@NonNull RiverloadSearchCriteria searchCriteria) {
+        return riverloadsReportQuery.perform(searchCriteria);
     }
 
     public TankerloadDto get(@NonNull UUID id) {
@@ -129,6 +137,11 @@ public class TankerloadService {
     }
 
     @Transactional
+    public void saveRiverload(TankerloadDto riverload) {
+        saveTankerload(riverload);
+    }
+
+    @Transactional
     public RequestResult<Tankerload> markDeleted(@NonNull UUID id) {
         Tankerload tankerload = tankerloads.get(id);
 
@@ -145,6 +158,23 @@ public class TankerloadService {
         Tankerload savedTankerload = tankerloads.add(tankerload);
 
         exportTankerloads(List.of(tankerload.getId()));
+
+        return RequestResult.buildSuccessRequestResult(savedTankerload);
+    }
+
+    @Transactional
+    public RequestResult<Tankerload> markDeletedRiverload(@NonNull UUID id) {
+        Tankerload tankerload = tankerloads.get(id);
+
+        if (tankerload.isDeleted()) {
+            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        }
+
+        tankerload.setDeleted(true);
+        tankerload.getTankerloadPositions()
+                .forEach(p -> p.setDeleted(true));
+
+        Tankerload savedTankerload = tankerloads.add(tankerload);
 
         return RequestResult.buildSuccessRequestResult(savedTankerload);
     }
@@ -395,5 +425,9 @@ public class TankerloadService {
                                                               @NonNull Integer planBatchId,
                                                               UUID contractId) {
         return planBatchTankerloadPositionContractDifferenceQuery.perform(tankerloadIds, planBatchId, contractId);
+    }
+
+    public boolean isTankerAssignmentConflict(@NonNull RiverloadSearchCriteria searchCriteria) {
+        return riverloadTankerAssignmentConflictQuery.perform(searchCriteria);
     }
 }

@@ -220,6 +220,10 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
             condition = condition.and(TANKERLOADS.SURVEYOR_ID.in(surveyorIds));
         }
 
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
+        }
+
         return condition;
     }
 

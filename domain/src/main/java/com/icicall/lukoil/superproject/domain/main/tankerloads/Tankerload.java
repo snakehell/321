@@ -4,7 +4,9 @@ import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.domain.main.enums.VettingInspectionStatus;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.EqualsAndHashCode;
@@ -95,6 +97,18 @@ public class Tankerload {
     LocalDate shippingDateTill;
 
     /**
+     * Дата подхода.
+     */
+    @Column(name = "approach_date")
+    LocalDate approachDate;
+
+    /**
+     * Дата погрузки.
+     */
+    @Column(name = "loading_date")
+    LocalDate loadingDate;
+
+    /**
      * Танкер (справочник «Танкеры»).
      */
     @ManyToOne
@@ -175,6 +189,13 @@ public class Tankerload {
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
 
     /**
+     * Статус веттинг инспекции.
+     */
+    @Column(name = "vetting_inspection_status")
+    @Enumerated(EnumType.STRING)
+    VettingInspectionStatus vettingInspectionStatus;
+
+    /**
      * Список связанных партий отгрузок.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
@@ -203,6 +224,14 @@ public class Tankerload {
      */
     @Column(name = "original_certificates_number")
     Integer originalCertificatesNumber;
+
+    /**
+     * Условие отгрузки (справочника КССС «Условия отгрузки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipment_condition_id", nullable = false)
+    @NotNull
+    ShipmentCondition shipmentCondition;
 
     public void setTankerloadComments(Collection<TankerloadComment> notes) {
         this.tankerloadComments.clear();

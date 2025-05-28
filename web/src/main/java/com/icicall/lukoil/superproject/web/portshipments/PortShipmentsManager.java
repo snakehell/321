@@ -6,7 +6,6 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.portshipments.PortShipmentsService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
@@ -35,7 +34,6 @@ import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -56,15 +54,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import java.util.function.Function;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
 @ViewScoped
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PortShipmentsManager implements Serializable {
 
@@ -72,16 +71,36 @@ public class PortShipmentsManager implements Serializable {
     final PortShipmentsExcelExporter excelExporter;
     final PortShipmentsReportConverter portShipmentsReportConverter;
     final PortShipmentsPrintedFormConverter portShipmentsPrintedFormConverter;
-    final ShipmentConditions shipmentConditions;
     final ResourceBundle messagesBundle;
     final LocaleController localeController;
     @Getter
     final Filters filters;
+    @Getter
+    final ShipmentConditionDto shipmentCondition;
 
     @Getter
     List<PortShipmentReportItem> items;
 
     List<PortShipmentsPrintedForm> printedForm;
+
+    public PortShipmentsManager(PortShipmentsService service,
+                                PortShipmentsExcelExporter excelExporter,
+                                PortShipmentsReportConverter portShipmentsReportConverter,
+                                PortShipmentsPrintedFormConverter portShipmentsPrintedFormConverter,
+                                ResourceBundle messagesBundle,
+                                LocaleController localeController,
+                                ShipmentConditions shipmentConditions,
+                                Filters filters) {
+
+        this.service = service;
+        this.excelExporter = excelExporter;
+        this.portShipmentsReportConverter = portShipmentsReportConverter;
+        this.portShipmentsPrintedFormConverter = portShipmentsPrintedFormConverter;
+        this.messagesBundle = messagesBundle;
+        this.localeController = localeController;
+        this.filters = filters;
+        shipmentCondition = shipmentConditions.getByCode(SEA);
+    }
 
     @PostConstruct
     public void init() {
@@ -94,13 +113,15 @@ public class PortShipmentsManager implements Serializable {
             return;
         }
 
-        items = portShipmentsReportConverter.convert(service.getAll(filters.toSearchCriteria()));
+        items = portShipmentsReportConverter.convert(service.getAll(
+                filters.toSearchCriteria(shipmentCondition.getId())));
 
         filters.save();
     }
 
     public void prepareReport() {
-        printedForm = portShipmentsPrintedFormConverter.convert(service.getAll(filters.toSearchCriteria()));
+        printedForm = portShipmentsPrintedFormConverter.convert(service.getAll(
+                filters.toSearchCriteria(shipmentCondition.getId())));
 
         if (CollectionUtils.isEmpty(printedForm)) {
             String message = messagesBundle.getString("resultsNotFound");
@@ -140,10 +161,6 @@ public class PortShipmentsManager implements Serializable {
 
     public void onTankerSubTypeChange() {
         filters.setTankerSubSubType(null);
-    }
-
-    public ShipmentConditionDto getSeaShipmentCondition() {
-        return shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
     }
 
     public boolean isTankerTypeFilled() {
@@ -324,7 +341,7 @@ public class PortShipmentsManager implements Serializable {
             surveyors = new ArrayList<>();
         }
 
-        public PortShipmentSearchCriteria toSearchCriteria() {
+        public PortShipmentSearchCriteria toSearchCriteria(UUID shipmentConditionId) {
             return PortShipmentSearchCriteria.builder()
                     .username(username)
                     .periodType(periodType)
@@ -342,6 +359,7 @@ public class PortShipmentsManager implements Serializable {
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
                     .surveyorIds(extractIds(surveyors))
+                    .shipmentConditionId(shipmentConditionId)
                     .build();
         }
 

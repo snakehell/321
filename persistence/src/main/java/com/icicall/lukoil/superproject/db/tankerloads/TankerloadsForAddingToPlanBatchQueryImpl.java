@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsForAddingToPlanBatchQuery;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
@@ -47,6 +49,8 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
         var query = jooq.create()
                 .select(TANKERLOADS.asterisk())
                 .from(TANKERLOADS)
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENT_CONDITIONS.ID.eq(TANKERLOADS.SHIPMENT_CONDITION_ID))
                 .outerApply(actualLoadingData)
                 .where(buildCondition(searchCriteria, actualLoadingData));
 
@@ -57,7 +61,8 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
                                      Select<? extends Record> actualLoadingData) {
         Condition condition = actualLoadingData.field(LOADING_DATE).isNull()
                 .and(TANKERLOADS.DELETED.isFalse())
-                .and(TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()));
+                .and(TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()))
+                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
 
         PlanBatchDto planBatch = searchCriteria.getPlanBatch();
         if (planBatch == null

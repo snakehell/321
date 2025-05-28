@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
@@ -57,6 +58,7 @@ public class TransshipmentActPositionEditor {
     final InventoryService inventoryService;
     final TransshipmentActService service;
     final ValidationResultHandler validationResultHandler;
+    final ShipmentConditions shipmentConditions;
 
     @Getter
     TransshipmentActPositionDto position;
@@ -379,6 +381,7 @@ public class TransshipmentActPositionEditor {
                     .draft(false)
                     .readinessStatus(ReadinessStatus.COMPLETE)
                     .onlyActive(true)
+                    .shipmentConditionId(act.getShipmentCondition().getId())
                     .build();
 
             availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
