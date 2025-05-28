@@ -59,10 +59,9 @@ public class TransportationOrderTransferCard implements Serializable {
     }
 
     public void validate() {
-        if (!previousPlanBatch.getLastUnloadedOrder().getShippingPeriod()
-                .equals(chosenPlanBatch.getShippingPeriod())) {
+        if (!previousPlanBatch.getShippingPeriod().equals(chosenPlanBatch.getShippingPeriod())) {
             ToastAssistant.showError(
-                    messagesBundle.getString("planBatchShippingPeriodShouldBeEqualTransportationOrders"));
+                    messagesBundle.getString("planBatchesShippingPeriodShouldBeEqual"));
             Faces.validationFailed();
         }
     }

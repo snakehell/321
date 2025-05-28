@@ -50,7 +50,7 @@ public class PlanBatchesModifiedView {
                 .limit(1);
     }
 
-    private static Condition buildEqualCondition() {
+    public static Condition buildEqualCondition() {
 
         return nullableEquals(PLAN_BATCHES.MARKET, TRANSPORTATION_ORDERS.MARKET)
                 .and(nullableEquals(PLAN_BATCHES.QUANTITY_NET, TRANSPORTATION_ORDERS.QUANTITY))
