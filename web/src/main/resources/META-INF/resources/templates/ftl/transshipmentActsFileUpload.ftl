@@ -41,6 +41,7 @@
 
 <#if createdReceipts?size != 0 || createdDispatches?size != 0>
     <span style="font-weight: bold">Загружено</span>
+    <br>
 
     <#if createdReceipts?size!= 0>
         <span>Акты приема:
@@ -140,9 +141,9 @@
 <p>
     <i>Сообщение было отправлено автоматически. Пожалуйста, не отвечайте на данное письмо.</i><br>
     <br>
-    <i>Если у Вас возникли вопросы по работе ИСУ СУПер, свяжитесь со Службой поддержки системы:</i><br>
+    <i>Если у Вас возникли вопросы по работе в ИСУ СУПер, свяжитесь со Службой поддержки системы:</i><br>
     <i>тел.: +7(495)775-45-97</i><br>
-    <i>e-mail: isu_super@lukoil.com</i>
+    <i>e-mail: support@lukoil.com; isu_super@lukoil.com</i>
 </p>
 </body>
 </html>
