@@ -68,6 +68,13 @@ public class RouteTelegramReconciliationDto extends AbstractUploadDocumentConten
     String actualMass;
 
     /**
+     * Номер акта приема.
+     * Поле НП_Номер_акта.
+     */
+    @TemplateField(Fields.receiptActNumber)
+    String receiptActNumber;
+
+    /**
      * Дата акта приема.
      * Поле НП_Дата_акта.
      */
