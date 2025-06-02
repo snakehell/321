@@ -194,7 +194,7 @@ public class RouteTelegramReconciliationImporter {
                 .filter(Objects::nonNull)
                 .sorted()
                 .map(String::valueOf)
-                .collect(Collectors.toList());
+                .toList();
 
         if (!duplicatedRows.isEmpty()) {
             List<String> existedMessages = messages.computeIfAbsent(MessageType.DUPLICATE_ROWS, k -> new ArrayList<>());
@@ -213,6 +213,7 @@ public class RouteTelegramReconciliationImporter {
         String producer;
         String routeTelegram;
         String routeTelegramDate;
+        String receiptActNumber;
         String receiptActDate;
         String allocatedMass;
         String actualMass;
@@ -223,6 +224,7 @@ public class RouteTelegramReconciliationImporter {
             this.producer = dto.getProducer();
             this.routeTelegram = dto.getRouteTelegram();
             this.routeTelegramDate = dto.getRouteTelegramDate();
+            this.receiptActNumber = dto.getReceiptActNumber();
             this.receiptActDate = dto.getReceiptActDate();
             this.allocatedMass = dto.getAllocatedMass();
             this.actualMass = dto.getActualMass();

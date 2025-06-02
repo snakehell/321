@@ -72,6 +72,13 @@ public class TnRouteTelegramReconciliation extends UploadDocumentContent {
     String actualMass;
 
     /**
+     * Номер акта приема.
+     * Поле НП_Номер_акта.
+     */
+    @Column(name = "receipt_act_number")
+    String receiptActNumber;
+
+    /**
      * Дата акта приема.
      * Поле НП_Дата_акта.
      */
