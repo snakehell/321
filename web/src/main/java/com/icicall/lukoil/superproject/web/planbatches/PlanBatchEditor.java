@@ -176,6 +176,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.OVERWRITE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static com.icicall.lukoil.superproject.web.utils.TankerNamingHelper.getTankerNameDto;
 import static java.text.MessageFormat.format;
@@ -435,7 +436,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
                     .stream()
                     .filter(org.springframework.util.StringUtils::hasText)
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
             ToastAssistant.showError(messagesBundle.getString(messages));
             Messages.addGlobalError(messages);
         }

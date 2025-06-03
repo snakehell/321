@@ -82,6 +82,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 
 @ViewScoped
 @Component
@@ -176,7 +177,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
                     .stream()
                     .filter(org.springframework.util.StringUtils::hasText)
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
             ToastAssistant.showError(messagesBundle.getString(messages));
             Messages.addGlobalError(messages);
         }

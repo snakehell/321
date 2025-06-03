@@ -92,6 +92,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -462,7 +463,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     private StringJoiner validateSelectedPlanBatches(Collection<PlanBatchReportDto> selected) {
-        StringJoiner messages = new StringJoiner("<br/>");
+        StringJoiner messages = new StringJoiner(LINE_BREAK);
 
         if (CollectionUtils.isEmpty(selected)) {
             messages.add(messagesBundle.getString("selectEntitiesToCreateTransshipmentActs"));
@@ -522,12 +523,12 @@ public class PlanBatchesManager implements Serializable {
                         filters.getCurrentUser().getUsername(),
                         filters.getCurrentUser().getEnclosedInformation().getCompanyId());
 
-        String info = StringUtils.join("<br/>", transshipmentActPlacementResult.getInfo());
+        String info = StringUtils.join(LINE_BREAK, transshipmentActPlacementResult.getInfo());
         if (info.length() > 0) {
             ToastAssistant.showInfo(info);
         }
 
-        String errors = StringUtils.join("<br/>", transshipmentActPlacementResult.getErrors());
+        String errors = StringUtils.join(LINE_BREAK, transshipmentActPlacementResult.getErrors());
         if (errors.length() > 0) {
             ToastAssistant.showError(errors);
         }
@@ -547,7 +548,7 @@ public class PlanBatchesManager implements Serializable {
         val result = shippingDocumentIntegrationService.requestFreightCostsLinkedDocuments(selectedItems);
 
         if (result.hasMessages()) {
-            ToastAssistant.showInfo(result.getMessage(messagesBundle, "<br/>"));
+            ToastAssistant.showInfo(result.getMessage(messagesBundle, LINE_BREAK));
         }
     }
 

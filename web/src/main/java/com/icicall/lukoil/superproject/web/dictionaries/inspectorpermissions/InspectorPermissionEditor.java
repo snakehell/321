@@ -21,6 +21,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
 @ViewScoped
@@ -47,7 +48,7 @@ public class InspectorPermissionEditor implements EditorController<InspectorPerm
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
                     .stream()
                     .filter(StringUtils::hasText)
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
 
             ToastAssistant.showError(messagesBundle.getString(messages));
             Messages.addGlobalError(messages);

@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.math.BigDecimal.ZERO;
 
 @Component
@@ -596,7 +597,7 @@ public class PlannedOrdersManager implements Serializable {
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
                     .stream()
                     .filter(StringUtils::hasText)
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
             ToastAssistant.showError(messagesBundle.getString(messages));
             Messages.addGlobalError(messages);
             return;

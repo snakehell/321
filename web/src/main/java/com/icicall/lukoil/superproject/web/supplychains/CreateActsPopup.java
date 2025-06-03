@@ -48,6 +48,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
 /**
@@ -259,7 +260,7 @@ public class CreateActsPopup {
     }
 
     private StringJoiner validateSelectedItems(ActionType actionType) {
-        StringJoiner messages = new StringJoiner("<br/>");
+        StringJoiner messages = new StringJoiner(LINE_BREAK);
 
         if (CollectionUtils.isEmpty(items)) {
             messages.add(messagesBundle.getString("needToSelectPositionsItemsForTransshipmentActCreation"));

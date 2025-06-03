@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -54,7 +56,7 @@ public class TransportationOrderTransferCard implements Serializable {
                 previousPlanBatch.getId(), chosenPlanBatch.getId());
 
         if (result.hasMessages()) {
-            ToastAssistant.showError(result.getMessage(messagesBundle, "<br/>"));
+            ToastAssistant.showError(result.getMessage(messagesBundle, LINE_BREAK));
         }
     }
 

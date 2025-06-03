@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
 @Component
@@ -47,7 +48,7 @@ public class SubsoilTractVolumesConverter implements Converter<List<SubsoilTract
                 : subsoilTracts.stream()
                     .sorted(Comparator.comparing(SubsoilTractVolumeWithLicenceInfo::getName))
                     .map(s -> formatSubsoilTractWithLicenceAndVolume(s, s, s.getSubsoilTractVolume()))
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
     }
 
     private String formatSubsoilTractWithLicenceAndVolume(SubsoilTractContent subsoilTract,
