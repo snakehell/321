@@ -61,6 +61,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.util.Comparator.naturalOrder;
 
 @Component
@@ -241,7 +242,7 @@ public class SupplyChainsManager implements Serializable {
 
     private void displayErrorMessageIfFailureRequestStatus(RequestStatus requestStatus) {
         if (requestStatus.isFailure() && requestStatus.hasMessages()) {
-            ToastAssistant.showError(requestStatus.getMessage(messagesBundle, "<br/>"));
+            ToastAssistant.showError(requestStatus.getMessage(messagesBundle, LINE_BREAK));
         }
     }
 

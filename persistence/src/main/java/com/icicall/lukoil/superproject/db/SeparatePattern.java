@@ -11,7 +11,8 @@ public enum SeparatePattern {
     PRINTED_FORM_NEXT_LINE("," + System.getProperty("line.separator")),
     REPORT_NEXT_LINE(", </br>"),
     COMMA(", "),
-    REPORT_NEXT_LINE_SEMICOLON("; " + System.lineSeparator());
+    REPORT_NEXT_LINE_SEMICOLON("; " + System.lineSeparator()),
+    LINE_BREAK("<br/>");
 
     @Getter
     String pattern;

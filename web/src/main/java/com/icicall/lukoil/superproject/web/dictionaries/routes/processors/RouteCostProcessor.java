@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.TariffHelper.getTariffsFilteredByDate;
 import static java.math.RoundingMode.HALF_UP;
 import static java.util.stream.Collectors.groupingBy;
@@ -103,7 +104,7 @@ public class RouteCostProcessor {
     public String getFormattedCost(Map<CurrencyDto, BigDecimal> summedByCurrency, boolean isHeaderInfo) {
         final String delimiter = isHeaderInfo
                 ? " + "
-                : "<br/>";
+                : LINE_BREAK;
 
         return summedByCurrency
                 .entrySet()

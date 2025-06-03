@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.Constants.PRICE_PATTERN;
 
 @Component
@@ -40,7 +41,7 @@ public class TariffSectionChooserManager {
                 .stream()
                 .sorted(Comparator.comparing(TariffDto::getStartDate, Comparator.reverseOrder()))
                 .map(this::getTariffDescription)
-                .collect(Collectors.joining("<br/>"));
+                .collect(Collectors.joining(LINE_BREAK));
     }
 
     private String getTariffDescription(TariffDto tariff) {

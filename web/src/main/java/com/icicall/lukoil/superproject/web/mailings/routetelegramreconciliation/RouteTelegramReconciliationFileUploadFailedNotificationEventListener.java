@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -133,6 +134,6 @@ public class RouteTelegramReconciliationFileUploadFailedNotificationEventListene
             return null;
         }
 
-        return StringUtils.join("<br/>", messages);
+        return StringUtils.join(LINE_BREAK, messages);
     }
 }

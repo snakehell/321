@@ -9,6 +9,7 @@ import org.jooq.Select;
 
 import java.time.LocalDate;
 
+import static com.icicall.lukoil.superproject.db.SeparatePattern.LINE_BREAK;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.field;
@@ -26,7 +27,7 @@ public class StampDatesInfoView {
     public static Select<? extends Record> buildStampDatesInfo() {
         return select(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.as(ID),
                 groupConcatDistinct(field("to_char({0}, 'DD.MM.YYYY')", TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.STAMP_DATE))
-                        .separator("<br/>")
+                        .separator(LINE_BREAK.getPattern())
                         .as(STAMP_DATES),
                 min(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.STAMP_DATE).as(MIN_STAMP_DATE),
                 max(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.STAMP_DATE).as(MAX_STAMP_DATE))

@@ -28,6 +28,7 @@ import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.MessageType.ALREADY_EDITED_CONVERTER_ACTS;
 import static com.icicall.lukoil.superproject.common.mailings.routetelegramsummary.MessageType.ALREADY_PROCESSED_ACTS;
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -121,7 +122,7 @@ public class RouteTelegramReceiptsFileUploadFailedNotificationEventListener {
             return format(pattern,
                     fileName,
                     uploadDateTimeDetail,
-                    StringUtils.join("<br/>", messages));
+                    StringUtils.join(LINE_BREAK, messages));
         }
 
         return format(pattern, fileName, uploadDateTimeDetail);
@@ -132,6 +133,6 @@ public class RouteTelegramReceiptsFileUploadFailedNotificationEventListener {
             return null;
         }
 
-        return StringUtils.join("<br/>", messages);
+        return StringUtils.join(LINE_BREAK, messages);
     }
 }

@@ -31,6 +31,8 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
+
 @ViewScoped
 @Component
 @RequiredArgsConstructor
@@ -110,7 +112,7 @@ public class TankerEditor implements EditorController<TankerDto> {
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
                     .stream()
                     .filter(StringUtils::hasText)
-                    .collect(Collectors.joining("<br/>"));
+                    .collect(Collectors.joining(LINE_BREAK));
             ToastAssistant.showError(messagesBundle.getString(messages));
             Messages.addGlobalError(messages);
         }
