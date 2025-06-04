@@ -1,12 +1,16 @@
 package com.icicall.lukoil.superproject.domain.main.plannedorders;
 
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.AuthorityDocument;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -16,8 +20,11 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
@@ -43,6 +50,9 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class PlannedOrder {
+
+    private static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * ID.
      */
@@ -87,12 +97,47 @@ public class PlannedOrder {
     int changeNumber = 0;
 
     /**
+     * Заголовок заявки.
+     */
+    @Column(name = "header", nullable = false)
+    @NotBlank
+    String header;
+
+    /**
+     * Грузоотправитель.
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignor_id", nullable = false)
+    @NotNull
+    Counterparty consignor;
+
+    /**
      * Тип планирования.
      */
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     PlannedOrderType type;
+
+    /**
+     * Доверенность.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "authority_document_id")
+    AuthorityDocument authorityDocument;
+
+    /**
+     * Комментарий.
+     */
+    @Column(name = "comment")
+    String comment;
+
+    /**
+     * Адресат.
+     */
+    @Column(name = "addressee", nullable = false)
+    @NotBlank
+    String addressee;
 
     /**
      * Договор с перевозчиком (транспортировка).
@@ -122,6 +167,17 @@ public class PlannedOrder {
     @Column(name = "last_change_timestamp", nullable = false)
     Instant lastChangeTimestamp;
 
+    /**
+     * Исполнители.
+     */
+    @ManyToMany
+    @JoinTable(name = "planned_order_executors",
+            joinColumns = @JoinColumn(name = "planned_order_id"),
+            inverseJoinColumns = @JoinColumn(name = "executor_id"))
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    List<ResponsiblePerson> executors = new ArrayList<>();
+
     public void setPlannedOrderItems(Collection<PlannedOrderItem> plannedOrderItems) {
         this.plannedOrderItems.clear();
 
@@ -138,5 +194,14 @@ public class PlannedOrder {
             settings.forEach(i -> i.setPlannedOrder(this));
             this.settings.addAll(settings);
         }
+    }
+
+    public void setExecutors(List<ResponsiblePerson> executors) {
+        this.executors.clear();
+        if (executors == null) {
+            return;
+        }
+
+        this.executors.addAll(executors);
     }
 }

@@ -14,6 +14,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
@@ -26,6 +27,9 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITIES;
 import static com.icicall.lukoil.superproject.db.Tables.RESPONSIBLE_PERSONS;
 import static com.icicall.lukoil.superproject.db.responsiblepersons.ResponsiblePersonsView.buildCondition;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -46,6 +50,46 @@ public class ResponsiblePersonsImpl implements ResponsiblePersons {
                     .on(AUTHORITIES.RESPONSIBLE_PERSON_ID.eq(RESPONSIBLE_PERSONS.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, ResponsiblePerson.class);
+    }
+
+    /**
+     * Проверяет соответствие всех указанных ответственных лиц заданным критериям.
+     *
+     * <p>Критерии проверки:
+     * <ul>
+     *   <li><b>Логин:</b> при {@code searchCriteria.isLoginFilled() == true}
+     *       проверяет что поле LOGIN не пустое</li>
+     *   <li><b>Полномочия:</b> при указанных {@code searchCriteria.getPrintedFormAuthorities()}
+     *       проверяет наличие каждого из требуемых полномочий</li>
+     * </ul>
+     *
+     * @param searchCriteria критерии поиска
+     * @return {@code true} если все лица из {@code responsiblePersonIds} соответствуют критериям,
+     *         {@code false} если хотя бы одно ответственное лицо не соответствует
+     */
+    @Override
+    public boolean isAllResponsiblePersonsMatchCriteria(@NonNull ResponsiblePersonsSearchCriteria searchCriteria) {
+        Condition matchesCondition = noCondition();
+
+        if (searchCriteria.isLoginFilled()) {
+            matchesCondition = matchesCondition.and(RESPONSIBLE_PERSONS.LOGIN.isNotNull());
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getPrintedFormAuthorities())) {
+            matchesCondition = searchCriteria.getPrintedFormAuthorities()
+                    .stream()
+                    .map(authority -> exists(selectOne()
+                            .from(AUTHORITIES)
+                            .where(RESPONSIBLE_PERSONS.ID.eq(AUTHORITIES.RESPONSIBLE_PERSON_ID)
+                                    .and(AUTHORITIES.PRINTED_FORM_AUTHORITY.eq(authority.name())))))
+                    .reduce(matchesCondition, Condition::and);
+        }
+
+        return !jooq.create()
+                .fetchExists(selectOne()
+                        .from(RESPONSIBLE_PERSONS)
+                        .where(RESPONSIBLE_PERSONS.ID.in(searchCriteria.getResponsiblePersonIds())
+                                .andNot(matchesCondition)));
     }
 
     @Override

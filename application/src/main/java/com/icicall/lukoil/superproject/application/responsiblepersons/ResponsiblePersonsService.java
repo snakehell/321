@@ -9,13 +9,16 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -37,6 +40,27 @@ public class ResponsiblePersonsService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public boolean isAllResponsiblePersonsMatchCriteria(@NonNull Collection<ResponsiblePersonDto> responsiblePersons,
+                                                        @NonNull PrintedFormAuthority printedFormAuthority,
+                                                        boolean loginFilled) {
+
+        if (responsiblePersons.isEmpty()) {
+            return false;
+        }
+
+        val responsiblePersonIds = responsiblePersons.stream()
+                .map(ResponsiblePersonDto::getId)
+                .collect(Collectors.toSet());
+
+        val responsiblePersonsSearchCriteria = ResponsiblePersonsSearchCriteria.builder()
+                .responsiblePersonIds(responsiblePersonIds)
+                .printedFormAuthority(printedFormAuthority)
+                .loginFilled(loginFilled)
+                .build();
+
+        return this.responsiblePersons.isAllResponsiblePersonsMatchCriteria(responsiblePersonsSearchCriteria);
     }
 
     public Optional<ResponsiblePersonDto> findByLogin(String login) {

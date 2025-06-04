@@ -56,4 +56,25 @@ public class ResponsiblePersonsConfig {
                         .build())
         );
     }
+
+    @ViewScoped
+    @Bean("plannedOrderSignatories")
+    public List<ResponsiblePersonDto> plannedOrderSignatories() {
+        return Collections.unmodifiableList(
+                responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
+                        .printedFormAuthority(PrintedFormAuthority.PLANNED_ORDER_SIGNATORY)
+                        .build())
+        );
+    }
+
+    @ViewScoped
+    @Bean("plannedOrderExecutors")
+    public List<ResponsiblePersonDto> plannedOrderExecutors() {
+        return Collections.unmodifiableList(
+                responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
+                        .printedFormAuthority(PrintedFormAuthority.PLANNED_ORDER_EXECUTIVE)
+                        .loginFilled(true)
+                        .build())
+        );
+    }
 }
