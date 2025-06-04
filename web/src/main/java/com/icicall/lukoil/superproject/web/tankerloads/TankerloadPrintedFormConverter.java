@@ -63,7 +63,7 @@ public class TankerloadPrintedFormConverter {
                 .unloadPoint(buildUnloadPoint(item))
                 .loadingInstructionCustomerNames(buildLoadingInstructionCustomerNames(item))
                 .loadingInstructionDocumentNumbers(buildLoadingInstructionDocumentNumbers(item))
-                .cargo(buildCargo(item))
+                .cargo(item.getCargo())
                 .linkedPlanBatches(buildLinkedPlanBatches(item))
                 .linkedTransshipmentActs(buildLinkedTransshipmentActs(item))
                 .surveyorName(item.getSurveyorName())
@@ -94,15 +94,6 @@ public class TankerloadPrintedFormConverter {
                 .stream()
                 .map(TankerloadPrintedFormDto.InstructionData::getNumber)
                 .collect(Collectors.joining(COMMA));
-    }
-
-    private String buildCargo(TankerloadPrintedFormDto item) {
-        return item.getPlanBatches()
-                .stream()
-                .map(TankerloadPrintedFormDto.PlanBatchData::getCargo)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.joining(COMMA_LINE_SEPARATOR));
     }
 
     private String buildLinkedPlanBatches(TankerloadPrintedFormDto item) {

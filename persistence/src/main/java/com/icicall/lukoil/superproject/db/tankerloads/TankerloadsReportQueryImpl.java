@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsReportQuery;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
@@ -31,8 +30,6 @@ import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
-import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
-import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
@@ -44,6 +41,8 @@ import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getCon
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
@@ -59,7 +58,6 @@ import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -70,7 +68,6 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     private static final Field<BigDecimal> LOADING_INSTRUCTION_VOLUME = field(
             "loading_instruction_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_POSITIONS = field("has_linked_positions", Boolean.class);
-    private static final Field<String> CARGO_NAME = field("cargo_name", String.class);
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
@@ -79,7 +76,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val cargoTypeConverter = new CargoTypeConverter();
         val volume = buildLoadingInstructionVolumeInfo(LOADING_INSTRUCTIONS.ID);
-        val cargoNames = buildCargoFromTankerloadPositions();
+        val cargoNames = buildCargoFromTankerloadPositions(REPORT_NEXT_LINE, TANKERLOADS);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val unloadPoints = buildUnloadPointsInfo();
         val contractNumbersField = field("contract_numbers", String.class);
@@ -213,25 +210,5 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED))
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloadId))
                     .andNot(TANKERLOAD_POSITIONS.DELETED);
-    }
-
-    private Select<? extends Record> buildCargoFromTankerloadPositions() {
-        String stringPattern = REPORT_NEXT_LINE.getPattern();
-
-        return select(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()),
-                groupConcatDistinct(OIL_TYPES.NAME)
-                        .separator(stringPattern))
-                .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
-                        .separator(stringPattern))
-                .as(CARGO_NAME))
-                .from(TANKERLOAD_POSITIONS)
-                .join(MATERIAL_TECHNICAL_RESOURCES)
-                    .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
-                .leftJoin(PLAN_BATCHES)
-                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .leftJoin(OIL_TYPES)
-                    .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .andNot(TANKERLOAD_POSITIONS.DELETED));
     }
 }

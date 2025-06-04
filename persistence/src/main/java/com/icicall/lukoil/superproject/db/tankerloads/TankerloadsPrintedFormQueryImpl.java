@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
@@ -33,6 +32,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
+import static com.icicall.lukoil.superproject.db.SeparatePattern.PRINTED_FORM_NEXT_LINE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
@@ -50,6 +50,8 @@ import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getCon
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
@@ -63,7 +65,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -77,6 +78,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
+        val cargoNames = buildCargoFromTankerloadPositions(PRINTED_FORM_NEXT_LINE, TANKERLOADS);
         val transshipmentActsDataField = field("transshipment_acts_data", JSONB[].class);
         val transshipmentActsData = buildTransshipmentActsData(transshipmentActsDataField);
         val planBatchesDataField = field("plan_batches_data", JSONB[].class);
@@ -106,7 +108,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     COUNTERPARTIES.NAME,
                     transshipmentActsDataField,
                     planBatchesDataField,
-                    instructionsDataField)
+                    instructionsDataField,
+                    cargoNames.field(CARGO_NAME))
             .from(TANKERLOADS)
             .join(availableCargoTypes)
                 .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -121,6 +124,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
             .outerApply(transshipmentActsData)
             .outerApply(planBatchesData)
             .outerApply(instructionsData)
+            .outerApply(cargoNames)
             .where(buildCondition(searchCriteria, actualLoadingData))
             .fetch(r -> {
                 TankerDto tanker = TankerDto.builder()
@@ -156,6 +160,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .transshipmentActs(buildTransshipmentActs(r, transshipmentActsDataField))
                     .planBatches(buildPlanBatches(r, planBatchesDataField))
                     .instructions(buildInstructions(r, instructionsDataField))
+                    .cargo(r.get(cargoNames.field(CARGO_NAME)))
                     .build();
             });
     }
@@ -185,10 +190,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                         key(PlanBatchData.Fields.contracts)
                                 .value(getContractNumberField(CONTRACTS)),
                         key(PlanBatchData.Fields.routeTelegramNumber)
-                                .value(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER),
-                        key(PlanBatchData.Fields.cargo)
-                                .value(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()), OIL_TYPES.NAME)
-                                        .otherwise(MATERIAL_TECHNICAL_RESOURCES.NAME))))
+                                .value(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)))
                 .as(planBatchesDataField))
                 .from(TANKERLOAD_POSITIONS)
                 .join(PLAN_BATCHES)
@@ -265,7 +267,6 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                             .planBatchId(p.getPlanBatchId())
                             .contracts(p.getContracts())
                             .routeTelegramNumber(p.getRouteTelegramNumber())
-                            .cargo(p.getCargo())
                             .build())
                     .collect(Collectors.toList());
         }
@@ -328,6 +329,5 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         Integer planBatchId;
         String contracts;
         String routeTelegramNumber;
-        String cargo;
     }
 }
