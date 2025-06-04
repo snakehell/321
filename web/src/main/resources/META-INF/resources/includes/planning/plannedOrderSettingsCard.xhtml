@@ -44,7 +44,34 @@
                         <i:datepicker label="#{applicationBundle['plannedOrderDate']}"
                                       value="#{plannedOrder.letterDate}"
                                       required="true"
-                                      styleClass="col s12 m3"/>
+                                      styleClass="col s12 m3">
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{plannedOrderSettingsManager.onLetterDateChange()}"
+                                update="plannedOrderSettingsCard:plannedOrderEditor:authorityDocument
+                                        plannedOrderSettingsCard:plannedOrderEditor:signatory"
+                                partialSubmit="true"/>
+                        </i:datepicker>
+
+                        <i:yearMonthChooser label="#{applicationBundle['planningPeriod']}"
+                                            disabled="true"
+                                            value="#{plannedOrder.period}"
+                                            styleClass="col s12 m2"/>
+
+                        <i:inputText value="#{plannedOrder.changeNumber}"
+                                     label="#{applicationBundle['plannedOrderVersion']}"
+                                     disabled="true"
+                                     styleClass="col s12 m1"/>
+
+                        <i:inputText value="#{plannedOrder.header}"
+                                     label="#{applicationBundle['plannedOrderHeader']}"
+                                     required="true"
+                                     styleClass="col s12 m6"/>
+
+                        <super:counterpartyChooser value="#{plannedOrder.consignor}"
+                                                   label="#{applicationBundle['consignor']}"
+                                                   required="true"
+                                                   styleClass="col s12 m3"/>
 
                         <super:contractChooser value="#{plannedOrder.transportationContract}"
                                                label="#{applicationBundle['transportationContract']}"
@@ -54,6 +81,60 @@
                                                period="#{plannedOrder.period}"
                                                required="true"
                                                styleClass="col s12 m3"/>
+
+                        <i:selectOneMenu id="signatory"
+                                         value="#{plannedOrderSettingsManager.signatory}"
+                                         label="#{applicationBundle['signatory']}"
+                                         disabled="#{empty plannedOrder.letterDate}"
+                                         required="true"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         hideNoSelectionOption="true"
+                                         styleClass="col s12 m2">
+                            <f:selectItem itemLabel="" noSelectionOption="true"/>
+                            <f:selectItems value="#{plannedOrderSettingsManager.availableSignatories}"
+                                           var="signatory"
+                                           itemLabel="#{signatory.formattedNameEndingWithInitials}"/>
+                            <p:ajax event="change"
+                                    process="@this"
+                                    listener="#{plannedOrderSettingsManager.onSignatoryChange()}"
+                                    update="plannedOrderSettingsCard:plannedOrderEditor:authorityDocument"
+                                    partialSubmit="true"/>
+                        </i:selectOneMenu>
+
+                        <i:selectOneMenu id="authorityDocument"
+                                         value="#{plannedOrder.authorityDocument}"
+                                         label="#{applicationBundle['powerOfAttorney']}"
+                                         disabled="#{empty plannedOrder.letterDate}"
+                                         required="true"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         hideNoSelectionOption="true"
+                                         styleClass="col s12 m2">
+                            <f:selectItem itemLabel="" noSelectionOption="true"/>
+                            <f:selectItems value="#{plannedOrderSettingsManager.authorityDocuments}"
+                                           var="document"
+                                           itemDisabled="#{plannedOrderSettingsManager.isAuthorityDocumentUnavailable(document)}"
+                                           itemLabel="#{documentNamingHelper.format(document.getNumber(), document.getSinceDate())}"/>
+                        </i:selectOneMenu>
+
+                        <i:selectManyMenu value="#{plannedOrder.executors}"
+                                          label="#{applicationBundle['executor']}"
+                                          required="true"
+                                          styleClass="col s12 m2">
+                            <f:selectItems value="#{plannedOrderSettingsManager.selectableExecutors}"
+                                           var="executor"
+                                           itemLabel="#{executor.formattedNameEndingWithInitials}"/>
+                            <f:validator for="input"
+                                         binding="#{plannedOrderSettingsManager.executorValidator}"/>
+                        </i:selectManyMenu>
+
+                        <i:inputText value="#{plannedOrder.comment}"
+                                     label="#{applicationBundle['comment']}"
+                                     styleClass="col s12 m6"/>
+
+                        <i:inputTextarea value="#{plannedOrder.addressee}"
+                                         label="#{applicationBundle['addressee']}"
+                                         required="true"
+                                         styleClass="col s12 m6"/>
                     </div>
 
                     <div jsf:id="settings" class="editor-block">

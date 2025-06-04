@@ -23,6 +23,10 @@ class ResponsiblePersonsView {
     protected static Condition buildCondition(@NonNull ResponsiblePersonsSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getResponsiblePersonIds())) {
+            condition = condition.and(RESPONSIBLE_PERSONS.ID.in(searchCriteria.getResponsiblePersonIds()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
             condition = condition.and(RESPONSIBLE_PERSONS.LAST_NAME.likeIgnoreCase(template)
@@ -48,6 +52,10 @@ class ResponsiblePersonsView {
                     .collect(Collectors.toList());
 
             condition = condition.and(AUTHORITIES.PRINTED_FORM_AUTHORITY.in(printedFormAuthorities));
+        }
+
+        if (searchCriteria.isLoginFilled()) {
+            condition = condition.and(RESPONSIBLE_PERSONS.LOGIN.isNotNull());
         }
 
         return condition;

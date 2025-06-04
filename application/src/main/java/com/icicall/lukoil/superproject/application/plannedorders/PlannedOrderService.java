@@ -1,8 +1,13 @@
 package com.icicall.lukoil.superproject.application.plannedorders;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocuments;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -14,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +27,8 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlannedOrderService {
     PlannedOrders plannedOrders;
+    ResponsiblePersonsService responsiblePersonsService;
+    AuthorityDocuments authorityDocuments;
     PlannedOrderMapper mapper;
 
     PlannedOrderAlreadyExistsInTheSamePeriodQuery plannedOrderAlreadyExistsInTheSamePeriodQuery;
@@ -64,6 +72,28 @@ public class PlannedOrderService {
                     &&  !order.getLastChangeTimestamp().equals(plannedOrder.getLastChangeTimestamp())) {
                 return RequestResult.buildFailureRequestResult(plannedOrder, "recordAlreadyChanged");
             }
+        }
+
+        val authoritySearchCriteria = AuthorityDocumentSearchCriteria.builder()
+                .authorityDocumentId(plannedOrder.getAuthorityDocument().getId())
+                .printedFormAuthority(PrintedFormAuthority.PLANNED_ORDER_SIGNATORY)
+                .date(plannedOrder.getLetterDate())
+                .responsiblePersonsIds(
+                        Set.of(plannedOrder.getAuthorityDocument().getAuthority().getResponsiblePerson().getId()))
+                .documentType(DocumentType.POWER_OF_ATTORNEY)
+                .build();
+
+        if (!authorityDocuments.isAuthorityExists(authoritySearchCriteria)) {
+            return RequestResult.buildFailureRequestResult(plannedOrder, "authorityDocumentDataWasChanged");
+        }
+
+        boolean executorsValid = responsiblePersonsService.isAllResponsiblePersonsMatchCriteria(
+                plannedOrder.getExecutors(),
+                PrintedFormAuthority.PLANNED_ORDER_EXECUTIVE,
+                true);
+
+        if (!executorsValid) {
+            return RequestResult.buildFailureRequestResult(plannedOrder, "executorsDataWasChanged");
         }
 
         plannedOrders.add(mapper.mapToEntity(plannedOrder));

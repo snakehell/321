@@ -21,5 +21,7 @@ public interface ResponsiblePersons {
 
     Collection<ResponsiblePerson> getAll(@NonNull ResponsiblePersonsSearchCriteria searchCriteria);
 
+    boolean isAllResponsiblePersonsMatchCriteria(@NonNull ResponsiblePersonsSearchCriteria searchCriteria);
+
     Optional<ResponsiblePerson> findByLogin(String login);
 }

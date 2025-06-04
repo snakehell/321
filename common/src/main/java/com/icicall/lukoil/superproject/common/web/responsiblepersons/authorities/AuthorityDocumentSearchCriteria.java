@@ -13,6 +13,7 @@ import java.util.UUID;
 @Value
 @Builder
 public class AuthorityDocumentSearchCriteria {
+    UUID authorityDocumentId;
     UUID counterpartyId;
     PrintedFormAuthority printedFormAuthority;
     LocalDate date;

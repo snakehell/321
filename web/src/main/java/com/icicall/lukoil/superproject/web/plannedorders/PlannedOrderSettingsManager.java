@@ -2,10 +2,14 @@ package com.icicall.lukoil.superproject.web.plannedorders;
 
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.Division;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
+import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -17,6 +21,9 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNod
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeGroupKey;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
@@ -24,18 +31,25 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
+import javax.faces.validator.Validator;
+import javax.faces.validator.ValidatorException;
 import javax.faces.view.ViewScoped;
 import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
@@ -43,6 +57,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
+import static java.text.MessageFormat.format;
 
 @ViewScoped
 @Component
@@ -51,13 +66,27 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterpa
 public class PlannedOrderSettingsManager {
 
     final CargoFlowService cargoFlowService;
+    final AuthorityDocumentsService authorityDocumentsService;
     final ResourceBundle messagesBundle;
     final ContractService contractService;
     final SettingCopyStrategy settingCopyStrategy;
+    @Getter
+    @Qualifier("plannedOrderSignatories")
+    final List<ResponsiblePersonDto> availableSignatories;
+    @Getter
+    final List<AuthorityDocumentDto> authorityDocuments = new ArrayList<>();
+    @Qualifier("plannedOrderExecutors")
+    final List<ResponsiblePersonDto> availableExecutors;
+    @Getter
+    final List<ResponsiblePersonDto> selectableExecutors = new ArrayList<>();
 
     @Getter
     PlannedOrderDto plannedOrder;
     PlannedOrderDto previousPlannedOrder;
+    @Getter
+    @Setter
+    ResponsiblePersonDto signatory;
+    AuthorityDocumentDto oldAuthorityDocument;
 
     // кэш, в рамках которого выбираются столбцы и строки по всем продуктам
     List<CargoFlowDto> cargoFlows = new ArrayList<>();
@@ -84,6 +113,8 @@ public class PlannedOrderSettingsManager {
             fillSettingsDataWithSalesPlaces();
         }
         fillTransportationContract();
+        fillAuthoritiesData();
+        fillExecutors();
 
         return true;
     }
@@ -392,6 +423,62 @@ public class PlannedOrderSettingsManager {
         }
     }
 
+    private void fillAuthoritiesData() {
+        oldAuthorityDocument = null;
+        signatory = null;
+        authorityDocuments.clear();
+
+        if (plannedOrder.getLetterDate() != null
+                && plannedOrder.getAuthorityDocument() != null) {
+
+            handleExistingAuthorityDocument(plannedOrder.getAuthorityDocument());
+        }
+    }
+
+    private void handleExistingAuthorityDocument(AuthorityDocumentDto savedAuthorityDocument) {
+        signatory = savedAuthorityDocument.getAuthority().getResponsiblePerson();
+        fillAuthorityDocuments();
+
+        if (!authorityDocuments.contains(savedAuthorityDocument)) {
+            oldAuthorityDocument = savedAuthorityDocument;
+            authorityDocuments.add(savedAuthorityDocument);
+            ToastAssistant.showInfo(messagesBundle.getString("authorityDocumentDataWasChanged"));
+        }
+    }
+
+    private void fillAuthorityDocuments() {
+        authorityDocuments.clear();
+
+        Optional.ofNullable(signatory)
+                .ifPresent(s -> {
+                    val searchCriteria = AuthorityDocumentSearchCriteria.builder()
+                            .printedFormAuthority(PrintedFormAuthority.PLANNED_ORDER_SIGNATORY)
+                            .date(plannedOrder.getLetterDate())
+                            .responsiblePersonsIds(Set.of(s.getId()))
+                            .documentType(DocumentType.POWER_OF_ATTORNEY)
+                            .build();
+                    authorityDocuments.addAll(authorityDocumentsService.getAll(searchCriteria));
+                });
+    }
+
+    private void fillExecutors() {
+        selectableExecutors.clear();
+        selectableExecutors.addAll(availableExecutors);
+
+        if (!CollectionUtils.isEmpty(plannedOrder.getExecutors())
+                && !new HashSet<>(availableExecutors).containsAll(plannedOrder.getExecutors())) {
+
+            plannedOrder.getExecutors()
+                    .stream()
+                    .filter(e -> !availableExecutors.contains(e))
+                    .forEach(e -> {
+                        selectableExecutors.add(e);
+                        ToastAssistant.showInfo(format(messagesBundle.getString("executorDataWasChanged"),
+                                e.getFormattedNameEndingWithInitials()));
+                    });
+        }
+    }
+
     private void updateTransportationContract() {
         Division division;
         switch (plannedOrder.getCargoType()) {
@@ -421,5 +508,42 @@ public class PlannedOrderSettingsManager {
         } else {
             plannedOrder.setTransportationContract(null);
         }
+    }
+
+    public void onLetterDateChange() {
+        resetAuthorityDocument();
+
+        signatory = AuthoritiesUtils.chooseAppropriatePerson(availableSignatories,
+                PrintedFormAuthority.PLANNED_ORDER_SIGNATORY);
+
+        fillAuthorityDocuments();
+        plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
+    }
+
+    public void onSignatoryChange() {
+        resetAuthorityDocument();
+        fillAuthorityDocuments();
+        plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
+    }
+
+    private void resetAuthorityDocument() {
+        plannedOrder.setAuthorityDocument(null);
+        oldAuthorityDocument = null;
+    }
+
+    public boolean isAuthorityDocumentUnavailable(AuthorityDocumentDto authorityDocument) {
+        return Objects.equals(authorityDocument, oldAuthorityDocument);
+    }
+
+    public Validator<Collection<ResponsiblePersonDto>> getExecutorValidator() {
+        return (context, component, executors) -> {
+            if (CollectionUtils.isEmpty(executors)) {
+                return;
+            }
+
+            if (!new HashSet<>(this.availableExecutors).containsAll(executors)) {
+                throw new ValidatorException(Messages.createError(messagesBundle.getString("outdatedValuesPresent")));
+            }
+        };
     }
 }

@@ -3,6 +3,9 @@ package com.icicall.lukoil.superproject.common.web.plannedorders;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -29,13 +32,20 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     String outgoingNumber;
     LocalDate letterDate;
     int changeNumber;
+    String header;
+    CounterpartyDto consignor;
     PlannedOrderType type;
     ContractDto transportationContract;
+    AuthorityDocumentDto authorityDocument;
+    String comment;
+    String addressee;
     Instant lastChangeTimestamp;
     @Builder.Default
     List<SettingDto> settings = new ArrayList<>();
     @Builder.Default
     List<PlannedOrderItemDto> plannedOrderItems = new ArrayList<>();
+    @Builder.Default
+    List<ResponsiblePersonDto> executors = new ArrayList<>();
 
     boolean initiated;
 

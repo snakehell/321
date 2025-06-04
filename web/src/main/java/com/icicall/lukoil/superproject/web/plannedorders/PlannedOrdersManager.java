@@ -8,6 +8,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesPlanningDataQuery;
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
@@ -63,6 +64,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.DELIVERY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.MOBILE_OIL;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
@@ -81,6 +83,8 @@ public class PlannedOrdersManager implements Serializable {
     final PlannedOrderService plannedOrderService;
 
     final CargoFlowService cargoFlowService;
+
+    final CounterpartyService counterpartyService;
 
     final ResourceBundle applicationBundle;
 
@@ -623,6 +627,11 @@ public class PlannedOrdersManager implements Serializable {
             emptyFieldNames.add(applicationBundle.getString("plannedOrderDate"));
         }
 
+        if (chosenPlannedOrder.getAuthorityDocument() == null) {
+            emptyFieldNames.add(applicationBundle.getString("signatory"));
+            emptyFieldNames.add(applicationBundle.getString("powerOfAttorney"));
+        }
+
         if (!emptyFieldNames.isEmpty()) {
             String errorMessage = messagesBundle.getString("plannedOrderFieldsNotFilled");
             return MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames));
@@ -678,6 +687,7 @@ public class PlannedOrdersManager implements Serializable {
                 .type(PlannedOrderType.MONTH)
                 .period(filters.getPeriod())
                 .changeNumber(0)
+                .consignor(counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE))
                 .build();
     }
 

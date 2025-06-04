@@ -41,8 +41,22 @@ public class AuthorityDocumentsImpl implements AuthorityDocuments {
         return jooq.fetch(query, AuthorityDocument.class);
     }
 
+    @Override
+    public boolean isAuthorityExists(@NonNull AuthorityDocumentSearchCriteria searchCriteria) {
+        return jooq.create()
+                .fetchExists(selectOne()
+                        .from(AUTHORITY_DOCUMENTS)
+                        .join(AUTHORITIES)
+                            .on(AUTHORITIES.ID.eq(AUTHORITY_DOCUMENTS.AUTHORITY_ID))
+                        .where(buildCondition(searchCriteria)));
+    }
+
     private Condition buildCondition(@NonNull AuthorityDocumentSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (searchCriteria.getAuthorityDocumentId() != null) {
+            condition = condition.and(AUTHORITY_DOCUMENTS.ID.eq(searchCriteria.getAuthorityDocumentId()));
+        }
 
         if (searchCriteria.getCounterpartyId() != null || searchCriteria.getCounterpartyRole() != null) {
 
