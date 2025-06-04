@@ -32,6 +32,7 @@ public class TankerloadPrintedFormDto {
     BigDecimal shippedNetVolume;
     BigDecimal shippedBarrels;
     String surveyorName;
+    String cargo;
     List<TransshipmentActContent> transshipmentActs;
     List<PlanBatchData> planBatches;
     List<InstructionData> instructions;
@@ -42,7 +43,6 @@ public class TankerloadPrintedFormDto {
         Integer planBatchId;
         String contracts;
         String routeTelegramNumber;
-        String cargo;
     }
 
     @Value
