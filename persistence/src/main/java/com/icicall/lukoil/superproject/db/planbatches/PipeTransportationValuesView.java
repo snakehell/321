@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
+import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.firstValue;
@@ -29,13 +30,15 @@ public class PipeTransportationValuesView {
     public static Select<? extends Record> buildPipeTransportationValues(Field<UUID> shippingDocumentId) {
         val transportationOrderValuesGroup = name("shippingDocumentValuesGroup")
                 .as(partitionBy(ORDER_SERVICES.SHIPPING_DOCUMENT_ID)
-                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
+                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER,
+                                ORDER_SERVICES.SERVICE_SERIAL_NUMBER,
+                                SERVICE_PAYMENTS.QUANTITY_OUT.desc())
                         .rangeBetweenUnboundedPreceding()
                         .andUnboundedFollowing());
 
-        val headValue = firstValue(ORDER_SERVICES.QUANTITY_IN)
+        val headValue = firstValue(SERVICE_PAYMENTS.QUANTITY_IN)
                 .over(transportationOrderValuesGroup);
-        val tailValue = lastValue(ORDER_SERVICES.QUANTITY_OUT)
+        val tailValue = lastValue(SERVICE_PAYMENTS.QUANTITY_OUT)
                 .over(transportationOrderValuesGroup);
         val lossCoefficient = calculateLossCoefficient(headValue, tailValue);
 
@@ -43,7 +46,10 @@ public class PipeTransportationValuesView {
                 tailValue.as(TAIL_VALUE),
                 lossCoefficient.as(LOSS_COEFFICIENT))
                 .from(ORDER_SERVICES)
-                .where(ORDER_SERVICES.SHIPPING_DOCUMENT_ID.eq(shippingDocumentId))
+                .join(SERVICE_PAYMENTS).on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
+                .where(ORDER_SERVICES.SHIPPING_DOCUMENT_ID.eq(shippingDocumentId)
+                        .andNot(SERVICE_PAYMENTS.DELETED)
+                        .and(SERVICE_PAYMENTS.RELATED_SERVICE_PAYMENT_ID.isNull()))
                 .window(transportationOrderValuesGroup)
                 .limit(1);
     }

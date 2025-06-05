@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.transporthubs.TransportHubSer
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.RequiredArgsConstructor;
@@ -25,17 +24,25 @@ public class ShippingDocumentFieldHandler {
     public Optional<BigDecimal> defineQuantityIn(ShippingDocument shippingDocument) {
         return shippingDocument.getServices()
                 .stream()
-                .min(Comparator.comparing(OrderService::getProviderSerialNumber)
-                        .thenComparing(OrderService::getServiceSerialNumber))
-                .map(OrderService::getQuantityIn);
+                .filter(s -> s.getPayments() != null && !s.getPayments().isEmpty())
+                .flatMap(s -> s.getPayments().stream())
+                .filter(p -> p.getRelatedServicePayment() == null)
+                .min(Comparator.<ServicePayment, Integer>comparing(p -> p.getOrderService().getProviderSerialNumber())
+                        .thenComparing(p -> p.getOrderService().getServiceSerialNumber())
+                        .thenComparing(ServicePayment::getQuantityOut, Comparator.reverseOrder()))
+                .map(ServicePayment::getQuantityIn);
     }
 
     public Optional<BigDecimal> defineQuantityOut(ShippingDocument shippingDocument) {
         return shippingDocument.getServices()
                 .stream()
-                .max(Comparator.comparing(OrderService::getProviderSerialNumber)
-                        .thenComparing(OrderService::getServiceSerialNumber))
-                .map(OrderService::getQuantityOut);
+                .filter(s -> s.getPayments() != null && !s.getPayments().isEmpty())
+                .flatMap(s -> s.getPayments().stream())
+                .filter(p -> p.getRelatedServicePayment() == null)
+                .max(Comparator.<ServicePayment, Integer>comparing(p -> p.getOrderService().getProviderSerialNumber())
+                        .thenComparing(p -> p.getOrderService().getServiceSerialNumber())
+                        .thenComparing(ServicePayment::getQuantityOut, Comparator.reverseOrder()))
+                .map(ServicePayment::getQuantityOut);
     }
 
     public Optional<RouteNode> defineDestinationPoint(ShippingDocument shippingDocument) {
