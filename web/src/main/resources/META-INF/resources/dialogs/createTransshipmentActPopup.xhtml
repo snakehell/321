@@ -15,7 +15,7 @@
              title="#{createTransshipmentActPopup.preset
                         ? applicationBundle['createPrimaryDocumentBasedOnChosenRecords']
                         : applicationBundle['createPrimaryDocument']}"
-             styleClass="selection-popup">
+             styleClass="selection-popup create-transshipment-act-popup">
 
         <h:form id="createTransshipmentActPopupForm">
             <div class="row">
@@ -145,10 +145,11 @@
                                  value="#{createTransshipmentActPopup.fifoGroups}"
                                  var="group"
                                  rendered="#{createTransshipmentActPopup.selectedByFifo}"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight remains-table"
                                  emptyMessage= "#{dataTableBundle['noData']}">
 
                         <p:column headerText="#{applicationBundle['ccdSurplus']}"
+                                  footerText="#{applicationBundle['total']}:"
                                   styleClass="short-text">
                             <h:outputText value="#{group.name}"/>
                         </p:column>
@@ -158,11 +159,18 @@
                             <h:outputText value="#{group.availableMass}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
+
+                            <f:facet name="footer">
+                                <h:outputText styleClass="value"
+                                              value="#{createTransshipmentActPopup.totalAvailableMass}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </f:facet>
                         </p:column>
 
                         <p:column id="selected"
                                   headerText="#{applicationBundle['selected']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text total-mass">
                             <i:inputText id="selectedMass"
                                          value="#{group.selectedMass}"
                                          styleClass="col s12">
@@ -176,31 +184,14 @@
                                 <f:converter for="input" converterId="super.amountConverter"/>
                                 <f:validator for="input" binding="#{selectedMassValidator}"/>
                             </i:inputText>
+
+                            <f:facet name="footer">
+                                <h:outputText styleClass="value"
+                                              value="#{createTransshipmentActPopup.totalSelectedMass}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </f:facet>
                         </p:column>
-
-                        <p:columnGroup type="footer">
-                            <p:column footerText="#{applicationBundle['total']}:"/>
-
-                            <p:column styleClass="total amount">
-                                <f:facet name="footer">
-                                    <h:outputText
-                                            styleClass="value"
-                                            value="#{createTransshipmentActPopup.totalAvailableMass}">
-                                        <f:converter converterId="super.amountConverter"/>
-                                    </h:outputText>
-                                </f:facet>
-                            </p:column>
-
-                            <p:column styleClass="total amount">
-                                <f:facet name="footer">
-                                    <h:outputText
-                                            styleClass="value"
-                                            value="#{createTransshipmentActPopup.totalSelectedMass}">
-                                        <f:converter converterId="super.amountConverter"/>
-                                    </h:outputText>
-                                </f:facet>
-                            </p:column>
-                        </p:columnGroup>
                     </p:dataTable>
                 </div>
             </div>
