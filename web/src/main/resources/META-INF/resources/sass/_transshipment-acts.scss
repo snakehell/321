@@ -15,3 +15,13 @@
     }
   }
 }
+
+.create-transshipment-act-popup {
+  .remains-table {
+    tfoot td {
+      &.total-mass {
+        text-align: right;
+      }
+    }
+  }
+}
