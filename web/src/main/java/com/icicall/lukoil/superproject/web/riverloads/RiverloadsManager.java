@@ -77,7 +77,7 @@ public class RiverloadsManager implements Serializable {
     @Getter
     RiverloadSummaryInfo totalInfo = new RiverloadSummaryInfo();
     @Getter
-    List<RiverloadReportDto> items;
+    List<RiverloadReportDto> items = new ArrayList<>();
 
     public RiverloadsManager(TankerloadService tankerloadService,
                              TankerService tankerService,
@@ -107,7 +107,8 @@ public class RiverloadsManager implements Serializable {
             return;
         }
 
-        items = tankerloadService.getReport(filters.toSearchCriteria(shipmentCondition.getId()));
+        items.clear();
+        items.addAll(tankerloadService.getReport(filters.toSearchCriteria(shipmentCondition.getId())));
         fillPositionNumbers();
         totalInfo.recalculate(items);
         filters.save();
@@ -172,7 +173,7 @@ public class RiverloadsManager implements Serializable {
         TankerloadDto riverloadToSave = tankerloadService.get(editableItem.getId());
 
         riverloadToSave.setTanker(editableItem.getTanker());
-        riverloadToSave.setLoadingDate(editableItem.getLoadingDate());
+        riverloadToSave.setShippingDate(editableItem.getShippingDate());
         riverloadToSave.setApproachDate(editableItem.getApproachDate());
         riverloadToSave.setVettingInspectionStatus(editableItem.getVettingInspectionStatus());
 

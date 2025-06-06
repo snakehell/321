@@ -27,7 +27,7 @@ public class RiverloadTankerAssignmentConflictQueryImpl implements RiverloadTank
                         .from(TANKERLOADS)
                         .where(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getPortId())
                                 .and(TANKERLOADS.BERTH.eq(searchCriteria.getBerths().get(0)))
-                                .and(TANKERLOADS.LOADING_DATE.eq(searchCriteria.getLoadingDate()))
+                                .and(TANKERLOADS.SHIPPING_DATE.eq(searchCriteria.getShippingDate()))
                                 .and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()))
                                 .and(TANKERLOADS.TANKER_ID.ne(searchCriteria.getTankerId()))
                                 .and(TANKERLOADS.ID.isDistinctFrom(searchCriteria.getRiverloadId()))

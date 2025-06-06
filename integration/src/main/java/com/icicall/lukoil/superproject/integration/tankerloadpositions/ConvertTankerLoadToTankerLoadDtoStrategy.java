@@ -24,8 +24,8 @@ public class ConvertTankerLoadToTankerLoadDtoStrategy
         exportDto.setTankerId(entity.getTanker().getId().toString());
 
         if (entity.getShipmentCondition().getCode().equals(RIVER)) {
-            exportDto.setShippingDateSince(entity.getLoadingDate());
-            exportDto.setShippingDateTill(entity.getLoadingDate());
+            exportDto.setShippingDateSince(entity.getShippingDate());
+            exportDto.setShippingDateTill(entity.getShippingDate());
         } else {
             exportDto.setShippingDateSince(entity.getShippingDateSince() != null
                     ? entity.getShippingDateSince()

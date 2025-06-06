@@ -105,8 +105,8 @@ public class Tankerload {
     /**
      * Дата погрузки.
      */
-    @Column(name = "loading_date")
-    LocalDate loadingDate;
+    @Column(name = "shipping_date")
+    LocalDate shippingDate;
 
     /**
      * Танкер (справочник «Танкеры»).

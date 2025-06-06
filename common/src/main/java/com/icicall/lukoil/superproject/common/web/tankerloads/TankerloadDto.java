@@ -49,7 +49,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     Integer originalCertificatesNumber;
     ShipmentConditionDto shipmentCondition;
     LocalDate approachDate;
-    LocalDate loadingDate;
+    LocalDate shippingDate;
     VettingInspectionStatus vettingInspectionStatus;
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.COMPLETE;
