@@ -28,6 +28,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
@@ -185,10 +186,11 @@ public class PlanBatchService {
         planBatch.setShippingDocument(shippingDocument);
     }
 
-    private void processTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
+    private void processTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positions) {
+        autoBindTankerloadPositions(savedPlanBatch, positions);
         Set<UUID> tankerloadIds = new HashSet<>();
 
-        positionDtos.stream()
+        positions.stream()
                 .map(tankerloadPositionMapper::mapToEntity)
                 .forEach(p -> {
                     p.setPlanBatch(savedPlanBatch);
@@ -197,6 +199,40 @@ public class PlanBatchService {
                 });
 
         tankerloadService.exportTankerloads(tankerloadIds);
+    }
+
+    private void autoBindTankerloadPositions(PlanBatch planBatch, List<TankerloadPositionDto> positions) {
+        if (planBatch.getCargoType() != CargoType.OIL_PRODUCT) {
+            return;
+        }
+
+        List<TankerloadPositionDto> newPositions = positions.stream()
+                .filter(p -> !p.isDeleted() && p.isCopyOrNew())
+                .toList();
+
+        if (newPositions.isEmpty()) {
+            return;
+        }
+
+        Set<UUID> tankerloadIds = newPositions.stream()
+                .map(p -> p.getTankerload().getId())
+                .collect(Collectors.toSet());
+
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .materialId(planBatch.getMaterial().getId())
+                .tankerloadIds(tankerloadIds)
+                .build();
+
+        Map<UUID, List<UUID>> availablePositionsMap =
+                tankerloadPositions.findSuitableTankerloadPositionIdsForAutoBinding(searchCriteria);
+
+        newPositions.forEach(p -> {
+            List<UUID> availablePositionIds = availablePositionsMap.get(p.getTankerload().getId());
+
+            if (!availablePositionIds.isEmpty()) {
+                p.setId(availablePositionIds.remove(availablePositionIds.size() - 1));
+            }
+        });
     }
 
     @Transactional

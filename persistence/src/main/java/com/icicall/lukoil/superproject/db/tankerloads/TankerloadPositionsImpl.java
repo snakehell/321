@@ -23,6 +23,7 @@ import javax.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -130,8 +131,8 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.and(TANKERLOADS.READINESS_STATUS.eq(searchCriteria.getReadinessStatus().name()));
         }
 
-        if (searchCriteria.getMaterial() != null) {
-            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterial().getId()));
+        if (searchCriteria.getMaterialId() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterialId()));
         }
 
         List<Integer> planBatchIds = searchCriteria.getPlanBatchIds()
@@ -271,5 +272,37 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                         .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
 
         return new HashSet<>(query.fetch(TANKERLOAD_POSITIONS.ID, UUID.class));
+    }
+
+    /**
+     * Находит подходящие ID позиций номинаций для автоматического привязывания новых позиций номинаций
+     * к плановой партии из редактора ПП.
+     *
+     * @param searchCriteria критерии поиска подходящих позиций
+     * @return Мапа, где ключ - ID номинации, значение - список ID подходящих позиций
+     */
+    @Override
+    public Map<UUID, List<UUID>> findSuitableTankerloadPositionIdsForAutoBinding(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+
+        val query = jooq.create()
+                .select(TANKERLOAD_POSITIONS.TANKERLOAD_ID, TANKERLOAD_POSITIONS.ID)
+                .from(TANKERLOAD_POSITIONS)
+                .join(TANKERLOADS)
+                    .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .where(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterialId())
+                        .andNot(TANKERLOAD_POSITIONS.DELETED)
+                        .and(TANKERLOAD_POSITIONS.TANKERLOAD_ID.in(searchCriteria.getTankerloadIds()))
+                        .and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.isNull())
+                        .andNotExists(selectOne()
+                                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                                .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                                .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED)))
+                .orderBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID, TANKERLOAD_POSITIONS.NET_VOLUME);
+
+        return query.fetch()
+                .stream()
+                .collect(Collectors.groupingBy(r -> r.get(TANKERLOAD_POSITIONS.TANKERLOAD_ID),
+                        Collectors.mapping(r -> r.get(TANKERLOAD_POSITIONS.ID), Collectors.toList())));
     }
 }
