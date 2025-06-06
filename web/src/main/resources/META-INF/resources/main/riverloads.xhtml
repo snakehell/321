@@ -365,19 +365,19 @@
                                         title="#{applicationBundle['createRiverload']}"
                                         styleClass="btn-flat rendered-buttons"/>
                             </f:facet>
-                                <i:editorHandle
-                                        editor="riverloadEditorForm:riverloadEditor"
-                                        object="#{riverloadsManager.get(reportItem.id)}"
-                                        parentComponent="riverloadsContainer"
-                                        afterSave="#{riverloadsManager.update()}"
-                                        renderAfterSave="riverloadsForm"
-                                        icon="fa #{accessLevels.canWrite() and not reportItem.deleted
-                                                   ? 'fa-pencil'
-                                                   : 'fa-info-circle'}"
-                                        title="#{portalBundle[accessLevels.canWrite() and not reportItem.deleted
-                                                 ? 'edit'
-                                                 : 'view']}"
-                                        styleClass="btn-flat rendered-buttons"/>
+                            <i:editorHandle
+                                    editor="riverloadEditorForm:riverloadEditor"
+                                    object="#{riverloadsManager.get(reportItem.id)}"
+                                    parentComponent="riverloadsContainer"
+                                    afterSave="#{riverloadsManager.update()}"
+                                    renderAfterSave="riverloadsForm"
+                                    icon="fa #{accessLevels.canWrite() and not reportItem.deleted
+                                               ? 'fa-pencil'
+                                               : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() and not reportItem.deleted
+                                             ? 'edit'
+                                             : 'view']}"
+                                    styleClass="btn-flat rendered-buttons"/>
                         </p:column>
 
                         <p:column id="rowEditorColumn"
@@ -467,7 +467,7 @@
                                                          label="#{applicationBundle['tanker']}"
                                                          value="#{reportItem.tanker}"
                                                          required="true"
-                                                         dateToSearchTankerName="#{reportItem.loadingDate}"
+                                                         dateToSearchTankerName="#{reportItem.shippingDate}"
                                                          onChange="onTankerChange()"/>
 
                                     <p:remoteCommand name="onTankerChange"
@@ -495,24 +495,24 @@
                             </p:cellEditor>
                         </p:column>
 
-                        <p:column id="loadingDate"
-                                  headerText="#{applicationBundle['loadingDate']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('loadingDate')}"
-                                  style="#{columnWidthController.getWidthStyle('loadingDate')}"
+                        <p:column id="shippingDate"
+                                  headerText="#{applicationBundle['shippingDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippingDate')}"
+                                  style="#{columnWidthController.getWidthStyle('shippingDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.loadingDate}">
+                                  sortBy="#{reportItem.shippingDate}">
                             <p:cellEditor>
                                 <f:facet name="output">
-                                    <h:outputText value="#{if:formatDateTime(reportItem.loadingDate, 'dd.MM.yyyy')}"/>
+                                    <h:outputText value="#{if:formatDateTime(reportItem.shippingDate, 'dd.MM.yyyy')}"/>
                                 </f:facet>
 
                                 <f:facet name="input">
-                                    <i:datepicker id="loadingDatePicker"
-                                                  value="#{reportItem.loadingDate}"
-                                                  label="#{applicationBundle['loadingDate']}"
+                                    <i:datepicker id="shippingDatePicker"
+                                                  value="#{reportItem.shippingDate}"
+                                                  label="#{applicationBundle['shippingDate']}"
                                                   required="true">
                                         <p:ajax event="change"
-                                                process="@this loadingDatePicker"
+                                                process="@this shippingDatePicker"
                                                 update="@([id*=tankerChooser])"
                                                 partialSubmit="true"/>
                                     </i:datepicker>

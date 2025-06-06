@@ -24,6 +24,6 @@ public class RiverloadSearchCriteria {
     List<String> berths;
     Integer tankerId;
     UUID shipmentConditionId;
-    LocalDate loadingDate;
+    LocalDate shippingDate;
     UUID riverloadId;
 }

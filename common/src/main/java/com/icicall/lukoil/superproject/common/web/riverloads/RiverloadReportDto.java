@@ -27,7 +27,7 @@ public class RiverloadReportDto implements Serializable, Identifiable<UUID> {
     UUID id;
     RiverloadGroupItem portAndBerth;
     LocalDate approachDate;
-    LocalDate loadingDate;
+    LocalDate shippingDate;
     Integer number;
     TankerDto tanker;
     VettingInspectionStatus vettingInspectionStatus;

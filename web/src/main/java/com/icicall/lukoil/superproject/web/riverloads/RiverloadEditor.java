@@ -55,7 +55,7 @@ public class RiverloadEditor implements EditorController<TankerloadDto> {
                 .riverloadId(riverload.getId())
                 .portId(extractField(riverload.getDeparturePoint(), RouteNodeDto::getId))
                 .berths(List.of(riverload.getBerth()))
-                .loadingDate(riverload.getLoadingDate())
+                .shippingDate(riverload.getShippingDate())
                 .tankerId(extractField(riverload.getTanker(), TankerDto::getId))
                 .shipmentConditionId(extractField(riverload.getShipmentCondition(), ShipmentConditionDto::getId))
                 .build();
@@ -68,9 +68,9 @@ public class RiverloadEditor implements EditorController<TankerloadDto> {
             riverload.getTankerloadComments().add(note);
         }
 
-        YearMonth loadingDate = YearMonth.from(riverload.getLoadingDate());
-        riverload.setPlanBatchSince(loadingDate);
-        riverload.setPlanBatchTill(loadingDate);
+        YearMonth shippingDate = YearMonth.from(riverload.getShippingDate());
+        riverload.setPlanBatchSince(shippingDate);
+        riverload.setPlanBatchTill(shippingDate);
         tankerloadService.saveRiverload(riverload);
     }
 

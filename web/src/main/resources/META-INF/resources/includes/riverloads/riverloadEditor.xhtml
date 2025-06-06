@@ -47,7 +47,7 @@
                                          label="#{applicationBundle['tanker']}"
                                          value="#{riverload.tanker}"
                                          required="true"
-                                         dateToSearchTankerName="#{riverload.loadingDate}"
+                                         dateToSearchTankerName="#{riverload.shippingDate}"
                                          onChange="onTankerChange()"
                                          styleClass="col s12 m3"/>
 
@@ -65,13 +65,13 @@
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, vettingInspectionStatusEnum)}"/>
                     </i:selectOneMenu>
 
-                    <i:datepicker id="loadingDate"
+                    <i:datepicker id="shippingDate"
                                   label="#{applicationBundle['shippingDate']}"
-                                  value="#{riverload.loadingDate}"
+                                  value="#{riverload.shippingDate}"
                                   required="true"
                                   styleClass="col s12 m3">
                         <p:ajax event="change"
-                                process="@this loadingDate"
+                                process="@this shippingDate"
                                 update="riverloadEditorForm:riverloadEditor:tankerChooser"
                                 partialSubmit="true"/>
                     </i:datepicker>

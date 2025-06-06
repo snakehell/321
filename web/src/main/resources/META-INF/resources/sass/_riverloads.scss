@@ -6,10 +6,10 @@
     }
 
     &.no-padding-column {
-      margin: 0 !important;
-      padding: 0 !important;
-      border-right: none !important;
-      border-top: none !important;
+      margin: 0;
+      padding: 0;
+      border-right: none;
+      border-top: none;
     }
   }
 
@@ -18,46 +18,50 @@
   }
 
   .nested-table {
-    width: 100% !important;
+    width: 100%;
     border-collapse: collapse;
     margin: 0;
     padding: 0;
     background: none;
     border: none;
-  }
 
-  .riverloads-table .nested-table.ui-datatable.ui-widget {
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  .nested-table .deleted-row {
-    background-color: #ffe0e0;
-  }
-  .nested-table,
-  .nested-table tbody {
-    margin: 0 !important;
-    padding: 0 !important;
-
-    > tr:last-child {
-      border-bottom: none;
+    &.ui-datatable.ui-widget {
+      margin: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
     }
-  }
 
-  .nested-table tr:first-child td {
-    padding-top: 0 !important;
-  }
+    tbody {
+      margin: 0;
+      padding: 0;
 
-  .nested-table tr:last-child td {
-    padding-bottom: 0 !important;
-  }
+      > tr:last-child {
+        border-bottom: none;
+      }
+    }
 
-  .nested-table td,
-  .nested-table th {
-    padding: 0 !important;
-    border: none !important;
-    background: none !important;
+    tr {
+      &.deleted-row, &.deleted-row:hover {
+        td {
+          background-color: #ffe0e0;
+        }
+      }
+
+      &:first-child td {
+        padding-top: 0;
+      }
+
+      &:last-child td {
+        padding-bottom: 0;
+      }
+    }
+
+    td, th {
+      padding: 0;
+      border: none;
+      background: none;
+    }
   }
 
   thead th, tbody td, tfoot td, tfoot th {
@@ -71,7 +75,7 @@
   }
 
    .ui-row-editor {
-     display: flex !important;
+     display: flex;
      align-items: center;
      gap: 0.5rem;
      justify-content: center;
@@ -92,8 +96,8 @@
      }
 
      .ui-icon {
-       background: none !important;
-       text-indent: 0 !important;
+       background: none;
+       text-indent: 0;
        width: auto;
        height: auto;
        font-size: 1rem;
@@ -101,17 +105,19 @@
    }
 }
 
-table.riverload-positions-table {
-  td, th {
-    &.amount {
-      min-width: 200px;
-      max-width: 200px;
-      width: 200px;
+.riverload-editor {
+  table.riverload-positions-table {
+    td, th {
+      &.amount {
+        min-width: 200px;
+        max-width: 200px;
+        width: 200px;
+      }
     }
-  }
 
-  tfoot td.group-total {
-    text-align: right;
-    font-weight: bold;
+    tfoot td.group-total {
+      text-align: right;
+      font-weight: bold;
+    }
   }
 }
