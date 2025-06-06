@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
@@ -375,7 +376,7 @@ public class TransshipmentActPositionEditor {
                     .tanker(act.getTanker())
                     .transshipmentPoint(act.getTransshipmentPoint())
                     .planBatchId(planBatchId)
-                    .material(act.getMaterial())
+                    .materialId(extractField(act.getMaterial(), MaterialTechnicalResourceNodeDto::getId))
                     .date(act.getDate())
                     .cargoType(act.getCargoType())
                     .draft(false)

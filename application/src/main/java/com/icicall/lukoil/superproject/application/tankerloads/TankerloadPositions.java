@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPositio
 import lombok.NonNull;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -25,4 +26,14 @@ public interface TankerloadPositions {
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 
     Set<UUID> getTankerloadPositionIdsWithLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
+
+    /**
+     * Находит подходящие ID позиций номинаций для автоматического привязывания новых позиций номинаций
+     * к плановой партии из редактора ПП.
+     *
+     * @param searchCriteria критерии поиска подходящих позиций
+     * @return Мапа, где ключ - ID номинации, значение - список ID подходящих позиций
+     */
+    Map<UUID, List<UUID>> findSuitableTankerloadPositionIdsForAutoBinding(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria);
 }

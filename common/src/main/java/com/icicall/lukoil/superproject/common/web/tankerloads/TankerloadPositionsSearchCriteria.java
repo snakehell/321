@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
 import lombok.Singular;
@@ -22,8 +21,9 @@ public class TankerloadPositionsSearchCriteria {
     Collection<Integer> planBatchIds;
     Boolean initial;
     UUID tankerloadId;
+    Collection<UUID> tankerloadIds;
     CargoType cargoType;
-    MaterialTechnicalResourceNodeDto material;
+    UUID materialId;
     LocalDate date;
     Boolean draft;
     UUID currentTankerloadPositionId;

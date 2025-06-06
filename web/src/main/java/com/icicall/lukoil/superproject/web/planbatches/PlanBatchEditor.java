@@ -2609,6 +2609,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .material(material)
                 .salesContract(salesContract)
                 .tankerloadPositionShipmentStatus(status)
+                .copyOrNew(true)
                 .build();
 
         planBatchTankerloadPositions.add(new TankerloadPositionWrapper(tankerloadPosition, true, true, true));
