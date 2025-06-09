@@ -14,6 +14,7 @@ import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
+import javax.persistence.CascadeType;
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
@@ -28,6 +29,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -174,6 +176,12 @@ public class Counterparty {
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     Country country;
 
+    /**
+     * Список исторических записей контрагента.
+     */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "counterparty")
+    List<CounterpartyHistory> histories = new ArrayList<>();
+
     public void setRoles(Set<Role> roles) {
         this.roles.clear();
         if (roles == null) {
@@ -190,6 +198,15 @@ public class Counterparty {
         }
 
         this.linkedRouteNodes.addAll(linkedRouteNodes);
+    }
+
+    public void setHistories(List<CounterpartyHistory> histories) {
+        this.histories.clear();
+
+        if (histories != null && !histories.isEmpty()) {
+            histories.forEach(p -> p.setCounterparty(this));
+            this.histories.addAll(histories);
+        }
     }
 
     public Optional<String> findCode(CounterpartyCode.EntityCodeType type) {

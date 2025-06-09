@@ -3,7 +3,10 @@ package com.icicall.lukoil.superproject.integration.counterparties;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Справочник КССС "Контрагенты".
@@ -73,4 +76,10 @@ public class CounterpartyDto {
      * Cтрана контрагента.
      */
     String countryCode;
+
+    /**
+     * Список исторических записей контрагента.
+     */
+    @Valid
+    List<CounterpartyHistoryDto> histories = new ArrayList<>();
 }
