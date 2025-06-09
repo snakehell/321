@@ -143,13 +143,12 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.in(planBatchIds));
         }
 
-        if (searchCriteria.getTanker() != null) {
-            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        if (searchCriteria.getTankerId() != null) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTankerId()));
         }
 
-        if (searchCriteria.getTransshipmentPoint() != null) {
-            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(
-                    searchCriteria.getTransshipmentPoint().getId()));
+        if (searchCriteria.getTransshipmentPointId() != null) {
+            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
         }
 
         if (searchCriteria.getInitial() != null) {
