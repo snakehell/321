@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -32,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -1268,8 +1270,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private TankerloadPositionsSearchCriteria buildTankerloadPositionSearchCriteria(Integer planBatchId,
                                                                                     UUID currentTankerloadPositionId) {
         return TankerloadPositionsSearchCriteria.builder()
-                .tanker(transshipmentAct.getTanker())
-                .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
+                .tankerId(extractField(transshipmentAct.getTanker(), TankerDto::getId))
+                .transshipmentPointId(extractField(transshipmentAct.getTransshipmentPoint(), RouteNodeDto::getId))
                 .planBatchId(planBatchId)
                 .materialId(extractField(transshipmentAct.getMaterial(), MaterialTechnicalResourceNodeDto::getId))
                 .date(transshipmentAct.getDate())

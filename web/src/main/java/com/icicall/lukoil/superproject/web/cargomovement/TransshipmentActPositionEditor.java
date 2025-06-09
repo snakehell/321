@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
@@ -373,8 +375,8 @@ public class TransshipmentActPositionEditor {
             Integer planBatchId = extractField(position.getPlanBatch(), PlanBatchDto::getId);
 
             TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                    .tanker(act.getTanker())
-                    .transshipmentPoint(act.getTransshipmentPoint())
+                    .tankerId(extractField(act.getTanker(), TankerDto::getId))
+                    .transshipmentPointId(extractField(act.getTransshipmentPoint(), RouteNodeDto::getId))
                     .planBatchId(planBatchId)
                     .materialId(extractField(act.getMaterial(), MaterialTechnicalResourceNodeDto::getId))
                     .date(act.getDate())
