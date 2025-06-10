@@ -277,6 +277,14 @@
                          actionListener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                          partialSubmit="true"/>
 
+        <p:remoteCommand name="updateTotalsInRelatedShipmentsTable"
+                         process="@this"
+                         update="relatedShipmentsTable:totalNetShippedVolume
+                                 relatedShipmentsTable:totalShippedGross
+                                 relatedShipmentsTable:totalShippedNet
+                                 relatedShipmentsTable:totalShippedBarrels"
+                         partialSubmit="true"/>
+
         <div class="row">
             <p:dataTable id="relatedShipmentsTable"
                          value="#{tankerloadEditor.relatedShipments}"
@@ -382,7 +390,8 @@
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                                update="volumeNetTon"
+                                oncomplete="updateTotalsInRelatedShipmentsTable();"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </p:column>
@@ -394,7 +403,7 @@
                                              or not relatedShipment.onlyOneOutsideAct}">
                         <p:ajax event="change"
                                 process="@this"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                                update="billOfLadingNumber"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </p:column>
@@ -422,8 +431,9 @@
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
-                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualGrossLoadingVolume"
+                                update="shippedGross
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualGrossLoadingVolume"
+                                oncomplete="updateTotalsInRelatedShipmentsTable();"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </p:column>
@@ -437,8 +447,9 @@
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
-                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualNetLoadingVolume"
+                                update="shippedNet
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualNetLoadingVolume"
+                                oncomplete="updateTotalsInRelatedShipmentsTable();"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </p:column>
@@ -452,8 +463,9 @@
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
                                 process="@this"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
-                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualLoadingVolumeBarrel"
+                                update="shippedBarrels
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualLoadingVolumeBarrel"
+                                oncomplete="updateTotalsInRelatedShipmentsTable();"
                                 partialSubmit="true"/>
                     </i:inputText>
                 </p:column>
