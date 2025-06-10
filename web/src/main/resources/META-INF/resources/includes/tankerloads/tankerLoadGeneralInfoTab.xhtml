@@ -407,6 +407,7 @@
                                   disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <p:ajax event="change"
                                 process="@this"
+                                listener="#{relatedShipment.onBillOfLadingDateChange}"
                                 update="billOfLadingDate"
                                 partialSubmit="true"/>
                     </i:datepicker>
