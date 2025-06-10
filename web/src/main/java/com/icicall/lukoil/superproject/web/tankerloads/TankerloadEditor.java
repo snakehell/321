@@ -379,9 +379,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     TransshipmentActDto masterTransshipmentAct = rs.masterTransshipmentAct;
 
                     masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
-                    masterTransshipmentAct.setDeliveryDate(masterTransshipmentAct.getDeliveryDate() == null
-                            ? masterTransshipmentAct.getDate()
-                            : masterTransshipmentAct.getDeliveryDate());
 
                     if (masterTransshipmentAct.getPositions().isEmpty()) {
                         createTransshipmentActPosition(rs)
@@ -959,6 +956,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return !tankerloadPosition.isDeleted()
                     && isManualRow()
                     && !hasLinkedTransshipmentAct();
+        }
+
+        public void onBillOfLadingDateChange() {
+            masterTransshipmentAct.setDeliveryDate(masterTransshipmentAct.getDate());
         }
     }
 
