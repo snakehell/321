@@ -68,4 +68,6 @@ public interface TransshipmentActs {
     Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids);
 
     void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode);
+
+    boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId);
 }

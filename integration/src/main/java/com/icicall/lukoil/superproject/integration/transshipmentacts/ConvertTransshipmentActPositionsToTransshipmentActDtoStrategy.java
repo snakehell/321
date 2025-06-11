@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -133,6 +134,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         actDto.setOperation(DataMapper.convert(act.getOperation()));
         actDto.setTransshipmentPointCode(act.getTransshipmentPoint().getCode());
         actDto.setTransportationTypeCode(act.getShipmentCondition().getCode());
+        actDto.setOilProduct(act.getCargoType().equals(CargoType.OIL_PRODUCT));
+        actDto.setRemoteTerminal(transshipmentActService.checkIfActFromRemoteTerminal(act.getId()));
 
         if (act.getDestinationPoint() != null) {
             actDto.setDestinationPointCode(act.getDestinationPoint().getCode());
@@ -209,6 +212,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
                     dto.setVehicleCode(positionGroup.getVehicleCode());
                     dto.setVehicleNumber(positionGroup.getVehicleNumber());
+                    dto.setVehicleImo(positionGroup.getVehicleImo());
                     dto.setRouteChangeIndicator(positionGroup.getRouteChangeIndicator());
 
                     dto.setQuantityNet(actPositions.stream()
