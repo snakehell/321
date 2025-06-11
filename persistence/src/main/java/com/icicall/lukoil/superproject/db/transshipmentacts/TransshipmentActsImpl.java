@@ -48,6 +48,8 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUBS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUB_UNITS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
@@ -65,6 +67,7 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
@@ -696,5 +699,20 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                             new TransshipmentActPositionCode.Id(c.getPosition(), c.getType())))
                     .forEach(entityManager::remove);
         }
+    }
+
+    @Override
+    public boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId) {
+
+        var query = select()
+                .from(TRANSSHIPMENT_ACTS)
+                .leftJoin(TRANSPORT_HUB_UNITS)
+                .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(TRANSPORT_HUB_UNITS.ROUTE_NODE_ID))
+                .leftJoin(TRANSPORT_HUBS)
+                .on(TRANSPORT_HUB_UNITS.TRANSPORT_HUB_ID.eq(TRANSPORT_HUBS.ID))
+                .where(TRANSSHIPMENT_ACTS.ID.eq(transshipmentActId)
+                        .and(TRANSPORT_HUB_UNITS.ID.isNull().or(not(TRANSPORT_HUBS.OWN_TERMINAL))));
+
+        return jooq.create().fetchExists(query);
     }
 }

@@ -876,4 +876,8 @@ public class TransshipmentActService {
 
         return transshipmentActPositionsDataQuery.perform(searchCriteria);
     }
+
+    public boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId) {
+        return transshipmentActs.checkIfActFromRemoteTerminal(transshipmentActId);
+    }
 }

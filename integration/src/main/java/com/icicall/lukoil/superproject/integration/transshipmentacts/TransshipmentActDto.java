@@ -60,6 +60,16 @@ public class TransshipmentActDto {
     String transportationTypeCode;
 
     /**
+     * Признак, является ли тип груза нефтепродуктом (поле необходимо для фильтрации в ИСУ УЦП).
+     */
+    boolean isOilProduct;
+
+    /**
+     * Признак акта стороннего терминала (поле необходимо для фильтрации в ИСУ УЦП).
+     */
+    boolean isRemoteTerminal;
+
+    /**
      * Позиции акта.
      */
     Collection<TransshipmentActPositionDto> positions;

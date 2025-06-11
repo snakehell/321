@@ -51,6 +51,7 @@ public class PositionGroupData {
     UUID uom;
     String uomCode;
     String vehicleNameId;
+    String vehicleImo;
     String vehicleNameIdPrevious;
     UUID shippingDocumentId;
     String routeTelegram;
@@ -199,7 +200,8 @@ public class PositionGroupData {
 
     private static void fillVehicleData(PositionGroupDataBuilder builder, Tanker tanker, LocalDate date) {
         if (tanker != null) {
-            builder.vehicleCode(tanker.getId().toString());
+            builder.vehicleCode(tanker.getId().toString())
+                    .vehicleImo(tanker.getImo().toString());
 
             TankerName tankerName = getTankerNameByDate(tanker, date);
 

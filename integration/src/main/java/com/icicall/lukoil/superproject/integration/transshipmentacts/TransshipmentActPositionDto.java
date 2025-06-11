@@ -70,6 +70,11 @@ public class TransshipmentActPositionDto {
     String vehicleNumber;
 
     /**
+     * Идентификатор транспортного средства IMO.
+     */
+    String vehicleImo;
+
+    /**
      * Индикатор переадресации.
      */
     Boolean routeChangeIndicator;

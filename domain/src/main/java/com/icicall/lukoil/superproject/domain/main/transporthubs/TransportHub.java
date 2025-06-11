@@ -54,6 +54,12 @@ public class TransportHub {
     boolean active = true;
 
     /**
+     * Признак собственного терминала.
+     */
+    @Column(name = "own_terminal", nullable = false)
+    boolean ownTerminal;
+
+    /**
      * Составляющие транспортные узлы.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "transportHub", orphanRemoval = true)
