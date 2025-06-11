@@ -25,11 +25,17 @@
                 <i:dataComponentWrapper id="plannedOrdersByOilWrapper"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
-                                        showClearFiltersButton="true"
+                                        showClearFiltersButton="#{!plannedOrdersManager.editMode}"
                                         filters="#{plannedOrdersManager.filters}"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{plannedOrdersManager.update}"
                                         styleClass="card">
+
+                    <p:remoteCommand name="onFiltersClear"
+                                     process="@this"
+                                     actionListener="#{plannedOrdersManager.onFiltersClear()}"
+                                     update="info filtersBlock plannedOrdersTable toolbarItems"
+                                     partialSubmit="true"/>
 
                     <f:facet name="info">
                         <div jsf:id="subtotals">

@@ -149,13 +149,16 @@ public class PlannedOrdersManager implements Serializable {
     }
 
     public void onPeriodChange() {
-        viewIsCreated = false;
+        onFiltersClear();
 
-        clearData();
         filters.fillVersions();
     }
 
     public void onVersionChange() {
+        onFiltersClear();
+    }
+
+    public void onFiltersClear() {
         viewIsCreated = false;
 
         clearData();
@@ -333,7 +336,8 @@ public class PlannedOrdersManager implements Serializable {
                         val foundSalesPlace = foundSalesPlaceOpt.get();
                         itemsBySalesPlaceGroup.get(foundSalesPlace.getDirection()).remove(foundSalesPlace);
                         foundSalesPlace.setDirection(groupedSalesPlace.getDirection());
-                        itemsBySalesPlaceGroup.get(foundSalesPlace.getDirection()).add(foundSalesPlace);
+                        itemsBySalesPlaceGroup.computeIfAbsent(
+                                foundSalesPlace.getDirection(), direction -> new ArrayList<>()).add(foundSalesPlace);
                     }
                 });
         report.setProducerRouteNode(producerRouteNode);
@@ -1114,6 +1118,8 @@ public class PlannedOrdersManager implements Serializable {
         public void clear() {
             period = YearMonth.now();
             fillVersions();
+
+            Ajax.oncomplete("onFiltersClear();");
         }
 
         public PlannedOrdersSearchCriteria toSearchCriteria() {
