@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.Carg
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
@@ -27,6 +28,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -70,6 +72,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.recalculationparams.RecalculationParamsView.buildVolumeWeightRecalcParams;
+import static com.icicall.lukoil.superproject.db.subsoiltracts.SubsoilTractsView.buildSubsoilTractVolumeWithLicence;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -165,6 +168,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final Field<String> SALES_CONTRACT_NUMBER = field("sales_contract_numbers", String.class);
     private static final Field<String> PURCHASE_CONTRACT_NUMBER = field("purchase_contract_numbers", String.class);
     private static final Field<LocalDate> ARRIVAL_DATE = field("arrival_date", LocalDate.class);
+    private static final Field<LocalDate> ROUTE_TELEGRAM_DATE = field("route_telegram_date", LocalDate.class);
 
     Jooq jooq;
 
@@ -234,6 +238,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(String.class).as(PLAN_BATCH_NUMBER),
                         castNull(LocalDate.class).as(PLAN_BATCH_DATE),
                         SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
+                        castNull(LocalDate.class).as(ROUTE_TELEGRAM_DATE),
                         castNull(String.class).as(CONVERSION_TABLE_NUMBER),
                         castNull(BigDecimal.class).as(OIL_DENSITY_AT_15_DEGREES),
                         castNull(BigDecimal.class).as(OIL_DENSITY_AT_20_DEGREES),
@@ -263,7 +268,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         availableMtrClasses,
                         receiptValue));
 
-        return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
+        return query.fetch(row -> convert(row,
+                cargoTypeConverter,
+                transferStatusConverter,
+                List.of()));
     }
 
     private List<CargoMovementPrintedFormPosition> getTransshipmentActs(
@@ -296,6 +304,11 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         val childDocuments = buildChildDocuments(TRANSSHIPMENT_ACTS.ID);
 
+        val subsoilTractsVolumesWithLicenceField = field("subsoil_tract_volume_with_licence_info", JSON.class);
+
+        val subsoilTractsVolumesWithLicence = buildSubsoilTractVolumeWithLicence(PLAN_BATCHES.ID,
+                subsoilTractsVolumesWithLicenceField);
+
         ReportDataType dataType = searchCriteria.getReportDataType();
 
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
@@ -318,6 +331,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
                         positionIntegrationStatus.as(POSITION_INTEGRATION_STATUS),
                         currentRequestStatus.field(POSITION_INTEGRATION_MESSAGE).as(POSITION_INTEGRATION_MESSAGE),
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE.as(ROUTE_TELEGRAM_DATE),
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS.as(APPROVAL_STATUS),
                         TRANSSHIPMENT_ACT_TYPES.NAME.as(DOCUMENT_TYPE),
                         TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
@@ -352,6 +366,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         SHIPMENTS.SHIPMENT_DATE.as(SHIPMENT_DATE),
                         PLAN_BATCHES.ID.as(PLAN_BATCH_NUMBER),
                         PLAN_BATCHES.SHIPPING_PERIOD.as(PLAN_BATCH_DATE),
+                        subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                         SALES_CONTRACTS.QUANTITY_CONVERSION_TABLE.as(CONVERSION_TABLE_NUMBER),
                         recalculationParams.field(OIL_DENSITY_AT_15_DEGREES),
@@ -428,6 +443,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .outerApply(shipmentTankerName)
                 .outerApply(additionalDocumentsRequestStatus)
                 .outerApply(childDocuments)
+                .outerApply(subsoilTractsVolumesWithLicence)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -439,12 +455,23 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         actVolume,
                         coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
-        return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
+        return query.fetch(row -> {
+            SubsoilTractVolumeWithLicenceInfo[] subsoilTractsInfo = row.get(
+                    subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
+                    SubsoilTractVolumeWithLicenceInfo[].class);
+
+            return convert(row,
+                    cargoTypeConverter,
+                    transferStatusConverter,
+                    List.of(subsoilTractsInfo));
+        });
     }
 
     private CargoMovementPrintedFormPosition convert(Record row,
                                                      CargoTypeConverter cargoTypeConverter,
-                                                     TransferStatusConverter transferStatusConverter) {
+                                                     TransferStatusConverter transferStatusConverter,
+                                                     List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsInfo) {
+
         return CargoMovementPrintedFormPosition.builder()
                 .cargoMovementId(row.get(ID))
                 .cargoType(row.get(CARGO_TYPE, cargoTypeConverter))
@@ -489,6 +516,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .chlorineSaltsMassConcentration(row.get(CHLORINE_SALTS_MASS_CONCENTRATION))
                 .salesContractNumber(row.get(SALES_CONTRACT_NUMBER))
                 .purchaseContractNumber(row.get(PURCHASE_CONTRACT_NUMBER))
+                .subsoilTracts(subsoilTractsInfo)
+                .routeTelegramDate(DateUtils.convertToDate(row.get(ROUTE_TELEGRAM_DATE)))
                 .build();
     }
 
@@ -537,13 +566,13 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(errors))
                                 .over(integrationEntityGroup),
                         inline(TransferStatus.ERROR.name()))
-                .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(sent))
-                                .over(integrationEntityGroup),
-                        inline(TransferStatus.SENT.name()))
-                .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(success))
-                                .over(integrationEntityGroup),
-                        inline(TransferStatus.SUCCESS.name()))
-                .as(ACT_INTEGRATION_STATUS))
+                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(sent))
+                                        .over(integrationEntityGroup),
+                                inline(TransferStatus.SENT.name()))
+                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(success))
+                                        .over(integrationEntityGroup),
+                                inline(TransferStatus.SUCCESS.name()))
+                        .as(ACT_INTEGRATION_STATUS))
                 .from(positionIntegrationStatuses)
                 .window(integrationEntityGroup);
     }

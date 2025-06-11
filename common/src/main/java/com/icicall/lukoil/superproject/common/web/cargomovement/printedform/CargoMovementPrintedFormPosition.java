@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import lombok.Builder;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import lombok.experimental.NonFinal;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -262,4 +264,14 @@ public class CargoMovementPrintedFormPosition {
      * Договор.
      */
     String purchaseContractNumber;
+
+    /**
+     * Список с информацией о соответствующих лицензионных участках.
+     */
+    List<SubsoilTractVolumeWithLicenceInfo> subsoilTracts;
+
+    /**
+     * Дата (дата создания) маршрутного поручения (МП).
+     */
+    Date routeTelegramDate;
 }

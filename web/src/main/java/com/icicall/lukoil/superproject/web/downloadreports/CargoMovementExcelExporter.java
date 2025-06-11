@@ -3,8 +3,10 @@ package com.icicall.lukoil.superproject.web.downloadreports;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.TankerloadNamingUtils;
+import com.icicall.lukoil.superproject.web.utils.SubsoilTractNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.UomLabelNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +46,7 @@ public class CargoMovementExcelExporter {
     private static final String FILE_NAME_BUNDLE = "cargoMovement";
 
     UomLabelNamingHelper uomLabelNamingHelper;
+    SubsoilTractNamingHelper subsoilTractNamingHelper;
     ResourceBundle enumsBundle;
     PrintedFormHelper printedFormHelper;
 
@@ -66,6 +69,9 @@ public class CargoMovementExcelExporter {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         data.put("tankerloadNamingHelper", (Function<TankerloadData, String>) this::convertTankerloadDataToString);
+        data.put("subsoilTractNamingHelper",
+                (Function<List<SubsoilTractVolumeWithLicenceInfo>, String>)
+                        this::convertSubsoilTractsToString);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(CARGO_MOVEMENT_TEMPLATE_PATH);
         excelProcessor.addPrintArea(0, printedForm.getRowsCount(), printedForm.getColumnsCount());
@@ -106,5 +112,10 @@ public class CargoMovementExcelExporter {
 
     private String convertTankerloadDataToString(TankerloadData tankerloadData) {
         return TankerloadNamingUtils.buildTankerloadName(tankerloadData);
+    }
+
+    private String convertSubsoilTractsToString(
+            List<SubsoilTractVolumeWithLicenceInfo> subsoilTracts) {
+        return subsoilTractNamingHelper.formatSubsoilTractWithLicence(subsoilTracts);
     }
 }
