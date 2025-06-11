@@ -173,6 +173,20 @@
                             </p:commandLink>
                         </i:toolbarItem>
 
+                        <i:toolbarItem id = "downloadReport"
+                                       rendered="#{plannedOrdersManager.plannedOrderExists and not plannedOrdersManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersManager.prepareReport()}"
+                                           title="#{applicationBundle['placePlannedOrder']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+
+                            <button id="hiddenDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{plannedOrdersManager.downloadReport()}"/>
+                        </i:toolbarItem>
+
                         <i:toolbarItem id="editPlannedOrderItems"
                                        rendered="#{accessLevels.canWrite() and plannedOrdersManager.editable}">
                             <p:commandLink action="#{plannedOrdersManager.edit()}"
