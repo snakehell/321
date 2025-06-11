@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceDto;
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceStatus;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -42,9 +44,9 @@ public class SubsoilTractNamingHelper {
         }
 
         return Optionals.firstNonEmpty(
-                () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(),
-                        subsoilLicence -> subsoilLicence.getStatus() == SubsoilLicenceStatus.ACTIVE),
-                () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(), subsoilLicence -> true))
+                        () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(),
+                                subsoilLicence -> subsoilLicence.getStatus() == SubsoilLicenceStatus.ACTIVE),
+                        () -> getByMaxEndDate(subsoilTract.getSubsoilLicences(), subsoilLicence -> true))
                 .orElse(null);
     }
 
@@ -56,7 +58,7 @@ public class SubsoilTractNamingHelper {
     }
 
     public String formatSubsoilTractWithLicence(SubsoilTractContent subsoilTract,
-                                                 SubsoilLicenceContent subsoilLicence) {
+                                                SubsoilLicenceContent subsoilLicence) {
         return subsoilLicence == null || !StringUtils.hasText(subsoilLicence.getSeries())
                 ? subsoilTract.getName()
                 : String.format("%s (%s%s%s)",
@@ -64,5 +66,15 @@ public class SubsoilTractNamingHelper {
                     subsoilLicence.getSeries(),
                     subsoilLicence.getNumber(),
                     subsoilLicence.getKind());
+    }
+
+    public String formatSubsoilTractWithLicence(List<SubsoilTractVolumeWithLicenceInfo> subsoilTracts) {
+        if (CollectionUtils.isEmpty(subsoilTracts)) {
+            return "";
+        }
+
+        return subsoilTracts.stream()
+                .map(tract -> formatSubsoilTractWithLicence(tract, tract))
+                .collect(Collectors.joining(" "));
     }
 }

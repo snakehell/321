@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.web.converters;
 
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto.SubsoilTractVolumeWithLicenceInfo;
+import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.web.utils.SubsoilTractNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

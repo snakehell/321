@@ -64,8 +64,8 @@ public class CargoMovementPrintedForm {
     public int getColumnsCount() {
         if (isFullVersion()) {
             return isOilProduct()
-                    ? 40
-                    : 41;
+                    ? 41
+                    : 43;
         }
 
         return 15;

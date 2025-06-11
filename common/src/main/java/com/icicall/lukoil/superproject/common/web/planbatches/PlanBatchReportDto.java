@@ -2,8 +2,6 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
-import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
@@ -22,7 +20,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.FieldNameConstants;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -180,35 +177,6 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         return isDeleted()
                 && lastUnloadedOrder != null
                 && lastUnloadedOrder.getTransportationOrderType() == TransportationOrderType.SINGLE;
-    }
-
-    @FieldNameConstants
-    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-    @AllArgsConstructor
-    @EqualsAndHashCode
-    public static class SubsoilTractVolumeWithLicenceInfo implements SubsoilLicenceContent, SubsoilTractContent {
-        String subsoilTractName;
-        @Getter
-        BigDecimal subsoilTractVolume;
-        String subsoilTractLicenceNumber;
-        String subsoilTractLicenceSeries;
-        String subsoilTractLicenceType;
-
-        public String getName() {
-            return subsoilTractName;
-        }
-
-        public String getNumber() {
-            return subsoilTractLicenceNumber;
-        }
-
-        public String getSeries() {
-            return subsoilTractLicenceSeries;
-        }
-
-        public String getKind() {
-            return subsoilTractLicenceType;
-        }
     }
 
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
