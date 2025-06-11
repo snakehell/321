@@ -25,6 +25,7 @@ public class TransportHubDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String name;
     boolean active;
+    boolean ownTerminal;
     @Builder.Default
     List<TransportHubUnitDto> units = new ArrayList<>();
 }
