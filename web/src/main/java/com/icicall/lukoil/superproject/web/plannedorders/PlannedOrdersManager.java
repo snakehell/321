@@ -29,6 +29,10 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper;
+import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedFormValuesHolder;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -36,12 +40,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -90,6 +96,10 @@ public class PlannedOrdersManager implements Serializable {
 
     final PlannedOrderCopyStrategy plannedOrderCopyStrategy;
 
+    final PlannedOrderOilPrintedFormMapper printedFormMapper;
+
+    final PlannedOrderExcelExporter excelExporter;
+
     final User currentUser;
 
     final PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery;
@@ -106,6 +116,8 @@ public class PlannedOrdersManager implements Serializable {
     PlannedOrderDto previousPlannedOrder;
 
     PlannedOrderDto lastPeriodPlannedOrder;
+
+    PlannedOrderOilPrintedForm printedForm;
 
     @Getter
     List<PlannedOrderReportDto> reports = new ArrayList<>();
@@ -536,6 +548,25 @@ public class PlannedOrdersManager implements Serializable {
         return existingGroupItems.stream()
                 .filter(e -> Objects.equals(e.getSalesPlace(), groupedSalesPlace.getSalesPlace()))
                 .findAny();
+    }
+
+    public void prepareReport() {
+        printedForm = printedFormMapper.mapToPrintedForm(
+                new PlannedOrderPrintedFormValuesHolder(chosenPlannedOrder, reports));
+        clickHiddenDownloadButton();
+    }
+
+    private void clickHiddenDownloadButton() {
+        String query = "document.getElementById('hiddenDownloadButton').click()";
+        Ajax.oncomplete(query);
+    }
+
+    public void downloadReport() throws IOException {
+        if (printedForm != null) {
+            excelExporter.downloadReport(printedForm);
+        }
+
+        printedForm = null;
     }
 
     public void edit() {
