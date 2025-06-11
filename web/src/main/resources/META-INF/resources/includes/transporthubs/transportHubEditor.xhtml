@@ -33,7 +33,11 @@
 
                 <i:selectBooleanCheckbox value="#{transportHub.active}"
                                          label="#{applicationBundle['active']}"
-                                         styleClass="col s12 m6"/>
+                                         styleClass="col s12 m2"/>
+
+                <i:selectBooleanCheckbox value="#{transportHub.ownTerminal}"
+                                         label="#{applicationBundle['ownTerminal']}"
+                                         styleClass="col s12 m4"/>
             </div>
 
             <div jsf:id="transportHubUnits"
