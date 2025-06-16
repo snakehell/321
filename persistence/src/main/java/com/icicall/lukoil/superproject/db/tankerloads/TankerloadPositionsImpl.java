@@ -287,8 +287,6 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         val query = jooq.create()
                 .select(TANKERLOAD_POSITIONS.TANKERLOAD_ID, TANKERLOAD_POSITIONS.ID)
                 .from(TANKERLOAD_POSITIONS)
-                .join(TANKERLOADS)
-                    .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .where(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterialId())
                         .andNot(TANKERLOAD_POSITIONS.DELETED)
                         .and(TANKERLOAD_POSITIONS.TANKERLOAD_ID.in(searchCriteria.getTankerloadIds()))

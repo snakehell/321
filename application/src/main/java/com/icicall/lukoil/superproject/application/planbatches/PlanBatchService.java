@@ -229,7 +229,7 @@ public class PlanBatchService {
         newPositions.forEach(p -> {
             List<UUID> availablePositionIds = availablePositionsMap.get(p.getTankerload().getId());
 
-            if (!availablePositionIds.isEmpty()) {
+            if (!CollectionUtils.isEmpty(availablePositionIds)) {
                 p.setId(availablePositionIds.remove(availablePositionIds.size() - 1));
             }
         });
