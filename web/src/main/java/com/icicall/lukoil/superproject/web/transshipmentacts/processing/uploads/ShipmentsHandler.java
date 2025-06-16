@@ -64,11 +64,15 @@ class ShipmentsHandler {
         return processingTransshipment != null && processingTransshipment.containAnyActs(operation, excludeActId);
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static class ProcessingTransshipment {
         final ShipmentDto shipment;
         BigDecimal amount;
         final Collection<ProcessingTransshipmentAct> acts = new ArrayList<>();
+
+        ProcessingTransshipment(ShipmentDto shipment) {
+            this.shipment = shipment;
+            this.amount = shipment.getWeight();
+        }
 
         BigDecimal getFreeVolume(Operation operation) {
             BigDecimal availableAmount = operation == Operation.RECEIPT
