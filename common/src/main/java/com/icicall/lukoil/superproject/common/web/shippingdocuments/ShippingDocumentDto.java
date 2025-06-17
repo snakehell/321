@@ -41,9 +41,14 @@ public class ShippingDocumentDto implements Serializable, Identifiable<UUID>, Pi
             return null;
         }
         return services.stream()
+                .filter(s -> s.getPayments() != null && !s.getPayments().isEmpty())
                 .min(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
                         .thenComparing(OrderServiceDto::getServiceSerialNumber))
-                .map(OrderServiceDto::getQuantityIn)
+                .stream()
+                .flatMap(s -> s.getPayments().stream())
+                .filter(p -> p.getRelatedServicePaymentId() == null)
+                .max(Comparator.comparing(ServicePaymentDto::getQuantityOut))
+                .map(ServicePaymentDto::getQuantityIn)
                 .orElse(null);
     }
 
@@ -53,9 +58,14 @@ public class ShippingDocumentDto implements Serializable, Identifiable<UUID>, Pi
             return null;
         }
         return services.stream()
+                .filter(s -> s.getPayments() != null && !s.getPayments().isEmpty())
                 .max(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
                         .thenComparing(OrderServiceDto::getServiceSerialNumber))
-                .map(OrderServiceDto::getQuantityOut)
+                .stream()
+                .flatMap(s -> s.getPayments().stream())
+                .filter(p -> p.getRelatedServicePaymentId() == null)
+                .min(Comparator.comparing(ServicePaymentDto::getQuantityOut))
+                .map(ServicePaymentDto::getQuantityOut)
                 .orElse(null);
     }
 }
