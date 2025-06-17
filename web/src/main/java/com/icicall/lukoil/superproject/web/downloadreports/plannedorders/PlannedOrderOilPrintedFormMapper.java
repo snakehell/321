@@ -1,10 +1,13 @@
 package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -57,8 +60,8 @@ public abstract class PlannedOrderOilPrintedFormMapper {
     @Mapping(target = "authorityDocumentDate", source = "plannedOrder.authorityDocument.sinceDate")
     @Mapping(target = "signatory", source = "plannedOrder.authorityDocument", qualifiedByName = EXTRACT_SIGNATORY)
     @Mapping(target = "executors", source = "plannedOrder.executors", qualifiedByName = EXTRACT_EXECUTORS)
-    @Mapping(target = "producers", source = "reports", qualifiedByName = BUILD_PRODUCERS)
-    @Mapping(target = "salesPlaces", source = "reports", qualifiedByName = BUILD_SALES_PLACES)
+    @Mapping(target = "producers", source = "holder", qualifiedByName = BUILD_PRODUCERS)
+    @Mapping(target = "salesPlaces", source = "holder", qualifiedByName = BUILD_SALES_PLACES)
     public abstract PlannedOrderOilPrintedForm mapToPrintedForm(PlannedOrderPrintedFormValuesHolder holder);
 
     @Named(EXTRACT_SIGNATORY)
@@ -97,13 +100,14 @@ public abstract class PlannedOrderOilPrintedFormMapper {
     }
 
     @Named(BUILD_PRODUCERS)
-    protected List<PlannedOrderOilPrintedForm.Producer> buildProducers(Collection<PlannedOrderReportDto> reports) {
-        return reports.stream()
+    protected List<PlannedOrderOilPrintedForm.Producer> buildProducers(PlannedOrderPrintedFormValuesHolder holder) {
+        return holder.getReports()
+                .stream()
                 .sorted(Comparator.comparing(PlannedOrderReportDto::getProducerRouteNode))
                 .collect(Collectors.groupingBy(
                         report -> report.getProducerRouteNode().getProducer(),
                         LinkedHashMap::new,
-                        Collectors.mapping(this::buildRouteNode, Collectors.toList())
+                        Collectors.mapping(r -> buildRouteNode(r, holder.getMatchingHelper()), Collectors.toList())
                 ))
                 .entrySet().stream()
                 .map(entry -> PlannedOrderOilPrintedForm.Producer.builder()
@@ -115,7 +119,9 @@ public abstract class PlannedOrderOilPrintedFormMapper {
                 .toList();
     }
 
-    private PlannedOrderOilPrintedForm.RouteNode buildRouteNode(PlannedOrderReportDto report) {
+    private PlannedOrderOilPrintedForm.RouteNode buildRouteNode(PlannedOrderReportDto report,
+                                                                ExternalDescriptionsMatchingHelper matchingHelper) {
+
         Map<PlannedOrderOilPrintedForm.SalesPlace, BigDecimal> salesPlaceValues = new LinkedHashMap<>();
 
         report.getItemsBySalesPlaceGroup().forEach((direction, items) ->
@@ -129,7 +135,10 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
         return PlannedOrderOilPrintedForm.RouteNode.builder()
                 .id(report.getProducerRouteNode().getId())
-                .name(report.getProducerRouteNode().getDeparturePoint().getName())
+                .name(matchingHelper.getDescription(report.getProducerRouteNode().getDeparturePoint(),
+                                RouteNodeDto::getCode,
+                                ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                        .orElseGet(() -> report.getProducerRouteNode().getDeparturePoint().getName()))
                 .startOfThePeriodRemains(report.getStartOfThePeriodRemains().getAmount())
                 .delivery(report.getDelivery().getAmount())
                 .endOfThePeriodRemains(report.getEndOfThePeriodRemains())
@@ -140,8 +149,9 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
     @Named(BUILD_SALES_PLACES)
     protected EnumMap<SalesPlaceDirection, List<PlannedOrderOilPrintedForm.SalesPlace>> buildSalesPlaces(
-            Collection<PlannedOrderReportDto> reports) {
+            PlannedOrderPrintedFormValuesHolder holder) {
 
+        Collection<PlannedOrderReportDto> reports = holder.getReports();
         Set<UUID> thirdPartySalesPlacesIds = reports.stream()
                 .filter(report -> report.getProducerRouteNode().getProducer().isThirdParty())
                 .flatMap(report -> report.getItemsBySalesPlaceGroup().values().stream())
@@ -166,7 +176,10 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
                 salesPlaces.add(PlannedOrderOilPrintedForm.SalesPlace.builder()
                         .id(salesPlaceId)
-                        .name(item.getSalesPlace().getName())
+                        .name(holder.getMatchingHelper().getDescription(item.getSalesPlace(),
+                                        SalesPlaceDto::getCode,
+                                        ExternalEncodingDictionaryDocumentType.SALES_PLACE)
+                                .orElseGet(() -> item.getSalesPlace().getName()))
                         .starCount(thirdPartySalesPlacesIds.contains(salesPlaceId)
                                 ? starCounter++
                                 : 0)

@@ -4,10 +4,13 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
 import lombok.AllArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 @AllArgsConstructor
@@ -33,5 +36,32 @@ public class ExternalDescriptionsMatchingHelper {
         }
 
         return null;
+    }
+
+    public <T> void handleMappingConflicts(Collection<T> elements,
+                                           Function<T, String> codeExtractor,
+                                           Function<T, String> nameExtractor,
+                                           ExternalEncodingDictionaryDocumentType type,
+                                           Consumer<List<String>> noMatchesMessageHandler,
+                                           Consumer<List<String>> multipleMatchesMessageHandler) {
+
+        Map<String, List<ExternalEncodingDictionaryDto>> descriptions = matches.get(type);
+        List<String> noMatches = new ArrayList<>();
+        List<String> multipleMatches = new ArrayList<>();
+
+        elements.forEach(el -> {
+            String code = codeExtractor.apply(el);
+            String name = nameExtractor.apply(el);
+            List<ExternalEncodingDictionaryDto> description = descriptions.get(code);
+
+            if (description == null || description.isEmpty()) {
+                noMatches.add(name);
+            } else if (description.size() > 1) {
+                multipleMatches.add(name);
+            }
+        });
+
+        noMatchesMessageHandler.accept(noMatches);
+        multipleMatchesMessageHandler.accept(multipleMatches);
     }
 }

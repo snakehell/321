@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.externalencodingdictionaries;
 
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.externalencodingdictionaries.ExternalEncodingDictionary;
@@ -9,9 +11,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -56,5 +61,34 @@ public class ExternalEncodingDictionaryService {
     @Transactional
     public void remove(UUID id) {
         externalEncodingDictionaries.remove(id);
+    }
+
+    public Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
+            buildExternalDescriptions(Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType,
+                                      ExternalEncodingDictionaryBelonging belonging) {
+
+        return codesByType.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> getDescriptions(entry.getKey(), entry.getValue(), belonging)));
+    }
+
+    private Map<String, List<ExternalEncodingDictionaryDto>> getDescriptions(
+            ExternalEncodingDictionaryDocumentType type,
+            Set<String> codes,
+            ExternalEncodingDictionaryBelonging belonging) {
+
+        if (CollectionUtils.isEmpty(codes)) {
+            return Collections.emptyMap();
+        }
+
+        ExternalEncodingDictionarySearchCriteria searchCriteria = ExternalEncodingDictionarySearchCriteria.builder()
+                .documentType(type)
+                .dictionaryCodes(codes)
+                .belonging(belonging)
+                .build();
+
+        return getGroupedByDictionaryCodes(searchCriteria);
     }
 }
