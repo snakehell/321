@@ -9,12 +9,15 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
+import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesPlanningDataQuery;
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPlanningDataDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
@@ -57,6 +60,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -71,11 +75,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TN;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.ROUTE_NODE;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.SALES_PLACE;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.DELIVERY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.MOBILE_OIL;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.math.BigDecimal.ZERO;
 
@@ -91,6 +99,8 @@ public class PlannedOrdersManager implements Serializable {
     final CargoFlowService cargoFlowService;
 
     final CounterpartyService counterpartyService;
+
+    final ExternalEncodingDictionaryService externalEncodingDictionaryService;
 
     final ResourceBundle applicationBundle;
 
@@ -555,9 +565,63 @@ public class PlannedOrdersManager implements Serializable {
     }
 
     public void prepareReport() {
+        Set<RouteNodeDto> nonThirdPartyRouteNodes = reports.stream()
+                .map(PlannedOrderReportDto::getProducerRouteNode)
+                .filter(prn -> !prn.getProducer().isThirdParty())
+                .map(ProducerRouteNodeDto::getDeparturePoint)
+                .collect(Collectors.toSet());
+
+        Set<SalesPlaceDto> salesPlaces = reports.get(0).getItemsBySalesPlaceGroup().values()
+                .stream()
+                .flatMap(Collection::stream)
+                .map(PlannedOrderItemDto::getSalesPlace)
+                .collect(Collectors.toSet());
+
+        Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType =
+                new EnumMap<>(ExternalEncodingDictionaryDocumentType.class);
+
+        codesByType.put(ROUTE_NODE,
+                nonThirdPartyRouteNodes.stream()
+                        .map(RouteNodeDto::getCode)
+                        .collect(Collectors.toSet()));
+
+        codesByType.put(SALES_PLACE,
+                salesPlaces.stream()
+                        .map(SalesPlaceDto::getCode)
+                        .collect(Collectors.toSet()));
+
+        val descriptions = externalEncodingDictionaryService.buildExternalDescriptions(codesByType, TN);
+        val matchingHelper = new ExternalDescriptionsMatchingHelper(descriptions);
+
+        matchingHelper.handleMappingConflicts(
+                nonThirdPartyRouteNodes,
+                RouteNodeDto::getCode,
+                RouteNodeDto::getName,
+                ROUTE_NODE,
+                noMatches -> showMessages(noMatches, "routeNodesWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, "routeNodesWithMultipleExternalEncoding"));
+
+        matchingHelper.handleMappingConflicts(
+                salesPlaces,
+                SalesPlaceDto::getCode,
+                SalesPlaceDto::getName,
+                SALES_PLACE,
+                noMatches -> showMessages(noMatches, "salesPlacesWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, "salesPlacesWithMultipleExternalEncoding"));
+
         printedForm = printedFormMapper.mapToPrintedForm(
-                new PlannedOrderPrintedFormValuesHolder(chosenPlannedOrder, reports));
+                new PlannedOrderPrintedFormValuesHolder(chosenPlannedOrder, reports, matchingHelper));
+
         clickHiddenDownloadButton();
+    }
+
+    private void showMessages(List<String> items,
+                              String messageKey) {
+
+        if (!items.isEmpty()) {
+            String message = MessageFormat.format(messagesBundle.getString(messageKey), String.join(COMMA, items));
+            ToastAssistant.showInfo(message);
+        }
     }
 
     private void clickHiddenDownloadButton() {

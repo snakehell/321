@@ -468,12 +468,12 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
         @SuppressWarnings("unused")
         public boolean isFirstRouteNode(RouteNode routeNode) {
-            return routeNodes.indexOf(routeNode) == 0;
+            return routeNodes.indexOf(routeNode) == 0 && routeNodes.size() > 1;
         }
 
         @SuppressWarnings("unused")
         public boolean isLastRouteNode(RouteNode routeNode) {
-            return routeNodes.indexOf(routeNode) == routeNodes.size() - 1;
+            return routeNodes.indexOf(routeNode) == routeNodes.size() - 1 && routeNodes.size() > 1;
         }
     }
 
