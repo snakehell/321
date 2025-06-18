@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.mailings.shippingdocuments;
 
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
@@ -39,9 +40,8 @@ public class ShippingDocumentFileUploadFailedData {
      */
     @Value
     public static class Message {
-        /**
-         * Текст.
-         */
-        String text;
+        UploadResult.Category category;
+        String field;
+        String object;
     }
 }

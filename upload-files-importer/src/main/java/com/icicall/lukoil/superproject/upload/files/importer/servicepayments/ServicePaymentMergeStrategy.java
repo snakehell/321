@@ -117,22 +117,6 @@ public class ServicePaymentMergeStrategy
             }
         }
 
-        if (status.hasErrors()) {
-            return;
-        }
-
-        Optional<OrderService> foundOrderService = entity.find(serviceProvider.get(),
-                serviceProviderOrderNumber.get(),
-                serviceOrderNumber.get(),
-                serviceType.get());
-
-        if (foundOrderService.isEmpty()) {
-            status.addError(Category.MISSING_ENTITY, format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT)));
-            return;
-        }
-
-        OrderService orderService = foundOrderService.get();
-
         Optional<String> sourceServiceCode = ConversionUtils.convertToInteger(dto.getFinancialServiceId())
                 .map(String::valueOf);
         Optional<MaterialTechnicalResource> service = sourceServiceCode.flatMap(c -> mtrService.findByCode(c, TN));
@@ -150,8 +134,24 @@ public class ServicePaymentMergeStrategy
                         format(filesImporterMessagesBundle.getString(MISSING_REQUIRED_FIELD),
                                 Fields.financialServiceId));
             }
+        }
+
+        if (status.hasErrors()) {
             return;
         }
+
+        Optional<OrderService> foundOrderService = entity.find(serviceProvider.get(),
+                serviceProviderOrderNumber.get(),
+                serviceOrderNumber.get(),
+                serviceType.get());
+
+        if (foundOrderService.isEmpty()) {
+            status.addError(
+                    Category.MISSING_ENTITY, format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT)), false);
+            return;
+        }
+
+        OrderService orderService = foundOrderService.get();
 
         ServicePayment servicePayment = entity.find(sourceServiceCode.get(), orderService);
 

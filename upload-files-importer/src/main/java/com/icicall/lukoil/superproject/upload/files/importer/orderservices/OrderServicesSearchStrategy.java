@@ -46,7 +46,8 @@ public class OrderServicesSearchStrategy implements EntitySearchStrategy<Collect
             status.addError(Category.MISSING_ENTITY,
                     ServiceDto.Fields.orderId,
                     orderId.get(),
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()),
+                    false);
         } else {
             status.addError(Category.MISSING_REQUIRED_FIELDS,
                     ServiceDto.Fields.orderId,

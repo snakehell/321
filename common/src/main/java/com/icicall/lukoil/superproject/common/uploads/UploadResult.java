@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.uploads;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Value;
@@ -60,25 +61,27 @@ public class UploadResult<T> {
         String message;
         String field;
         String object;
+        @EqualsAndHashCode.Exclude
+        boolean tracked;
 
         private static Message info(String message) {
-            return new Message(Type.INFO, Category.OTHER, message, null, null);
+            return new Message(Type.INFO, Category.OTHER, message, null, null, false);
         }
 
         private static Message warning(String message) {
-            return new Message(Type.WARNING, Category.OTHER, message, null, null);
+            return new Message(Type.WARNING, Category.OTHER, message, null, null, false);
         }
 
-        private static Message error(String message, Category category) {
-            return new Message(Type.ERROR, category, message, null, null);
+        private static Message error(String message, Category category, boolean tracked) {
+            return error(category, null, null, message, tracked);
         }
 
-        private static Message error(Category category, String field, String object, String message) {
-            return new Message(Type.ERROR, category, message, field, object);
+        private static Message error(Category category, String field, String object, String message, boolean tracked) {
+            return new Message(Type.ERROR, category, message, field, object, tracked);
         }
 
-        private static Message sysError(String message) {
-            return new Message(Type.SYS_ERROR, Category.OTHER, message, null, null);
+        private static Message sysError(String message, boolean tracked) {
+            return new Message(Type.SYS_ERROR, Category.OTHER, message, null, null, tracked);
         }
     }
 
@@ -93,15 +96,13 @@ public class UploadResult<T> {
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     public enum Category {
-        EXCEPTION_WHILE_PARSING(true),
-        MISSING_PARSER(true),
-        MISSING_REQUIRED_FIELDS(true),
-        MISSING_MAPPING(true),
-        MISSING_ENTITY(true),
-        ENTITY_MISMATCH_STATE(true),
-        OTHER(false);
-
-        boolean tracked;
+        EXCEPTION_WHILE_PARSING,
+        MISSING_PARSER,
+        MISSING_ENTITY,
+        MISSING_MAPPING,
+        MISSING_REQUIRED_FIELDS,
+        ENTITY_MISMATCH_STATE,
+        OTHER
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -141,28 +142,42 @@ public class UploadResult<T> {
 
         public Builder<T> addError(String msg) {
             if (!StringUtils.isBlank(msg)) {
-                messages.add(Message.error(msg, Category.OTHER));
+                messages.add(Message.error(msg, Category.OTHER, true));
             }
             return this;
         }
 
         public Builder<T> addError(Category category, String msg) {
             if (category != null) {
-                messages.add(Message.error(msg, category));
+                addError(category, msg, true);
+            }
+            return this;
+        }
+
+        public Builder<T> addError(Category category, String msg, boolean tracked) {
+            if (category != null) {
+                messages.add(Message.error(msg, category, tracked));
             }
             return this;
         }
 
         public Builder<T> addError(Category category, String field, String object, String msg) {
             if (category != null) {
-                messages.add(Message.error(category, field, object, msg));
+                addError(category, field, object, msg, true);
+            }
+            return this;
+        }
+
+        public Builder<T> addError(Category category, String field, String object, String msg, boolean tracked) {
+            if (category != null) {
+                messages.add(Message.error(category, field, object, msg, tracked));
             }
             return this;
         }
 
         public Builder<T> addSysError(String msg) {
             if (!StringUtils.isBlank(msg)) {
-                messages.add(Message.sysError(msg));
+                messages.add(Message.sysError(msg, true));
             }
             return this;
         }

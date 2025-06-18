@@ -19,11 +19,10 @@
 
 <p>В ИСУ СУПер возникли ошибки в результате обработки файла ${fileName}, дата и время загрузки файла: ${formatDateTime(uploadDateTime)}:</p>
 
-<#-- @ftlvariable name="act" type="com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentFileUploadFailedData.Message" -->
 <#list messages>
     <ul>
         <#items as message>
-            <li>${message.text}</li>
+            <li>${message}</li>
         </#items>
     </ul>
 </#list>

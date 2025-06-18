@@ -73,7 +73,8 @@ public class OrderRemovalDocumentSearchStrategy implements
                     Fields.number,
                     shippingDocument.getOrderNumber(),
                     format(filesImporterMessagesBundle.getString(SHIPPING_DOCUMENT_HAS_NOT_REMOVAL_SIGNS),
-                            shippingDocument.getOrderNumber()));
+                            shippingDocument.getOrderNumber()),
+                    false);
             return Optional.empty();
         }
 
