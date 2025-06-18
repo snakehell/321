@@ -26,8 +26,12 @@ public class Cache<K, V> {
     }
 
     public Optional<V> find(K key) {
-        return Optional.ofNullable(mappingFunction)
-                .map(f -> values.computeIfAbsent(key, mappingFunction))
-                .or(() -> Optional.ofNullable(values.get(key)));
+        if (mappingFunction == null || values.containsKey(key)) {
+            return Optional.ofNullable(values.get(key));
+        }
+
+        V value = mappingFunction.apply(key);
+        values.put(key, value);
+        return Optional.ofNullable(value);
     }
 }
