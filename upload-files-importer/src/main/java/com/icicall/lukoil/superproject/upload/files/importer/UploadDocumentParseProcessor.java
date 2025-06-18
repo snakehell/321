@@ -40,7 +40,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
@@ -103,7 +102,7 @@ public class UploadDocumentParseProcessor {
                 String message = filesImporterMessagesBundle.getString("unknownObject")
                                 + " " + stripFilenameExtension(getFilename(uploadDocumentEventDto.getFileName()))
                                 + ".dbf";
-                return parsingResultBuilder.addError(UploadResult.Category.MISSING_ENTITY, message)
+                return parsingResultBuilder.addError(UploadResult.Category.MISSING_ENTITY, message, false)
                                 .withStatus(UploadStatus.PARSING_ERROR)
                                 .build();
             }
@@ -117,7 +116,8 @@ public class UploadDocumentParseProcessor {
                 .forEach(m -> addParsingMessage(m, parsingResultBuilder));
 
         if (parsingResult.hasErrors()) {
-            parsingResultBuilder.addError(filesImporterMessagesBundle.getString("errorDueFileParsing"))
+            parsingResultBuilder.addError(UploadResult.Category.EXCEPTION_WHILE_PARSING,
+                            filesImporterMessagesBundle.getString("errorDueFileParsing"))
                     .withStatus(UploadStatus.PARSING_ERROR);
         } else {
             parsingResultBuilder.addInfo(filesImporterMessagesBundle.getString("successfullyParsed"))
@@ -138,13 +138,11 @@ public class UploadDocumentParseProcessor {
     private <T extends UploadDocumentContentDto> void addParsingMessage(
             Result.Message message, UploadResult.Builder<Collection<T>> uploadResultBuilder) {
         switch (message.getType()) {
-            case INFO:      uploadResultBuilder.addInfo(message.getMessage());
-                break;
-            case WARNING:   uploadResultBuilder.addWarning(message.getMessage());
-                break;
-            case ERROR:     uploadResultBuilder.addError(message.getMessage());
-                break;
-            default:    throw new IllegalArgumentException("Unknown message type: " + message.getType());
+            case INFO -> uploadResultBuilder.addInfo(message.getMessage());
+            case WARNING -> uploadResultBuilder.addWarning(message.getMessage());
+            case ERROR -> uploadResultBuilder.addError(UploadResult.Category.EXCEPTION_WHILE_PARSING,
+                    message.getMessage());
+            default -> throw new IllegalArgumentException("Unknown message type: " + message.getType());
         }
     }
 
@@ -221,7 +219,7 @@ public class UploadDocumentParseProcessor {
             if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS || dataType == TN_ROUTE_TELEGRAM_RECONCILIATION) {
                 List<String> messages = uploadResultMessages.stream()
                         .map(UploadResult.Message::getMessage)
-                        .collect(Collectors.toList());
+                        .toList();
                 RouteTelegramSummaryImportCompleteEvent importCompleteEvent =
                         UploadDocumentImportCompleteEventUtils.getRouteTelegramSummaryImportCompleteEventBuilder(
                                         dataType, uploadDocumentEvent, importProcessingConfig)

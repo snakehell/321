@@ -7,10 +7,13 @@ import lombok.NonNull;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Getter
 @SuperBuilder(builderMethodName = "_builder")
 public abstract class UploadDocumentImportCompleteEvent<T> {
+    @NonNull
+    UUID uploadDocumentEventId;
     @NonNull
     DataType dataType;
     @NonNull

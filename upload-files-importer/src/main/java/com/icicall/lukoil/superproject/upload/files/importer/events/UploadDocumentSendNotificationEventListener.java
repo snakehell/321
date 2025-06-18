@@ -1,12 +1,17 @@
 package com.icicall.lukoil.superproject.upload.files.importer.events;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentevents.ShippingDocumentEventService;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocumentNotificationService;
 import com.icicall.lukoil.superproject.common.NotifyTypeConstants;
 import com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentData;
 import com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentFileUploadFailedData;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentNotificationDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
@@ -26,10 +31,15 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.util.CollectionUtils;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.springframework.util.StringUtils.getFilenameExtension;
@@ -42,6 +52,7 @@ import static org.springframework.util.StringUtils.getFilenameExtension;
 public class UploadDocumentSendNotificationEventListener {
     ApplicationEventPublisher eventPublisher;
     ShippingDocumentEventService shippingDocumentEventService;
+    UploadDocumentNotificationService uploadDocumentNotificationService;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -49,7 +60,7 @@ public class UploadDocumentSendNotificationEventListener {
         log.debug("Process UploadDocumentSendNotification event on transaction commit");
 
         tryToSendShippingDocumentDataNotification(event);
-        //tryToSendUploadFailedNotification(event);
+        tryToSendUploadFailedNotification(event);
     }
 
     private void tryToSendShippingDocumentDataNotification(UploadDocumentSendNotificationEvent event) {
@@ -76,34 +87,95 @@ public class UploadDocumentSendNotificationEventListener {
                 //TODO: move to notification sender?
                 ShippingDocumentEvent shippingDocumentEvent = buildEvent(shippingDocument, event.getDataType());
                 shippingDocumentEventService.save(shippingDocumentEvent);
+
+                uploadDocumentNotificationService.save(UploadDocumentNotificationDto.builder()
+                        .uploadDocumentEventId(event.getUploadDocumentEventId())
+                        .timestamp(LocalDateTime.now())
+                        .notifyType(notifyType)
+                        .details(shippingDocumentData)
+                        .build());
             }
         }
     }
 
     private void tryToSendUploadFailedNotification(UploadDocumentSendNotificationEvent event) {
-        if (errors().contains(event.getUploadStatus())
-                && !CollectionUtils.isEmpty(event.getMessages())) {
-            val messages = event.getMessages()
-                    .stream()
-                    .map(m -> new ShippingDocumentFileUploadFailedData.Message(m.getMessage()))
-                    .collect(Collectors.toList());
+        if (isUploadFailed(event.getUploadStatus()) && !CollectionUtils.isEmpty(event.getMessages())) {
+            val notifyType = NotifyTypeConstants.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED;
+            final List<UploadResult.Message> previousMessages = new ArrayList<>();
 
-            ShippingDocumentFileUploadFailedData uploadFailedData = ShippingDocumentFileUploadFailedData.builder()
-                    .notifyType(NotifyTypeConstants.SHIPPING_DOCUMENT_FILE_UPLOAD_FAILED)
-                    .fileName(event.getFileName())
-                    .uploadDateTime(event.getUploadTimestamp())
-                    .messages(messages)
-                    .build();
+            try {
+                previousMessages.addAll(
+                        uploadDocumentNotificationService.findLastNotificationDetails(event.getUploadDocumentEventId(),
+                                        notifyType,
+                                        new TypeReference<List<UploadResult.Message>>(){})
+                                .orElseGet(Collections::emptyList));
+            } catch (JsonProcessingException e) {
+                log.error("Failed to previous messages search for upload document event id {}",
+                        event.getUploadDocumentEventId());
+                log.error("Json processing exception:", e);
+            }
 
-            eventPublisher.publishEvent(uploadFailedData);
+            boolean messagesChanged = previousMessages.size() != event.getMessages().size();
+            final Set<ShippingDocumentFileUploadFailedData.Message> messages = new HashSet<>();
+
+            for (UploadResult.Message message : event.getMessages()) {
+                if (!event.isCheckSentNotification()) {
+                    messagesChanged = true;
+                    addMessage(messages, message);
+                } else {
+                    if (!contains(previousMessages, message)) {
+                        messagesChanged = true;
+                        if (message.isTracked()) {
+                            addMessage(messages, message);
+                        }
+                    }
+                }
+            }
+
+            if (!messages.isEmpty()) {
+                ShippingDocumentFileUploadFailedData uploadFailedData = ShippingDocumentFileUploadFailedData.builder()
+                        .notifyType(notifyType)
+                        .fileName(event.getFileName())
+                        .uploadDateTime(event.getUploadTimestamp())
+                        .messages(messages)
+                        .build();
+
+                eventPublisher.publishEvent(uploadFailedData);
+            }
+
+            if (messagesChanged) {
+                uploadDocumentNotificationService.save(UploadDocumentNotificationDto.builder()
+                        .uploadDocumentEventId(event.getUploadDocumentEventId())
+                        .timestamp(LocalDateTime.now())
+                        .notifyType(notifyType)
+                        .details(event.getMessages())
+                        .skipped(messages.isEmpty())
+                        .build());
+            }
         }
     }
 
-    private List<UploadStatus> errors() {
-        return List.of(UploadStatus.PARSING_ERROR,
-                UploadStatus.PROCESSING_ERROR,
-                UploadStatus.ERROR_ON_SAVE,
-                UploadStatus.SYS_ERROR);
+    private boolean contains(Collection<UploadResult.Message> previousMessages, UploadResult.Message message) {
+        return previousMessages.stream()
+                .anyMatch(prev -> prev.getCategory() == message.getCategory()
+                        && prev.getType() == message.getType()
+                        && Objects.equals(prev.getField(), message.getField())
+                        && Objects.equals(prev.getObject(), message.getObject()));
+    }
+
+    private void addMessage(Set<ShippingDocumentFileUploadFailedData.Message> messages, UploadResult.Message message) {
+        ShippingDocumentFileUploadFailedData.Message newMessage = new ShippingDocumentFileUploadFailedData.Message(
+                message.getCategory(),
+                message.getField(),
+                message.getObject());
+        messages.add(newMessage);
+    }
+
+    private boolean isUploadFailed(UploadStatus uploadStatus) {
+        return uploadStatus == UploadStatus.PARSING_ERROR
+                || uploadStatus == UploadStatus.PROCESSING_ERROR
+                || uploadStatus == UploadStatus.ERROR_ON_SAVE
+                || uploadStatus == UploadStatus.SYS_ERROR;
     }
 
     private String resolveNotifyType(@NonNull DataType dataType,

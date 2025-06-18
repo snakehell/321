@@ -38,6 +38,7 @@ public class UploadDocumentImportCompleteEventUtils {
             UploadDocumentEventDto uploadDocumentEvent,
             UploadDocumentImportProcessingConfig importProcessingConfig) {
         event.dataType(dataType)
+                .uploadDocumentEventId(uploadDocumentEvent.getId())
                 .fileName(uploadDocumentEvent.getFileName())
                 .uploadTimestamp(uploadDocumentEvent.getUploadTimestamp())
                 .sendNotification(importProcessingConfig.isSendNotification())

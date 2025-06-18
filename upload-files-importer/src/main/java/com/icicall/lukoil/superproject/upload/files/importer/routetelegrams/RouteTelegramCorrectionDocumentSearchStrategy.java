@@ -82,7 +82,8 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
                     Fields.number,
                     shippingDocument.getOrderNumber(),
                     format(filesImporterMessagesBundle.getString(SHIPPING_DOCUMENT_NOT_IN_VALID_STATUS),
-                            shippingDocument.getOrderNumber()));
+                            shippingDocument.getOrderNumber()),
+                    false);
             return Optional.empty();
         }
 

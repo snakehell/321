@@ -17,7 +17,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentStageService {
     UploadDocumentStages uploadDocumentStages;
-    UploadDocumentStageMapper mapper;
+    UploadDocumentObjectsMapper mapper;
 
     @Transactional
     public <T> void ensure(UploadDocumentStageDto<T> uploadDocumentStage, @NotNull UUID uploadDocumentEventId) {
