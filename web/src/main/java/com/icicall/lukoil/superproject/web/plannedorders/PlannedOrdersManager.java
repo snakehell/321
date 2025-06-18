@@ -148,13 +148,14 @@ public class PlannedOrdersManager implements Serializable {
         viewIsCreated = true;
 
         clearData();
+        editMode = false;
+        filters.handleVersions();
         fillPlannedOrders();
 
         if (chosenPlannedOrder != null) {
             initiateMainTable();
         }
 
-        editMode = resolveEditMode();
         filters.save();
     }
 
@@ -351,12 +352,6 @@ public class PlannedOrdersManager implements Serializable {
                     }
                 });
         report.setProducerRouteNode(producerRouteNode);
-    }
-
-    private boolean resolveEditMode() {
-        return editMode
-                && chosenPlannedOrder != null
-                && (chosenPlannedOrder.getId() != null || chosenPlannedOrder.isInitiated());
     }
 
     private void fillCargoFlows() {
@@ -1149,7 +1144,20 @@ public class PlannedOrdersManager implements Serializable {
             fillVersions();
         }
 
+        private void handleVersions() {
+            getCurrentVersions();
+
+            if (!versions.contains(version)) {
+                version = getLastVersion();
+            }
+        }
+
         private void fillVersions() {
+            getCurrentVersions();
+            version = getLastVersion();
+        }
+
+        private void getCurrentVersions() {
             versions.clear();
 
             val searchCriteria = PlannedOrdersSearchCriteria.builder()
@@ -1163,8 +1171,6 @@ public class PlannedOrdersManager implements Serializable {
             this.versions.addAll(versions.isEmpty()
                     ? List.of(0)
                     : versions);
-
-            version = getLastVersion();
         }
 
         private Integer getLastVersion() {
