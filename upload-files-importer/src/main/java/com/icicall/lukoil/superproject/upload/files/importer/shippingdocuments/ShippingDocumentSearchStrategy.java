@@ -58,7 +58,8 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
             status.addError(Category.ENTITY_MISMATCH_STATE,
                     OrderDto.Fields.orderNumber,
                     dto.getOrderNumber(),
-                    format(filesImporterMessagesBundle.getString("planBatchMarkAsDeleted"), dto.getOrderNumber()));
+                    format(filesImporterMessagesBundle.getString("planBatchMarkAsDeleted"), dto.getOrderNumber()),
+                    false);
             return Optional.empty();
         }
 
