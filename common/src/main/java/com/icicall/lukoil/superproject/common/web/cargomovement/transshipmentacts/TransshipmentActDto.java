@@ -38,6 +38,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     String number;
     LocalDate date;
     LocalDate deliveryDate;
+    LocalDate arrivalDate;
+    LocalDate forwardingTerminationDate;
     TransshipmentActTypeDto actType;
     Operation operation;
     CargoType cargoType;
@@ -47,6 +49,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     ShipmentConditionDto shipmentCondition;
     RouteNodeDto transshipmentPoint;
     RouteNodeDto destinationPoint;
+    RouteNodeDto arrivalPoint;
+    RouteNodeDto forwardingTerminationPoint;
     TankerDto tanker;
     String vehicleNumber;
     Instant lastChangeTimestamp;

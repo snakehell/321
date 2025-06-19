@@ -102,6 +102,18 @@ public class TransshipmentAct {
     LocalDate deliveryDate;
 
     /**
+     * Дата прибытия.
+     */
+    @Column(name = "arrival_date")
+    LocalDate arrivalDate;
+
+    /**
+     * Дата окончания экспедирования.
+     */
+    @Column(name = "forwarding_termination_date")
+    LocalDate forwardingTerminationDate;
+
+    /**
      * Тип документа.
      */
     @ManyToOne
@@ -160,6 +172,20 @@ public class TransshipmentAct {
     @ManyToOne
     @JoinColumn(name = "destination_point_id")
     RouteNode destinationPoint;
+
+    /**
+     * Пункт прибытия (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "arrival_point_id")
+    RouteNode arrivalPoint;
+
+    /**
+     * Пункт окончания экспедирования (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "forwarding_termination_point_id")
+    RouteNode forwardingTerminationPoint;
 
     /**
      * Танкер (справочник «Танкеры»).

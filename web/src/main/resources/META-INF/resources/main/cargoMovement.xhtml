@@ -1338,7 +1338,8 @@
 
                         <p:column id="arrivalDate"
                                   headerText="#{applicationBundle['arrivalDate']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('arrivalDate')}"
                                   style="#{columnWidthController.getWidthStyle('arrivalDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"

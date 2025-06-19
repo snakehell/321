@@ -1,0 +1,33 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
+
+    <div class="editor-block">
+        <div class="row">
+            <super:routeNodeChooser label="#{applicationBundle['arrivalPoint']}"
+                                    value="#{transshipmentAct.arrivalPoint}"
+                                    shipmentCondition="#{transshipmentAct.shipmentCondition}"
+                                    cargoType="#{transshipmentAct.cargoType}"
+                                    styleClass="col s12 m3"/>
+
+            <i:datepicker label="#{applicationBundle['arrivalDate']}"
+                          value="#{transshipmentAct.arrivalDate}"
+                          styleClass="col s12 m3"/>
+
+            <super:routeNodeChooser label="#{applicationBundle['forwardingTerminationPoint']}"
+                                    value="#{transshipmentAct.forwardingTerminationPoint}"
+                                    shipmentCondition="#{transshipmentAct.shipmentCondition}"
+                                    cargoType="#{transshipmentAct.cargoType}"
+                                    styleClass="col s12 m3"/>
+
+            <i:datepicker label="#{applicationBundle['forwardingTerminationDate']}"
+                          value="#{transshipmentAct.forwardingTerminationDate}"
+                          styleClass="col s12 m3"/>
+        </div>
+    </div>
+</ui:composition>

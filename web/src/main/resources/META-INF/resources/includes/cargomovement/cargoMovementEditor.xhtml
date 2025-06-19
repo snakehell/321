@@ -8,6 +8,8 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"
+                       var="ActionType"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -39,6 +41,14 @@
                        title="#{applicationBundle['additionalDocuments']}"
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementAdditionalDocumentsTab.xhtml"/>
+                </p:tab>
+
+                <p:tab id="cargoMovementTransportEventsTab"
+                       title="#{applicationBundle['transportEvents']}"
+                       rendered="#{transshipmentAct.actType.actionType == ActionType.DISPATCH
+                                    or transshipmentAct.actType.actionType == ActionType.COMMISSION_ACCEPTANCE}"
+                       titleStyleClass="tab">
+                    <ui:include src="cargoMovementTransportEventsTab.xhtml"/>
                 </p:tab>
             </p:tabView>
         </i:editor>
