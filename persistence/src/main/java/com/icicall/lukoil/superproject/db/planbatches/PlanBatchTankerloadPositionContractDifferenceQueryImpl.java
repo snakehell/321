@@ -14,7 +14,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
@@ -46,13 +45,11 @@ public class PlanBatchTankerloadPositionContractDifferenceQueryImpl
                     .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .join(PLAN_BATCHES)
                     .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
-                .leftJoin(CONTRACTS)
-                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
                 .where(TANKERLOADS.ID.in(tankerloadIds)
                         .and(TANKERLOAD_POSITIONS.DELETED.isFalse())
                         .and(PLAN_BATCHES.ID.notEqual(planBatchId))
                         .and(PLAN_BATCHES.DELETED.isFalse())
-                        .and(CONTRACTS.ID.isDistinctFrom(contractId)));
+                        .and(PLAN_BATCHES.SALES_CONTRACT_ID.isDistinctFrom(contractId)));
 
         return query.fetch(TANKERLOAD_POSITIONS.PLAN_BATCH_ID);
     }
