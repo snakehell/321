@@ -25,6 +25,7 @@ import javax.faces.view.ViewScoped;
 import java.util.Optional;
 import java.util.function.Function;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsFirst;
@@ -97,7 +98,10 @@ public class CargoMovementSortHelper {
     private <T, U extends Comparable<? super U>> int compareByField(Function<T, U> keyExtractor,
                                                                     T object1,
                                                                     T object2) {
-        return comparing(keyExtractor, nullsFirst(naturalOrder()))
+
+        Function<T, U> nullSafeKeyExtractor = obj -> extractField(obj, keyExtractor);
+
+        return comparing(nullSafeKeyExtractor, nullsFirst(naturalOrder()))
                 .compare(object1, object2);
     }
 
