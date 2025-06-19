@@ -53,7 +53,8 @@ public class ServicePaymentSearchStrategy implements
                 status.addError(Category.MISSING_ENTITY,
                         Fields.orderId,
                         orderId.get(),
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()));
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.get()),
+                        false);
             }
             return Optional.empty();
         }
@@ -67,7 +68,8 @@ public class ServicePaymentSearchStrategy implements
                     Fields.orderId,
                     shippingDocument.getOrderNumber(),
                     format(filesImporterMessagesBundle.getString(SHIPPING_DOCUMENT_NOT_IN_VALID_STATUS),
-                            shippingDocument.getOrderNumber()));
+                            shippingDocument.getOrderNumber()),
+                    false);
             return Optional.empty();
         }
 
