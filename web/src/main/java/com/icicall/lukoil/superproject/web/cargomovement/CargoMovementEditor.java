@@ -703,15 +703,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public TransshipmentActPositionDto createPosition() {
-        var actBuilder = TransshipmentActPositionDto.builder()
+        return TransshipmentActPositionDto.builder()
                 .id(UUID.randomUUID())
-                .transshipmentAct(transshipmentAct);
-
-        if (transshipmentAct.getCargoType() == CargoType.OIL) {
-            actBuilder.primaryPosition(activePositionsStream().findAny().isEmpty());
-        }
-
-        return actBuilder.build();
+                .transshipmentAct(transshipmentAct)
+                .primaryPosition(transshipmentAct.getCargoType() == CargoType.OIL
+                        && activePositionsStream().findAny().isEmpty())
+                .build();
     }
 
     public void removePosition(TransshipmentActPositionDto position) {
@@ -872,9 +869,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
 
         var act = primaryPosition.getTransshipmentAct();
-        var barrelsSumNonPrimaryPositions = act.getPositions()
-                .stream()
-                .filter(pos -> !pos.isPrimaryPosition() && !pos.isDeleted())
+        var barrelsSumNonPrimaryPositions = activePositionsStream(act)
+                .filter(pos -> !pos.isPrimaryPosition())
                 .map(pos -> findAmount(pos.getAdditionalAmounts(), Uom.BARREL, BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
