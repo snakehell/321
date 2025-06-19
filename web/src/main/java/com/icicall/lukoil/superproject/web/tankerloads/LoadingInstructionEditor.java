@@ -622,7 +622,6 @@ public class LoadingInstructionEditor {
 
         if (!CollectionUtils.isEmpty(linkedPlanBatchesWithDifferentSalesContract)) {
             val formattedPlanBatchIds = linkedPlanBatchesWithDifferentSalesContract.stream()
-                    .sorted()
                     .map(String::valueOf)
                     .collect(joining(", "));
 
