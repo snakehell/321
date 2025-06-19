@@ -207,6 +207,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACTS.TANKER_ID,
                         TRANSSHIPMENT_ACTS.NUMBER,
                         TRANSSHIPMENT_ACTS.DATE,
+                        TRANSSHIPMENT_ACTS.ARRIVAL_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
@@ -357,6 +358,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .tankerId(r.get(TRANSSHIPMENT_ACTS.TANKER_ID))
                             .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                             .date(r.get(TRANSSHIPMENT_ACTS.DATE))
+                            .arrivalDate(r.get(TRANSSHIPMENT_ACTS.ARRIVAL_DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
                             .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
