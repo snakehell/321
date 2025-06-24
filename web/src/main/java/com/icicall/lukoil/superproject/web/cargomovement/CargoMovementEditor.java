@@ -202,6 +202,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     Boolean routeChangeIndicator;
+    @Getter
+    @Setter
+    Integer activeTabIndex;
     User userWithEnclosedInformation;
 
     TransshipmentActPositionEditor positionEditor;
@@ -233,6 +236,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillAvailableAdditionalDocumentTypes();
         fillLinkedCustomCargoDeclarations();
         positionEditor.close();
+
+        if (activeTabIndex != null) {
+            activeTabIndex = 0;
+        }
     }
 
     /**
