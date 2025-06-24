@@ -491,7 +491,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             }
 
             if (shipment.shippedNet == null) {
-                emptyFieldNames.add(applicationBundle.getString("shippedNet"));
+                emptyFieldNames.add(applicationBundle.getString("actualNetLoadingMass"));
             }
 
             // Проверка на то, что все поля заполнены, либо поля не заполнены
