@@ -200,8 +200,11 @@ public class PositionGroupData {
 
     private static void fillVehicleData(PositionGroupDataBuilder builder, Tanker tanker, LocalDate date) {
         if (tanker != null) {
-            builder.vehicleCode(tanker.getId().toString())
-                    .vehicleImo(tanker.getImo().toString());
+            builder.vehicleCode(tanker.getId().toString());
+
+            if (tanker.getImo() != null) {
+                builder.vehicleImo(tanker.getImo().toString());
+            }
 
             TankerName tankerName = getTankerNameByDate(tanker, date);
 
