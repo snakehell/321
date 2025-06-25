@@ -71,7 +71,9 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
@@ -83,6 +85,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.math.BigDecimal.ZERO;
@@ -105,6 +108,8 @@ public class PlannedOrdersManager implements Serializable {
     final ResourceBundle applicationBundle;
 
     final PlannedOrderCopyStrategy plannedOrderCopyStrategy;
+
+    final PlannedOrderHighlighter highlighter;
 
     final PlannedOrderOilPrintedFormMapper printedFormMapper;
 
@@ -432,11 +437,27 @@ public class PlannedOrdersManager implements Serializable {
                             .departurePoint(item.getDeparturePoint())
                             .build();
 
-                    item.setAmount(item.getAmount());
-                    item.setCellState(existsInCargoFlows(item));
+                    item.setPreviousItem(getPreviousItem(item));
+                    item.setDisabled(isItemDisabled(item));
 
                     items.computeIfAbsent(producerRouteNode, k -> new ArrayList<>()).add(item);
                 });
+    }
+
+    private PlannedOrderItemDto getPreviousItem(PlannedOrderItemDto plannedOrderItem) {
+        if (previousPlannedOrder == null) {
+            return null;
+        }
+
+        return previousPlannedOrder.getPlannedOrderItems()
+                .stream()
+                .filter(plannedOrderItem::equals)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private boolean isItemDisabled(PlannedOrderItemDto item) {
+        return item.getType() == ORDINARY && !existsInCargoFlows(item);
     }
 
     private ProducerRouteNodeDto buildProducerRouteNode(SettingDto setting, ProducerRouteNodeDto producerRouteNode) {
@@ -489,6 +510,7 @@ public class PlannedOrdersManager implements Serializable {
                 .map(salesPlace -> buildOrdinaryItem(producerRouteNode, existingItems, setting, salesPlace))
                 .forEach(b -> itemsBySalesPlaceGroup.computeIfAbsent(b.getDirection(), k -> new ArrayList<>()).add(b));
 
+        reportBuilder.correction(!chosenPlannedOrder.isFirstVersion());
         reportBuilder.itemsBySalesPlaceGroup(itemsBySalesPlaceGroup);
 
         return reportBuilder.build();
@@ -849,7 +871,8 @@ public class PlannedOrdersManager implements Serializable {
                 .direction(settingSalesPlace.getDirection())
                 .build();
 
-        item.setCellState(existsInCargoFlows(item));
+        item.setPreviousItem(getPreviousItem(item));
+        item.setDisabled(isItemDisabled(item));
 
         return item;
     }
@@ -960,32 +983,70 @@ public class PlannedOrdersManager implements Serializable {
         return getAvailableResourcesBy(null);
     }
 
+    public String getMobileOilStyleClass() {
+        return getMobileOilStyleClass(null);
+    }
+
+    public String getMobileOilStyleClass(CounterpartyDto producer) {
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getMobileOilBy(producer),
+                () -> getAmountByProducer(producer,
+                        PlannedOrderReportDto::getMobileOil,
+                        PlannedOrderItemDto::getPreviousItem));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
+    }
+
     public BigDecimal getMobileOilBy(CounterpartyDto producer) {
-        return reports.stream()
-                .filter(report -> producersEqual(report, producer))
-                .map(PlannedOrderReportDto::getMobileOil)
-                .filter(Objects::nonNull)
-                .map(PlannedOrderItemDto::getAmount)
-                .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
-                .reduce(BigDecimal::add)
-                .orElse(null);
+        return getAmountByProducer(producer, PlannedOrderReportDto::getMobileOil, UnaryOperator.identity());
     }
 
     public BigDecimal getMobileOil() {
         return getMobileOilBy(null);
     }
 
+    public String getStartOfThePeriodRemainsStyleClass() {
+        return getStartOfThePeriodRemainsStyleClass(null);
+    }
+
+    public String getStartOfThePeriodRemainsStyleClass(CounterpartyDto producer) {
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getStartOfThePeriodRemainsBy(producer),
+                () -> getAmountByProducer(producer,
+                        PlannedOrderReportDto::getStartOfThePeriodRemains,
+                        PlannedOrderItemDto::getPreviousItem));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
+    }
+
     public BigDecimal getStartOfThePeriodRemainsBy(CounterpartyDto producer) {
-        return getAmountByProducer(producer, PlannedOrderReportDto::getStartOfThePeriodRemains);
+        return getAmountByProducer(producer,
+                PlannedOrderReportDto::getStartOfThePeriodRemains,
+                UnaryOperator.identity());
     }
 
     public BigDecimal getStartOfThePeriodRemains() {
         return getStartOfThePeriodRemainsBy(null);
     }
 
+    public String getDeliveryStyleClass() {
+        return getDeliveryStyleClass(null);
+    }
+
+    public String getDeliveryStyleClass(CounterpartyDto producer) {
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getDeliveryBy(producer),
+                () -> getAmountByProducer(producer,
+                        PlannedOrderReportDto::getDelivery,
+                        PlannedOrderItemDto::getPreviousItem));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
+    }
+
     public BigDecimal getDeliveryBy(CounterpartyDto producer) {
-        return getAmountByProducer(producer, PlannedOrderReportDto::getDelivery);
+        return getAmountByProducer(producer,
+                PlannedOrderReportDto::getDelivery,
+                UnaryOperator.identity());
     }
 
     public BigDecimal getDelivery() {
@@ -995,13 +1056,18 @@ public class PlannedOrdersManager implements Serializable {
     /**
      * Метод для подсчета суммы объемов для колонок, где объемы заполняются.
      * @param producer Производитель, для которого рассчитывается значение.
-     * @param mapFunction Функция преоброзования в необходимый вид элементов заявки.
+     * @param mapFunction Функция преобразования в необходимый вид элементов заявки.
+     * @param itemExtractor Оператор получения текущего/предыдущего значения ячейки.
      */
     private BigDecimal getAmountByProducer(CounterpartyDto producer,
-                                           Function<PlannedOrderReportDto, PlannedOrderItemDto> mapFunction) {
+                                           Function<PlannedOrderReportDto, PlannedOrderItemDto> mapFunction,
+                                           UnaryOperator<PlannedOrderItemDto> itemExtractor) {
+
         return reports.stream()
                 .filter(report -> producersEqual(report, producer))
                 .map(mapFunction)
+                .filter(Objects::nonNull)
+                .map(itemExtractor)
                 .filter(Objects::nonNull)
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
@@ -1016,6 +1082,19 @@ public class PlannedOrdersManager implements Serializable {
         return producer == null || Objects.equals(reportProducer, producer);
     }
 
+    public String getEndOfThePeriodRemainsStyleClass() {
+        return getEndOfThePeriodRemainsStyleClass(null);
+    }
+
+    public String getEndOfThePeriodRemainsStyleClass(CounterpartyDto producer) {
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getEndOfThePeriodRemainsBy(producer),
+                () -> getSumByProducer(producer,
+                        item -> item.getEndOfThePeriodRemains(PlannedOrderItemDto::getPreviousItem)));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
+    }
+
     public BigDecimal getEndOfThePeriodRemainsBy(CounterpartyDto producer) {
         return getSumByProducer(producer, PlannedOrderReportDto::getEndOfThePeriodRemains);
     }
@@ -1027,7 +1106,7 @@ public class PlannedOrdersManager implements Serializable {
     /**
      * Метод для подсчета суммы объемов для колонок, где объемы не заполняются,а рассчитываются по формулам.
      * @param producer Производитель, для которого рассчитывается значение.
-     * @param mapFunction Функция преоброзования в рассчитываемый объем.
+     * @param mapFunction Функция преобразования в рассчитываемый объем.
      */
     private BigDecimal getSumByProducer(CounterpartyDto producer,
                                         Function<PlannedOrderReportDto, BigDecimal> mapFunction) {
@@ -1038,6 +1117,19 @@ public class PlannedOrdersManager implements Serializable {
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
                 .reduce(BigDecimal::add)
                 .orElse(null);
+    }
+
+    public String getDistributedStyleClass() {
+        return getDistributedStyleClass(null);
+    }
+
+    public String getDistributedStyleClass(CounterpartyDto producer) {
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getDistributedBy(producer),
+                () -> getSumByProducer(producer,
+                        item -> item.getDistributed(PlannedOrderItemDto::getPreviousItem)));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
     }
 
     public BigDecimal getDistributedBy(CounterpartyDto producer) {
@@ -1060,52 +1152,63 @@ public class PlannedOrdersManager implements Serializable {
         return report.findItem(salesPlace, direction);
     }
 
-    public BigDecimal getSalesPlaceColumnSumByProducer(CounterpartyDto producer,
-                                                       String salesPlaceId,
-                                                       SalesPlaceDirection direction) {
-        return reports.stream()
-                .filter(p -> Objects.equals(p.getProducerRouteNode().getProducer(), producer))
-                .map(p -> p.getItemsBy(direction))
-                .flatMap(Collection::stream)
-                .filter(p -> Objects.equals(p.getSalesPlace().getId(), UUID.fromString(salesPlaceId)))
-                .map(PlannedOrderItemDto::getAmount)
-                .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
-                .reduce(BigDecimal::add)
-                .orElse(null);
+    public String getSalesPlaceColumnStyleClass(SalesPlaceDirection direction) {
+        return getSalesPlaceColumnStyleClass(null, direction, null);
     }
 
-    public BigDecimal getSalesPlaceGroupColumnSumByProducer(CounterpartyDto producer, SalesPlaceDirection direction) {
-        return reports.stream()
-                .filter(p -> Objects.equals(p.getProducerRouteNode().getProducer(), producer))
-                .map(p -> p.getItemsBy(direction))
-                .filter(Objects::nonNull)
-                .flatMap(Collection::stream)
-                .map(PlannedOrderItemDto::getAmount)
-                .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
-                .reduce(BigDecimal::add)
-                .orElse(null);
+    public String getSalesPlaceColumnStyleClass(SalesPlaceDirection direction, String salesPlaceId) {
+        return getSalesPlaceColumnStyleClass(null, direction, salesPlaceId);
     }
 
-    public BigDecimal getSalesPlaceColumnSum(String salesPlaceId, SalesPlaceDirection direction) {
-        return reports.stream()
-                .map(p -> p.getItemsBy(direction))
-                .filter(Objects::nonNull)
-                .flatMap(Collection::stream)
-                .filter(p -> Objects.equals(p.getSalesPlace().getId(), UUID.fromString(salesPlaceId)))
-                .map(PlannedOrderItemDto::getAmount)
-                .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
-                .reduce(BigDecimal::add)
-                .orElse(null);
+    public String getSalesPlaceColumnStyleClass(CounterpartyDto producer, SalesPlaceDirection direction) {
+        return getSalesPlaceColumnStyleClass(producer, direction, null);
     }
 
-    public BigDecimal getSalesPlaceGroupColumnSum(SalesPlaceDirection direction) {
+    public String getSalesPlaceColumnStyleClass(CounterpartyDto producer,
+                                                SalesPlaceDirection direction,
+                                                String salesPlaceId) {
+
+        BooleanSupplier changeSupplier = createChangeSupplier(
+                () -> getSalesPlaceColumnSum(producer, direction, salesPlaceId),
+                () -> getSalesPlaceColumnSum(producer, direction, salesPlaceId, PlannedOrderItemDto::getPreviousItem));
+
+        return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
+    }
+
+    public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction) {
+        return getSalesPlaceColumnSum(null, direction, null);
+    }
+
+    public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction, String salesPlaceId) {
+        return getSalesPlaceColumnSum(null, direction, salesPlaceId);
+    }
+
+    public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer, SalesPlaceDirection direction) {
+        return getSalesPlaceColumnSum(producer, direction, null);
+    }
+
+    public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
+                                             SalesPlaceDirection direction,
+                                             String salesPlaceId) {
+
+        return getSalesPlaceColumnSum(producer, direction, salesPlaceId, UnaryOperator.identity());
+    }
+
+    private BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
+                                              SalesPlaceDirection direction,
+                                              String salesPlaceId,
+                                              UnaryOperator<PlannedOrderItemDto> itemExtractor) {
+
         return reports.stream()
-                .map(p -> p.getItemsBy(direction))
-                .filter(Objects::nonNull)
+                .filter(p -> producer == null || producer.equals(p.getProducerRouteNode().getProducer()))
+                .map(PlannedOrderReportDto::getItemsBySalesPlaceGroup)
+                .map(Map::values)
                 .flatMap(Collection::stream)
+                .flatMap(List::stream)
+                .map(itemExtractor)
+                .filter(Objects::nonNull)
+                .filter(i -> i.getDirection() == direction)
+                .filter(i -> salesPlaceId == null || UUID.fromString(salesPlaceId).equals(i.getSalesPlace().getId()))
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))

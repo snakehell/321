@@ -1,7 +1,17 @@
 table.planned-orders {
   tbody tr td {
     &.outdated {
-      background-color: #ffe0e0 !important;
+      background-color: #ffe0e0;
+    }
+
+    &.notification-indicator {
+      background-color: $notification-indicator;
+    }
+  }
+
+  tfoot tr td {
+    &.notification-indicator {
+      background-color: $notification-indicator;
     }
   }
 
@@ -9,9 +19,5 @@ table.planned-orders {
     &.total {
       text-align: right;
     }
-  }
-
-  tbody tr:not(td.modified:hover) td.outdated {
-    background-color: #ffe0e0 !important;
   }
 }

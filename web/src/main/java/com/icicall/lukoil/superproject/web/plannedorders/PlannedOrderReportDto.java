@@ -20,9 +20,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
+import java.util.function.UnaryOperator;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-import static java.math.BigDecimal.ZERO;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 
 @Data
 @Builder
@@ -55,14 +57,24 @@ public class PlannedOrderReportDto implements Serializable {
      */
     PlannedOrderItemDto delivery;
     /**
+     * Признак корректировки.
+     */
+    boolean correction;
+    /**
      * Элементы заявки с районом сбыта.
      */
     Map<SalesPlaceDirection, List<PlannedOrderItemDto>> itemsBySalesPlaceGroup = new HashMap<>();
 
     public BigDecimal getDistributed() {
+        return getDistributed(UnaryOperator.identity());
+    }
+
+    public BigDecimal getDistributed(UnaryOperator<PlannedOrderItemDto> itemExtractor) {
         return itemsBySalesPlaceGroup.values()
                 .stream()
                 .flatMap(Collection::stream)
+                .map(itemExtractor)
+                .filter(Objects::nonNull)
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
@@ -89,7 +101,15 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BigDecimal getEndOfThePeriodRemains() {
+        return getEndOfThePeriodRemains(UnaryOperator.identity());
+    }
+
+    public BigDecimal getEndOfThePeriodRemains(UnaryOperator<PlannedOrderItemDto> itemExtractor) {
         val dividedPeriod = BigDecimal.valueOf(extractField(period, YearMonth::lengthOfMonth));
+
+        PlannedOrderItemDto delivery = itemExtractor.apply(this.delivery);
+        PlannedOrderItemDto mobileOil = itemExtractor.apply(this.mobileOil);
+
         val changeAmount = extractField(delivery, PlannedOrderItemDto::getAmount) == null
                 ? BigDecimal.ZERO
                 : delivery.getAmount().setScale(0, RoundingMode.HALF_UP);
@@ -124,35 +144,19 @@ public class PlannedOrderReportDto implements Serializable {
                 .subtract(planBatchAmount);
     }
 
-    public BigDecimal getInternalMarketSum() {
-        return getSalesPlaceGroupSum(SalesPlaceDirection.INTERNAL_MARKET);
+    public BigDecimal getSalesPlaceDirectionSum(SalesPlaceDirection direction) {
+        return getSalesPlaceDirectionSum(direction, UnaryOperator.identity());
     }
 
-    public BigDecimal getEaeuSum() {
-        return getSalesPlaceGroupSum(SalesPlaceDirection.EAEU);
-    }
+    public BigDecimal getSalesPlaceDirectionSum(SalesPlaceDirection direction,
+                                                 UnaryOperator<PlannedOrderItemDto> itemExtractor) {
 
-    public BigDecimal getExportSum() {
-        return getSalesPlaceGroupSum(SalesPlaceDirection.EXPORT);
-    }
-
-    public BigDecimal getOthersSum() {
-        return getSalesPlaceGroupSum(SalesPlaceDirection.OTHERS);
-    }
-
-    public List<PlannedOrderItemDto> getItemsBy(SalesPlaceDirection group) {
-        return itemsBySalesPlaceGroup.get(group);
-    }
-
-    private BigDecimal getSalesPlaceGroupSum(SalesPlaceDirection direction) {
-        List<PlannedOrderItemDto> itemsBy = getItemsBy(direction);
-
-        if (itemsBy == null) {
-            return ZERO;
-        }
-
-        return itemsBy.stream()
+        return itemsBySalesPlaceGroup.values()
+                .stream()
+                .flatMap(Collection::stream)
+                .map(itemExtractor)
                 .filter(Objects::nonNull)
+                .filter(i -> i.getDirection() == direction)
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
@@ -161,10 +165,24 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public PlannedOrderItemDto findItem(SalesPlaceDto salesPlace, SalesPlaceDirection direction) {
-        return getItemsBy(direction)
+        return itemsBySalesPlaceGroup.get(direction)
                 .stream()
                 .filter(p -> Objects.equals(p.getSalesPlace(), salesPlace))
                 .findAny()
                 .orElseThrow();
+    }
+
+    public BooleanSupplier getEndOfThePeriodRemainsChangedSupplier() {
+        return createChangeSupplier(this::getEndOfThePeriodRemains,
+                () -> getEndOfThePeriodRemains(PlannedOrderItemDto::getPreviousItem));
+    }
+
+    public BooleanSupplier getDistributedChangedSupplier() {
+        return createChangeSupplier(this::getDistributed, () -> getDistributed(PlannedOrderItemDto::getPreviousItem));
+    }
+
+    public BooleanSupplier getDirectionSumChangedSupplier(SalesPlaceDirection direction) {
+        return createChangeSupplier(() -> getSalesPlaceDirectionSum(direction),
+                () -> getSalesPlaceDirectionSum(direction, PlannedOrderItemDto::getPreviousItem));
     }
 }
