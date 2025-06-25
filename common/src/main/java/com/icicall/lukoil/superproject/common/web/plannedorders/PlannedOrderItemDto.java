@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -15,9 +16,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.web.plannedorders.CellState.AVAILABLE;
-import static com.icicall.lukoil.superproject.common.web.plannedorders.CellState.CLOSED_FOR_EDITING;
-import static com.icicall.lukoil.superproject.common.web.plannedorders.CellState.UNAVAILABLE;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Data
 @Builder
@@ -33,23 +32,14 @@ public class PlannedOrderItemDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     CounterpartyDto producer;
     BigDecimal amount;
+    PlannedOrderItemDto previousItem;
     @EqualsAndHashCode.Include
     ItemType type;
-    CellState cellState;
     SalesPlaceDirection direction;
+    boolean disabled;
 
-    public void setCellState(boolean cargoFlowExists) {
-        if (cargoFlowExists) {
-            cellState = AVAILABLE;
-            return;
-        }
-
-        cellState = amount != null
-                ? UNAVAILABLE
-                : CLOSED_FOR_EDITING;
-    }
-
-    public boolean isDisabled() {
-        return cellState != AVAILABLE;
+    public boolean isChanged() {
+        return (previousItem != null && direction != previousItem.getDirection())
+                || !BigDecimalUtils.isEqual(amount, extractField(previousItem, PlannedOrderItemDto::getAmount), true);
     }
 }

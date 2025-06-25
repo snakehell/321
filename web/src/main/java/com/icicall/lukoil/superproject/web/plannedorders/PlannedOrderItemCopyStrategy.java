@@ -10,6 +10,5 @@ public abstract class PlannedOrderItemCopyStrategy implements CopyStrategy<Plann
 
     @Override
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "cellState", ignore = true)
     public abstract PlannedOrderItemDto copy(PlannedOrderItemDto source);
 }

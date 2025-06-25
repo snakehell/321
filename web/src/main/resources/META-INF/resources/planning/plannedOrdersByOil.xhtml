@@ -351,7 +351,7 @@
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount">
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getMobileOilStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersManager.getMobileOilBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
@@ -361,25 +361,25 @@
                                 <h:outputText value="#{item.producerRouteNode.producer.name}"/>
                             </p:column>
 
-                            <p:column styleClass="group-row amount">
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getStartOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersManager.getStartOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount">
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getDeliveryStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersManager.getDeliveryBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount">
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getEndOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersManager.getEndOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount">
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getDistributedStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersManager.getDistributedBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
@@ -387,68 +387,68 @@
 
                             <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount">
+                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSumByProducer(item.producerRouteNode.producer, columnModel.property, SalesPlaceDirection.INTERNAL_MARKET)}">
+                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount"
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}"
                                       rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSumByProducer(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}">
+                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount">
+                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSumByProducer(item.producerRouteNode.producer, columnModel.property, SalesPlaceDirection.EAEU)}">
+                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount"
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}"
                                       rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSumByProducer(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}">
+                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount">
+                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSumByProducer(item.producerRouteNode.producer, columnModel.property, SalesPlaceDirection.EXPORT)}">
+                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount"
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}"
                                       rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSumByProducer(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}">
+                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount">
+                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSumByProducer(item.producerRouteNode.producer, columnModel.property, SalesPlaceDirection.OTHERS)}">
+                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount"
+                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}"
                                       rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSumByProducer(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}">
+                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
@@ -466,7 +466,7 @@
                              </h:outputText>
                         </p:column>
 
-                        <p:column styleClass="amount">
+                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.mobileOil)}">
                             <p:inputText value="#{item.mobileOil.amount}"
                                          styleClass="numeric-input-text"
                                          disabled="#{not plannedOrdersManager.editMode or item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
@@ -483,7 +483,7 @@
                             <h:outputText value="#{item.producerRouteNode.departurePoint.name}"/>
                         </p:column>
 
-                        <p:column styleClass="amount">
+                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.startOfThePeriodRemains)}">
                             <p:inputText value="#{item.startOfThePeriodRemains.amount}"
                                          styleClass="numeric-input-text"
                                          disabled="#{not plannedOrdersManager.editMode}">
@@ -496,7 +496,7 @@
                             </p:inputText>
                         </p:column>
 
-                        <p:column styleClass="amount">
+                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
                             <p:inputText value="#{item.delivery.amount}"
                                          styleClass="numeric-input-text"
                                          disabled="#{not plannedOrdersManager.editMode}">
@@ -509,13 +509,13 @@
                             </p:inputText>
                         </p:column>
 
-                        <p:column styleClass="amount">
+                        <p:column styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.endOfThePeriodRemainsChangedSupplier)}">
                              <h:outputText value="#{item.endOfThePeriodRemains}">
                                  <f:converter converterId="super.tonsToKilogramsConverter"/>
                              </h:outputText>
                         </p:column>
 
-                        <p:column styleClass="amount">
+                        <p:column styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.distributedChangedSupplier)}">
                              <h:outputText value="#{item.distributed}">
                                  <f:converter converterId="super.tonsToKilogramsConverter"/>
                              </h:outputText>
@@ -523,7 +523,7 @@
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                   styleClass="amount #{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).cellState.colour}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled or not plannedOrdersManager.editMode}"
@@ -538,8 +538,8 @@
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.internalMarketSum}">
+                                  styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.INTERNAL_MARKET))}">
+                            <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.INTERNAL_MARKET)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
@@ -547,7 +547,7 @@
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
                                    var="column"
-                                   styleClass="amount  #{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU).cellState.colour}">
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
                             <p:inputText styleClass="numeric-input-text"
                                          disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled or not plannedOrdersManager.editMode}"
                                          value="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}">
@@ -561,15 +561,15 @@
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.eaeuSum}">
+                                  styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EAEU))}">
+                            <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EAEU)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
-                                   styleClass="amount #{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).cellState.colour}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled or not plannedOrdersManager.editMode}"
@@ -584,15 +584,15 @@
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.exportSum}">
+                                  styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EXPORT))}">
+                            <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EXPORT)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
-                                   styleClass="amount #{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).cellState.colour}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled or not plannedOrdersManager.editMode}"
@@ -607,8 +607,8 @@
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.othersSum}">
+                                  styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.OTHERS))}">
+                            <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.OTHERS)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
@@ -632,7 +632,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount total #{plannedOrdersManager.mobileOilStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersManager.getMobileOil()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -646,7 +646,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount total #{plannedOrdersManager.startOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersManager.getStartOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -654,7 +654,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount total #{plannedOrdersManager.deliveryStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersManager.getDelivery()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -662,7 +662,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount total #{plannedOrdersManager.endOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersManager.getEndOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -670,7 +670,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount total #{plannedOrdersManager.distributedStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersManager.getDistributed()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -681,18 +681,18 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                            var="column"
-                                           styleClass="amount total">
+                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(column.property, SalesPlaceDirection.INTERNAL_MARKET)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total"
+                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET)}"
                                           rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSum(SalesPlaceDirection.INTERNAL_MARKET)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -701,18 +701,18 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
                                            var="column"
-                                           styleClass="amount total">
+                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(column.property, SalesPlaceDirection.EAEU)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total"
+                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU)}"
                                           rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSum(SalesPlaceDirection.EAEU)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -721,18 +721,18 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                            var="column"
-                                           styleClass="amount total">
+                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(column.property, SalesPlaceDirection.EXPORT)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total"
+                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT)}"
                                           rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSum(SalesPlaceDirection.EXPORT)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -741,18 +741,18 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                            var="column"
-                                           styleClass="amount total">
+                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(column.property, SalesPlaceDirection.OTHERS)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total"
+                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS)}"
                                           rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceGroupColumnSum(SalesPlaceDirection.OTHERS)}">
+                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
