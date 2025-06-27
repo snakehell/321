@@ -2,7 +2,10 @@ package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractContentDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
+import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -24,11 +27,14 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.Constants.THOUSAND;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertMonthToVerbal;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToNominativeCase;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.isValueChanged;
 import static com.icicall.lukoil.superproject.web.utils.Constants.SEMICOLON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
@@ -233,6 +239,21 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         return getTotal(null, p -> true, RouteNode::getStartOfThePeriodRemains);
     }
 
+    @SuppressWarnings("unused")
+    public boolean isStartOfThePeriodRemainsChanged(PlannedOrderOilPrintedForm.Producer producer) {
+        return isTotalValueChanged(producer, RouteNode::getStartOfThePeriodRemains, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isStartOfThePeriodRemainsChanged() {
+        return isTotalValueChanged(null, RouteNode::getStartOfThePeriodRemains, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isStartOfThePeriodRemainsTotalChanged() {
+        return isTotalValueChanged(null, RouteNode::getStartOfThePeriodRemains, false);
+    }
+
     public BigDecimal getDelivery(PlannedOrderOilPrintedForm.Producer producer) {
         return getTotal(producer, p -> !p.isThirdParty(), RouteNode::getDelivery);
     }
@@ -245,6 +266,21 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
     @SuppressWarnings("unused")
     public BigDecimal getDeliveryTotal() {
         return getTotal(null, p -> true, RouteNode::getDelivery);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDeliveryChanged(PlannedOrderOilPrintedForm.Producer producer) {
+        return isTotalValueChanged(producer, RouteNode::getDelivery, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDeliveryChanged() {
+        return isTotalValueChanged(null, RouteNode::getDelivery, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDeliveryTotalChanged() {
+        return isTotalValueChanged(null, RouteNode::getDelivery, false);
     }
 
     public BigDecimal getEndOfThePeriodRemains(PlannedOrderOilPrintedForm.Producer producer) {
@@ -261,6 +297,21 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         return getTotal(null, p -> true, RouteNode::getEndOfThePeriodRemains);
     }
 
+    @SuppressWarnings("unused")
+    public boolean isEndOfThePeriodRemainsChanged(PlannedOrderOilPrintedForm.Producer producer) {
+        return isTotalValueChanged(producer, RouteNode::getEndOfThePeriodRemains, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isEndOfThePeriodRemainsChanged() {
+        return isTotalValueChanged(null, RouteNode::getEndOfThePeriodRemains, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isEndOfThePeriodRemainsTotalChanged() {
+        return isTotalValueChanged(null, RouteNode::getDelivery, false);
+    }
+
     public BigDecimal getDistributed(PlannedOrderOilPrintedForm.Producer producer) {
         return getTotal(producer, p -> !p.isThirdParty(), RouteNode::getDistributed);
     }
@@ -275,9 +326,24 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         return getTotal(null, p -> true, RouteNode::getDistributed);
     }
 
+    @SuppressWarnings("unused")
+    public boolean isDistributedChanged(PlannedOrderOilPrintedForm.Producer producer) {
+        return isTotalValueChanged(producer, RouteNode::getDistributed, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDistributedChanged() {
+        return isTotalValueChanged(null, RouteNode::getDistributed, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDistributedTotalChanged() {
+        return isTotalValueChanged(null, RouteNode::getDistributed, false);
+    }
+
     private BigDecimal getTotal(PlannedOrderOilPrintedForm.Producer producer,
                                 Predicate<PlannedOrderOilPrintedForm.Producer> predicate,
-                                Function<PlannedOrderOilPrintedForm.RouteNode, BigDecimal> mapFunction) {
+                                Function<PlannedOrderOilPrintedForm.RouteNode, OrderItemData> mapFunction) {
 
         return producers.stream()
                 .filter(p -> producer == null || Objects.equals(p, producer))
@@ -285,10 +351,51 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .flatMap(p -> p.getRouteNodes().stream())
                 .map(mapFunction)
                 .filter(Objects::nonNull)
+                .map(OrderItemData::getAmount)
+                .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
                 .reduce(BigDecimal::add)
                 .map(this::getConvertedValue)
                 .orElse(null);
+    }
+
+    private BigDecimal getTotal(PlannedOrderOilPrintedForm.Producer producer,
+                                Predicate<PlannedOrderOilPrintedForm.Producer> predicate,
+                                Function<PlannedOrderOilPrintedForm.RouteNode, OrderItemData> mapFunction,
+                                UnaryOperator<OrderItem> itemExtractor) {
+
+        return producers.stream()
+                .filter(p -> producer == null || Objects.equals(p, producer))
+                .filter(predicate)
+                .flatMap(p -> p.getRouteNodes().stream())
+                .map(mapFunction)
+                .filter(Objects::nonNull)
+                .map(itemExtractor)
+                .filter(Objects::nonNull)
+                .map(OrderItem::getAmount)
+                .filter(Objects::nonNull)
+                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .reduce(BigDecimal::add)
+                .map(this::getConvertedValue)
+                .orElse(null);
+    }
+
+    private boolean isTotalValueChanged(PlannedOrderOilPrintedForm.Producer producer,
+                                        Function<PlannedOrderOilPrintedForm.RouteNode, OrderItemData> itemExtractor,
+                                        boolean excludeThirdParty) {
+
+        Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate = resolveProducerPredicate(excludeThirdParty);
+
+        return isValueChanged(correction,
+                PlannedOrderUtils.createChangeSupplier(
+                        () -> getTotal(producer,
+                                producerPredicate,
+                                itemExtractor,
+                                UnaryOperator.identity()),
+                        () -> getTotal(producer,
+                                producerPredicate,
+                                itemExtractor,
+                                OrderItem::getPreviousItem)));
     }
 
     @SuppressWarnings("unused")
@@ -297,33 +404,41 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
         return getDistribution(producer,
                 null,
-                entry -> salesPlaces.get(salesPlaceDirection).contains(entry.getKey()),
-                p -> !p.isThirdParty());
+                salesPlaceDirection,
+                null,
+                p -> !p.isThirdParty(),
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
     public BigDecimal getDirectionDistribution(SalesPlaceDirection salesPlaceDirection) {
         return getDistribution(null,
                 null,
-                entry -> salesPlaces.get(salesPlaceDirection).contains(entry.getKey()),
-                p -> !p.isThirdParty());
+                salesPlaceDirection,
+                null,
+                p -> !p.isThirdParty(),
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
     public BigDecimal getDirectionDistribution(PlannedOrderOilPrintedForm.Producer producer,
-                                               SalesPlace salesPlace) {
+                                               PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
         return getDistribution(producer,
                 null,
-                entry -> entry.getKey().equals(salesPlace),
-                p -> !p.isThirdParty());
+                null,
+                salesPlace.getId(),
+                p -> !p.isThirdParty(),
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
-    public BigDecimal getDirectionDistribution(SalesPlace salesPlace) {
+    public BigDecimal getDirectionDistribution(PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
         return getDistribution(null,
                 null,
-                entry -> entry.getKey().equals(salesPlace),
-                p -> !p.isThirdParty());
+                null,
+                salesPlace.getId(),
+                p -> !p.isThirdParty(),
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
@@ -331,40 +446,126 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                                                PlannedOrderOilPrintedForm.RouteNode routeNode) {
         return getDistribution(null,
                 routeNode,
-                entry -> salesPlaces.get(salesPlaceDirection).contains(entry.getKey()),
-                p -> !p.isThirdParty());
+                salesPlaceDirection,
+                null,
+                p -> !p.isThirdParty(),
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
     public BigDecimal getDirectionDistributionTotal(SalesPlaceDirection salesPlaceDirection) {
         return getDistribution(null,
                 null,
-                entry -> salesPlaces.get(salesPlaceDirection).contains(entry.getKey()),
-                p -> true);
+                salesPlaceDirection,
+                null,
+                p -> true,
+                UnaryOperator.identity());
     }
 
     @SuppressWarnings("unused")
-    public BigDecimal getDirectionDistributionTotal(SalesPlace salesPlace) {
+    public BigDecimal getDirectionDistributionTotal(PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
         return getDistribution(null,
                 null,
-                entry -> entry.getKey().equals(salesPlace),
-                p -> true);
+                null,
+                salesPlace.getId(),
+                p -> true,
+                UnaryOperator.identity());
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection,
+                                                  PlannedOrderOilPrintedForm.Producer producer,
+                                                  PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
+
+        return isDirectionDistributionChanged(salesPlaceDirection, producer, null, salesPlace, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection,
+                                                  PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
+
+        return isDirectionDistributionChanged(salesPlaceDirection, null, null, salesPlace, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection,
+                                                  PlannedOrderOilPrintedForm.Producer producer) {
+
+        return isDirectionDistributionChanged(salesPlaceDirection, producer, null, null, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection,
+                                                  PlannedOrderOilPrintedForm.RouteNode routeNode) {
+
+        return isDirectionDistributionChanged(salesPlaceDirection, null, routeNode, null, true);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection) {
+        return isDirectionDistributionChanged(salesPlaceDirection, null, null, null, true);
+    }
+
+    private boolean isDirectionDistributionChanged(SalesPlaceDirection salesPlaceDirection,
+                                                   PlannedOrderOilPrintedForm.Producer producer,
+                                                   PlannedOrderOilPrintedForm.RouteNode routeNode,
+                                                   PlannedOrderOilPrintedForm.SalesPlace salesPlace,
+                                                   boolean excludeThirdParty) {
+
+        Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate = resolveProducerPredicate(excludeThirdParty);
+
+        return isValueChanged(correction,
+                PlannedOrderUtils.createChangeSupplier(
+                        () -> getDistribution(producer,
+                                routeNode,
+                                salesPlaceDirection,
+                                extractField(salesPlace, SalesPlace::getId),
+                                producerPredicate,
+                                UnaryOperator.identity()),
+                        () -> getDistribution(producer,
+                                routeNode,
+                                salesPlaceDirection,
+                                extractField(salesPlace, SalesPlace::getId),
+                                producerPredicate,
+                                OrderItem::getPreviousItem)));
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionTotalChanged(SalesPlaceDirection salesPlaceDirection) {
+        return isDirectionDistributionChanged(salesPlaceDirection, null, null, null, false);
+    }
+
+    @SuppressWarnings("unused")
+    public boolean isDirectionDistributionTotalChanged(SalesPlaceDirection salesPlaceDirection,
+                                                       PlannedOrderOilPrintedForm.SalesPlace salesPlace) {
+
+        return isDirectionDistributionChanged(salesPlaceDirection, null, null, salesPlace, false);
+    }
+
+    private Predicate<PlannedOrderOilPrintedForm.Producer> resolveProducerPredicate(boolean excludeThirdParty) {
+        return excludeThirdParty
+                ? p -> !p.isThirdParty()
+                : p -> true;
     }
 
     private BigDecimal getDistribution(PlannedOrderOilPrintedForm.Producer producer,
                                        PlannedOrderOilPrintedForm.RouteNode routeNode,
-                                       Predicate<Map.Entry<SalesPlace, BigDecimal>> salesPlacePredicate,
-                                       Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate) {
+                                       SalesPlaceDirection direction,
+                                       UUID salesPlaceId,
+                                       Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate,
+                                       UnaryOperator<OrderItem> itemExtractor) {
 
         return producers.stream()
                 .filter(p -> producer == null || Objects.equals(p, producer))
                 .filter(producerPredicate)
                 .flatMap(p -> p.getRouteNodes().stream())
                 .filter(rn -> routeNode == null || Objects.equals(rn, routeNode))
-                .flatMap(rn -> rn.getSalesPlaceValues().entrySet()
-                        .stream()
-                        .filter(salesPlacePredicate))
-                .map(Map.Entry::getValue)
+                .flatMap(rn -> rn.getSalesPlaceValues().values().stream())
+                .map(itemExtractor)
+                .filter(Objects::nonNull)
+                .filter(i -> direction == null || i.getDirection() == direction)
+                .filter(i -> salesPlaceId == null || salesPlaceId.equals(i.getSalesPlace().getId()))
+                .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
                 .reduce(BigDecimal::add)
@@ -400,8 +601,10 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .map(producer -> {
                     BigDecimal totalDistribution = getDistribution(producer,
                             null,
-                            entry -> entry.getKey().equals(salesPlace),
-                            Producer::isThirdParty);
+                            null,
+                            salesPlace.getId(),
+                            Producer::isThirdParty,
+                            UnaryOperator.identity());
 
                     String formattedValue = formatDecimalValue("#,##0.000", totalDistribution);
 
@@ -495,27 +698,27 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         /**
          * Остатки на начало периода.
          */
-        BigDecimal startOfThePeriodRemains;
+        OrderItemData startOfThePeriodRemains;
 
         /**
          * Сдача.
          */
-        BigDecimal delivery;
+        OrderItemData delivery;
 
         /**
          * Остатки на конец периода.
          */
-        BigDecimal endOfThePeriodRemains;
+        OrderItemData endOfThePeriodRemains;
 
         /**
          * Распределено.
          */
-        BigDecimal distributed;
+        OrderItemData distributed;
 
         /**
          * Соответствие района сбыта и его объема.
          */
-        Map<SalesPlace, BigDecimal> salesPlaceValues;
+        Map<SalesPlace, OrderItemData> salesPlaceValues;
     }
 
     @Value

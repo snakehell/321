@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.plannedorders;
 
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
@@ -69,13 +70,13 @@ public class PlannedOrderReportDto implements Serializable {
         return getDistributed(UnaryOperator.identity());
     }
 
-    public BigDecimal getDistributed(UnaryOperator<PlannedOrderItemDto> itemExtractor) {
+    public BigDecimal getDistributed(UnaryOperator<OrderItem> itemExtractor) {
         return itemsBySalesPlaceGroup.values()
                 .stream()
                 .flatMap(Collection::stream)
                 .map(itemExtractor)
                 .filter(Objects::nonNull)
-                .map(PlannedOrderItemDto::getAmount)
+                .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
                 .reduce(BigDecimal::add)
@@ -104,16 +105,16 @@ public class PlannedOrderReportDto implements Serializable {
         return getEndOfThePeriodRemains(UnaryOperator.identity());
     }
 
-    public BigDecimal getEndOfThePeriodRemains(UnaryOperator<PlannedOrderItemDto> itemExtractor) {
+    public BigDecimal getEndOfThePeriodRemains(UnaryOperator<OrderItem> itemExtractor) {
         val dividedPeriod = BigDecimal.valueOf(extractField(period, YearMonth::lengthOfMonth));
 
-        PlannedOrderItemDto delivery = itemExtractor.apply(this.delivery);
-        PlannedOrderItemDto mobileOil = itemExtractor.apply(this.mobileOil);
+        OrderItem delivery = itemExtractor.apply(this.delivery);
+        OrderItem mobileOil = itemExtractor.apply(this.mobileOil);
 
-        val changeAmount = extractField(delivery, PlannedOrderItemDto::getAmount) == null
+        val changeAmount = extractField(delivery, OrderItem::getAmount) == null
                 ? BigDecimal.ZERO
                 : delivery.getAmount().setScale(0, RoundingMode.HALF_UP);
-        val mobileOilAmount = extractField(mobileOil, PlannedOrderItemDto::getAmount) == null
+        val mobileOilAmount = extractField(mobileOil, OrderItem::getAmount) == null
                 ? BigDecimal.ZERO
                 : mobileOil.getAmount().setScale(0, RoundingMode.HALF_UP);
 
@@ -149,7 +150,7 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BigDecimal getSalesPlaceDirectionSum(SalesPlaceDirection direction,
-                                                 UnaryOperator<PlannedOrderItemDto> itemExtractor) {
+                                                UnaryOperator<OrderItem> itemExtractor) {
 
         return itemsBySalesPlaceGroup.values()
                 .stream()
@@ -157,7 +158,7 @@ public class PlannedOrderReportDto implements Serializable {
                 .map(itemExtractor)
                 .filter(Objects::nonNull)
                 .filter(i -> i.getDirection() == direction)
-                .map(PlannedOrderItemDto::getAmount)
+                .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.setScale(0, RoundingMode.HALF_UP))
                 .reduce(BigDecimal::add)
@@ -174,15 +175,15 @@ public class PlannedOrderReportDto implements Serializable {
 
     public BooleanSupplier getEndOfThePeriodRemainsChangedSupplier() {
         return createChangeSupplier(this::getEndOfThePeriodRemains,
-                () -> getEndOfThePeriodRemains(PlannedOrderItemDto::getPreviousItem));
+                () -> getEndOfThePeriodRemains(OrderItem::getPreviousItem));
     }
 
     public BooleanSupplier getDistributedChangedSupplier() {
-        return createChangeSupplier(this::getDistributed, () -> getDistributed(PlannedOrderItemDto::getPreviousItem));
+        return createChangeSupplier(this::getDistributed, () -> getDistributed(OrderItem::getPreviousItem));
     }
 
     public BooleanSupplier getDirectionSumChangedSupplier(SalesPlaceDirection direction) {
         return createChangeSupplier(() -> getSalesPlaceDirectionSum(direction),
-                () -> getSalesPlaceDirectionSum(direction, PlannedOrderItemDto::getPreviousItem));
+                () -> getSalesPlaceDirectionSum(direction, OrderItem::getPreviousItem));
     }
 }

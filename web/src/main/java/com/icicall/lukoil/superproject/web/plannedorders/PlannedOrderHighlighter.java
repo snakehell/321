@@ -7,6 +7,8 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.function.BooleanSupplier;
 
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.isValueChanged;
+
 @Component
 @ViewScoped
 public class PlannedOrderHighlighter implements Serializable {
@@ -22,7 +24,7 @@ public class PlannedOrderHighlighter implements Serializable {
     public String getCorrectionStyleClass(boolean correction,
                                           BooleanSupplier changed) {
 
-        return correction && changed.getAsBoolean()
+        return isValueChanged(correction, changed)
                 ? "notification-indicator"
                 : "";
     }
