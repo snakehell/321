@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.downloadreports.exelutils;
+package com.icicall.lukoil.superproject.web.downloadreports.excelutils;
 
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.Getter;
