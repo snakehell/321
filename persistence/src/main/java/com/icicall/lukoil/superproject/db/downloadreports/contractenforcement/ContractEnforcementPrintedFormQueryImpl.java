@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.downloadreports.contractenfor
 import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.Routines;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -45,7 +46,6 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.divide;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -76,6 +76,7 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
@@ -130,6 +131,8 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
 
     @Override
     public ContractEnforcementPrintedForm perform(@NonNull ContractEnforcementSearchCriteria searchCriteria) {
+        val counterpartyHistorySearchDate = searchCriteria.getPeriod().atEndOfMonth();
+
         val externalEncodingDictionariesForShipmentCondition =
                 EXTERNAL_ENCODING_DICTIONARIES.as("external_encoding_dictionaries_for_shipment_condition");
 
@@ -143,6 +146,10 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
         val unitedArabEmirates = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("united_arab_emirates");
 
         val pipeSupplyConditionCode = CONTRACT_ENFORCEMENT_REPORT_SETTINGS.as("pipe_supply_condition_code");
+
+        val customerNames =
+                Routines.getCounterpartyData(PLAN_BATCHES.CUSTOMER_ID, inline(counterpartyHistorySearchDate))
+                        .as("customer_names");
 
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val convertedNetAmount =
@@ -158,7 +165,7 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                                 .as(SHIPMENT_CONDITION_EXTERNAL_CODE),
                         COUNTRIES.NAME.as(COUNTRY_NAME),
                         COUNTRIES.ISO_ALPHA_3_CODE.as(COUNTRY_CODE),
-                        COUNTERPARTIES.ENGLISH_NAME.as(COUNTERPARTY_NAME),
+                        customerNames.ENGLISH_NAME.as(COUNTERPARTY_NAME),
                         coalesce(externalEncodingDictionariesForRouteNode.DESCRIPTION, otherPortDescription.VALUE)
                                 .as(ROUTE_NODE_DESCRIPTION),
                         coalesce(externalEncodingDictionariesForRouteNode.EXTERNAL_CODE, otherPortExternalCode.VALUE)
@@ -205,14 +212,13 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                     .on(COUNTRIES.ID.eq(PLAN_BATCHES.DESTINATION_COUNTRY_ID)
                             .or((COUNTRIES.CODE.eq(unitedArabEmirates.VALUE))
                                     .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE)))
-                .leftJoin(COUNTERPARTIES)
-                    .on(PLAN_BATCHES.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(externalEncodingDictionariesForRouteNode)
                     .on(externalEncodingDictionariesForRouteNode.DICTIONARY_CODE.eq(ROUTE_NODES.CODE)
                             .and(externalEncodingDictionariesForRouteNode.DOCUMENT_TYPE.eq(ROUTE_NODE.name()))
                             .and(externalEncodingDictionariesForRouteNode.BELONGING.eq(MINENERGO.name())))
                 .leftJoin(CONTRACTS)
                     .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                .outerApply(customerNames)
                 .where(buildCondition(searchCriteria)
                         .and(buildRestrictionsCondition(searchCriteria)));
 
@@ -287,8 +293,19 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                         actsInfo.field(COUNTRY_NAME))
                 .orderBy(actsInfo.field(ROUTE_NODE_DESCRIPTION));
 
-        return convert(contractInfoQuery, transportTypeInfoQuery, countryCustomerComplianceQuery,
-                portCountryComplianceQuery, searchCriteria.getPeriod());
+        val respondentName =
+                Routines.getCounterpartyData(searchCriteria.getRespondentId(), counterpartyHistorySearchDate)
+                        .as("respondent_name");
+        val respondentNameQuery = jooq.create()
+                .select(respondentName.NAME.as(COUNTERPARTY_NAME))
+                .from(respondentName);
+
+        return convert(contractInfoQuery,
+                transportTypeInfoQuery,
+                countryCustomerComplianceQuery,
+                portCountryComplianceQuery,
+                respondentNameQuery,
+                searchCriteria.getPeriod());
     }
 
     private Condition buildCondition(@NonNull ContractEnforcementSearchCriteria searchCriteria) {
@@ -328,9 +345,11 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
                                                    Select<? extends Record> transportTypeInfoQuery,
                                                    Select<? extends Record> countryCustomerComplianceQuery,
                                                    Select<? extends Record> portCountryComplianceQuery,
+                                                   Select<? extends Record> respondentNameQuery,
                                                    YearMonth period) {
         return ContractEnforcementPrintedForm.builder()
                 .period(period)
+                .respondentName(respondentNameQuery.fetchOne(COUNTERPARTY_NAME))
                 .contracts(convertContractInfo(contractInfoQuery))
                 .transportTypes(convertTransportTypeInfo(transportTypeInfoQuery))
                 .countryCustomerCompliance(convertCountryCustomerCompliance(countryCustomerComplianceQuery))
