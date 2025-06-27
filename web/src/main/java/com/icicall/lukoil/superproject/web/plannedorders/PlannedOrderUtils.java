@@ -16,4 +16,8 @@ public class PlannedOrderUtils {
 
         return () -> !BigDecimalUtils.isEqual(currentSupplier.get(), previousSupplier.get(), true);
     }
+
+    public static boolean isValueChanged(boolean correction, BooleanSupplier changed) {
+        return correction && changed.getAsBoolean();
+    }
 }

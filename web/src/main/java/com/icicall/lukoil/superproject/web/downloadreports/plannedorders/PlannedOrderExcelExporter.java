@@ -1,11 +1,13 @@
 package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.downloadreports.exelutils.CopyStyleCommand;
 import com.icicall.lukoil.superproject.web.utils.ContractNamingHelper;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.jxls.builder.xls.XlsCommentAreaBuilder;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import processor.ExcelProcessor;
@@ -30,6 +32,7 @@ public class PlannedOrderExcelExporter {
         data.put("contractNamingHelper", contractNamingHelper);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(printedForm.getTemplatePath());
+        XlsCommentAreaBuilder.addCommandMapping(CopyStyleCommand.COMMAND_NAME, CopyStyleCommand.class);
         excelProcessor.addSheetName(printedForm.getSheetName());
         excelProcessor.addPrintArea(0, printedForm.getTotalRowsCount(), printedForm.getTotalColumnsCount());
         byte[] excelContent = excelProcessor.process(data);

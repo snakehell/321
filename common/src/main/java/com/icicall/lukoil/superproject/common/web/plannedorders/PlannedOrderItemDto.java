@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -16,13 +15,11 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-
 @Data
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class PlannedOrderItemDto implements Serializable, Identifiable<UUID> {
+public class PlannedOrderItemDto implements Serializable, Identifiable<UUID>, OrderItem {
     UUID id;
     MaterialTechnicalResourceNodeDto product;
     @EqualsAndHashCode.Include
@@ -32,14 +29,9 @@ public class PlannedOrderItemDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     CounterpartyDto producer;
     BigDecimal amount;
-    PlannedOrderItemDto previousItem;
+    OrderItem previousItem;
     @EqualsAndHashCode.Include
     ItemType type;
     SalesPlaceDirection direction;
     boolean disabled;
-
-    public boolean isChanged() {
-        return (previousItem != null && direction != previousItem.getDirection())
-                || !BigDecimalUtils.isEqual(amount, extractField(previousItem, PlannedOrderItemDto::getAmount), true);
-    }
 }

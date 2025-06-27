@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
@@ -22,7 +24,6 @@ import org.mapstruct.Named;
 import org.mapstruct.NullValueMappingStrategy;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -70,7 +71,7 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
         return FullNameFormatUtils.formatStartingWithInitials(signatory.getName(),
                 signatory.getMiddleName(),
-                signatory.getLastName());
+                signatory.getLastName()).toUpperCase();
     }
 
     @Named(EXTRACT_EXECUTORS)
@@ -112,7 +113,7 @@ public abstract class PlannedOrderOilPrintedFormMapper {
                 .entrySet().stream()
                 .map(entry -> PlannedOrderOilPrintedForm.Producer.builder()
                         .id(entry.getKey().getId())
-                        .name(entry.getKey().getName())
+                        .name(entry.getKey().getName().toUpperCase())
                         .thirdParty(entry.getKey().isThirdParty())
                         .routeNodes(entry.getValue())
                         .build())
@@ -122,14 +123,15 @@ public abstract class PlannedOrderOilPrintedFormMapper {
     private PlannedOrderOilPrintedForm.RouteNode buildRouteNode(PlannedOrderReportDto report,
                                                                 ExternalDescriptionsMatchingHelper matchingHelper) {
 
-        Map<PlannedOrderOilPrintedForm.SalesPlace, BigDecimal> salesPlaceValues = new LinkedHashMap<>();
+        Map<PlannedOrderOilPrintedForm.SalesPlace, OrderItemData> salesPlaceValues
+                = new LinkedHashMap<>();
 
         report.getItemsBySalesPlaceGroup().forEach((direction, items) ->
                 items.forEach(item -> {
                     PlannedOrderOilPrintedForm.SalesPlace salesPlace = PlannedOrderOilPrintedForm.SalesPlace.builder()
                             .id(item.getSalesPlace().getId())
                             .build();
-                    salesPlaceValues.put(salesPlace, item.getAmount());
+                    salesPlaceValues.put(salesPlace, buildVolumeItem(item));
                 })
         );
 
@@ -138,12 +140,53 @@ public abstract class PlannedOrderOilPrintedFormMapper {
                 .name(matchingHelper.getDescription(report.getProducerRouteNode().getDeparturePoint(),
                                 RouteNodeDto::getCode,
                                 ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
-                        .orElseGet(() -> report.getProducerRouteNode().getDeparturePoint().getName()))
-                .startOfThePeriodRemains(report.getStartOfThePeriodRemains().getAmount())
-                .delivery(report.getDelivery().getAmount())
-                .endOfThePeriodRemains(report.getEndOfThePeriodRemains())
-                .distributed(report.getDistributed())
+                        .orElseGet(() -> report.getProducerRouteNode().getDeparturePoint().getName())
+                        .toUpperCase())
+                .startOfThePeriodRemains(buildVolumeItem(report.getStartOfThePeriodRemains()))
+                .delivery(buildVolumeItem(report.getDelivery()))
+                .endOfThePeriodRemains(buildEndOfThePeriodRemains(report))
+                .distributed(buildDistributed(report))
                 .salesPlaceValues(salesPlaceValues)
+                .build();
+    }
+
+    private OrderItemData buildVolumeItem(PlannedOrderItemDto plannedOrderItem) {
+        OrderItemData previousItem = null;
+        if (plannedOrderItem.getPreviousItem() != null) {
+            previousItem = OrderItemData.builder()
+                    .amount(plannedOrderItem.getPreviousItem().getAmount())
+                    .direction(plannedOrderItem.getPreviousItem().getDirection())
+                    .salesPlace(plannedOrderItem.getSalesPlace())
+                    .build();
+        }
+
+        return OrderItemData.builder()
+                .amount(plannedOrderItem.getAmount())
+                .direction(plannedOrderItem.getDirection())
+                .previousItem(previousItem)
+                .salesPlace(plannedOrderItem.getSalesPlace())
+                .build();
+    }
+
+    private OrderItemData buildEndOfThePeriodRemains(PlannedOrderReportDto report) {
+        OrderItemData previousItem = OrderItemData.builder()
+                .amount(report.getEndOfThePeriodRemains(OrderItem::getPreviousItem))
+                .build();
+
+        return OrderItemData.builder()
+                .amount(report.getEndOfThePeriodRemains())
+                .previousItem(previousItem)
+                .build();
+    }
+
+    private OrderItemData buildDistributed(PlannedOrderReportDto report) {
+        OrderItemData previousItem = OrderItemData.builder()
+                .amount(report.getDistributed(OrderItem::getPreviousItem))
+                .build();
+
+        return OrderItemData.builder()
+                .amount(report.getDistributed())
+                .previousItem(previousItem)
                 .build();
     }
 
@@ -179,7 +222,8 @@ public abstract class PlannedOrderOilPrintedFormMapper {
                         .name(holder.getMatchingHelper().getDescription(item.getSalesPlace(),
                                         SalesPlaceDto::getCode,
                                         ExternalEncodingDictionaryDocumentType.SALES_PLACE)
-                                .orElseGet(() -> item.getSalesPlace().getName()))
+                                .orElseGet(() -> item.getSalesPlace().getName())
+                                .toUpperCase())
                         .starCount(thirdPartySalesPlacesIds.contains(salesPlaceId)
                                 ? starCounter++
                                 : 0)
