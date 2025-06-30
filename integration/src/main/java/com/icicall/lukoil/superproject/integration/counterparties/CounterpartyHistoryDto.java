@@ -16,13 +16,13 @@ public class CounterpartyHistoryDto {
     /**
      * Дата окончания действия исторической записи.
      */
-    @NotNull
+    @NotNull(message = "Дата окончания действия исторической записи не указана")
     LocalDate endDate;
 
     /**
      * Дата начала действия исторической записи.
      */
-    @NotNull
+    @NotNull(message = "Дата начала действия исторической записи не указана")
     LocalDate startDate;
 
     /**
