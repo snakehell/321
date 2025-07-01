@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
+import java.util.stream.Collectors;
 
 @Repository
 @Transactional(readOnly = true)
@@ -28,5 +30,13 @@ public class EntitiesImpl implements Entities {
     @Transactional
     public <E> E save(E entity) {
         return em.merge(entity);
+    }
+
+    @Override
+    @Transactional
+    public <E> Collection<E> save(Collection<E> entities) {
+        return entities.stream()
+                .map(this::save)
+                .collect(Collectors.toList());
     }
 }

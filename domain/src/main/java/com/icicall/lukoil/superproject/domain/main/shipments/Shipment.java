@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,7 +44,7 @@ import static com.icicall.lukoil.superproject.domain.main.shipments.Shipment.DEF
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @BatchSize(size = DEFAULT_BATCH_SIZE)
-public class Shipment {
+public class Shipment implements ArrivalInfoContent {
 
     static final int DEFAULT_BATCH_SIZE = 5;
 

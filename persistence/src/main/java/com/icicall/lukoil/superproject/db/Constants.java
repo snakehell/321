@@ -35,4 +35,5 @@ public class Constants {
     public static final int DEFAULT_SHOULDER_NUMBER = 1;
     public static final int DEFAULT_GROUP_NUMBER = 0;
     public static final int DEFAULT_STEP = 0;
+    public static final String SYSTEM_SENDER_S4CORP = "S4CORP";
 }

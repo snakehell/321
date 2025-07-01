@@ -32,6 +32,7 @@ public class RabbitConfig {
     private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
     private static final String CONTRACTS_EXCHANGE = "contracts_exchange";
 
+    public static final String ARRIVALS_INFO_QUEUE = "super.integration_arrivals_info_queue";
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
             "super.integration_contract_processing_statuses_queue";
@@ -198,6 +199,11 @@ public class RabbitConfig {
     @Bean
     public Queue contractsQueue() {
         return new Queue(CONTRACTS_QUEUE);
+    }
+
+    @Bean
+    public Queue arrivalInfoQueue() {
+        return new Queue(ARRIVALS_INFO_QUEUE);
     }
 
     @Bean
