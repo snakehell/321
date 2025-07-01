@@ -33,6 +33,13 @@ public class RouteNodeService {
         return routeNodes.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
+    public Optional<RouteNode> findByKnote(@NonNull String knote) {
+        return routeNodes.find(RouteNodeSearchCriteria
+                .builder()
+                .knote(knote)
+                .build());
+    }
+
     //TODO: refactor
     public Optional<RouteNodeDto> findDtoByCode(String code) {
         return routeNodes.findByCode(code)
