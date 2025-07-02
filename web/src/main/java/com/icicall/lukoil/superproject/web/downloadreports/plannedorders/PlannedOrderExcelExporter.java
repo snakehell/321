@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.downloadreports.excelutils.CopyStyleCommand;
+import com.icicall.lukoil.superproject.web.downloadreports.excelutils.MergeCellsAndFixStyleCommand;
+import com.icicall.lukoil.superproject.web.downloadreports.excelutils.RichTextCommand;
 import com.icicall.lukoil.superproject.web.utils.ContractNamingHelper;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -33,6 +35,9 @@ public class PlannedOrderExcelExporter {
 
         ExcelProcessor excelProcessor = new ExcelProcessor(printedForm.getTemplatePath());
         XlsCommentAreaBuilder.addCommandMapping(CopyStyleCommand.COMMAND_NAME, CopyStyleCommand.class);
+        XlsCommentAreaBuilder.addCommandMapping(MergeCellsAndFixStyleCommand.COMMAND_NAME,
+                MergeCellsAndFixStyleCommand.class);
+        XlsCommentAreaBuilder.addCommandMapping(RichTextCommand.COMMAND_NAME, RichTextCommand.class);
         excelProcessor.addSheetName(printedForm.getSheetName());
         excelProcessor.addPrintArea(0, printedForm.getTotalRowsCount(), printedForm.getTotalColumnsCount());
         byte[] excelContent = excelProcessor.process(data);

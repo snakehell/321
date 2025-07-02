@@ -8,10 +8,15 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMa
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsMapper;
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentFullMapper;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrder;
+import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrderComment;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Mapper(uses = {
@@ -20,7 +25,8 @@ import java.util.UUID;
         ContractMapper.class,
         CounterpartyMapper.class,
         AuthorityDocumentFullMapper.class,
-        ResponsiblePersonsMapper.class
+        ResponsiblePersonsMapper.class,
+        PlannedOrderCommentMapper.class
 })
 public abstract class PlannedOrderMapper extends AbstractEntityMapper<PlannedOrder, PlannedOrderDto, UUID>
         implements DtoMapper<PlannedOrder, PlannedOrderDto> {
@@ -28,5 +34,30 @@ public abstract class PlannedOrderMapper extends AbstractEntityMapper<PlannedOrd
     @FullMapping
     @Mapping(target = "settings", qualifiedBy = FullMapping.class)
     @Mapping(target = "plannedOrderItems", qualifiedBy = FullMapping.class)
+    @Mapping(target = "comments", qualifiedBy = FullMapping.class)
     public abstract PlannedOrder mapToEntity(PlannedOrderDto dto);
+
+    @AfterMapping
+    protected PlannedOrder resolveComments(@MappingTarget PlannedOrder plannedOrder) {
+        if (plannedOrder.getCargoType() == CargoType.OIL_PRODUCT) {
+            plannedOrder.getSettings()
+                    .stream()
+                    .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
+                    .forEach(salesPlace -> {
+                        if (salesPlace.getComment() != null) {
+                            findComment(plannedOrder, salesPlace.getComment())
+                                    .ifPresent(salesPlace::setComment);
+                        }
+                    });
+        }
+
+        return plannedOrder;
+    }
+
+    private Optional<PlannedOrderComment> findComment(PlannedOrder plannedOrder, PlannedOrderComment comment) {
+        return plannedOrder.getComments()
+                .stream()
+                .filter(p -> p.equals(comment))
+                .findFirst();
+    }
 }

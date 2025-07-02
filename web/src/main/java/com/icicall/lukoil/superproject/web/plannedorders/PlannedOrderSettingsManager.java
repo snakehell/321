@@ -11,10 +11,9 @@ import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
-import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
@@ -24,8 +23,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlac
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -37,15 +34,13 @@ import lombok.val;
 import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.validator.Validator;
 import javax.faces.validator.ValidatorException;
-import javax.faces.view.ViewScoped;
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -55,21 +50,25 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.findSalesPlace;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsFirst;
+import static java.util.Comparator.nullsLast;
 
-@ViewScoped
-@Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlannedOrderSettingsManager {
+public abstract class PlannedOrderSettingsManager {
 
-    final CargoFlowService cargoFlowService;
     final AuthorityDocumentsService authorityDocumentsService;
-    final ResourceBundle messagesBundle;
+    protected final ResourceBundle messagesBundle;
     final ContractService contractService;
-    final SettingCopyStrategy settingCopyStrategy;
+    final CargoFlowService cargoFlowService;
+    protected final SettingCopyStrategy settingCopyStrategy;
+
     @Getter
     @Qualifier("plannedOrderSignatories")
     final List<ResponsiblePersonDto> availableSignatories;
@@ -81,8 +80,8 @@ public class PlannedOrderSettingsManager {
     final List<ResponsiblePersonDto> selectableExecutors = new ArrayList<>();
 
     @Getter
-    PlannedOrderDto plannedOrder;
-    PlannedOrderDto previousPlannedOrder;
+    protected PlannedOrderDto plannedOrder;
+    protected PlannedOrderDto previousPlannedOrder;
     @Getter
     @Setter
     ResponsiblePersonDto signatory;
@@ -92,323 +91,181 @@ public class PlannedOrderSettingsManager {
     List<CargoFlowDto> cargoFlows = new ArrayList<>();
 
     @Getter
-    List<SettingDto> settings = new ArrayList<>();
+    protected List<SettingDto> settings = new ArrayList<>();
+
+    protected final CargoType cargoType;
 
     public boolean prepare(PlannedOrderDto plannedOrder,
                            PlannedOrderDto previousPlannedOrder) {
-        settings.clear();
+        this.plannedOrder = plannedOrder;
+        this.previousPlannedOrder = previousPlannedOrder;
 
-        if (plannedOrder.getCargoType() == CargoType.OIL) {
-            this.plannedOrder = plannedOrder;
-            this.previousPlannedOrder = previousPlannedOrder;
-
-            fillCargoFlows(plannedOrder);
-
-            if (!CollectionUtils.isEmpty(plannedOrder.getSettings())) {
-                fillSettingsDataFromOrder(plannedOrder);
-            }
-
-            fillSettingsDataWithProducts();
-            fillSettingsDataWithProducerRouteNodes();
-            fillSettingsDataWithSalesPlaces();
-        }
+        fillCargoFlows(plannedOrder);
+        fillSettings();
         fillTransportationContract();
         fillAuthoritiesData();
         fillExecutors();
+        sortComments();
 
         return true;
     }
 
-    private void fillSettingsDataWithSalesPlaces() {
-        settings.forEach(s -> {
-            s.getProducerRouteNodes()
-                    .stream()
-                    .filter(ProducerRouteNodeDto::isSelected)
-                    .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint()))
-                    .flatMap(Collection::stream)
-                    .forEach(p -> {
-                        var salesPlaces = s.getGroupedSalesPlaces();
+    private void fillSettings() {
+        settings.clear();
 
-                        if (!salesPlaces.contains(p)) {
-                            salesPlaces.add(p);
-                        }
-                    });
+        if (!CollectionUtils.isEmpty(plannedOrder.getSettings())) {
+            settings = fillSettingsDataFromOrder(plannedOrder);
+        }
 
-            s.updateSelectedAllSalesPlaces();
-        });
-    }
-
-    private void fillSettingsDataWithProducerRouteNodes() {
-        // добавляем в кеш данные из грузопотоков, которые не были в настройках ранее, но доступны для выбора
-        settings.forEach(s -> {
-            s.getProducerRouteNodes().addAll(getDataFromNewCargoFlows(s,  s.getProduct()));
-
-            val sorted = s.getProducerRouteNodes()
-                    .stream()
-                    .sorted()
-                    .collect(Collectors.toList());
-
-            s.setProducerRouteNodes(sorted);
-        });
-    }
-
-    private void fillSettingsDataWithProducts() {
-        Set<MaterialTechnicalResourceNodeDto> products = cargoFlows.stream()
-                .map(CargoFlowDto::getProducts)
-                .flatMap(Collection::stream)
-                .collect(Collectors.toSet());
-
-        // добавляем новые продукты по необходимости
-        products.stream()
-                .filter(p -> settings.stream()
-                        .noneMatch(s -> Objects.equals(s.getProduct(), p)))
-                .forEach(p -> settings.add(buildSetting(p)));
-    }
-
-    private SettingDto buildSetting(MaterialTechnicalResourceNodeDto product) {
-        return SettingDto.builder()
-                .product(product)
-                .build();
-    }
-
-    private void fillSettingsDataFromOrder(PlannedOrderDto plannedOrder) {
-        // добавляем в кеш, с которым работаем, настройки из бд,
-        settings = plannedOrder.getSettings()
-                .stream()
-                .map(settingCopyStrategy::copy)
-                .collect(Collectors.toList());
-
-        // проставляем у них признак активности
-        settings.forEach(setting -> {
-            setting.getProducerRouteNodes()
-                    .forEach(p -> {
-                        p.setGroupKey(new ProducerRouteNodeGroupKey(
-                                p.getProducer(), p.getSortNumber(), true));
-                        p.setSelected(true);
-                    });
-
-            setting.getGroupedSalesPlaces().forEach(g -> g.setSelected(true));
-            setting.setShowSalesPlaces(true);
-        });
+        settings = fillSettingsFromCargoFlows(settings, cargoFlows);
+        settings.sort(Comparator.comparing(SettingDto::getSortNumber, nullsLast(naturalOrder())));
     }
 
     private void fillCargoFlows(PlannedOrderDto plannedOrder) {
         cargoFlows.clear();
+        cargoFlows = cargoFlowService.findCargoFlowsForPlannedOrders(plannedOrder.getCargoType());
+    }
 
-        val searchCriteria = CargoFlowSearchCriteria.builder()
-                .transportable(true)
-                .active(true)
-                .cargoType(plannedOrder.getCargoType())
-                .build();
+    public void createComment() {
+        val comment = new PlannedOrderCommentDto();
+        comment.setId(UUID.randomUUID());
+        plannedOrder.getComments().add(0, comment);
+    }
 
-        this.cargoFlows = cargoFlowService.getAll(searchCriteria);
+    public void removeComment(PlannedOrderCommentDto comment) {
+        plannedOrder.getComments().remove(comment);
+    }
+
+    public boolean isCommentCanBeDeleted(PlannedOrderCommentDto comment) {
+        return settings.stream()
+                .flatMap(s -> s.getProducerRouteNodes().stream())
+                .flatMap(p -> p.getGroupedSalesPlaces().stream())
+                .noneMatch(s -> s.getComment() != null && Objects.equals(comment, s.getComment()));
     }
 
     public void validate() {
-        if (settings.stream()
-                .map(SettingDto::getProducerRouteNodes)
-                .flatMap(Collection::stream)
-                .noneMatch(ProducerRouteNodeDto::isSelected)) {
-            ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
-            Faces.validationFailed();
-        }
+        if (plannedOrder.getCargoType() == CargoType.OIL) {
+            if (settings.stream()
+                    .map(SettingDto::getProducerRouteNodes)
+                    .flatMap(Collection::stream)
+                    .noneMatch(ProducerRouteNodeDto::isSelected)) {
+                ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
+                Faces.validationFailed();
+            }
 
-        if (settings.stream()
-                .map(SettingDto::getGroupedSalesPlaces)
-                .flatMap(Collection::stream)
-                .noneMatch(SettingSalesPlaceDto::isSelected)) {
-            ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
-            Faces.validationFailed();
+            if (settings.stream()
+                    .map(SettingDto::getGroupedSalesPlaces)
+                    .flatMap(Collection::stream)
+                    .noneMatch(SettingSalesPlaceDto::isSelected)) {
+                ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
+                Faces.validationFailed();
+            }
         }
     }
 
     public void applyChanges() {
         settings.forEach(setting -> {
-            var pr = setting.getProducerRouteNodes()
-                    .stream()
-                    .filter(ProducerRouteNodeDto::isSelected)
-                    .collect(Collectors.toList());
+            List<SettingSalesPlaceDto> sp = new ArrayList<>();
+            List<ProducerRouteNodeDto> pr = new ArrayList<>();
 
-            setting.setProducerRouteNodes(pr);
+            if (plannedOrder.getCargoType() == CargoType.OIL) {
+                sp = setting.getGroupedSalesPlaces()
+                        .stream()
+                        .filter(SettingSalesPlaceDto::isSelected)
+                        .collect(Collectors.toList());
 
-            var sp = setting.getGroupedSalesPlaces()
-                    .stream()
-                    .filter(SettingSalesPlaceDto::isSelected)
-                    .collect(Collectors.toList());
+                pr = setting.getProducerRouteNodes()
+                        .stream()
+                        .filter(ProducerRouteNodeDto::isSelected)
+                        .collect(Collectors.toList());
+            }
+
+            if (plannedOrder.getCargoType() == CargoType.OIL_PRODUCT) {
+                setting.getProducerRouteNodes()
+                        .stream()
+                        .flatMap(p -> p.getGroupedSalesPlaces().stream())
+                        .filter(SettingSalesPlaceDto::isSelected)
+                        .forEach(sp::add);
+
+                setting.getProducerRouteNodes()
+                        .stream()
+                        .filter(p ->
+                                p.getGroupedSalesPlaces()
+                                        .stream()
+                                        .anyMatch(SettingSalesPlaceDto::isSelected))
+                        .forEach(pr::add);
+            }
 
             setting.setGroupedSalesPlaces(sp);
+            setting.setProducerRouteNodes(pr);
         });
 
         plannedOrder.setInitiated(true);
         plannedOrder.setSettings(List.copyOf(settings));
     }
 
-    public void sortNumberChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
-        filteredItemsByGroup(setting, groupKey)
-                .forEach(item -> {
-                    item.setSortNumber(groupKey.getSortNumber());
-                    item.getGroupKey().setSortNumber(groupKey.getSortNumber());
-                });
-    }
+    public abstract void sortNumberChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey);
 
-    private List<ProducerRouteNodeDto> filteredItemsByGroup(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
+    protected Stream<ProducerRouteNodeDto> filteredItemsByGroup(SettingDto setting,
+                                                                ProducerRouteNodeGroupKey groupKey) {
         return setting.getProducerRouteNodes()
                 .stream()
-                .filter(item -> item.getGroupKey().equals(groupKey))
-                .collect(Collectors.toList());
+                .filter(item -> item.getProducerRouteNodeGroupKey().equals(groupKey));
     }
 
-    public boolean isAnyItemChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
-        return filteredItemsByGroup(setting, groupKey).stream().anyMatch(ProducerRouteNodeDto::isSelected);
-    }
+    public abstract boolean isAnyItemChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey);
 
     public void onProducerRouteNodeSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
-        val groupItems = filteredItemsByGroup(setting, groupKey);
+        boolean allItemsSelected = filteredItemsByGroup(setting, groupKey).allMatch(ProducerRouteNodeDto::isSelected);
 
-        boolean allItemsSelected = groupItems.stream()
-                .allMatch(ProducerRouteNodeDto::isSelected);
-
-        groupItems.forEach(i -> i.getGroupKey().setSelectedGroup(allItemsSelected));
+        filteredItemsByGroup(setting, groupKey)
+                .forEach(i -> i.getProducerRouteNodeGroupKey().setSelectedGroup(allItemsSelected));
         setting.updateSelectedAllProducerRouteNodes();
     }
 
-    public void onProducerGroupSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
-        filteredItemsByGroup(setting, groupKey).stream()
-                .filter(s -> setting.isSelectedAllProducerRouteNodes() || !isProducerRouteNodeBlocked(s))
-                .forEach(item -> item.setSelected(groupKey.isSelectedGroup()));
-        setting.updateSelectedAllProducerRouteNodes();
-    }
+    public abstract void onProducerGroupSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey);
 
-    public void onAllProducersGroupsSelected(SettingDto setting) {
-        setting.getProducerRouteNodes()
-                .stream()
-                .filter(s -> setting.isSelectedAllProducerRouteNodes() || !isProducerRouteNodeBlocked(s))
-                .peek(p -> p.setSelected(setting.isSelectedAllProducerRouteNodes()))
-                .map(ProducerRouteNodeDto::getGroupKey)
-                .forEach(g -> g.setSelectedGroup(setting.isSelectedAllProducerRouteNodes()));
-    }
+    public abstract void onAllProducersGroupsSelected(SettingDto setting);
 
-    public void onSalesPlaceItemSelected(SettingDto setting) {
-        setting.updateSelectedAllSalesPlaces();
-    }
+    public abstract void onSalesPlaceItemSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey);
 
     public void onAllSalesPlacesSelected(SettingDto setting) {
         setting.getGroupedSalesPlaces()
                 .stream()
-                .filter(s -> setting.isSelectedAllSalesPlaces() || !isSalesPlaceBlocked(s))
+                .filter(s -> setting.isSelectedAllSalesPlaces()
+                        || !isSalesPlaceBlocked(s, setting))
                 .forEach(s -> s.setSelected(setting.isSelectedAllSalesPlaces()));
     }
 
-    private Set<ProducerRouteNodeDto> getDataFromNewCargoFlows(SettingDto setting,
-                                                               MaterialTechnicalResourceNodeDto product) {
-        return cargoFlows.stream()
-                .filter(c -> c.getProducts().contains(product))
-                .filter(c -> !setting.producerRouteNodeExists(c.getProducer(), c.getDeparturePoint()))
-                .map(c -> convert(setting, c))
-                .collect(Collectors.toSet());
-    }
-
-    private ProducerRouteNodeDto convert(SettingDto setting, CargoFlowDto cargoFlow) {
-        ProducerRouteNodeGroupKey groupKey = getGroupKey(setting, cargoFlow.getProducer());
-
-        return ProducerRouteNodeDto.builder()
-                .producer(cargoFlow.getProducer())
-                .departurePoint(cargoFlow.getDeparturePoint())
-                .id(UUID.randomUUID())
-                .selected(false)
-                .groupKey(groupKey)
-                .sortNumber(groupKey.getSortNumber())
-                .build();
-    }
-
-    private ProducerRouteNodeGroupKey getGroupKey(SettingDto setting, CounterpartyDto producer) {
-        if (CollectionUtils.isEmpty(setting.getProducerRouteNodes())) {
-            return new ProducerRouteNodeGroupKey(producer, null, false);
-        }
-
-        return  setting.getProducerRouteNodes()
-                .stream()
-                .filter(p -> Objects.equals(producer, p.getProducer()))
-                .map(ProducerRouteNodeDto::getGroupKey)
-                .peek(g -> g.setSelectedGroup(false))
-                .findFirst()
-                .orElse(new ProducerRouteNodeGroupKey(producer, null, false));
-    }
-
-    private Set<SettingSalesPlaceDto> findSalesPlace(@NotNull CounterpartyDto producer,
-                                                     @NotNull RouteNodeDto departurePoint) {
-        return cargoFlows.stream()
-                .filter(c -> producer.equals(c.getProducer()) && departurePoint.equals(c.getDeparturePoint()))
-                .map(CargoFlowDto::getSalesPlace)
-                .distinct()
-                .map(this::convertSalesPlace)
-                .collect(Collectors.toSet());
-    }
-
-    private SettingSalesPlaceDto convertSalesPlace(SalesPlaceDto salesPlace) {
-        return SettingSalesPlaceDto.builder()
-                .salesPlace(salesPlace)
-                .selected(false)
-                .build();
-    }
-
-    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace) {
-        return hasSalesPlaceMatchingCondition(plannedOrder, groupedSalesPlace, i -> i.getAmount() != null)
-                || previousPlannedOrder != null
-                    && hasSalesPlaceMatchingCondition(previousPlannedOrder,
-                        groupedSalesPlace,
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+        return hasSalesPlaceMatchingCondition(
+                plannedOrder, groupedSalesPlace, setting.getProduct(),  i -> i.getAmount() != null)
+                    || previousPlannedOrder != null
+                    && hasSalesPlaceMatchingCondition(previousPlannedOrder, groupedSalesPlace, setting.getProduct(),
                         i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
     }
 
-    private boolean hasSalesPlaceMatchingCondition(PlannedOrderDto order,
-                                                   SettingSalesPlaceDto groupedSalesPlace,
-                                                   Predicate<PlannedOrderItemDto> predicate) {
-
-        return order.getPlannedOrderItems()
-                .stream()
-                .filter(i -> i.getSalesPlace() != null
-                        && Objects.equals(i.getSalesPlace(), groupedSalesPlace.getSalesPlace()))
-                .anyMatch(predicate);
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+        return hasProduceRouteNodeMatchingCondition(
+                plannedOrder, producerRouteNode, setting.getProduct(), i -> i.getAmount() != null)
+                    || previousPlannedOrder != null
+                    && hasProduceRouteNodeMatchingCondition(
+                            previousPlannedOrder, producerRouteNode, setting.getProduct(),
+                            i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
     }
 
-    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode) {
-        return hasProduceRouteNodeMatchingCondition(plannedOrder, producerRouteNode, i -> i.getAmount() != null)
-                || previousPlannedOrder != null
-                    && hasProduceRouteNodeMatchingCondition(previousPlannedOrder,
-                        producerRouteNode,
-                        i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
-    }
-
-    private boolean hasProduceRouteNodeMatchingCondition(PlannedOrderDto order,
-                                                         ProducerRouteNodeDto producerRouteNode,
-                                                         Predicate<PlannedOrderItemDto> predicate) {
-
-        return order.getPlannedOrderItems()
-                .stream()
-                .filter(i -> i.getDeparturePoint() != null
-                        && i.getProducer() != null
-                        && Objects.equals(i.getProducer(), producerRouteNode.getProducer())
-                        && Objects.equals(i.getDeparturePoint(), producerRouteNode.getDeparturePoint()))
-                .anyMatch(predicate);
-    }
-
-    public void producersRouteNodeSelected(SettingDto setting) {
+    public void onProducersRouteNodeSelected(SettingDto setting) {
         setting.setShowSalesPlaces(true);
 
         val newSalesPlaces = setting.getProducerRouteNodes()
                 .stream()
                 .filter(ProducerRouteNodeDto::isSelected)
-                .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint()))
+                .map(p -> findSalesPlace(p.getProducer(), p.getDeparturePoint(), setting.getProduct(), cargoFlows))
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
 
-        val toDelete = setting.getGroupedSalesPlaces()
-                        .stream()
-                        .filter(s -> !isSalesPlaceBlocked(s))
-                        .filter(s -> !newSalesPlaces.contains(s))
-                        .collect(Collectors.toSet());
-
-        setting.getGroupedSalesPlaces().removeAll(toDelete);
+        setting.getGroupedSalesPlaces()
+                .removeIf(s -> !isSalesPlaceBlocked(s, setting) && !newSalesPlaces.contains(s));
 
         newSalesPlaces.stream()
                 .filter(s -> !setting.getGroupedSalesPlaces().contains(s))
@@ -479,6 +336,13 @@ public class PlannedOrderSettingsManager {
         }
     }
 
+    public boolean isProductSortNumberRequired(SettingDto setting) {
+        return setting.getProducerRouteNodes()
+                .stream()
+                .flatMap(p -> p.getGroupedSalesPlaces().stream())
+                .anyMatch(SettingSalesPlaceDto::isSelected);
+    }
+
     private void updateTransportationContract() {
         Division division;
         switch (plannedOrder.getCargoType()) {
@@ -546,4 +410,81 @@ public class PlannedOrderSettingsManager {
             }
         };
     }
+
+    private void sortComments() {
+        plannedOrder.getComments()
+                .sort(Comparator.comparing(PlannedOrderCommentDto::getSortNumber, nullsLast(naturalOrder())));
+    }
+
+    protected abstract List<SettingDto> fillSettingsDataFromOrder(PlannedOrderDto plannedOrder);
+
+    public List<SettingDto> fillSettingsFromCargoFlows(List<SettingDto> settings,
+                                                       List<CargoFlowDto> cargoFlows) {
+        fillSettingsDataWithProducts(settings, cargoFlows);
+        fillSettingsDataWithProducerRouteNodes(settings, cargoFlows);
+        fillSettingsDataWithSalesPlaces(settings, cargoFlows);
+
+        return settings;
+    }
+
+    protected abstract void fillSettingsDataWithSalesPlaces(List<SettingDto> settings, List<CargoFlowDto> cargoFlows);
+
+    private void fillSettingsDataWithProducts(List<SettingDto> settings,
+                                              List<CargoFlowDto> cargoFlows) {
+        Set<MaterialTechnicalResourceNodeDto> products = cargoFlows.stream()
+                .map(CargoFlowDto::getProducts)
+                .flatMap(Collection::stream)
+                .filter(MaterialTechnicalResourceNodeDto::isActiveAndAvailableForPlanning)
+                .collect(Collectors.toSet());
+
+        // добавляем новые продукты по необходимости
+        products.stream()
+                .filter(p -> settings.stream()
+                        .noneMatch(s -> Objects.equals(s.getProduct(), p)))
+                .forEach(p -> settings.add(buildSetting(p)));
+
+        settings.sort(Comparator.comparing(SettingDto::getSortNumber, nullsFirst(Comparator.naturalOrder())));
+    }
+
+    private void fillSettingsDataWithProducerRouteNodes(List<SettingDto> settings,
+                                                        List<CargoFlowDto> cargoFlows) {
+        // добавляем в кеш данные из грузопотоков, которые не были в настройках ранее, но доступны для выбора
+        settings.forEach(setting -> {
+            setting.getProducerRouteNodes().addAll(getProducerRouteNodesFromNewCargoFlows(setting, cargoFlows));
+
+            val sorted = setting.getProducerRouteNodes()
+                    .stream()
+                    .sorted()
+                    .collect(Collectors.toList());
+
+            setting.setProducerRouteNodes(sorted);
+        });
+    }
+
+    private SettingDto buildSetting(MaterialTechnicalResourceNodeDto product) {
+        return SettingDto.builder()
+                .product(product)
+                .build();
+    }
+
+    private Set<ProducerRouteNodeDto> getProducerRouteNodesFromNewCargoFlows(SettingDto setting,
+                                                                             List<CargoFlowDto> cargoFlows) {
+        return cargoFlows.stream()
+                .filter(c -> c.isContainedInProducts(setting.getProduct()))
+                .filter(c -> !setting.producerRouteNodeExists(c.getProducer(), c.getDeparturePoint()))
+                .map(c -> convert(setting, c))
+                .collect(Collectors.toSet());
+    }
+
+    protected abstract ProducerRouteNodeDto convert(SettingDto setting, CargoFlowDto cargoFlow);
+
+    protected abstract boolean hasProduceRouteNodeMatchingCondition(PlannedOrderDto order,
+                                                                    ProducerRouteNodeDto producerRouteNode,
+                                                                    MaterialTechnicalResourceNodeDto product,
+                                                                    Predicate<PlannedOrderItemDto> predicate);
+
+    protected abstract boolean hasSalesPlaceMatchingCondition(PlannedOrderDto order,
+                                                              SettingSalesPlaceDto groupedSalesPlace,
+                                                              MaterialTechnicalResourceNodeDto product,
+                                                              Predicate<PlannedOrderItemDto> predicate);
 }

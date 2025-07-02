@@ -44,9 +44,8 @@ public class SettingSalesPlace {
     /**
      * Направление района сбыта (группа, в которую он входит).
      */
-    @Column(name = "direction", nullable = false)
+    @Column(name = "direction")
     @Enumerated(EnumType.STRING)
-    @NotNull
     SalesPlaceDirection direction;
 
     /**
@@ -75,8 +74,9 @@ public class SettingSalesPlace {
     /**
      * Комментарий.
      */
-    @Column(name = "comment")
-    String comment;
+    @ManyToOne
+    @JoinColumn(name = "comment_id")
+    PlannedOrderComment comment;
 
     /**
      * Время последнего изменения задачи (время последнего сохранения в БД).
@@ -84,6 +84,12 @@ public class SettingSalesPlace {
     @Version
     @Column(name = "last_change_timestamp", nullable = false)
     Instant lastChangeTimestamp;
+
+    /**
+     * Номер сортировки строки.
+     */
+    @Column(name = "sort_number")
+    Integer sortNumber;
 
     @PrePersist
     @PreUpdate

@@ -1,11 +1,9 @@
 package com.icicall.lukoil.superproject.web.downloadreports.plannedorders;
 
-import com.icicall.lukoil.superproject.common.contracts.ContractContentDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
-import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -14,7 +12,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -34,6 +31,7 @@ import static com.icicall.lukoil.superproject.common.utils.Constants.THOUSAND;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertMonthToVerbal;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToNominativeCase;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.isValueChanged;
 import static com.icicall.lukoil.superproject.web.utils.Constants.SEMICOLON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
@@ -42,7 +40,7 @@ import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecima
 public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
     private static final ResourceBundle bundle = ResourceBundle.getBundle(
-            "com.icicall.lukoil.superproject.web.PlannedOrderByOilPrintedForm");
+            "com.icicall.lukoil.superproject.web.PlannedOrderPrintedForm");
 
     /**
      * Номер заявки.
@@ -82,7 +80,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
     /**
      * Контракт.
      */
-    TransportationContract transportationContract;
+    PlannedOrderTransportationContract transportationContract;
 
     /**
      * Подписант.
@@ -115,6 +113,11 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
     EnumMap<SalesPlaceDirection, List<SalesPlace>> salesPlaces;
 
     /**
+     * Список комментариев.
+     */
+    List<String> comments;
+
+    /**
      * Список, размер которого соответствует общему количеству элементов во всех районах сбыта
      * (включая дополнительный сдвиг на количество направлений).
      * Заполнен нулями по-умолчанию.
@@ -132,8 +135,9 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .sum();
 
         int thirdPartySalesPlacesCount = getThirdPartySalesPlaceDistribution().size();
+        int commentsCount = comments.size();
 
-        return defaultRowsCount + additionalTableRowsCount + thirdPartySalesPlacesCount;
+        return defaultRowsCount + additionalTableRowsCount + thirdPartySalesPlacesCount + commentsCount;
     }
 
     @Override
@@ -157,12 +161,6 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         return correction
                 ? "plannedOrderOilCorrection"
                 : "plannedOrderOil";
-    }
-
-    @Override
-    public List<String> getFileNameParams() {
-        DateTimeFormatter dateFormatter = DateUtils.getDateFormatter(DateUtils.DatePattern.DEFAULT_WITH_DASHES);
-        return List.of(dateFormatter.format(letterDate));
     }
 
     @SuppressWarnings("unused")
@@ -387,7 +385,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate = resolveProducerPredicate(excludeThirdParty);
 
         return isValueChanged(correction,
-                PlannedOrderUtils.createChangeSupplier(
+                createChangeSupplier(
                         () -> getTotal(producer,
                                 producerPredicate,
                                 itemExtractor,
@@ -515,7 +513,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         Predicate<PlannedOrderOilPrintedForm.Producer> producerPredicate = resolveProducerPredicate(excludeThirdParty);
 
         return isValueChanged(correction,
-                PlannedOrderUtils.createChangeSupplier(
+                createChangeSupplier(
                         () -> getDistribution(producer,
                                 routeNode,
                                 salesPlaceDirection,
@@ -618,30 +616,6 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 PlannedOrderPrintedFormUtils.getBulletPoint(salesPlace.getStarCount()),
                 salesPlace.getName().toUpperCase(),
                 producersDistributionInfo);
-    }
-
-    @Value
-    @Builder
-    public static class TransportationContract implements ContractContentDto {
-        /**
-         * Реестровый номер договора.
-         */
-        String registryNumber;
-
-        /**
-         * Полный номер договора.
-         */
-        String fullNumber;
-
-        /**
-         * Номер доп соглашения.
-         */
-        String additionalAgreementNumber;
-
-        /**
-         * Дата создания.
-         */
-        LocalDate creationDate;
     }
 
     @Value

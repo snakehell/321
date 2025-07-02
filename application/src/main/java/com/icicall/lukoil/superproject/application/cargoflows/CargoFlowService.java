@@ -2,11 +2,13 @@ package com.icicall.lukoil.superproject.application.cargoflows;
 
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.domain.main.cargoflows.CargoFlow;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,5 +44,15 @@ public class CargoFlowService {
     public Optional<CargoFlowDto> findSingle(@NonNull CargoFlowSearchCriteria searchCriteria) {
         return cargoFlows.findSingle(searchCriteria)
                 .map(mapper::mapToDto);
+    }
+
+    public List<CargoFlowDto> findCargoFlowsForPlannedOrders(CargoType cargoType) {
+        val searchCriteria = CargoFlowSearchCriteria.builder()
+                .transportable(true)
+                .active(true)
+                .cargoType(cargoType)
+                .build();
+
+        return getAll(searchCriteria);
     }
 }

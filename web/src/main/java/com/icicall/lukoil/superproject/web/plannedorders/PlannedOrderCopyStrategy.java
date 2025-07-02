@@ -2,14 +2,19 @@ package com.icicall.lukoil.superproject.web.plannedorders;
 
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
-import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
+import com.icicall.lukoil.superproject.web.CopyAsNew;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
+import lombok.val;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.NullValueMappingStrategy;
 import org.mapstruct.factory.Mappers;
@@ -17,9 +22,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Mapper(uses = {SettingCopyStrategy.class, PlannedOrderItemCopyStrategy.class})
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
+@Mapper(uses = {SettingCopyStrategy.class, PlannedOrderItemCopyStrategy.class, PlannedOrderCommentCopyStrategy.class})
 public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOrderDto> {
 
     @Autowired
@@ -32,6 +40,7 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     @Mapping(target = "authorityDocument", ignore = true)
     @Mapping(target = "changeNumber", expression = "java(source.getChangeNumber() + 1)")
+    @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source);
 
     @Mapping(target = "id", ignore = true)
@@ -44,28 +53,59 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "period", source = "period")
     @Mapping(target = "changeNumber", constant = "0")
     @Mapping(target = "authorityDocument", ignore = true)
-    @Mapping(target = "comment", ignore = true)
     @Mapping(target = "settings", source = "source", qualifiedByName = "extractValidSettings")
+    @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source, YearMonth period);
 
-    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
+    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, qualifiedBy = CopyAsNew.class)
     abstract List<SettingDto> copySettings(List<SettingDto> settings);
 
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     abstract List<PlannedOrderItemDto> copyPlannedOrderItems(List<PlannedOrderItemDto> plannedOrderItems);
 
+    @CopyAsNew
+    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, qualifiedBy = CopyAsNew.class)
+    abstract List<PlannedOrderCommentDto> copyComments(List<PlannedOrderCommentDto> comments);
+
+
     @Named("extractValidSettings")
     List<SettingDto> extractValidSettings(PlannedOrderDto source) {
-        List<CargoFlowDto> cargoFlows = cargoFlowService.getAll(
-                CargoFlowSearchCriteria.builder()
-                        .transportable(true)
-                        .active(true)
-                        .cargoType(source.getCargoType())
-                        .build());
+        List<CargoFlowDto> cargoFlows = cargoFlowService.findCargoFlowsForPlannedOrders(source.getCargoType());
 
         return source.getSettings()
                 .stream()
                 .map(s -> Mappers.getMapper(SettingCopyStrategy.class).copy(s, cargoFlows))
                 .collect(Collectors.toList());
     }
+
+    @AfterMapping
+    protected PlannedOrderDto resolveComments(@MappingTarget PlannedOrderDto.PlannedOrderDtoBuilder builder) {
+        PlannedOrderDto plannedOrder = builder.build();
+
+        if (plannedOrder.getCargoType() == CargoType.OIL_PRODUCT) {
+            plannedOrder.getSettings()
+                    .stream()
+                    .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
+                    .forEach(salesPlace -> {
+                        if (salesPlace.getComment() != null) {
+                            val comment = findComment(plannedOrder, salesPlace.getComment());
+                            salesPlace.setComment(comment);
+                        }
+                    });
+        }
+
+        return plannedOrder;
+    }
+
+    private PlannedOrderCommentDto findComment(PlannedOrderDto plannedOrder, PlannedOrderCommentDto comment) {
+        return plannedOrder.getComments()
+                .stream()
+                .filter(c -> Objects.equals(extractField(c, PlannedOrderCommentDto::getComment),
+                                            extractField(comment, PlannedOrderCommentDto::getComment))
+                            && Objects.equals(extractField(c, PlannedOrderCommentDto::getSortNumber),
+                                            extractField(comment, PlannedOrderCommentDto::getSortNumber)))
+                .findFirst()
+                .orElse(null);
+    }
+
 }

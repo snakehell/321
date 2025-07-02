@@ -12,28 +12,28 @@
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
     <ui:define name="prContent">
-        <ui:include src="/includes/planning/plannedOrderSettingsCard.xhtml"/>
+        <ui:include src="/includes/planning/plannedOrderSettingsCardByOil.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
                            var="SalesPlaceDirection"/>
 
         <c:set var="chosenPlannedOrder"
-               value="#{plannedOrdersManager.chosenPlannedOrder}"/>
+               value="#{plannedOrdersByOilManager.chosenPlannedOrder}"/>
 
         <div id="plannedOrdersByOilContainer" class="extra-wide-container">
             <h:form id="plannedOrdersByOilForm">
                 <i:dataComponentWrapper id="plannedOrdersByOilWrapper"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
-                                        showClearFiltersButton="#{!plannedOrdersManager.editMode}"
-                                        filters="#{plannedOrdersManager.filters}"
+                                        showClearFiltersButton="#{!plannedOrdersByOilManager.editMode}"
+                                        filters="#{plannedOrdersByOilManager.filters}"
                                         settingsHolder="#{workplaceSettingsHolder}"
-                                        searchAction="#{plannedOrdersManager.update}"
+                                        searchAction="#{plannedOrdersByOilManager.update}"
                                         styleClass="card">
 
                     <p:remoteCommand name="onFiltersClear"
                                      process="@this"
-                                     actionListener="#{plannedOrdersManager.onFiltersClear()}"
+                                     actionListener="#{plannedOrdersByOilManager.onFiltersClear()}"
                                      update="info filtersBlock plannedOrdersTable toolbarItems"
                                      partialSubmit="true"/>
 
@@ -42,10 +42,10 @@
                             <div class="row info-row">
                                 <div jsf:id="planningPeriodId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planningPeriodId')}"
-                                     jsf:rendered="#{not empty plannedOrdersManager.filters.period}">
+                                     jsf:rendered="#{not empty plannedOrdersByOilManager.filters.period}">
                                     <h:outputText value="#{applicationBundle['planningPeriod']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{plannedOrdersManager.filters.period}"
+                                    <h:outputText value="#{plannedOrdersByOilManager.filters.period}"
                                                   styleClass="value">
                                         <f:converter converterId="LocalizedYearMonthConverter"/>
                                     </h:outputText>
@@ -53,10 +53,10 @@
 
                                 <div jsf:id="orderVersionId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('orderVersionId')}"
-                                     jsf:rendered="#{not empty plannedOrdersManager.filters.version}">
+                                     jsf:rendered="#{not empty plannedOrdersByOilManager.filters.version}">
                                     <h:outputText value="#{applicationBundle['plannedOrderVersion']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{plannedOrdersManager.filters.version}"
+                                    <h:outputText value="#{plannedOrdersByOilManager.filters.version}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -75,7 +75,7 @@
                                     subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsId')}">
                                 <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                               styleClass="label subtotalName"/>
-                                <h:outputText value="#{plannedOrdersManager.reports.size()}"
+                                <h:outputText value="#{plannedOrdersByOilManager.reports.size()}"
                                               styleClass="value"/>
                             </div>
                         </div>
@@ -83,12 +83,12 @@
 
                     <f:facet name="filters">
                         <c:set var="filters"
-                               value="#{plannedOrdersManager.filters}"/>
+                               value="#{plannedOrdersByOilManager.filters}"/>
 
                         <div class="row" jsf:id="filtersBlock">
                             <i:yearMonthChooser id="plannedOrderPeriod"
                                                 label="#{applicationBundle['planningPeriod']}"
-                                                disabled="#{plannedOrdersManager.editMode}"
+                                                disabled="#{plannedOrdersByOilManager.editMode}"
                                                 value="#{filters.period}"
                                                 onChange="onPeriodChange()"
                                                 styleClass="col s12 m6 xl12"/>
@@ -99,13 +99,13 @@
                                                      filtersBlock
                                                      plannedOrdersTable
                                                      toolbarItems"
-                                             actionListener="#{plannedOrdersManager.onPeriodChange()}"
+                                             actionListener="#{plannedOrdersByOilManager.onPeriodChange()}"
                                              partialSubmit="true"/>
 
                             <i:selectOneMenu id="plannedOrderVersion"
                                              value="#{filters.version}"
                                              label="#{applicationBundle['plannedOrderVersion']}"
-                                             disabled="#{plannedOrdersManager.editMode}"
+                                             disabled="#{plannedOrdersByOilManager.editMode}"
                                              required="true"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
@@ -117,7 +117,7 @@
                                         update="plannedOrdersByOilForm:plannedOrdersByOilWrapper:info
                                                 plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable
                                                 plannedOrdersByOilForm:plannedOrdersByOilWrapper:toolbarItems"
-                                        listener="#{plannedOrdersManager.onVersionChange()}"
+                                        listener="#{plannedOrdersByOilManager.onVersionChange()}"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
                         </div>
@@ -125,8 +125,8 @@
 
                     <f:facet name="toolbarItems">
                         <i:toolbarItem id="exitWithoutSaving"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editMode}">
-                            <p:commandLink action="#{plannedOrdersManager.exitWithoutSaving()}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilManager.exitWithoutSaving()}"
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
@@ -139,13 +139,13 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="createPlannedOrder"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.viewIsCreated and not plannedOrdersManager.plannedOrderExists and not plannedOrdersManager.editMode}">
-                            <i:cardHandle card="plannedOrderSettingsCard:plannedOrderEditor"
-                                          inspectBeforeShow="#{plannedOrdersManager.inspectBeforeCreation()}"
-                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.createPlannedOrder(), plannedOrdersManager.previousPlannedOrder)}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.viewIsCreated and not plannedOrdersByOilManager.plannedOrderExists and not plannedOrdersByOilManager.editMode}">
+                            <i:cardHandle card="plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor"
+                                          inspectBeforeShow="#{plannedOrdersByOilManager.inspectBeforeCreation()}"
+                                          listener="#{plannedOrderSettingsManagerByOil.prepare(plannedOrdersByOilManager.createPlannedOrder(), plannedOrdersByOilManager.previousPlannedOrder)}"
                                           parentComponent="plannedOrdersByOilContainer"
                                           render="@form"
-                                          afterAction="#{plannedOrdersManager.initiateMainTableAfterSetup()}"
+                                          afterAction="#{plannedOrdersByOilManager.initiateMainTableAfterSetup()}"
                                           renderAfterAction="plannedOrdersByOilForm"
                                           icon="fa fa-plus-circle"
                                           title="#{applicationBundle['createPlannedOrder']}"
@@ -154,11 +154,11 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="setupPlannedOrders"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editMode}">
-                            <i:cardHandle card="plannedOrderSettingsCard:plannedOrderEditor"
-                                          listener="#{plannedOrderSettingsManager.prepare(plannedOrdersManager.editPlannedOrder(), plannedOrdersManager.previousPlannedOrder)}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.editMode}">
+                            <i:cardHandle card="plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor"
+                                          listener="#{plannedOrderSettingsManagerByOil.prepare(plannedOrdersByOilManager.editPlannedOrder(), plannedOrdersByOilManager.previousPlannedOrder)}"
                                           parentComponent="plannedOrdersByOilContainer"
-                                          afterAction="#{plannedOrdersManager.initiateMainTableAfterEdit()}"
+                                          afterAction="#{plannedOrdersByOilManager.initiateMainTableAfterEdit()}"
                                           renderAfterAction="plannedOrdersByOilForm"
                                           icon="fa fa-cogs"
                                           title="#{applicationBundle['setupPlannedOrder']}"
@@ -166,8 +166,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="savePlannedOrderItems"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editMode}">
-                            <p:commandLink action="#{plannedOrdersManager.save()}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilManager.save()}"
                                            process="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                            partialSubmit="true"
                                            update="plannedOrdersByOilForm"
@@ -180,8 +180,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id = "downloadReport"
-                                       rendered="#{plannedOrdersManager.plannedOrderExists and not plannedOrdersManager.editMode}">
-                            <p:commandLink action="#{plannedOrdersManager.prepareReport()}"
+                                       rendered="#{plannedOrdersByOilManager.plannedOrderExists and not plannedOrdersByOilManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilManager.prepareReport()}"
                                            title="#{applicationBundle['placePlannedOrder']}"
                                            styleClass="btn-flat waves-effect">
                                 <i class="fa fa-file-excel-o"/>
@@ -190,12 +190,12 @@
                             <button id="hiddenDownloadButton"
                                     style="display: none"
                                     jsf:immediate="true"
-                                    jsf:action="#{plannedOrdersManager.downloadReport()}"/>
+                                    jsf:action="#{plannedOrdersByOilManager.downloadReport()}"/>
                         </i:toolbarItem>
 
                         <i:toolbarItem id="editPlannedOrderItems"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editable}">
-                            <p:commandLink action="#{plannedOrdersManager.edit()}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.editable}">
+                            <p:commandLink action="#{plannedOrdersByOilManager.edit()}"
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
@@ -208,8 +208,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="createCorrection"
-                                       rendered="#{accessLevels.canWrite() and plannedOrdersManager.editable}">
-                            <p:commandLink action="#{plannedOrdersManager.createCorrection()}"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.editable}">
+                            <p:commandLink action="#{plannedOrdersByOilManager.createCorrection()}"
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
@@ -225,14 +225,14 @@
                     <p:remoteCommand name="updatePlannedOrders"
                                      process="@this"
                                      update="plannedOrdersByOilForm"
-                                     actionListener="#{plannedOrdersManager.update}"
+                                     actionListener="#{plannedOrdersByOilManager.update}"
                                      partialSubmit="true"/>
 
                     <i:stickyTableHeader for="plannedOrdersTable"/>
                     <!--@elvariable id="itemRow" type="java.util.Map.Entry<com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto,
                                   java.util.Set<com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto>>"-->
                     <p:dataTable id="plannedOrdersTable"
-                                 value="#{plannedOrdersManager.reports}"
+                                 value="#{plannedOrdersByOilManager.reports}"
                                  var="item"
                                  paginator="true"
                                  pageLinks="5"
@@ -261,7 +261,7 @@
                                           rowspan="2"
                                           styleClass="long-text"/>
 
-                                <p:column headerText="#{applicationBundle['startOfPeriodRemains']}"
+                                <p:column headerText="#{applicationBundle['startOfPeriodRemainsOil']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
@@ -278,81 +278,81 @@
                                           styleClass="amount"/>
 
                                 <p:column headerText="#{applicationBundle['internalMarket']}"
-                                          colspan="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                          rendered="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET) ne 0}"
+                                          colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                          rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET) ne 0}"
                                           styleClass="amount"/>
 
                                 <p:column headerText="#{applicationBundle['eaeu']}"
-                                          colspan="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.EAEU)}"
-                                          rendered="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.EAEU) ne 0}"
+                                          colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EAEU)}"
+                                          rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EAEU) ne 0}"
                                           styleClass="amount"/>
 
                                 <p:column headerText="#{applicationBundle['export']}"
-                                          colspan="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.EXPORT)}"
-                                          rendered="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.EXPORT) ne 0}"
+                                          colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EXPORT)}"
+                                          rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EXPORT) ne 0}"
                                           styleClass="amount"/>
 
                                 <p:column headerText="#{applicationBundle['others']}"
-                                          colspan="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.OTHERS)}"
-                                          rendered="#{plannedOrdersManager.getColumnAmount(SalesPlaceDirection.OTHERS) ne 0}"
+                                          colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.OTHERS)}"
+                                          rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.OTHERS) ne 0}"
                                           styleClass="amount"/>
                             </p:row>
 
                             <p:row>
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                            var="column"
                                            headerText="#{column.header}"/>
 
                                 <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['internalMarket']})"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                           styleClass="amount"/>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                            var="column"
                                            styleClass="amount"
                                            headerText="#{column.header}"/>
 
                                 <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['eaeu']})"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                           styleClass="amount"/>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                            var="column"
                                            headerText="#{column.header}"/>
 
                                 <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['export']})"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                           styleClass="amount"/>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                            var="column"
                                            headerText="#{column.header}"/>
 
                                 <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['others']})"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                           styleClass="amount"/>
                             </p:row>
                         </p:columnGroup>
 
-                        <p:headerRow groupBy="#{item.producerRouteNode.groupKey}">
+                        <p:headerRow groupBy="#{item.producerRouteNode.producerRouteNodeGroupKey}">
                             <p:column styleClass="group-row amount">
-                                <h:outputText value="#{plannedOrdersManager.getFormalizedBy(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getFormalizedBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount">
-                                <h:outputText value="#{plannedOrdersManager.getAvailableResourcesBy(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getAvailableResourcesBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getMobileOilStyleClass(item.producerRouteNode.producer)}">
-                                <h:outputText value="#{plannedOrdersManager.getMobileOilBy(item.producerRouteNode.producer)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getMobileOilStyleClass(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getMobileOilBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
@@ -361,94 +361,94 @@
                                 <h:outputText value="#{item.producerRouteNode.producer.name}"/>
                             </p:column>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getStartOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
-                                <h:outputText value="#{plannedOrdersManager.getStartOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getStartOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getDeliveryStyleClass(item.producerRouteNode.producer)}">
-                                <h:outputText value="#{plannedOrdersManager.getDeliveryBy(item.producerRouteNode.producer)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getDeliveryStyleClass(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getDeliveryBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getEndOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
-                                <h:outputText value="#{plannedOrdersManager.getEndOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getEndOfThePeriodRemainsStyleClass(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getDistributedStyleClass(item.producerRouteNode.producer)}">
-                                <h:outputText value="#{plannedOrdersManager.getDistributedBy(item.producerRouteNode.producer)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getDistributedStyleClass(item.producerRouteNode.producer)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getDistributedBy(item.producerRouteNode.producer)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
+                            <c:forEach items="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
+                                <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
+                                                  value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}"
-                                      rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}"
+                                      rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                            <c:forEach items="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
+                                <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
+                                                  value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}"
-                                      rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}"
+                                      rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                            <c:forEach items="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
+                                <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
+                                                  value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}"
-                                      rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}"
+                                      rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
-                            <c:forEach items="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                            <c:forEach items="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                        var="columnModel">
-                                <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
+                                <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
-                                                  value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
+                                                  value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
                                         <f:converter converterId="super.tonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
 
-                            <p:column styleClass="group-row amount #{plannedOrdersManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}"
-                                      rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}">
-                                <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}">
+                            <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}"
+                                      rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}">
+                                <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}">
                                     <f:converter converterId="super.tonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
@@ -469,7 +469,7 @@
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.mobileOil)}">
                             <p:inputText value="#{item.mobileOil.amount}"
                                          styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersManager.editMode or item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
+                                         disabled="#{not plannedOrdersByOilManager.editMode or item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -486,7 +486,7 @@
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.startOfThePeriodRemains)}">
                             <p:inputText value="#{item.startOfThePeriodRemains.amount}"
                                          styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersManager.editMode}">
+                                         disabled="#{not plannedOrdersByOilManager.editMode}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -499,7 +499,7 @@
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
                             <p:inputText value="#{item.delivery.amount}"
                                          styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersManager.editMode}">
+                                         disabled="#{not plannedOrdersByOilManager.editMode}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -522,12 +522,12 @@
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                        <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
+                        <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled or not plannedOrdersManager.editMode}"
-                                         value="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}">
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled or not plannedOrdersByOilManager.editMode}"
+                                         value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -537,7 +537,7 @@
                             </p:inputText>
                         </p:columns>
 
-                        <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
+                        <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.INTERNAL_MARKET))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.INTERNAL_MARKET)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -545,12 +545,12 @@
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                        <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                        <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                    var="column"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled or not plannedOrdersManager.editMode}"
-                                         value="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}">
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled or not plannedOrdersByOilManager.editMode}"
+                                         value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -560,7 +560,7 @@
                             </p:inputText>
                         </p:columns>
 
-                        <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                        <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EAEU))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EAEU)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -568,12 +568,12 @@
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                        <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
+                        <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled or not plannedOrdersManager.editMode}"
-                                         value="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}">
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled or not plannedOrdersByOilManager.editMode}"
+                                         value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -583,7 +583,7 @@
                             </p:inputText>
                         </p:columns>
 
-                        <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                        <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EXPORT))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EXPORT)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -591,12 +591,12 @@
                         </p:column>
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                        <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
+                        <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled or not plannedOrdersManager.editMode}"
-                                         value="#{plannedOrdersManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}">
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled or not plannedOrdersByOilManager.editMode}"
+                                         value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -606,19 +606,19 @@
                             </p:inputText>
                         </p:columns>
 
-                        <p:column rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                        <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.OTHERS))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.OTHERS)}">
                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
-                        <p:columnGroup rendered="#{not empty plannedOrdersManager.reports}"
+                        <p:columnGroup rendered="#{not empty plannedOrdersByOilManager.reports}"
                                        type="footer">
                             <p:row>
                                 <p:column styleClass="amount total">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getFormalized()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getFormalized()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -626,15 +626,15 @@
 
                                 <p:column styleClass="amount total">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getAvailableResources()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getAvailableResources()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.mobileOilStyleClass}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.mobileOilStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getMobileOil()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getMobileOil()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -646,113 +646,113 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.startOfThePeriodRemainsStyleClass}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.startOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getStartOfThePeriodRemains()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.deliveryStyleClass}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.deliveryStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getDelivery()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getDelivery()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.endOfThePeriodRemainsStyleClass}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.endOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getEndOfThePeriodRemains()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.distributedStyleClass}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.distributedStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getDistributed()}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
-                                        </h:outputText>
-                                    </f:facet>
-                                </p:column>
-
-                                <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                           var="column"
-                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
-                                    <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
-                                        </h:outputText>
-                                    </f:facet>
-                                </p:columns>
-
-                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
-                                    <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getDistributed()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU, column.property)}">
+                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU, column.property)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU)}"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EAEU)}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT, column.property)}">
+                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT, column.property)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT)}"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.EXPORT)}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
 
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
-                                <p:columns value="#{plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS, column.property)}">
+                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT, column.property)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS, column.property)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS)}"
-                                          rendered="#{not empty plannedOrdersManager.columns.get(SalesPlaceDirection.OTHERS)}">
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS)}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT)}">
+                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
+                                <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
+                                           var="column"
+                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS, column.property)}">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS, column.property)}">
+                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:columns>
+
+                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS)}"
+                                          rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>

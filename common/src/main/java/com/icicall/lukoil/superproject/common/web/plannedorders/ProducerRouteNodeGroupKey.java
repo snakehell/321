@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.plannedorders;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -20,6 +21,8 @@ import java.util.Optional;
 public class ProducerRouteNodeGroupKey implements Serializable, Comparable<ProducerRouteNodeGroupKey> {
     @EqualsAndHashCode.Include
     CounterpartyDto producer;
+    @EqualsAndHashCode.Include
+    RouteNodeDto routeNode;
     @Setter
     Integer sortNumber;
     @Setter
@@ -33,6 +36,14 @@ public class ProducerRouteNodeGroupKey implements Serializable, Comparable<Produ
                 .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
                         .map(ProducerRouteNodeGroupKey::getProducer)
                         .map(CounterpartyDto::getName)
+                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
+                        .map(ProducerRouteNodeGroupKey::getRouteNode)
+                        .map(RouteNodeDto::getSiknNumber)
+                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
+                        .map(ProducerRouteNodeGroupKey::getRouteNode)
+                        .map(RouteNodeDto::getName)
                         .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
                 .compare(this, other);
     }

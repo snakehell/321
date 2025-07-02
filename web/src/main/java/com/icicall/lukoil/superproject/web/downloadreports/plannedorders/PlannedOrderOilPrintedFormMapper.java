@@ -4,16 +4,13 @@ import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescripti
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
-import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
-import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderReportDto;
+import com.icicall.lukoil.superproject.web.plannedorders.oil.PlannedOrderReportDto;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.mapstruct.AfterMapping;
@@ -36,18 +33,17 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_COMMENTS;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_PRODUCERS;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_SALES_PLACES;
-import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_TRANSPORTATION_CONTRACT;
-import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.EXTRACT_EXECUTORS;
-import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.EXTRACT_SIGNATORY;
+import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedFormMapper.MethodNames.BUILD_TRANSPORTATION_CONTRACT;
+import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedFormMapper.MethodNames.EXTRACT_EXECUTORS;
+import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedFormMapper.MethodNames.EXTRACT_SIGNATORY;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
-import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
-import static com.icicall.lukoil.superproject.web.utils.Constants.SEMICOLON;
 
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
-public abstract class PlannedOrderOilPrintedFormMapper {
+public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrintedFormMapper {
 
     @Mapping(target = "outgoingNumber", source = "plannedOrder.outgoingNumber")
     @Mapping(target = "letterDate", source = "plannedOrder.letterDate")
@@ -64,45 +60,11 @@ public abstract class PlannedOrderOilPrintedFormMapper {
     @Mapping(target = "executors", source = "plannedOrder.executors", qualifiedByName = EXTRACT_EXECUTORS)
     @Mapping(target = "producers", source = "holder", qualifiedByName = BUILD_PRODUCERS)
     @Mapping(target = "salesPlaces", source = "holder", qualifiedByName = BUILD_SALES_PLACES)
-    public abstract PlannedOrderOilPrintedForm mapToPrintedForm(PlannedOrderPrintedFormValuesHolder holder);
-
-    @Named(EXTRACT_SIGNATORY)
-    protected String extractSignatory(AuthorityDocumentDto authorityDocument) {
-        ResponsiblePersonDto signatory = authorityDocument.getAuthority().getResponsiblePerson();
-
-        return FullNameFormatUtils.formatStartingWithInitials(signatory.getName(),
-                signatory.getMiddleName(),
-                signatory.getLastName()).toUpperCase();
-    }
-
-    @Named(EXTRACT_EXECUTORS)
-    protected String extractExecutors(Collection<ResponsiblePersonDto> executors) {
-        return executors.stream()
-                .map(e -> {
-                    String fullName = e.getFullName().toUpperCase();
-                    String phone = e.getPhone();
-
-                    return StringUtils.isBlank(phone)
-                            ? fullName
-                            : fullName + COMMA + phone;
-                })
-                .collect(Collectors.joining(SEMICOLON));
-    }
-
-    @Named(BUILD_TRANSPORTATION_CONTRACT)
-    protected PlannedOrderOilPrintedForm.TransportationContract buildTransportationContract(
-            PlannedOrderDto plannedOrder) {
-
-        return PlannedOrderOilPrintedForm.TransportationContract.builder()
-                .registryNumber(plannedOrder.getTransportationContract().getRegistryNumber())
-                .fullNumber(plannedOrder.getTransportationContract().getFullNumber())
-                .additionalAgreementNumber(plannedOrder.getTransportationContract().getAdditionalAgreementNumber())
-                .creationDate(plannedOrder.getTransportationContract().getCreationDate())
-                .build();
-    }
+    @Mapping(target = "comments", source = "plannedOrder", qualifiedByName = BUILD_COMMENTS)
+    public abstract PlannedOrderOilPrintedForm mapToPrintedForm(PlannedOrderOilPrintedFormValuesHolder holder);
 
     @Named(BUILD_PRODUCERS)
-    protected List<PlannedOrderOilPrintedForm.Producer> buildProducers(PlannedOrderPrintedFormValuesHolder holder) {
+    protected List<PlannedOrderOilPrintedForm.Producer> buildProducers(PlannedOrderOilPrintedFormValuesHolder holder) {
         return holder.getReports()
                 .stream()
                 .sorted(Comparator.comparing(PlannedOrderReportDto::getProducerRouteNode))
@@ -193,7 +155,7 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
     @Named(BUILD_SALES_PLACES)
     protected EnumMap<SalesPlaceDirection, List<PlannedOrderOilPrintedForm.SalesPlace>> buildSalesPlaces(
-            PlannedOrderPrintedFormValuesHolder holder) {
+            PlannedOrderOilPrintedFormValuesHolder holder) {
 
         Collection<PlannedOrderReportDto> reports = holder.getReports();
         Set<UUID> thirdPartySalesPlacesIds = reports.stream()
@@ -243,6 +205,15 @@ public abstract class PlannedOrderOilPrintedFormMapper {
         return result;
     }
 
+    @Named(BUILD_COMMENTS)
+    protected List<String> buildComments(PlannedOrderDto plannedOrder) {
+        return plannedOrder.getComments()
+                .stream()
+                .sorted(Comparator.comparingInt(PlannedOrderCommentDto::getSortNumber))
+                .map(PlannedOrderCommentDto::getComment)
+                .toList();
+    }
+
     @AfterMapping
     protected PlannedOrderOilPrintedForm bind(@MappingTarget PlannedOrderOilPrintedForm printedForm) {
         int shiftSize = printedForm.getSalesPlaces().values()
@@ -258,10 +229,8 @@ public abstract class PlannedOrderOilPrintedFormMapper {
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
-        static final String EXTRACT_SIGNATORY = "extractSignatory";
-        static final String EXTRACT_EXECUTORS = "extractExecutors";
-        static final String BUILD_TRANSPORTATION_CONTRACT = "buildTransportationContract";
         static final String BUILD_PRODUCERS = "buildProducers";
         static final String BUILD_SALES_PLACES = "buildSalesPlaces";
+        static final String BUILD_COMMENTS = "buildComments";
     }
 }

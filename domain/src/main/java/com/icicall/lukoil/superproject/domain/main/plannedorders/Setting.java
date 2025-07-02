@@ -66,6 +66,12 @@ public class Setting {
     PlannedOrder plannedOrder;
 
     /**
+     * Номер сортировки настройки.
+     */
+    @Column(name = "sort_number")
+    Integer sortNumber;
+
+    /**
      * Коллекция производителей, связанных с ПСП.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "setting", orphanRemoval = true)

@@ -504,4 +504,15 @@ public class WorkplacesConfig {
                 .path("/planning/plannedOrdersByOil.xhtml")
                 .build();
     }
+
+    /**
+     * Планирование "Заявки (нефтепродукты)".
+     */
+    @Bean
+    public Workplace plannedOrdersByOilProductWorkplace() {
+        return Workplace.builder()
+                .id("planning.plannedOrdersByOilProduct")
+                .path("/planning/plannedOrdersByOilProduct.xhtml")
+                .build();
+    }
 }

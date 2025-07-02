@@ -1,18 +1,26 @@
 package com.icicall.lukoil.superproject.web.plannedorders;
 
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.NPZ;
 
@@ -23,6 +31,26 @@ public class PlannedOrderUtils {
                                                        Supplier<BigDecimal> previousSupplier) {
 
         return () -> !BigDecimalUtils.isEqual(currentSupplier.get(), previousSupplier.get(), true);
+    }
+
+    public static Set<SettingSalesPlaceDto> findSalesPlace(@NonNull CounterpartyDto producer,
+                                                           @NonNull RouteNodeDto departurePoint,
+                                                           @NonNull MaterialTechnicalResourceNodeDto product,
+                                                           List<CargoFlowDto> cargoFlows) {
+        return cargoFlows.stream()
+                .filter(c -> c.isContainedInProducts(product))
+                .filter(c -> producer.equals(c.getProducer()) && departurePoint.equals(c.getDeparturePoint()))
+                .map(CargoFlowDto::getSalesPlace)
+                .distinct()
+                .map(PlannedOrderUtils::convertSalesPlace)
+                .collect(Collectors.toSet());
+    }
+
+    public static SettingSalesPlaceDto convertSalesPlace(SalesPlaceDto salesPlace) {
+        return SettingSalesPlaceDto.builder()
+                .salesPlace(salesPlace)
+                .selected(false)
+                .build();
     }
 
     public static boolean isValueChanged(boolean correction, BooleanSupplier changed) {

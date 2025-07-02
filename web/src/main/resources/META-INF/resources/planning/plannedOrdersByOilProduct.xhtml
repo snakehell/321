@@ -1,0 +1,537 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
+                template="/templates/layout.xhtml"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <ui:define name="prContent">
+        <ui:include src="/includes/planning/plannedOrderSettingsCardByOilProduct.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
+                           var="SalesPlaceDirection"/>
+
+        <c:set var="chosenPlannedOrder"
+               value="#{plannedOrdersByOilProductManager.chosenPlannedOrder}"/>
+
+        <div id="plannedOrdersByOilProductContainer" class="extra-wide-container">
+            <h:form id="plannedOrdersByOilProductForm">
+                <i:dataComponentWrapper id="plannedOrdersByOilProductWrapper"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
+                                        showClearFiltersButton="#{!plannedOrdersByOilProductManager.editMode}"
+                                        filters="#{plannedOrdersByOilProductManager.filters}"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{plannedOrdersByOilProductManager.update}"
+                                        styleClass="card">
+
+                    <p:remoteCommand name="onFiltersClear"
+                                     process="@this"
+                                     actionListener="#{plannedOrdersByOilProductManager.onFiltersClear()}"
+                                     update="info filtersBlock plannedOrdersTable toolbarItems"
+                                     partialSubmit="true"/>
+
+                    <f:facet name="info">
+                        <div jsf:id="subtotals">
+                            <div class="row info-row">
+                                <div jsf:id="planningPeriodId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planningPeriodId')}"
+                                     jsf:rendered="#{not empty plannedOrdersByOilProductManager.filters.period}">
+                                    <h:outputText value="#{applicationBundle['planningPeriod']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{plannedOrdersByOilProductManager.filters.period}"
+                                                  styleClass="value">
+                                        <f:converter converterId="LocalizedYearMonthConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="orderVersionId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('orderVersionId')}"
+                                     jsf:rendered="#{not empty plannedOrdersByOilProductManager.filters.version}">
+                                    <h:outputText value="#{applicationBundle['plannedOrderVersion']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{plannedOrdersByOilProductManager.filters.version}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="letterNumberId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('letterNumberId')}"
+                                     jsf:rendered="#{not empty chosenPlannedOrder.outgoingNumber and not empty chosenPlannedOrder.letterDate}">
+                                    <h:outputText value="#{applicationBundle['letterNumber']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{of:format2(applicationBundle['numberFromDateFormat'],
+                                                                      chosenPlannedOrder.outgoingNumber,
+                                                                      if:formatDateTime(chosenPlannedOrder.letterDate, 'dd.MM.yyyy'))}"/>
+                                </div>
+                            </div>
+
+                            <div jsf:id="numberOfRecordsId" class="col s12 m4
+                                    subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsId')}">
+                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                              styleClass="label subtotalName"/>
+                                <h:outputText value="#{plannedOrdersByOilProductManager.reports.size()}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{plannedOrdersByOilProductManager.filters}"/>
+
+                        <div class="row" jsf:id="filtersBlock">
+                            <i:yearMonthChooser id="plannedOrderPeriod"
+                                                label="#{applicationBundle['planningPeriod']}"
+                                                disabled="#{plannedOrdersByOilProductManager.editMode}"
+                                                value="#{filters.period}"
+                                                onChange="onPeriodChange()"
+                                                styleClass="col s12 m6 xl12"/>
+
+                            <p:remoteCommand name="onPeriodChange"
+                                             process="@this plannedOrderPeriod"
+                                             update="plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:info
+                                                     filtersBlock
+                                                     plannedOrdersTable
+                                                     toolbarItems"
+                                             actionListener="#{plannedOrdersByOilProductManager.onPeriodChange()}"
+                                             partialSubmit="true"/>
+
+                            <i:selectOneMenu id="plannedOrderVersion"
+                                             value="#{filters.version}"
+                                             label="#{applicationBundle['plannedOrderVersion']}"
+                                             disabled="#{plannedOrdersByOilProductManager.editMode}"
+                                             required="true"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{filters.versions}"
+                                               var="version"
+                                               itemLabel="#{version}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:info
+                                                plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:plannedOrdersTable
+                                                plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:toolbarItems"
+                                        listener="#{plannedOrdersByOilProductManager.onVersionChange()}"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="exitWithoutSaving"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilProductManager.exitWithoutSaving()}"
+                                           process="@this"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect"
+                                           title="#{applicationBundle['exitWithoutSaving']}"
+                                           oncomplete="updatePlannedOrders();">
+                                <p:confirm header="#{applicationBundle['finishEditing']}"
+                                           message="#{applicationBundle['confirmExitWithoutSaving']}"/>
+                                <i class="fa fa-times-circle"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="createPlannedOrder"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.viewIsCreated and not plannedOrdersByOilProductManager.plannedOrderExists and not plannedOrdersByOilProductManager.editMode}">
+                            <i:cardHandle card="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor"
+                                          inspectBeforeShow="#{plannedOrdersByOilProductManager.inspectBeforeCreation()}"
+                                          listener="#{plannedOrderSettingsManagerByOilProduct.prepare(plannedOrdersByOilProductManager.createPlannedOrder(), plannedOrdersByOilProductManager.previousPlannedOrder)}"
+                                          parentComponent="plannedOrdersByOilProductContainer"
+                                          render="@form"
+                                          afterAction="#{plannedOrdersByOilProductManager.initiateMainTableAfterSetup()}"
+                                          renderAfterAction="plannedOrdersByOilProductForm"
+                                          icon="fa fa-plus-circle"
+                                          title="#{applicationBundle['createPlannedOrder']}"
+                                          styleClass="btn-flat">
+                            </i:cardHandle>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="setupPlannedOrders"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.editMode}">
+                            <i:cardHandle card="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor"
+                                          listener="#{plannedOrderSettingsManagerByOilProduct.prepare(plannedOrdersByOilProductManager.editPlannedOrder(), plannedOrdersByOilProductManager.previousPlannedOrder)}"
+                                          parentComponent="plannedOrdersByOilProductContainer"
+                                          afterAction="#{plannedOrdersByOilProductManager.initiateMainTableAfterEdit()}"
+                                          renderAfterAction="plannedOrdersByOilProductForm"
+                                          icon="fa fa-cogs"
+                                          title="#{applicationBundle['setupPlannedOrder']}"
+                                          styleClass="btn-flat"/>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="savePlannedOrderItems"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilProductManager.save()}"
+                                           process="@this plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:plannedOrdersTable"
+                                           partialSubmit="true"
+                                           update="plannedOrdersByOilProductForm"
+                                           styleClass="btn-flat waves-effect"
+                                           title="#{portalBundle['save']}">
+                                <p:confirm header="#{applicationBundle['saving']}"
+                                           message="#{applicationBundle['confirmSavingChanges']}"/>
+                                <i class="fa fa-floppy-o"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="downloadReport"
+                                       rendered="#{plannedOrdersByOilProductManager.plannedOrderExists and not plannedOrdersByOilProductManager.editMode}">
+                            <p:commandLink action="#{plannedOrdersByOilProductManager.prepareReport()}"
+                                           title="#{applicationBundle['placePlannedOrder']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+
+                            <button id="hiddenDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{plannedOrdersByOilProductManager.downloadReport()}"/>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem id="editPlannedOrderItems"
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.editable}">
+                            <p:commandLink action="#{plannedOrdersByOilProductManager.edit()}"
+                                           process="@this"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect"
+                                           update="plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:plannedOrdersTable
+                                                   plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:toolbarItems
+                                                   plannedOrdersByOilProductForm:plannedOrdersByOilProductWrapper:filtersBlock"
+                                           title="#{portalBundle['edit']}">
+                                <i class="fa fa-pencil"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <p:remoteCommand name="updatePlannedOrders"
+                                     process="@this"
+                                     update="plannedOrdersByOilProductForm"
+                                     actionListener="#{plannedOrdersByOilProductManager.update}"
+                                     partialSubmit="true"/>
+
+                    <i:stickyTableHeader for="plannedOrdersTable"/>
+                    <!--@elvariable id="itemRow" type="com.icicall.lukoil.superproject.web.plannedorders.oilproduct.PlannedOrderByOilProductReportDto"-->
+                    <p:dataTable id="plannedOrdersTable"
+                                 value="#{plannedOrdersByOilProductManager.reports}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="300"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight planned-orders"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 lazy="true">
+                        <p:columnGroup type="header">
+                            <p:row>
+                                <p:column id="mobileLeftoversUsage"
+                                          headerText="#{applicationBundle['mobileLeftoversUsage']}"
+                                          styleClass="amount"/>
+
+                                <p:column headerText="#{applicationBundle['producerRouteNode']}"
+                                          styleClass="long-text"/>
+
+                                <p:column headerText="#{applicationBundle['startOfThePeriodRemainsOilProduct']}"
+                                          styleClass="amount"/>
+
+                                <p:column headerText="#{applicationBundle['mobileLeftovers']}"
+                                          styleClass="amount"/>
+
+                                <p:column headerText="#{applicationBundle['acceptanceOgl']}"
+                                          styleClass="amount"/>
+
+                                <p:column headerText="#{applicationBundle['delivery']}"
+                                          styleClass="amount"/>
+
+                                <p:column headerText="#{applicationBundle['remainsPlural']} (#{applicationBundle['endOfPeriod']})"
+                                          styleClass="amount"/>
+
+                                <p:column id="destinationPoint"
+                                          headerText="#{applicationBundle['destinationPoint']}"
+                                          styleClass="long-text"/>
+                            </p:row>
+                        </p:columnGroup>
+
+                        <p:headerRow groupBy="#{item.product}">
+                            <p:column styleClass="group-row long-text" colspan="8">
+                                <h:outputText value="#{item.product.name}"/>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column styleClass="nested-table-holder" colspan="8">
+                            <!--@elvariable id="report" type="com.icicall.lukoil.superproject.web.plannedorders.oilproduct.PlannedOrderByOilProductReportDto.Report"-->
+                            <p:dataTable id="salesPlacesTable"
+                                         value="#{item.rows}"
+                                         var="report"
+                                         sortBy="#{report.producerRouteNode}"
+                                         emptyMessage=""
+                                         tableStyleClass="if-data-table highlight hidden-thead-table planned-orders"
+                                         lazy="true">
+                                <!--Необходимо для отображения summaryRow-->
+                                <p:headerRow styleClass="ui-helper-hidden"
+                                             groupBy="#{report.producerRouteNode.producer.name} #{report.producerRouteNode.departurePoint.name}">
+                                </p:headerRow>
+
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getMobileLeftoversUsageCellStyle(report)}">
+                                    <h:outputText value="#{report.mobileLeftoversUsage}">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column styleClass="long-text"
+                                          groupRow="true">
+                                    <h:outputText value="#{report.producerRouteNode.producer.name} #{report.producerRouteNode.departurePoint.name}"
+                                                  styleClass="ui-helper-hidden"/>
+                                    <h:outputText value="#{report.producerRouteNode.departurePoint.name}, #{report.producerRouteNode.producer.name}"/>
+                                </p:column>
+
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.startOfThePeriodRemains)}">
+                                    <p:inputText value="#{report.startOfThePeriodRemains.amount}"
+                                                 styleClass="numeric-input-text"
+                                                 disabled="#{report.startOfThePeriodRemains.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="@this @([id$=plannedOrdersTable])"
+                                                partialSubmit="true"/>
+                                        <f:converter for="input" converterId="super.amountConverter"/>
+                                        <f:validateDoubleRange for="input" minimum="0"/>
+                                    </p:inputText>
+                                </p:column>
+
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.mobileLeftovers)}">
+                                    <p:inputText value="#{report.mobileLeftovers.amount}"
+                                                 styleClass="numeric-input-text"
+                                                 disabled="#{report.mobileLeftovers.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="@this @([id$=plannedOrdersTable])"
+                                                partialSubmit="true"/>
+                                        <f:converter for="input" converterId="super.amountConverter"/>
+                                        <f:validateDoubleRange for="input" minimum="0"/>
+                                    </p:inputText>
+                                </p:column>
+
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.acceptanceOgl)}">
+                                    <p:inputText value="#{report.acceptanceOgl.amount}"
+                                                 styleClass="numeric-input-text"
+                                                 disabled="#{report.acceptanceOgl.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="@this @([id$=plannedOrdersTable])"
+                                                partialSubmit="true"/>
+                                        <f:converter for="input" converterId="super.amountConverter"/>
+                                        <f:validateDoubleRange for="input" minimum="0"/>
+                                    </p:inputText>
+                                </p:column>
+
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.delivery)}">
+                                    <p:inputText value="#{report.delivery.amount}"
+                                                 styleClass="numeric-input-text"
+                                                 disabled="#{report.delivery.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="@this @([id$=plannedOrdersTable])"
+                                                partialSubmit="true"/>
+                                        <f:converter for="input" converterId="super.amountConverter"/>
+                                        <f:validateDoubleRange for="input" minimum="0"/>
+                                    </p:inputText>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <h:outputText value="#{report.endOfThePeriodRemains}">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column styleClass="long-text">
+                                    <h:outputText value="#{report.destinationPoint.salesPlace.name}"/>
+                                </p:column>
+
+                                <p:summaryRow groupBy="#{report.producerRouteNode}">
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoverUsageByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="long-text total">
+                                        <h:outputText value="#{applicationBundle['total']}:"/>
+                                    </p:column>
+
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getStartOfThePeriodRemainsByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoversByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="amount total">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getEndOfThePeriodRemainsByProducerRouteNode(item, report.producerRouteNode)}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </p:column>
+
+                                    <p:column styleClass="long-text total">
+                                        <h:outputText value=""/>
+                                    </p:column>
+                                </p:summaryRow>
+
+                                <p:columnGroup type="footer">
+                                    <p:row>
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoverUsageByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="long-text total">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{applicationBundle['totalCapitalCase']} (#{item.product.name}):"/>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getStartOfThePeriodRemainsByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoversByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="amount">
+                                            <f:facet name="footer">
+                                                <h:outputText value="#{plannedOrdersByOilProductManager.getEndOfThePeriodRemainsByProduct(item)}">
+                                                    <f:converter converterId="super.amountConverter"/>
+                                                </h:outputText>
+                                            </f:facet>
+                                        </p:column>
+
+                                        <p:column styleClass="long-text total">
+                                            <f:facet name="footer">
+                                                <h:outputText value=""/>
+                                            </f:facet>
+                                        </p:column>
+                                    </p:row>
+                                </p:columnGroup>
+                            </p:dataTable>
+                        </p:column>
+
+                        <p:columnGroup rendered="#{not empty plannedOrdersByOilProductManager.reports}"
+                                       type="footer">
+                            <p:row>
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoverUsage()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="long-text total">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['oilProductsUpperCase']}):"/>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getStartOfThePeriodRemains()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftovers()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOgl()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getDelivery()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{plannedOrdersByOilProductManager.getEndOfThePeriodRemains()}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="long-text total">
+                                    <f:facet name="footer">
+                                        <h:outputText value=""/>
+                                    </f:facet>
+                                </p:column>
+                            </p:row>
+                        </p:columnGroup>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
