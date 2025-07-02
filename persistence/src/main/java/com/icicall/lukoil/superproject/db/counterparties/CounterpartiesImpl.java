@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -27,11 +28,13 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_HISTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -102,10 +105,19 @@ public class CounterpartiesImpl implements Counterparties {
 
         if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
+
+            Condition historyNameTemplateSearchCondition;
+            if (!searchCriteria.isSearchByActiveName()) {
+                historyNameTemplateSearchCondition = buildHistoryExistsCondition(COUNTERPARTIES.ID, template);
+            } else {
+                historyNameTemplateSearchCondition = noCondition();
+            }
+
             condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(template)
                     .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(template))
                     .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(template))
-                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(template)));
+                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(template))
+                    .or(historyNameTemplateSearchCondition));
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
@@ -133,5 +145,13 @@ public class CounterpartiesImpl implements Counterparties {
         }
 
         return condition;
+    }
+
+    private Condition buildHistoryExistsCondition(@NonNull Field<UUID> counterpartyId, @NonNull String nameTemplate) {
+        return exists(selectFrom(COUNTERPARTY_HISTORIES)
+                .where(COUNTERPARTY_HISTORIES.COUNTERPARTY_ID.eq(counterpartyId)
+                        .and(COUNTERPARTY_HISTORIES.NAME.likeIgnoreCase(nameTemplate)
+                                .or(COUNTERPARTY_HISTORIES.FULL_NAME.likeIgnoreCase(nameTemplate))
+                                .or(COUNTERPARTY_HISTORIES.ENGLISH_NAME.likeIgnoreCase(nameTemplate)))));
     }
 }

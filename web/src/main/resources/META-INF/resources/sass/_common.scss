@@ -237,3 +237,13 @@ table {
     outline: none;
   }
 }
+
+.if-inline-chooser {
+  .modal-content {
+    .search-panel {
+      .filters {
+        text-align: initial;
+      }
+    }
+  }
+}
