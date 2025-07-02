@@ -11,6 +11,11 @@ import java.util.UUID;
 @Builder
 public class CounterpartySearchCriteria {
     String nameTemplate;
+    /**
+     * Признак поиска по актуальным данным наименования.
+     */
+    @Builder.Default
+    boolean searchByActiveName = true;
     String code;
     @Singular
     List<Role> roles;

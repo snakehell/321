@@ -47,9 +47,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name}"/>
-                        <h:outputText rendered="#{not empty item.englishName}"
-                                      value=" / #{item.englishName}"/>
+                        <h:outputText value="#{counterpartyChooserManager.getDisplayName(item, cc.nameTemplate, cc.activeNameSign)}"/>
                     </div>
 
                     <div class="details">
@@ -63,7 +61,8 @@
                                      value="#{cc.nameTemplate}"
                                      placeholder="#{portalBundle['name']}"/>
                     </div>
-                    <div class="input-field col s12 m3">
+
+                    <div class="input-field col s12 m6">
                         <p:inputText id="code"
                                      value="#{cc.code}"
                                      placeholder="#{applicationBundle['ksssCode']}"/>
@@ -74,13 +73,17 @@
 
                     <i:selectManyMenu id="counterpartyRoles"
                                       value="#{cc.roleList}"
-                                      styleClass="col s12 m3"
+                                      styleClass="col s12 m6"
                                       disabled="#{cc.attrs.roles != null}"
                                       label="#{applicationBundle['roles']}">
                         <f:selectItems value="#{Role.values()}"
                                        var="role"
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
                     </i:selectManyMenu>
+
+                    <i:selectBooleanCheckbox value="#{cc.activeNameSign}"
+                                             label="#{applicationBundle['searchActual']}"
+                                             styleClass="col s12 m6"/>
                 </div>
             </i:inlineChooser>
         </div>
