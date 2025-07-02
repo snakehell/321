@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.contractenforcement;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
@@ -28,6 +29,9 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 
 @Component
 @ViewScoped
@@ -78,6 +82,7 @@ public class ContractEnforcementReportManager {
 
         finalPrintedForm = ContractEnforcementPrintedForm.builder()
                 .period(printedForm.getPeriod())
+                .respondentName(printedForm.getRespondentName())
                 .responsiblePerson(responsiblePerson)
                 .contracts(printedForm.getContracts())
                 .transportTypes(printedForm.getTransportTypes())
@@ -110,12 +115,17 @@ public class ContractEnforcementReportManager {
         final WorkplaceFilter<YearMonth> periodFilter;
 
         final String username;
+        final UUID respondentId;
         YearMonth period;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       User currentUser) {
+                       User currentUser,
+                       CounterpartyService counterpartyService) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
+
+            respondentId = counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE)
+                    .getId();
 
             periodFilter = WorkplaceFilter.ofYearMonth("periodFilter");
 
@@ -133,7 +143,7 @@ public class ContractEnforcementReportManager {
         }
 
         public ContractEnforcementSearchCriteria toSearchCriteria() {
-            return new ContractEnforcementSearchCriteria(period, username);
+            return new ContractEnforcementSearchCriteria(period, username, respondentId);
         }
     }
 }

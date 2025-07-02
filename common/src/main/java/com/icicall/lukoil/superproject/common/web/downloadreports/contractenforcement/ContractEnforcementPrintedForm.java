@@ -32,6 +32,11 @@ public class ContractEnforcementPrintedForm {
     YearMonth period;
 
     /**
+     * Наименование организации-респондента (действующее на конец периода формирования отчета).
+     */
+    String respondentName;
+
+    /**
      * Информация о фактически исполненных контрактах, в том числе в разрезе условий поставок.
      */
     List<ContractInfo> contracts;
@@ -179,7 +184,7 @@ public class ContractEnforcementPrintedForm {
         String countryCode;
 
         /**
-         *  Английское название покупателя.
+         *  Английское название покупателя (действующее на конец периода формирования отчета).
          */
         String customerName;
 
