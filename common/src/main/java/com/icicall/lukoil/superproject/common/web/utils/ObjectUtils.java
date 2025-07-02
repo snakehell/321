@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import lombok.val;
 
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +26,14 @@ public class ObjectUtils {
             return defaultObj;
         }
         return fieldExtractor.apply(source);
+    }
+
+    public static <E, T> T extractNotNullField(E source, Function<E, T> fieldExtractor, T defaultObj) {
+        val result = extractField(source, fieldExtractor, defaultObj);
+
+        return result == null
+                ? defaultObj
+                : result;
     }
 
     public static <E, R, C extends Collection<R>> C extractElementFieldsToCollection(

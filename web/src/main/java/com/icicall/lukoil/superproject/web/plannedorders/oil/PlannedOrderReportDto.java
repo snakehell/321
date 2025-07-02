@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.plannedorders;
+package com.icicall.lukoil.superproject.web.plannedorders.oil;
 
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;

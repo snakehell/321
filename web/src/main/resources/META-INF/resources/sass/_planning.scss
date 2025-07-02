@@ -16,8 +16,42 @@ table.planned-orders {
   }
 
   thead th, tbody td, tfoot td, tfoot th {
+    &.long-text {
+      min-width: 120px;
+      max-width: 120px;
+      width: 120px;
+    }
+
+    &.amount {
+      min-width: 80px;
+      max-width: 80px;
+      width: 80px;
+    }
+
     &.total {
       text-align: right;
+    }
+  }
+}
+
+table.planned-order-settings-table {
+  thead th, tbody td, tfoot td, tfoot th {
+    &.action {
+      min-width: 60px;
+      max-width: 60px;
+      width: 60px;
+    }
+
+    &.long-text {
+      min-width: 120px;
+      max-width: 120px;
+      width: 120px;
+    }
+
+    &.number {
+      min-width: 80px;
+      max-width: 80px;
+      width: 80px;
     }
   }
 }

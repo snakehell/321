@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Заявки на планирование.
+ * Заявки на планирование транспортировки магистральными трубопроводами.
  */
 @Entity
 @Audited
@@ -107,8 +107,7 @@ public class PlannedOrder {
      * Грузоотправитель.
      */
     @ManyToOne
-    @JoinColumn(name = "consignor_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "consignor_id")
     Counterparty consignor;
 
     /**
@@ -127,12 +126,6 @@ public class PlannedOrder {
     AuthorityDocument authorityDocument;
 
     /**
-     * Комментарий.
-     */
-    @Column(name = "comment")
-    String comment;
-
-    /**
      * Адресат.
      */
     @Column(name = "addressee", nullable = false)
@@ -145,6 +138,10 @@ public class PlannedOrder {
     @ManyToOne
     @JoinColumn(name = "transportation_contract_id")
     Contract transportationContract;
+
+
+    @Column(name = "appendix_number")
+    Integer appendixNumber;
 
     /**
      * Настройки выведения строк и столбцов.
@@ -178,6 +175,13 @@ public class PlannedOrder {
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<ResponsiblePerson> executors = new ArrayList<>();
 
+    /**
+     * Комментарии заявки.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "plannedOrder", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    List<PlannedOrderComment> comments = new ArrayList<>();
+
     public void setPlannedOrderItems(Collection<PlannedOrderItem> plannedOrderItems) {
         this.plannedOrderItems.clear();
 
@@ -203,5 +207,14 @@ public class PlannedOrder {
         }
 
         this.executors.addAll(executors);
+    }
+
+    public void setComments(Collection<PlannedOrderComment> comments) {
+        this.comments.clear();
+
+        if (comments != null) {
+            comments.forEach(i -> i.setPlannedOrder(this));
+            this.comments.addAll(comments);
+        }
     }
 }

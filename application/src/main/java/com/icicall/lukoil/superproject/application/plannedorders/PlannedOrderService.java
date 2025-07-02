@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.application.responsiblepersons.Responsibl
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocuments;
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.CargoFlowsForDestinationPointsMatchingParam;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,6 +32,7 @@ public class PlannedOrderService {
     PlannedOrders plannedOrders;
     ResponsiblePersonsService responsiblePersonsService;
     AuthorityDocuments authorityDocuments;
+    CargoFlowsForPlannedOrderDestinationPointsMatchingQuery cargoFlowsForPlannedOrderDestinationPointsMatchingQuery;
     PlannedOrderMapper mapper;
 
     PlannedOrderAlreadyExistsInTheSamePeriodQuery plannedOrderAlreadyExistsInTheSamePeriodQuery;
@@ -40,6 +44,12 @@ public class PlannedOrderService {
 
     public Collection<Integer> getVersions(@NonNull PlannedOrdersSearchCriteria searchCriteria) {
         return plannedOrders.getVersions(searchCriteria);
+    }
+
+    public Collection<CargoFlowDto> getCargoFlowsForDestinationPointsMatching(
+            @NonNull List<CargoFlowsForDestinationPointsMatchingParam> params) {
+
+        return cargoFlowsForPlannedOrderDestinationPointsMatchingQuery.perform(params);
     }
 
     @Transactional

@@ -19,5 +19,13 @@ public enum ItemType {
     /**
      * Сдача.
      */
-    DELIVERY
+    DELIVERY,
+    /**
+     * Прием ОГЛ.
+     */
+    ACCEPTANCE_OGL,
+    /**
+     * Мобильный остаток.
+     */
+    MOBILE_LEFTOVERS
 }

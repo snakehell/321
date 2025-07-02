@@ -1,0 +1,369 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
+                       var="SalesPlaceDirection"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                       var="TradeDocumentType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
+
+    <h:form id="plannedOrderSettingsByOilProductCard">
+        <i:card id="plannedOrderSettingsByOilProductEditor"
+                title="#{applicationBundle['plannedOrderSettings']}"
+                buttonTitle="#{applicationBundle['apply']}"
+                buttonAction="#{plannedOrderSettingsManagerByOilProduct.applyChanges()}"
+                validator="#{plannedOrderSettingsManagerByOilProduct.validate()}"
+                styleClass="wide-container">
+
+            <c:set var="plannedOrder"
+                   value="#{plannedOrderSettingsManagerByOilProduct.plannedOrder}"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <div class="row">
+                        <i:inputText value="#{plannedOrder.id}"
+                                     label="#{portalBundle['id']}"
+                                     disabled="true"
+                                     styleClass="col s12 m3"/>
+
+                        <i:inputText value="#{plannedOrder.outgoingNumber}"
+                                     label="#{applicationBundle['outgoingNumber']}"
+                                     required="true"
+                                     styleClass="col s12 m3"/>
+
+                        <i:datepicker label="#{applicationBundle['plannedOrderDate']}"
+                                      value="#{plannedOrder.letterDate}"
+                                      required="true"
+                                      styleClass="col s12 m3">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    listener="#{plannedOrderSettingsManagerByOilProduct.onLetterDateChange()}"
+                                    update="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:authorityDocument
+                                            plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:signatory"
+                                    partialSubmit="true"/>
+                        </i:datepicker>
+
+                        <i:yearMonthChooser label="#{applicationBundle['planningPeriod']}"
+                                            disabled="true"
+                                            value="#{plannedOrder.period}"
+                                            styleClass="col s12 m2"/>
+
+                        <i:inputText value="#{plannedOrder.changeNumber}"
+                                     label="#{applicationBundle['plannedOrderVersion']}"
+                                     disabled="true"
+                                     styleClass="col s12 m1"/>
+
+                        <i:inputText value="#{plannedOrder.header}"
+                                     label="#{applicationBundle['plannedOrderHeader']}"
+                                     required="true"
+                                     styleClass="col s12 m6"/>
+
+                        <i:inputText value="#{plannedOrder.appendixNumber}"
+                                     label="#{applicationBundle['appendixNumber']}"
+                                     styleClass="col s12 m3">
+                            <f:validateLongRange for="input" minimum="0"/>
+                        </i:inputText>
+
+                        <super:contractChooser value="#{plannedOrder.transportationContract}"
+                                               label="#{applicationBundle['transportationContract']}"
+                                               contractType="#{ContractType.MM}"
+                                               tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
+                                               division="#{plannedOrder.cargoType.division}"
+                                               period="#{plannedOrder.period}"
+                                               required="true"
+                                               styleClass="col s12 m3"/>
+
+                        <i:selectOneMenu id="signatory"
+                                         value="#{plannedOrderSettingsManagerByOilProduct.signatory}"
+                                         label="#{applicationBundle['signatory']}"
+                                         disabled="#{empty plannedOrder.letterDate}"
+                                         required="true"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         hideNoSelectionOption="true"
+                                         styleClass="col s12 m4">
+                            <f:selectItem itemLabel="" noSelectionOption="true"/>
+                            <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.availableSignatories}"
+                                           var="signatory"
+                                           itemLabel="#{signatory.formattedNameEndingWithInitials}"/>
+                            <p:ajax event="change"
+                                    process="@this"
+                                    listener="#{plannedOrderSettingsManagerByOilProduct.onSignatoryChange()}"
+                                    update="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:authorityDocument
+                                            plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:signatory"
+                                    partialSubmit="true"/>
+                        </i:selectOneMenu>
+
+                        <i:selectOneMenu id="authorityDocument"
+                                         value="#{plannedOrder.authorityDocument}"
+                                         label="#{applicationBundle['powerOfAttorney']}"
+                                         disabled="#{empty plannedOrder.letterDate}"
+                                         required="true"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         hideNoSelectionOption="true"
+                                         styleClass="col s12 m4">
+                            <f:selectItem itemLabel="" noSelectionOption="true"/>
+                            <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.authorityDocuments}"
+                                           var="document"
+                                           itemDisabled="#{plannedOrderSettingsManagerByOilProduct.isAuthorityDocumentUnavailable(document)}"
+                                           itemLabel="#{documentNamingHelper.format(document.getNumber(), document.getSinceDate())}"/>
+                        </i:selectOneMenu>
+
+                        <i:selectManyMenu value="#{plannedOrder.executors}"
+                                          label="#{applicationBundle['executor']}"
+                                          required="true"
+                                          styleClass="col s12 m4">
+                            <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.selectableExecutors}"
+                                           var="executor"
+                                           itemLabel="#{executor.formattedNameEndingWithInitials}"/>
+                            <f:validator for="input"
+                                         binding="#{plannedOrderSettingsManagerByOilProduct.executorValidator}"/>
+                        </i:selectManyMenu>
+
+                        <i:inputTextarea value="#{plannedOrder.addressee}"
+                                         label="#{applicationBundle['addressee']}"
+                                         required="true"
+                                         styleClass="col s12 m6"/>
+                    </div>
+
+                    <div jsf:id="settings" class="editor-block">
+                        <p:accordionPanel id="products"
+                                          multiple="true"
+                                          value="#{plannedOrderSettingsManagerByOilProduct.settings}"
+                                          dynamic="false"
+                                          activeIndex="productIndex"
+                                          var="setting">
+                            <p:tab titleStyleClass="no-outline editor-block-title"
+                                   titletip="#{applicationBundle['showData']}"
+                                   title="#{setting.product.name}">
+                                <div jsf:id="plannedOrderProductSettings" class="row">
+                                    <div class="row">
+                                        <i:inputText id="settingSortNumber"
+                                                     value="#{setting.sortNumber}"
+                                                     label="#{applicationBundle['productSortNumber']}"
+                                                     required="#{plannedOrderSettingsManagerByOilProduct.isProductSortNumberRequired(setting)}"
+                                                     styleClass="col s12 m6">
+                                            <p:ajax event="change"
+                                                    process="@this"
+                                                    update="@([id*=settingSortNumber])"
+                                                    partialSubmit="true"/>
+                                            <f:validateLongRange for="input" minimum="1"/>
+                                        </i:inputText>
+                                    </div>
+
+                                    <div class="editor-block-title">
+                                        <h:outputText value="#{applicationBundle['producer']} / #{applicationBundle['routeNodeShort']} / #{applicationBundle['salesPlace']}:"/>
+                                    </div>
+
+                                    <div jsf:id="producersRouteNodesTable" class="row">
+                                        <!--@elvariable id="itemIndex" type="java.lang.Integer"-->
+                                        <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto"-->
+                                        <p:dataTable id="producersTable"
+                                                     value="#{setting.producerRouteNodes}"
+                                                     var="item"
+                                                     rowIndexVar="itemIndex"
+                                                     tableStyleClass="if-data-table highlight planned-order-settings-table"
+                                                     emptyMessage="#{dataTableBundle['noData']}"
+                                                     lazy="true">
+                                            <p:columnGroup type="header">
+                                                <p:row>
+                                                    <p:column styleClass="action"/>
+
+                                                    <p:column styleClass="action">
+                                                        <f:facet name="header">
+                                                            <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                                                     value="#{setting.selectedAllProducerRouteNodes}">
+                                                                <p:ajax event="change"
+                                                                        process="@this"
+                                                                        listener="#{plannedOrderSettingsManagerByOilProduct.onAllProducersGroupsSelected(setting)}"
+                                                                        update="@(:checkbox[id*='itemSelectedCheckbox'], :checkbox[id*='groupSelectedCheckbox'])"
+                                                                        partialSubmit="true"/>
+                                                            </i:selectBooleanCheckbox>
+                                                        </f:facet>
+                                                    </p:column>
+
+                                                    <p:column headerText="#{applicationBundle['serialNumber']}"
+                                                              styleClass="number"/>
+
+                                                    <p:column headerText="#{applicationBundle['name']}"
+                                                              styleClass="long-text"/>
+
+                                                    <p:column headerText="#{applicationBundle['commentNumber']}"
+                                                              styleClass="long-text"/>
+                                                </p:row>
+                                            </p:columnGroup>
+
+                                            <p:headerRow groupBy="#{item.producerRouteNodeGroupKey}"
+                                                         expandable="true"
+                                                         expanded="false">
+                                                <p:column styleClass="group-row action"/>
+
+                                                <p:column styleClass="group-row action">
+                                                    <i:selectBooleanCheckbox id="groupSelectedCheckbox"
+                                                                             value="#{item.producerRouteNodeGroupKey.selectedGroup}"
+                                                                             disabled="#{plannedOrderSettingsManagerByOilProduct.isProducerRouteNodeBlocked(item, setting)}">
+                                                        <p:ajax event="change"
+                                                                process="@this"
+                                                                update="@(:checkbox[id*='allSelectedCheckbox'], :checkbox[id*='itemSelectedCheckbox'])"
+                                                                listener="#{plannedOrderSettingsManagerByOilProduct.onProducerGroupSelected(setting, item.producerRouteNodeGroupKey)}"
+                                                                partialSubmit="true"/>
+                                                    </i:selectBooleanCheckbox>
+                                                </p:column>
+                                                <p:column styleClass="group-row number">
+                                                    <i:inputText id="sortNumber"
+                                                                 value="#{item.producerRouteNodeGroupKey.sortNumber}"
+                                                                 required="#{plannedOrderSettingsManagerByOilProduct.isAnyItemChosen(setting, item.producerRouteNodeGroupKey)}">
+                                                        <p:ajax event="change"
+                                                                process="@this"
+                                                                listener="#{plannedOrderSettingsManagerByOilProduct.sortNumberChosen(setting, item.producerRouteNodeGroupKey)}"
+                                                                update="sortNumber"
+                                                                partialSubmit="true"/>
+                                                        <f:validateLongRange for="input" minimum="1"/>
+                                                    </i:inputText>
+                                                </p:column>
+                                                <p:column styleClass="group-row long-text" colspan="2">
+                                                    <h:outputText value="#{item.producerRouteNodeGroupKey.routeNode.name}, #{item.producerRouteNodeGroupKey.producer.name}"/>
+                                                </p:column>
+                                            </p:headerRow>
+
+                                            <p:column styleClass="nested-table-holder" colspan="5">
+                                                <!--@elvariable id="salesPlace" type="com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto"-->
+                                                <p:dataTable id="salesPlaces"
+                                                             value="#{item.groupedSalesPlaces}"
+                                                             var="salesPlace"
+                                                             emptyMessage=""
+                                                             tableStyleClass="if-data-table highlight hidden-thead-table"
+                                                             lazy="true">
+                                                    <p:column styleClass="action"/>
+
+                                                    <p:column styleClass="action">
+                                                        <i:selectBooleanCheckbox id="itemSelectedCheckbox"
+                                                                                 disabled="#{plannedOrderSettingsManagerByOilProduct.isSalesPlaceBlocked(salesPlace, setting)}"
+                                                                                 value="#{salesPlace.selected}">
+                                                            <p:ajax event="change"
+                                                                    process="@this"
+                                                                    update="@(:checkbox[id*='allSelectedCheckbox'], :checkbox[id*='groupSelectedCheckbox'])"
+                                                                    listener="#{plannedOrderSettingsManagerByOilProduct.onSalesPlaceItemSelected(setting, item.producerRouteNodeGroupKey)}"
+                                                                    partialSubmit="true"/>
+                                                        </i:selectBooleanCheckbox>
+                                                    </p:column>
+
+                                                    <p:column styleClass="number">
+                                                        <i:inputText id="sortNumber"
+                                                                     value="#{salesPlace.sortNumber}"
+                                                                     required="#{salesPlace.selected}">
+                                                            <p:ajax event="change"
+                                                                    process="@this"
+                                                                    update="sortNumber"
+                                                                    partialSubmit="true"/>
+                                                            <f:validateLongRange for="input" minimum="1"/>
+                                                        </i:inputText>
+                                                    </p:column>
+
+                                                    <p:column styleClass="long-text">
+                                                        <h:outputText value="#{salesPlace.salesPlace.name}"/>
+                                                    </p:column>
+
+                                                    <p:column styleClass="long-text">
+                                                        <i:selectOneMenu id="commentSelection"
+                                                                         value="#{salesPlace.comment}"
+                                                                         converter="#{selectItemsIdentifiableConverter}"
+                                                                         styleClass="col s12">
+                                                            <f:selectItem itemLabel=""
+                                                                          noSelectionOption="true"/>
+                                                            <f:selectItems value="#{plannedOrder.comments}"
+                                                                           var="comment"
+                                                                           itemLabel="#{comment.sortNumber} - #{comment.comment}"/>
+                                                            <p:ajax event="change"
+                                                                    process="@this"
+                                                                    update="@([id$=commentSelection])"
+                                                                    partialSubmit="true"/>
+                                                        </i:selectOneMenu>
+                                                    </p:column>
+                                                </p:dataTable>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+                                </div>
+                            </p:tab>
+                        </p:accordionPanel>
+                    </div>
+                    <br/>
+                    <div class="row">
+                        <div class="editor-block-title">
+                            <h:outputText value="#{applicationBundle['comments']}:"/>
+                        </div>
+
+                        <!--@elvariable id="comment" type="com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto"-->
+                        <p:dataTable id="commentsTable"
+                                     value="#{plannedOrder.comments}"
+                                     var="comment"
+                                     tableStyleClass="if-data-table highlight planned-order-settings-table"
+                                     emptyMessage="#{dataTableBundle['noData']}">
+                            <p:column styleClass="action"
+                                      rendered="#{accessLevels.canWrite()}">
+                                <f:facet name="header">
+                                    <p:commandLink action="#{plannedOrderSettingsManagerByOilProduct.createComment()}"
+                                                   process="@this commentsTable"
+                                                   update="commentsTable
+                                                           @([id$=commentSelection])"
+                                                   styleClass="btn-flat"
+                                                   title="#{portalBundle['create']}">
+                                        <i class="fa fa-plus-circle"/>
+                                    </p:commandLink>
+                                </f:facet>
+
+                                <p:commandLink action="#{plannedOrderSettingsManagerByOilProduct.removeComment(comment)}"
+                                               process="@this"
+                                               update="commentsTable
+                                                       @([id$=commentSelection])"
+                                               title="#{applicationBundle['deleteDocument']}"
+                                               rendered="#{plannedOrderSettingsManagerByOilProduct.isCommentCanBeDeleted(comment)}"
+                                               styleClass="btn-flat">
+                                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                                               message="#{portalBundle['deleteConfirmation']}"/>
+                                    <i class="fa fa-trash-o"/>
+                                </p:commandLink>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['serialNumber']} #{applicationBundle['asterisk']}">
+                                <i:inputText id="sortNumber"
+                                             value="#{comment.sortNumber}"
+                                             required="true">
+                                    <p:ajax event="change"
+                                            process="@this"
+                                            update="sortNumber
+                                                    @([id$=commentSelection])"
+                                            partialSubmit="true"/>
+                                    <f:validateLongRange for="input" minimum="1"/>
+                                </i:inputText>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['comment']} #{applicationBundle['asterisk']}">
+                                <i:inputText id="comment"
+                                             value="#{comment.comment}"
+                                             required="true">
+                                    <p:ajax event="change"
+                                            process="@this"
+                                            update="comment
+                                                    @([id$=commentSelection])"
+                                            partialSubmit="true"/>
+                                </i:inputText>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+                </div>
+            </div>
+        </i:card>
+    </h:form>
+</ui:composition>

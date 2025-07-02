@@ -33,11 +33,11 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     LocalDate letterDate;
     int changeNumber;
     String header;
+    Integer appendixNumber;
     CounterpartyDto consignor;
     PlannedOrderType type;
     ContractDto transportationContract;
     AuthorityDocumentDto authorityDocument;
-    String comment;
     String addressee;
     Instant lastChangeTimestamp;
     @Builder.Default
@@ -46,6 +46,8 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     List<PlannedOrderItemDto> plannedOrderItems = new ArrayList<>();
     @Builder.Default
     List<ResponsiblePersonDto> executors = new ArrayList<>();
+    @Builder.Default
+    List<PlannedOrderCommentDto> comments = new ArrayList<>();
 
     boolean initiated;
 

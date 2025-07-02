@@ -18,6 +18,7 @@ import lombok.experimental.FieldDefaults;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Data
@@ -48,5 +49,11 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
                 this.getProducer().getName(),
                 this.getDeparturePoint().getName(),
                 salesPlaceName);
+    }
+
+    public boolean isContainedInProducts(MaterialTechnicalResourceNodeDto product) {
+        return products.stream()
+                .filter(MaterialTechnicalResourceNodeDto::isActiveAndAvailableForPlanning)
+                .anyMatch(p -> Objects.equals(p, product));
     }
 }

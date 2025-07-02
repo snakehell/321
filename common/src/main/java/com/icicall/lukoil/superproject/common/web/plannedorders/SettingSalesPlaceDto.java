@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
@@ -20,7 +21,9 @@ public class SettingSalesPlaceDto implements Serializable, Identifiable<UUID> {
     SalesPlaceDirection direction;
     @EqualsAndHashCode.Include
     SalesPlaceDto salesPlace;
+    @ToString.Exclude
     ProducerRouteNodeDto producerRouteNode;
-    String comment;
+    Integer sortNumber;
     boolean selected;
+    PlannedOrderCommentDto comment;
 }

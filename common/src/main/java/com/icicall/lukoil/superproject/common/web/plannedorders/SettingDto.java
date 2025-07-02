@@ -33,6 +33,7 @@ public class SettingDto implements Serializable, Identifiable<UUID> {
     boolean selectedAllSalesPlaces;
     boolean selectedAllProducerRouteNodes;
     boolean showSalesPlaces;
+    Integer sortNumber;
 
     public boolean producerRouteNodeExists(@NonNull CounterpartyDto producer,
                                            @NonNull RouteNodeDto departurePoint) {

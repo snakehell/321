@@ -21,7 +21,9 @@ public class ExternalDescriptionsMatchingHelper {
     public <T> Optional<String> getDescription(T object,
                                                Function<T, String> codeExtractor,
                                                ExternalEncodingDictionaryDocumentType type) {
-        return Optional.ofNullable(codeExtractor.apply(object))
+
+        return Optional.ofNullable(object)
+                .map(codeExtractor)
                 .map(code -> getDescription(code, type));
     }
 
