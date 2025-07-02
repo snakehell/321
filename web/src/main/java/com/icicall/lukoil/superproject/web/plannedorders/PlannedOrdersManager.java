@@ -64,7 +64,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -77,6 +77,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TN;
@@ -88,6 +89,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.math.BigDecimal.ZERO;
@@ -526,11 +528,17 @@ public class PlannedOrdersManager implements Serializable {
     private void addNewColumns() {
         columns.clear();
 
+        Comparator<SettingSalesPlaceDto> comparator = createSalesPlaceComparator(SettingSalesPlaceDto::getSalesPlace,
+                buildMatchingHelper());
+
         chosenPlannedOrder.getSettings()
                 .forEach(s -> s.getGroupedSalesPlaces()
+                        .stream()
+                        .sorted(comparator)
                         .forEach(salesPlace -> {
                             columns.computeIfAbsent(
-                                    salesPlace.getDirection(), n -> new HashSet<>()).add(buildColumnModel(salesPlace));
+                                    salesPlace.getDirection(), n -> new LinkedHashSet<>())
+                                    .add(buildColumnModel(salesPlace));
                         }));
     }
 
@@ -588,6 +596,31 @@ public class PlannedOrdersManager implements Serializable {
                 .findAny();
     }
 
+    private ExternalDescriptionsMatchingHelper buildMatchingHelper() {
+        Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType =
+                new EnumMap<>(ExternalEncodingDictionaryDocumentType.class);
+
+        addSalesPlaceCodes(codesByType, getSalesPlaces());
+
+        val descriptions = externalEncodingDictionaryService.buildExternalDescriptions(codesByType, TN);
+        return new ExternalDescriptionsMatchingHelper(descriptions);
+    }
+
+    private Stream<SalesPlaceDto> getSalesPlaces() {
+        return chosenPlannedOrder.getSettings()
+                .stream()
+                .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
+                .map(SettingSalesPlaceDto::getSalesPlace);
+    }
+
+    private void addSalesPlaceCodes(Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType,
+                                    Stream<SalesPlaceDto> salesPlaces) {
+        codesByType.put(SALES_PLACE,
+                salesPlaces
+                        .map(SalesPlaceDto::getCode)
+                        .collect(Collectors.toSet()));
+    }
+
     public void prepareReport() {
         Set<RouteNodeDto> nonThirdPartyRouteNodes = reports.stream()
                 .map(PlannedOrderReportDto::getProducerRouteNode)
@@ -595,11 +628,7 @@ public class PlannedOrdersManager implements Serializable {
                 .map(ProducerRouteNodeDto::getDeparturePoint)
                 .collect(Collectors.toSet());
 
-        Set<SalesPlaceDto> salesPlaces = reports.get(0).getItemsBySalesPlaceGroup().values()
-                .stream()
-                .flatMap(Collection::stream)
-                .map(PlannedOrderItemDto::getSalesPlace)
-                .collect(Collectors.toSet());
+        Set<SalesPlaceDto> salesPlaces = getSalesPlaces().collect(Collectors.toSet());
 
         Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType =
                 new EnumMap<>(ExternalEncodingDictionaryDocumentType.class);
@@ -609,10 +638,7 @@ public class PlannedOrdersManager implements Serializable {
                         .map(RouteNodeDto::getCode)
                         .collect(Collectors.toSet()));
 
-        codesByType.put(SALES_PLACE,
-                salesPlaces.stream()
-                        .map(SalesPlaceDto::getCode)
-                        .collect(Collectors.toSet()));
+        addSalesPlaceCodes(codesByType, salesPlaces.stream());
 
         val descriptions = externalEncodingDictionaryService.buildExternalDescriptions(codesByType, TN);
         val matchingHelper = new ExternalDescriptionsMatchingHelper(descriptions);

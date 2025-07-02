@@ -41,6 +41,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_TRANSPORTATION_CONTRACT;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.EXTRACT_EXECUTORS;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.EXTRACT_SIGNATORY;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.SEMICOLON;
 
@@ -207,14 +208,20 @@ public abstract class PlannedOrderOilPrintedFormMapper {
         // Берем первый отчет, чтобы получить эталонный порядок
         EnumMap<SalesPlaceDirection, List<PlannedOrderItemDto>> referenceMap
                 = new EnumMap<>(reports.iterator().next().getItemsBySalesPlaceGroup());
+
+        Comparator<PlannedOrderItemDto> comparator = createSalesPlaceComparator(PlannedOrderItemDto::getSalesPlace,
+                holder.getMatchingHelper());
+
         EnumMap<SalesPlaceDirection, List<PlannedOrderOilPrintedForm.SalesPlace>> result
                 = new EnumMap<>(SalesPlaceDirection.class);
 
         int starCounter = 1;
         for (Map.Entry<SalesPlaceDirection, List<PlannedOrderItemDto>> entry : referenceMap.entrySet()) {
             List<PlannedOrderOilPrintedForm.SalesPlace> salesPlaces = new ArrayList<>();
+            List<PlannedOrderItemDto> sortedItems = new ArrayList<>(entry.getValue());
+            sortedItems.sort(comparator);
 
-            for (PlannedOrderItemDto item : entry.getValue()) {
+            for (PlannedOrderItemDto item : sortedItems) {
                 UUID salesPlaceId = item.getSalesPlace().getId();
 
                 salesPlaces.add(PlannedOrderOilPrintedForm.SalesPlace.builder()
