@@ -13,11 +13,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.integration.utils.Constants.ROUTE_NODE_KNOTE_RAILWAY_PREFIX;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
@@ -47,6 +49,14 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 found::setForwardingTerminationPoint,
                 status,
                 messagesBundle);
+
+        if (CollectionUtils.isEmpty(entities)) {
+            status.addValidationError("entities",
+                    format(messagesBundle.getString("missingDataByArrivalInfoParams"),
+                            dto.getWaybillDate(),
+                            dto.getWaybillNumber(),
+                            dto.getVehicleNumber()));
+        }
 
         if (status.hasErrors()) {
             return;
