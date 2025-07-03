@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesForAdd
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +19,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirections.SALES_PLACES_SUPPLY_DIRECTIONS;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildSalesPlaceRestriction;
 
 @Repository
 @Transactional(readOnly = true)
@@ -46,12 +45,11 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
     }
 
     private Condition buildCondition(@NonNull SalesPlaceSearchCriteria searchCriteria) {
-        Condition condition = CARGO_FLOWS.ACTIVE.isTrue()
-                .and(buildUserRestrictionCondition(
-                        searchCriteria.getUsername(),
-                        SALES_PLACES.ID,
-                        UUID.class,
-                        UserRestrictionType.SALES_PLACE));
+        Condition condition = CARGO_FLOWS.ACTIVE.isTrue();
+
+        if (searchCriteria.isRestricted()) {
+            condition = condition.and(buildSalesPlaceRestriction(searchCriteria.getUsername(), SALES_PLACES.ID));
+        }
 
         if (searchCriteria.getMarket() != null) {
             condition = condition.and(CARGO_FLOWS.MARKET.eq(searchCriteria.getMarket().name()));

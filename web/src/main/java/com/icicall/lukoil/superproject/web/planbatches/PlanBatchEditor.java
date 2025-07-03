@@ -1214,6 +1214,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .supplyDirectionId(supplyDirectionId)
                     .businessOperationId(planBatch.getBusinessOperation().getId())
                     .username(currentUser.getUsername())
+                    .restricted(true)
                     .build();
             availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(searchCriteria);
 
