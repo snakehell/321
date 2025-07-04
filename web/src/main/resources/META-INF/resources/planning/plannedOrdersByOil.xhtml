@@ -616,7 +616,7 @@
                         <p:columnGroup rendered="#{not empty plannedOrdersByOilManager.reports}"
                                        type="footer">
                             <p:row>
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getFormalized()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -624,7 +624,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total">
+                                <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getAvailableResources()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -632,7 +632,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.mobileOilStyleClass}">
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.mobileOilStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getMobileOil()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -646,7 +646,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.startOfThePeriodRemainsStyleClass}">
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.startOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -654,7 +654,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.deliveryStyleClass}">
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.deliveryStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getDelivery()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -662,7 +662,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.endOfThePeriodRemainsStyleClass}">
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.endOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemains()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -670,7 +670,7 @@
                                     </f:facet>
                                 </p:column>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.distributedStyleClass}">
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.distributedStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getDistributed()}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -681,7 +681,7 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
+                                           styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -689,7 +689,7 @@
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET)}"
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.INTERNAL_MARKET)}"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.INTERNAL_MARKET)}">
@@ -701,7 +701,7 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU, column.property)}">
+                                           styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU, column.property)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -709,7 +709,7 @@
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU)}"
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EAEU)}"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EAEU)}">
@@ -721,7 +721,7 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT, column.property)}">
+                                           styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT, column.property)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -729,7 +729,7 @@
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT)}"
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.EXPORT)}"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.EXPORT)}">
@@ -741,7 +741,7 @@
                                 <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                                 <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                            var="column"
-                                           styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS, column.property)}">
+                                           styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS, column.property)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS, column.property)}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
@@ -749,7 +749,7 @@
                                     </f:facet>
                                 </p:columns>
 
-                                <p:column styleClass="amount total #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS)}"
+                                <p:column styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(SalesPlaceDirection.OTHERS)}"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(SalesPlaceDirection.OTHERS)}">
