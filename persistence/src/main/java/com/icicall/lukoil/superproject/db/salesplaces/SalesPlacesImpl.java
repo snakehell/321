@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCr
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +23,7 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildSalesPlaceRestriction;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
 
@@ -72,13 +71,7 @@ public class SalesPlacesImpl implements SalesPlaces {
         Condition condition = noCondition();
 
         if (searchCriteria.isRestricted()) {
-            val salesPlaceRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    SALES_PLACES.ID,
-                    UUID.class,
-                    UserRestrictionType.SALES_PLACE);
-
-            condition = condition.and(salesPlaceRestriction);
+            condition = condition.and(buildSalesPlaceRestriction(searchCriteria.getUsername(), SALES_PLACES.ID));
         }
 
         if (StringUtils.hasText(searchCriteria.getNameTemplate())) {

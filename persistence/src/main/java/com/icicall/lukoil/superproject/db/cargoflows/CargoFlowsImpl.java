@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.cargoflows.CargoFlow;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPE
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
@@ -103,20 +102,9 @@ public class CargoFlowsImpl implements CargoFlows {
         }
 
         if (searchCriteria.isRestricted()) {
-            val producerRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
+            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                     CARGO_FLOWS.PRODUCER_ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
-
-            val salesPlaceRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
-                    CARGO_FLOWS.SALES_PLACES_ID,
-                    UUID.class,
-                    UserRestrictionType.SALES_PLACE);
-
-            condition = condition
-                    .and(producerRestriction)
-                    .and(salesPlaceRestriction);
+                    CARGO_FLOWS.SALES_PLACES_ID));
         }
 
         if (searchCriteria.getProducer() != null) {
