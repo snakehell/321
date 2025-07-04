@@ -4,7 +4,7 @@ table.tankers-table {
       &.highlight-history,
       &.highlight-history:hover {
         td {
-          background-color: #faf1bd !important;
+          background-color: $notification-indicator !important;
         }
       }
     }
