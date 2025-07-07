@@ -7,11 +7,15 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.Builder;
 import lombok.Value;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.Date;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToNominativeCase;
 
 @Value
 @Builder
@@ -98,6 +102,7 @@ public class PlanBatchPrintedForm {
     BigDecimal astm;
     BigDecimal valueBar;
     boolean transportable;
+    YearMonth shippingPeriod;
 
     @SuppressWarnings("unused")
     public CompareStatus getReconciliationRouteTelegramStatus() {
@@ -116,5 +121,10 @@ public class PlanBatchPrintedForm {
     @SuppressWarnings("unused")
     public String getNameWithInitial(String fullName) {
         return FullNameFormatUtils.formatEndingWithInitials(fullName);
+    }
+
+    @SuppressWarnings("unused")
+    public String getFormattedShippingPeriod() {
+        return StringUtils.capitalize(convertToNominativeCase(shippingPeriod));
     }
 }

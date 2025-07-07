@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
@@ -183,6 +184,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.TRANSPORTABLE,
                         PLAN_BATCHES.MARKET,
+                        PLAN_BATCHES.SHIPPING_PERIOD,
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         OIL_TYPES.NAME,
@@ -455,6 +457,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .valueBar(r.get(sumVolumeBarrel.field(VALUE)))
                     .freightCostsStatus(r.get(currentFreightCostsRequestStatus.field(STATUS), transferStatusConverter))
                     .transportable(r.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
+                    .shippingPeriod(YearMonth.from(r.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                     .build();
         });
     }
