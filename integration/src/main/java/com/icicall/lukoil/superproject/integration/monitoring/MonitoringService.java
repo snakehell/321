@@ -5,9 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -18,21 +18,22 @@ import java.util.function.Supplier;
 import static com.icicall.lukoil.superproject.integration.config.RabbitConfig.MONITORING_EVENTS_QUEUE;
 
 @Service
-@Transactional
 @RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
+@Slf4j
 public class MonitoringService {
     ObjectMapper objectMapper;
     RabbitTemplate rabbitTemplate;
 
-    public void process(MonitoringItem monitoringItem,
+    public void process(Object monitoringItem,
                         IntegrationDataFlowCode dataFlowCode,
                         Supplier<ImportStatusResult> statusSupplier) {
+        log.debug("Try to process monitoring event: data flow {}, item {}", dataFlowCode, monitoringItem);
 
         processInternal(List.of(monitoringItem), dataFlowCode, statusSupplier);
     }
 
-    private void processInternal(List<MonitoringItem> monitoringItems,
+    private void processInternal(List<Object> monitoringItems,
                                  IntegrationDataFlowCode dataFlowCode,
                                  Supplier<ImportStatusResult> statusSupplier) {
 
@@ -53,7 +54,7 @@ public class MonitoringService {
         }
     }
 
-    private String getJsonMessage(List<MonitoringItem> monitoringItems) {
+    private String getJsonMessage(List<Object> monitoringItems) {
         try {
             if (monitoringItems.size() == 1) {
                 return objectMapper.writeValueAsString(monitoringItems.get(0));
