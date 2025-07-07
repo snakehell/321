@@ -3,9 +3,8 @@ package com.icicall.lukoil.superproject.integration.externallinkeddocuments;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.lukoil.superproject.domain.main.externallinkeddocuments.ExternalLinkedDocumentHeader;
-import com.icicall.lukoil.superproject.integration.monitoring.ImportStatusHandler;
-import com.icicall.lukoil.superproject.integration.monitoring.ImportStatusResult;
-import com.icicall.lukoil.superproject.integration.monitoring.MonitoringService;
+import com.icicall.lukoil.superproject.integration.importer.IntegrationDataFlow;
+import com.icicall.lukoil.superproject.integration.importer.Monitored;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,22 +19,15 @@ import static com.icicall.lukoil.superproject.integration.monitoring.Integration
 @Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@IntegrationDataFlow(SUPER_EXTERNAL_LINKED_DOCUMENTS)
 public class ExternalLinkedDocumentsImporter {
     Config<ExternalLinkedDocumentsHeaderDto, ExternalLinkedDocumentHeader> importConfiguration;
-    @com.icicall.ideal.integrator.importer.impl.Transactional
+
+    @Monitored
     Importer importer;
-    MonitoringService monitoringService;
-    ImportStatusHandler importStatusHandler;
 
     @RabbitListener(queues = EXTERNAL_LINKED_DOCUMENTS_QUEUE)
     public void doImport(ExternalLinkedDocumentsHeaderDto externalLinkedDocument) {
-        monitoringService.process(externalLinkedDocument,
-                SUPER_EXTERNAL_LINKED_DOCUMENTS,
-                () -> processImport(externalLinkedDocument));
-    }
-
-    private ImportStatusResult processImport(ExternalLinkedDocumentsHeaderDto externalLinkedDocument) {
-        var status = importer.importData(externalLinkedDocument, importConfiguration);
-        return importStatusHandler.handle(status);
+        importer.importData(externalLinkedDocument, importConfiguration);
     }
 }
