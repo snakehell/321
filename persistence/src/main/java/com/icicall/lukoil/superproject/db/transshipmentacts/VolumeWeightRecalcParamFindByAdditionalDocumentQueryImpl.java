@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.jooq.Condition;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -19,7 +20,6 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS;
-import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.select;
 
@@ -33,10 +33,10 @@ public class VolumeWeightRecalcParamFindByAdditionalDocumentQueryImpl
     Jooq jooq;
 
     @Override
-    public List<VolumeWeightRecalculationParam> perform(@NonNull UUID excludedActId,
-                                                           @NonNull String type,
-                                                           @NonNull String number,
-                                                           @NonNull LocalDate date) {
+    public List<VolumeWeightRecalculationParam> perform(UUID excludedActId,
+                                                        @NonNull String type,
+                                                        @NonNull String number,
+                                                        @NonNull LocalDate date) {
         var transshipmentActByAdditionalDocument =
                 selectTransshipmentActByAdditionalDocument(excludedActId, type, number, date);
 
@@ -44,25 +44,29 @@ public class VolumeWeightRecalcParamFindByAdditionalDocumentQueryImpl
                 .select()
                 .from(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS)
                 .join(transshipmentActByAdditionalDocument)
-                .on(transshipmentActByAdditionalDocument.field(ID)
-                        .eq(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID))
-                .leftJoin(UOMS).on(UOMS.ID.eq(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.UOM_ID));
+                    .on(transshipmentActByAdditionalDocument.field(ID)
+                            .eq(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID));
 
         return jooq.fetch(query, VolumeWeightRecalculationParam.class);
     }
 
-    private Select<? extends Record> selectTransshipmentActByAdditionalDocument(@NonNull UUID excludedActId,
+    private Select<? extends Record> selectTransshipmentActByAdditionalDocument(UUID excludedActId,
                                                                                 @NonNull String type,
                                                                                 @NonNull String number,
                                                                                 @NonNull LocalDate date) {
+        Condition condition = TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.TYPE.eq(type)
+                .and(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.NUMBER.equalIgnoreCase(number))
+                .and(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.DATE.eq(date));
+
+        if (excludedActId != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.notEqual(excludedActId));
+        }
+
         return select(TRANSSHIPMENT_ACTS.ID.as(ID))
                 .from(TRANSSHIPMENT_ACTS)
-                .join(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS).on(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID
-                        .eq(TRANSSHIPMENT_ACTS.ID))
-                .where(TRANSSHIPMENT_ACTS.ID.notEqual(excludedActId)
-                        .and(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.TYPE.eq(type))
-                        .and(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.NUMBER.equalIgnoreCase(number))
-                        .and(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.DATE.eq(date)))
+                .join(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS)
+                    .on(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .where(condition)
                 .orderBy(TRANSSHIPMENT_ACTS.NUMBER.desc(), TRANSSHIPMENT_ACTS.DATE.desc())
                 .limit(1);
     }

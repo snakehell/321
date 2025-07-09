@@ -671,9 +671,8 @@ public class TransshipmentActService {
                 .collect(Collectors.toList());
     }
 
-    //TODO Refactor this logic to be able to work with search only by additional document
     public List<VolumeWeightRecalculationParamDto> findVolumeWeightRecalcParamsByAdditionalDocument(
-            @NonNull UUID excludedActId,
+            UUID excludedActId,
             AdditionalDocumentDto additionalDocument) {
         if (additionalDocument == null) {
             return Collections.emptyList();

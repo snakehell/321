@@ -20,7 +20,7 @@ public interface VolumeWeightRecalcParamFindByAdditionalDocumentQuery {
      * @param date          Дата дополнительного документа
      * @return              Коллекцию параметров объемно-массового пересчета.
      */
-    List<VolumeWeightRecalculationParam> perform(@NonNull UUID excludedActId,
+    List<VolumeWeightRecalculationParam> perform(UUID excludedActId,
                                                  @NonNull String type,
                                                  @NonNull String number,
                                                  @NonNull LocalDate date);

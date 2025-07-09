@@ -102,7 +102,9 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
 
     @Override
     public int getTotalRowsCount() {
-        final int defaultRowsCount = 20;
+        final int defaultRowsCount = correction
+                ? 22
+                : 20;
         int commentsSize = 0;
         int appendixRows = 0;
 
@@ -126,7 +128,9 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
 
     @Override
     public int getTotalColumnsCount() {
-        final int defaultColumnsCount = 7;
+        final int defaultColumnsCount = correction
+                ? 11
+                : 7;
         return defaultColumnsCount;
     }
 
@@ -139,7 +143,9 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
 
     @Override
     public String getTemplatePath() {
-        return "/META-INF/resources/exceltemplates/plannedOrderOilProductTemplate.xlsx";
+        return correction
+                ? "/META-INF/resources/exceltemplates/plannedOrderOilProductCorrectionTemplate.xlsx"
+                : "/META-INF/resources/exceltemplates/plannedOrderOilProductTemplate.xlsx";
     }
 
     @Override
@@ -179,13 +185,33 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
     }
 
     @SuppressWarnings("unused")
+    public BigDecimal getPreviousAcceptanceTotal() {
+        return getTotal(Product::getPreviousAcceptanceProductTotal);
+    }
+
+    @SuppressWarnings("unused")
     public BigDecimal getDeliveryTotal() {
         return getTotal(Product::getDeliveryProductTotal);
     }
 
     @SuppressWarnings("unused")
+    public BigDecimal getPreviousDeliveryTotal() {
+        return getTotal(Product::getPreviousDeliveryProductTotal);
+    }
+
+    @SuppressWarnings("unused")
     public BigDecimal getEndOfThePeriodRemainsTotal() {
         return getTotal(Product::getEndOfThePeriodRemainsProductTotal);
+    }
+
+    @SuppressWarnings("unused")
+    public BigDecimal getAcceptanceDifferenceTotal() {
+        return getTotal(Product::getAcceptanceDifferenceProductTotal);
+    }
+
+    @SuppressWarnings("unused")
+    public BigDecimal getDeliveryDifferenceTotal() {
+        return getTotal(Product::getDeliveryDifferenceProductTotal);
     }
 
     private BigDecimal getTotal(Function<Product, BigDecimal> mapper) {
@@ -200,29 +226,40 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
         String productName;
         List<ProducerDeparturePoint> producerDeparturePoints;
 
-        @SuppressWarnings("unused")
         public BigDecimal getStartOfThePeriodRemainsProductTotal() {
             return getTotal(null, DestinationPoint::getStartOfThePeriodRemains);
         }
 
-        @SuppressWarnings("unused")
         public BigDecimal getMobileLeftoversProductTotal() {
             return getTotal(null, DestinationPoint::getMobileLeftovers);
         }
 
-        @SuppressWarnings("unused")
         public BigDecimal getAcceptanceProductTotal() {
             return getTotal(null, DestinationPoint::getAcceptance);
         }
 
-        @SuppressWarnings("unused")
+        public BigDecimal getPreviousAcceptanceProductTotal() {
+            return getTotal(null, DestinationPoint::getPreviousAcceptance);
+        }
+
         public BigDecimal getDeliveryProductTotal() {
             return getTotal(null, DestinationPoint::getDelivery);
         }
 
-        @SuppressWarnings("unused")
+        public BigDecimal getPreviousDeliveryProductTotal() {
+            return getTotal(null, DestinationPoint::getPreviousDelivery);
+        }
+
         public BigDecimal getEndOfThePeriodRemainsProductTotal() {
             return getTotal(null, DestinationPoint::getEndOfThePeriodRemains);
+        }
+
+        public BigDecimal getAcceptanceDifferenceProductTotal() {
+            return getTotal(null, DestinationPoint::getAcceptanceDifference);
+        }
+
+        public BigDecimal getDeliveryDifferenceProductTotal() {
+            return getTotal(null, DestinationPoint::getDeliveryDifference);
         }
 
         @SuppressWarnings("unused")
@@ -243,8 +280,22 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
         }
 
         @SuppressWarnings("unused")
+        public BigDecimal getPreviousAcceptanceProducerDeparturePointTotal(
+                ProducerDeparturePoint producerDeparturePoint) {
+
+            return getTotal(producerDeparturePoint, DestinationPoint::getPreviousAcceptance);
+        }
+
+        @SuppressWarnings("unused")
         public BigDecimal getDeliveryProducerDeparturePointTotal(ProducerDeparturePoint producerDeparturePoint) {
             return getTotal(producerDeparturePoint, DestinationPoint::getDelivery);
+        }
+
+        @SuppressWarnings("unused")
+        public BigDecimal getPreviousDeliveryProducerDeparturePointTotal(
+                ProducerDeparturePoint producerDeparturePoint) {
+
+            return getTotal(producerDeparturePoint, DestinationPoint::getPreviousDelivery);
         }
 
         @SuppressWarnings("unused")
@@ -252,6 +303,20 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
                 ProducerDeparturePoint producerDeparturePoint) {
 
             return getTotal(producerDeparturePoint, DestinationPoint::getEndOfThePeriodRemains);
+        }
+
+        @SuppressWarnings("unused")
+        public BigDecimal getAcceptanceDifferenceProducerDeparturePointTotal(
+                ProducerDeparturePoint producerDeparturePoint) {
+
+            return getTotal(producerDeparturePoint, DestinationPoint::getAcceptanceDifference);
+        }
+
+        @SuppressWarnings("unused")
+        public BigDecimal getDeliveryDifferenceProducerDeparturePointTotal(
+                ProducerDeparturePoint producerDeparturePoint) {
+
+            return getTotal(producerDeparturePoint, DestinationPoint::getDeliveryDifference);
         }
 
         private BigDecimal getTotal(ProducerDeparturePoint producerDeparturePoint,
@@ -288,13 +353,23 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
         BigDecimal startOfThePeriodRemains;
         BigDecimal mobileLeftovers;
         BigDecimal acceptance;
+        BigDecimal previousAcceptance;
         BigDecimal delivery;
+        BigDecimal previousDelivery;
         int starsCount;
         List<ExcelFontParameters> excelFontParameters;
 
         public BigDecimal getEndOfThePeriodRemains() {
             return startOfThePeriodRemains.add(acceptance)
                     .subtract(delivery);
+        }
+
+        public BigDecimal getAcceptanceDifference() {
+            return acceptance.subtract(previousAcceptance);
+        }
+
+        public BigDecimal getDeliveryDifference() {
+            return delivery.subtract(previousDelivery);
         }
 
         @SuppressWarnings("unused")

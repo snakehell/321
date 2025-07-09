@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsManager;
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
 import lombok.AccessLevel;
@@ -242,6 +244,28 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
         return groupedSalesPlaces.stream()
                 .filter(s -> Objects.equals(s.getProducerRouteNode(), producerRouteNode))
                 .distinct();
+    }
+
+    @Override
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+        return isSalesPlaceBlocked(
+                groupedSalesPlace,
+                setting,
+                i -> isBlockingType(i) && !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    @Override
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+        return isProducerRouteNodeBlocked(
+                producerRouteNode,
+                setting,
+                i -> isBlockingType(i) && !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    private boolean isBlockingType(PlannedOrderItemDto item) {
+        return item.getType() == ItemType.START_OF_THE_PERIOD_REMAINS
+                || item.getType() == ItemType.ACCEPTANCE_OGL
+                || item.getType() == ItemType.DELIVERY;
     }
 
     @Override

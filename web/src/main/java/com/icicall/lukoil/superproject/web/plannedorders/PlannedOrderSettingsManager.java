@@ -23,7 +23,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlac
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -237,22 +236,40 @@ public abstract class PlannedOrderSettingsManager {
                 .forEach(s -> s.setSelected(setting.isSelectedAllSalesPlaces()));
     }
 
-    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+    public abstract boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting);
+
+    protected boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace,
+                                          SettingDto setting,
+                                          Predicate<PlannedOrderItemDto> previousOrderPredicate) {
+
         return hasSalesPlaceMatchingCondition(
                 plannedOrder, groupedSalesPlace, setting.getProduct(),  i -> i.getAmount() != null)
                     || previousPlannedOrder != null
-                    && hasSalesPlaceMatchingCondition(previousPlannedOrder, groupedSalesPlace, setting.getProduct(),
-                        i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+                        && hasSalesPlaceMatchingCondition(
+                                previousPlannedOrder, groupedSalesPlace, setting.getProduct(), previousOrderPredicate);
     }
 
-    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+    public abstract boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting);
+
+    protected boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode,
+                                                 SettingDto setting,
+                                                 Predicate<PlannedOrderItemDto> previousOrderPredicate) {
         return hasProduceRouteNodeMatchingCondition(
                 plannedOrder, producerRouteNode, setting.getProduct(), i -> i.getAmount() != null)
                     || previousPlannedOrder != null
-                    && hasProduceRouteNodeMatchingCondition(
-                            previousPlannedOrder, producerRouteNode, setting.getProduct(),
-                            i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+                        && hasProduceRouteNodeMatchingCondition(
+                                previousPlannedOrder, producerRouteNode, setting.getProduct(), previousOrderPredicate);
     }
+
+    protected abstract boolean hasProduceRouteNodeMatchingCondition(PlannedOrderDto order,
+                                                                    ProducerRouteNodeDto producerRouteNode,
+                                                                    MaterialTechnicalResourceNodeDto product,
+                                                                    Predicate<PlannedOrderItemDto> predicate);
+
+    protected abstract boolean hasSalesPlaceMatchingCondition(PlannedOrderDto order,
+                                                              SettingSalesPlaceDto salesPlace,
+                                                              MaterialTechnicalResourceNodeDto product,
+                                                              Predicate<PlannedOrderItemDto> predicate);
 
     public void onProducersRouteNodeSelected(SettingDto setting) {
         setting.setShowSalesPlaces(true);
@@ -477,14 +494,4 @@ public abstract class PlannedOrderSettingsManager {
     }
 
     protected abstract ProducerRouteNodeDto convert(SettingDto setting, CargoFlowDto cargoFlow);
-
-    protected abstract boolean hasProduceRouteNodeMatchingCondition(PlannedOrderDto order,
-                                                                    ProducerRouteNodeDto producerRouteNode,
-                                                                    MaterialTechnicalResourceNodeDto product,
-                                                                    Predicate<PlannedOrderItemDto> predicate);
-
-    protected abstract boolean hasSalesPlaceMatchingCondition(PlannedOrderDto order,
-                                                              SettingSalesPlaceDto groupedSalesPlace,
-                                                              MaterialTechnicalResourceNodeDto product,
-                                                              Predicate<PlannedOrderItemDto> predicate);
 }

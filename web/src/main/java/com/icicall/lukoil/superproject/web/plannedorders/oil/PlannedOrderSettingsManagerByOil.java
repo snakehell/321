@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNod
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsManager;
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
 import lombok.AccessLevel;
@@ -133,6 +134,22 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                 .peek(p -> p.setSelected(setting.isSelectedAllProducerRouteNodes()))
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
                 .forEach(g -> g.setSelectedGroup(setting.isSelectedAllProducerRouteNodes()));
+    }
+
+    @Override
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+        return isSalesPlaceBlocked(
+                groupedSalesPlace,
+                setting,
+                i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    @Override
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+        return isProducerRouteNodeBlocked(
+                producerRouteNode,
+                setting,
+                i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
     }
 
     @Override

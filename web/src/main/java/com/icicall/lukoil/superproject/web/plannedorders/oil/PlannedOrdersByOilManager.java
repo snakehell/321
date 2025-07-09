@@ -300,21 +300,13 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 });
     }
 
-    private OrderItem getPreviousItem(PlannedOrderItemDto plannedOrderItem) {
-        if (previousPlannedOrder == null) {
-            return null;
-        }
-
-        return previousPlannedOrder.getPlannedOrderItems()
-                .stream()
-                .filter(plannedOrderItem::equals)
-                .findFirst()
-                .map(p -> OrderItemData.builder()
-                        .amount(p.getAmount())
-                        .direction(p.getDirection())
-                        .salesPlace(p.getSalesPlace())
-                        .build())
-                .orElse(null);
+    @Override
+    protected OrderItemData buildPreviousItem(PlannedOrderItemDto p) {
+        return OrderItemData.builder()
+                .amount(p.getAmount())
+                .direction(p.getDirection())
+                .salesPlace(p.getSalesPlace())
+                .build();
     }
 
     private ProducerRouteNodeDto buildProducerRouteNode(SettingDto setting, ProducerRouteNodeDto producerRouteNode) {

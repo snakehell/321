@@ -13,8 +13,11 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Mapper(uses = {
         MaterialTechnicalResourceNodeMapper.class,
@@ -44,7 +47,10 @@ public abstract class SettingMapper extends AbstractEntityMapper<Setting, Settin
     private Optional<ProducerRouteNode> findProducerRouteNode(Setting setting, ProducerRouteNode producerRouteNode) {
         return setting.getProducerRouteNodes()
                 .stream()
-                .filter(p -> p.equals(producerRouteNode))
+                .filter(p -> Objects.equals(extractField(p, ProducerRouteNode::getProducer),
+                                        extractField(producerRouteNode, ProducerRouteNode::getProducer))
+                        && Objects.equals(extractField(p, ProducerRouteNode::getDeparturePoint),
+                                        extractField(producerRouteNode, ProducerRouteNode::getDeparturePoint)))
                 .findFirst();
     }
 

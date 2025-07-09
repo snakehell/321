@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.application.externalencodingdictionaries.
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderType;
@@ -306,6 +308,21 @@ public abstract class PlannedOrdersManager implements Serializable {
         return null;
     }
 
+    protected OrderItem getPreviousItem(PlannedOrderItemDto plannedOrderItem) {
+        if (previousPlannedOrder == null) {
+            return null;
+        }
+
+        return previousPlannedOrder.getPlannedOrderItems()
+                .stream()
+                .filter(plannedOrderItem::equals)
+                .findFirst()
+                .map(this::buildPreviousItem)
+                .orElse(null);
+    }
+
+    protected abstract OrderItemData buildPreviousItem(PlannedOrderItemDto p);
+
     protected abstract boolean isRequiredAmountType(PlannedOrderItemDto item);
 
     protected String validateEmptyAmountFields() {
@@ -407,6 +424,10 @@ public abstract class PlannedOrdersManager implements Serializable {
             periodFilter = WorkplaceFilter.ofYearMonth("periodFilter");
 
             setFiltersValues();
+        }
+
+        public boolean isCorrection() {
+            return version != 0;
         }
 
         public void setFiltersValues() {
