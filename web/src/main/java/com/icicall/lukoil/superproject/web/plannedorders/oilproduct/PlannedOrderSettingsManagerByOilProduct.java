@@ -7,6 +7,8 @@ import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
@@ -15,11 +17,14 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsManager;
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Faces;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -32,6 +37,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -139,6 +145,86 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
     }
 
     @Override
+    public void validate() {
+        if (!isAnySalesPlaceChosen()) {
+            ToastAssistant.showError(messagesBundle.getString("materialTechnicalResourceIsRequired"));
+            Faces.validationFailed();
+        }
+
+        if (!isProductSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("materialTechnicalResourceNumberShouldBeUnique"));
+            Faces.validationFailed();
+        }
+
+        if (!isProducerRouteNodeSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("producerRouteNodeSortNumberShouldBeUniqueInProduct"));
+            Faces.validationFailed();
+        }
+
+        if (!isSettingSalesPlaceSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("settingSalesPlaceSortNumberShouldBeUnique"));
+            Faces.validationFailed();
+        }
+
+        if (!isCommentSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("plannedOrderCommentSortNumberShouldBeUnique"));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean isAnySalesPlaceChosen() {
+        return settings.stream()
+                .flatMap(setting -> setting.getProducerRouteNodes().stream())
+                .flatMap(producerRouteNode -> producerRouteNode.getGroupedSalesPlaces().stream())
+                .anyMatch(SettingSalesPlaceDto::isSelected);
+    }
+
+    private boolean isProductSortNumberUnique() {
+        val settingsStream = settings.stream()
+                .filter(setting -> setting.getSortNumber() != null);
+
+        return isSortNumberUnique(settingsStream, SettingDto::getSortNumber);
+    }
+
+    private boolean isProducerRouteNodeSortNumberUnique() {
+        return settings.stream()
+                .filter(setting -> setting.getSortNumber() != null)
+                .allMatch(setting -> {
+                    val producerRouteNodesStream = setting.getProducerRouteNodes()
+                            .stream()
+                            .filter(producerRouteNode -> producerRouteNode.getSortNumber() != null);
+
+                    return isSortNumberUnique(producerRouteNodesStream, ProducerRouteNodeDto::getSortNumber);
+                });
+    }
+
+    private boolean isSettingSalesPlaceSortNumberUnique() {
+        return settings.stream()
+                .filter(setting -> setting.getSortNumber() != null)
+                .flatMap(setting -> setting.getProducerRouteNodes().stream())
+                .filter(producerRouteNode -> producerRouteNode.getSortNumber() != null)
+                .allMatch(producerRouteNode -> {
+                    val salesPlacesStream = producerRouteNode.getGroupedSalesPlaces()
+                            .stream()
+                            .filter(salesPlace -> salesPlace.getSortNumber() != null);
+
+                    return isSortNumberUnique(salesPlacesStream, SettingSalesPlaceDto::getSortNumber);
+                });
+    }
+
+    private boolean isCommentSortNumberUnique() {
+        return isSortNumberUnique(plannedOrder.getComments().stream(), PlannedOrderCommentDto::getSortNumber);
+    }
+
+    private <T> boolean isSortNumberUnique(Stream<T> toValidate, ToIntFunction<T> sortNumberExtractFunction) {
+        return toValidate
+                .collect(Collectors.groupingBy(sortNumberExtractFunction::applyAsInt))
+                .values()
+                .stream()
+                .noneMatch(list -> list.size() > 1);
+    }
+
+    @Override
     public void onSalesPlaceItemSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
         val salesPlacesStream = setting.getProducerRouteNodes()
                 .stream()
@@ -242,6 +328,28 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
         return groupedSalesPlaces.stream()
                 .filter(s -> Objects.equals(s.getProducerRouteNode(), producerRouteNode))
                 .distinct();
+    }
+
+    @Override
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+        return isSalesPlaceBlocked(
+                groupedSalesPlace,
+                setting,
+                i -> isBlockingType(i) && !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    @Override
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+        return isProducerRouteNodeBlocked(
+                producerRouteNode,
+                setting,
+                i -> isBlockingType(i) && !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    private boolean isBlockingType(PlannedOrderItemDto item) {
+        return item.getType() == ItemType.START_OF_THE_PERIOD_REMAINS
+                || item.getType() == ItemType.ACCEPTANCE_OGL
+                || item.getType() == ItemType.DELIVERY;
     }
 
     @Override

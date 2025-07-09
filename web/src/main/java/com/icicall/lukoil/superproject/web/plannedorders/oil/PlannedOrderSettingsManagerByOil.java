@@ -14,10 +14,13 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNod
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsManager;
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -95,6 +98,25 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
     }
 
     @Override
+    public void validate() {
+        if (settings.stream()
+                .map(SettingDto::getProducerRouteNodes)
+                .flatMap(Collection::stream)
+                .noneMatch(ProducerRouteNodeDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
+            Faces.validationFailed();
+        }
+
+        if (settings.stream()
+                .map(SettingDto::getGroupedSalesPlaces)
+                .flatMap(Collection::stream)
+                .noneMatch(SettingSalesPlaceDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
+            Faces.validationFailed();
+        }
+    }
+
+    @Override
     public void onSalesPlaceItemSelected(SettingDto setting, ProducerRouteNodeGroupKey groupKey) {
         setting.updateSelectedAllSalesPlaces();
     }
@@ -133,6 +155,22 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                 .peek(p -> p.setSelected(setting.isSelectedAllProducerRouteNodes()))
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
                 .forEach(g -> g.setSelectedGroup(setting.isSelectedAllProducerRouteNodes()));
+    }
+
+    @Override
+    public boolean isSalesPlaceBlocked(SettingSalesPlaceDto groupedSalesPlace, SettingDto setting) {
+        return isSalesPlaceBlocked(
+                groupedSalesPlace,
+                setting,
+                i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
+    }
+
+    @Override
+    public boolean isProducerRouteNodeBlocked(ProducerRouteNodeDto producerRouteNode, SettingDto setting) {
+        return isProducerRouteNodeBlocked(
+                producerRouteNode,
+                setting,
+                i -> !BigDecimalUtils.isNullOrZero(i.getAmount()));
     }
 
     @Override

@@ -138,7 +138,9 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
                 .startOfThePeriodRemains(row.getStartOfThePeriodRemains().getAmount())
                 .mobileLeftovers(row.getMobileLeftovers().getAmount())
                 .acceptance(row.getAcceptanceOgl().getAmount())
+                .previousAcceptance(row.getAcceptanceOgl().getPreviousItemAmount())
                 .delivery(row.getDelivery().getAmount())
+                .previousDelivery(row.getDelivery().getPreviousItemAmount())
                 .starsCount(starsCountMap.getOrDefault(row.getDestinationPoint().getComment(), 0))
                 .excelFontParameters(buildExcelFontParameters(textEndIndex, starsEndIndex, 0, textEndIndex))
                 .build();

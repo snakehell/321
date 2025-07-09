@@ -21,6 +21,7 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class PlannedOrderItemDto implements Serializable, Identifiable<UUID>, OrderItem {
     UUID id;
+    @EqualsAndHashCode.Include
     MaterialTechnicalResourceNodeDto product;
     @EqualsAndHashCode.Include
     SalesPlaceDto salesPlace;
