@@ -1,7 +1,7 @@
 table.plan-batches {
   tbody tr td {
     &.modified {
-      background-color: #faf1bd !important;
+      background-color: $notification-indicator !important;
     }
 
     &.reconciliation-status {
@@ -22,7 +22,7 @@ table.plan-batches {
   }
 
   tbody tr:not(td.modified:hover) td.modified {
-    background-color: #faf1bd !important;
+    background-color: $notification-indicator !important;
   }
 }
 

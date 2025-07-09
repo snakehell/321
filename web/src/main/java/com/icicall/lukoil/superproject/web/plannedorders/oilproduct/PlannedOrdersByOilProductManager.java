@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.CargoFlowsForDestinationPointsMatchingParam;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
@@ -212,6 +213,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
     private void fillExistingItemsWithPreviousValues() {
         chosenPlannedOrder.getPlannedOrderItems()
                 .forEach(item -> {
+                    item.setPreviousItem(getPreviousItem(item));
                     item.setDisabled(isItemDisabled(item));
                 });
     }
@@ -396,6 +398,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                 .amount(amount)
                 .build();
 
+        item.setPreviousItem(getPreviousItem(item));
         item.setDisabled(isItemDisabled(item));
 
         return item;
@@ -405,6 +408,13 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                                           MaterialTechnicalResourceNodeDto product,
                                           SettingSalesPlaceDto salesPlace) {
         return buildItem(type, null, product, salesPlace);
+    }
+
+    @Override
+    protected OrderItemData buildPreviousItem(PlannedOrderItemDto p) {
+        return OrderItemData.builder()
+                .amount(p.getAmount())
+                .build();
     }
 
     @Override
@@ -579,59 +589,92 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
     }
 
     public BigDecimal getStartOfThePeriodRemains() {
-        return getSum(r -> extractField(r.getStartOfThePeriodRemains(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getStartOfThePeriodRemains(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getMobileLeftovers() {
-        return getSum(r -> extractField(r.getMobileLeftovers(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getMobileLeftovers(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getAcceptanceOgl() {
-        return getSum(r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getDelivery() {
-        return getSum(r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getMobileLeftoverUsage() {
-        return getSum(PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
+        return getSum(
+                null,
+                null,
+                PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
     }
 
     public BigDecimal getEndOfThePeriodRemains() {
-        return getSum(PlannedOrderByOilProductReportDto.Row::getEndOfThePeriodRemains);
+        return getSum(
+                null,
+                null,
+                PlannedOrderByOilProductReportDto.Row::getEndOfThePeriodRemains);
     }
 
     public BigDecimal getStartOfThePeriodRemainsByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(
-                report.getProduct(), r -> extractField(r.getStartOfThePeriodRemains(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getStartOfThePeriodRemains(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getMobileLeftoversByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(
-                report.getProduct(), r -> extractField(r.getMobileLeftovers(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getMobileLeftovers(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getAcceptanceOglByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(
-                report.getProduct(), r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getDeliveryByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(report.getProduct(), r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmount));
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmount));
     }
 
     public BigDecimal getMobileLeftoverUsageByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(report.getProduct(), PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
+        return getSum(
+                report.getProduct(),
+                null,
+                PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
     }
 
     public BigDecimal getEndOfThePeriodRemainsByProduct(PlannedOrderByOilProductReportDto report) {
-        return getSumByProduct(report.getProduct(), PlannedOrderByOilProductReportDto.Row::getEndOfThePeriodRemains);
+        return getSum(
+                report.getProduct(),
+                null,
+                PlannedOrderByOilProductReportDto.Row::getEndOfThePeriodRemains);
     }
 
     public BigDecimal getStartOfThePeriodRemainsByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                                     ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 r -> extractField(r.getStartOfThePeriodRemains(), PlannedOrderItemDto::getAmount));
@@ -639,7 +682,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
 
     public BigDecimal getMobileLeftoversByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                             ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 r -> extractField(r.getMobileLeftovers(), PlannedOrderItemDto::getAmount));
@@ -647,7 +690,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
 
     public BigDecimal getAcceptanceOglByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                           ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmount));
@@ -655,7 +698,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
 
     public BigDecimal getDeliveryByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                      ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmount));
@@ -663,7 +706,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
 
     public BigDecimal getMobileLeftoverUsageByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                                 ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
@@ -671,28 +714,15 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
 
     public BigDecimal getEndOfThePeriodRemainsByProducerRouteNode(PlannedOrderByOilProductReportDto report,
                                                                   ProducerRouteNodeDto producerRouteNode) {
-        return getSumByProducerRouteNode(
+        return getSum(
                 report.getProduct(),
                 producerRouteNode,
                 PlannedOrderByOilProductReportDto.Row::getEndOfThePeriodRemains);
     }
 
-    private BigDecimal getSum(Function<PlannedOrderByOilProductReportDto.Row, BigDecimal> volumeExtractor) {
-
-        return getSumByProduct(null, volumeExtractor);
-    }
-
-    private BigDecimal getSumByProduct(
-            MaterialTechnicalResourceNodeDto product,
-            Function<PlannedOrderByOilProductReportDto.Row, BigDecimal> volumeExtractor) {
-
-        return getSumByProducerRouteNode(product, null, volumeExtractor);
-    }
-
-    private BigDecimal getSumByProducerRouteNode(
-            MaterialTechnicalResourceNodeDto product,
-            ProducerRouteNodeDto producerRouteNode,
-            Function<PlannedOrderByOilProductReportDto.Row, BigDecimal> volumeExtractor) {
+    private BigDecimal getSum(MaterialTechnicalResourceNodeDto product,
+                              ProducerRouteNodeDto producerRouteNode,
+                              Function<PlannedOrderByOilProductReportDto.Row, BigDecimal> volumeExtractor) {
 
         return reports.stream()
                 .filter(r -> product == null || Objects.equals(r.getProduct(), product))
@@ -713,6 +743,112 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                                     -> report.getProducerRouteNode().getSortNumber(), nullsLast(naturalOrder()))
                             .thenComparing((report)
                                     -> report.getDestinationPoint().getSortNumber(), nullsLast(naturalOrder()))));
+    }
+
+    public BigDecimal getAcceptanceOglPreviousValue() {
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getAcceptanceOglDifference() {
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public BigDecimal getDeliveryPreviousValue() {
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getDeliveryDifference() {
+        return getSum(
+                null,
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public BigDecimal getAcceptanceOglPreviousValueByProduct(PlannedOrderByOilProductReportDto report) {
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getAcceptanceOglDifferenceByProduct(PlannedOrderByOilProductReportDto report) {
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public BigDecimal getDeliveryPreviousValueByProduct(PlannedOrderByOilProductReportDto report) {
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getDeliveryDifferenceByProduct(PlannedOrderByOilProductReportDto report) {
+        return getSum(
+                report.getProduct(),
+                null,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public BigDecimal getAcceptanceOglPreviousValueByProducerRouteNode(PlannedOrderByOilProductReportDto report,
+                                                                       ProducerRouteNodeDto producerRouteNode) {
+        return getSum(
+                report.getProduct(),
+                producerRouteNode,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getAcceptanceOglDifferenceByProducerRouteNode(PlannedOrderByOilProductReportDto report,
+                                                                    ProducerRouteNodeDto producerRouteNode) {
+        return getSum(
+                report.getProduct(),
+                producerRouteNode,
+                r -> extractField(r.getAcceptanceOgl(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public BigDecimal getDeliveryPreviousValueByProducerRouteNode(PlannedOrderByOilProductReportDto report,
+                                                                  ProducerRouteNodeDto producerRouteNode) {
+        return getSum(
+                report.getProduct(),
+                producerRouteNode,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getPreviousItemAmount));
+    }
+
+    public BigDecimal getDeliveryDifferenceByProducerRouteNode(PlannedOrderByOilProductReportDto report,
+                                                               ProducerRouteNodeDto producerRouteNode) {
+        return getSum(
+                report.getProduct(),
+                producerRouteNode,
+                r -> extractField(r.getDelivery(), PlannedOrderItemDto::getAmountDifference));
+    }
+
+    public int getHeaderTotalColSpan() {
+        return filters.isCorrection()
+                ? 12
+                : 8;
+    }
+
+    public int getHeaderRowSpan() {
+        return filters.isCorrection()
+                ? 2
+                : 1;
+    }
+
+    public int getHeaderColSpan() {
+        return filters.isCorrection()
+                ? 3
+                : 1;
     }
 
     @Component

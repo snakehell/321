@@ -4,7 +4,7 @@ table.tariffs-table {
       &.manual-created,
       &.manual-created:hover {
         td {
-          background-color: #faf1bd !important;
+          background-color: $notification-indicator !important;
         }
       }
     }

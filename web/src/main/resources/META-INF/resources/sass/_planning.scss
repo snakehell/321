@@ -32,6 +32,10 @@ table.planned-orders {
       text-align: right;
     }
   }
+
+  table.table-with-sticky-elements thead.sticky-header th {
+    position: inherit;
+  }
 }
 
 table.planned-order-settings-table {
