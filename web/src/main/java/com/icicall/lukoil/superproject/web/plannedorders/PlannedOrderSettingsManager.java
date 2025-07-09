@@ -30,7 +30,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.util.CollectionUtils;
@@ -142,25 +141,7 @@ public abstract class PlannedOrderSettingsManager {
                 .noneMatch(s -> s.getComment() != null && Objects.equals(comment, s.getComment()));
     }
 
-    public void validate() {
-        if (plannedOrder.getCargoType() == CargoType.OIL) {
-            if (settings.stream()
-                    .map(SettingDto::getProducerRouteNodes)
-                    .flatMap(Collection::stream)
-                    .noneMatch(ProducerRouteNodeDto::isSelected)) {
-                ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
-                Faces.validationFailed();
-            }
-
-            if (settings.stream()
-                    .map(SettingDto::getGroupedSalesPlaces)
-                    .flatMap(Collection::stream)
-                    .noneMatch(SettingSalesPlaceDto::isSelected)) {
-                ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
-                Faces.validationFailed();
-            }
-        }
-    }
+    public abstract void validate();
 
     public void applyChanges() {
         settings.forEach(setting -> {

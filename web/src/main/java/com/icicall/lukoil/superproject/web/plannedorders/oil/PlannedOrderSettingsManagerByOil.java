@@ -17,8 +17,10 @@ import com.icicall.lukoil.superproject.common.web.responsiblepersons.Responsible
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsManager;
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -93,6 +95,25 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
 
             s.updateSelectedAllSalesPlaces();
         });
+    }
+
+    @Override
+    public void validate() {
+        if (settings.stream()
+                .map(SettingDto::getProducerRouteNodes)
+                .flatMap(Collection::stream)
+                .noneMatch(ProducerRouteNodeDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("routeNodeNotSelected"));
+            Faces.validationFailed();
+        }
+
+        if (settings.stream()
+                .map(SettingDto::getGroupedSalesPlaces)
+                .flatMap(Collection::stream)
+                .noneMatch(SettingSalesPlaceDto::isSelected)) {
+            ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
+            Faces.validationFailed();
+        }
     }
 
     @Override
