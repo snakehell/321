@@ -8,12 +8,12 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentDto;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentGroupItem;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.Routines;
 import com.icicall.lukoil.superproject.db.converters.TankerloadPositionShipmentStatusConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -29,6 +29,8 @@ import org.jooq.Field;
 import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.jooq.Table;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -38,6 +40,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -73,15 +76,18 @@ import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTank
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static org.jooq.impl.DSL.array;
 import static org.jooq.impl.DSL.arrayAgg;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.cardinality;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.when;
 
@@ -230,23 +236,11 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     private Condition buildDateCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
                                          @NonNull Field<LocalDate> loadingDate) {
 
-        ShippingPeriodType periodType = searchCriteria.getPeriodType();
-
         LocalDate sincePeriod = null;
         LocalDate tillPeriodLastDay = null;
         LocalDate tillPeriodFirstDay = null;
 
-        if (periodType == ShippingPeriodType.MONTH
-                && searchCriteria.getMonth() != null) {
-
-            sincePeriod = searchCriteria.getMonth().atDay(1);
-            tillPeriodFirstDay = sincePeriod;
-            tillPeriodLastDay = searchCriteria.getMonth().atEndOfMonth();
-
-        } else if (periodType == ShippingPeriodType.PERIOD
-                && searchCriteria.getSince() != null
-                && searchCriteria.getTill() != null) {
-
+        if (searchCriteria.getSince() != null && searchCriteria.getTill() != null) {
             sincePeriod = searchCriteria.getSince().atDay(1);
             tillPeriodFirstDay = searchCriteria.getTill().atDay(1);
             tillPeriodLastDay = searchCriteria.getTill().atEndOfMonth();
@@ -324,47 +318,28 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
         val gross = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross");
+        val grossJoinCondition = gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(gross.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(TON_GROSS))));
         val barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("barrel");
-
-        return select(arrayAgg(
+        val barrelJoinCondition = barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(barrel.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(BARREL))));
+        val actsDataField = arrayAgg(
                 jsonObject(
-                        key(ActsData.Fields.date)
-                                .value(TRANSSHIPMENT_ACTS.DATE),
-                        key(ActsData.Fields.deliveryDate)
-                                .value(TRANSSHIPMENT_ACTS.DELIVERY_DATE),
-                        key(ActsData.Fields.netVolume)
-                                .value(convertedPositionAmount),
-                        key(ActsData.Fields.grossVolume)
-                                .value(gross.VALUE),
-                        key(ActsData.Fields.barrelVolume)
-                                .value(barrel.VALUE)))
-                .as(ACTS_DATA))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(TRANSSHIPMENT_ACTS)
-                    .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
-                .join(TANKERLOAD_POSITIONS)
-                    .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
-                .join(SHIPMENT_CONDITIONS)
-                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .join(UOMS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                .leftJoin(gross)
-                    .on(gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                            .and(gross.UOM_ID.eq(select(UOMS.ID)
-                                    .from(UOMS)
-                                    .where(UOMS.CODE.eq(TON_GROSS)))))
-                .leftJoin(barrel)
-                    .on(barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                            .and(barrel.UOM_ID.eq(select(UOMS.ID)
-                                    .from(UOMS)
-                                    .where(UOMS.CODE.eq(BARREL)))))
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
-                        .andNot(TANKERLOAD_POSITIONS.DELETED)
-                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
-                        .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA)));
+                        key(ActsData.Fields.date).value(TRANSSHIPMENT_ACTS.DATE),
+                        key(ActsData.Fields.deliveryDate).value(TRANSSHIPMENT_ACTS.DELIVERY_DATE),
+                        key(ActsData.Fields.netVolume).value(convertedPositionAmount),
+                        key(ActsData.Fields.grossVolume).value(gross.VALUE),
+                        key(ActsData.Fields.barrelVolume).value(barrel.VALUE)))
+                .as(ACTS_DATA);
+
+        return buildActsSelection(actsDataField,
+                false,
+                TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID),
+                List.of(Pair.of(gross, grossJoinCondition), Pair.of(barrel, barrelJoinCondition)));
     }
 
     private Select<? extends Record> buildPlanBatchesData() {
@@ -397,22 +372,77 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         val destinationsField = field("destinations", String.class);
         val destinations = buildDestinations(destinationsField, LOADING_INSTRUCTIONS.ID);
 
+        val buyerNamesField = field("buyer_names", String[].class);
+        val buyerEnglishNamesField = field("buyer_english_names", String[].class);
+        val buyerDataByActs = buildBuyerDataByActs(buyerNamesField,
+                buyerEnglishNamesField,
+                LOADING_INSTRUCTIONS.ID,
+                LOADING_INSTRUCTIONS.CUSTOMER_ID);
+
         return select(arrayAgg(
                 jsonObject(
-                        key(InstructionData.Fields.buyerName)
-                                .value(COUNTERPARTIES.NAME),
-                        key(InstructionData.Fields.buyerEnglishName)
-                                .value(COUNTERPARTIES.ENGLISH_NAME),
+                        key(InstructionData.Fields.buyerId).value(LOADING_INSTRUCTIONS.CUSTOMER_ID.cast(String.class)),
+                        key(InstructionData.Fields.buyerNames)
+                                .value(coalesce(buyerNamesField, array(COUNTERPARTIES.NAME))),
+                        key(InstructionData.Fields.buyerEnglishNames)
+                                .value(coalesce(buyerEnglishNamesField, array(COUNTERPARTIES.ENGLISH_NAME))),
                         key(InstructionData.Fields.charterPartyDate)
                                 .value(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE.cast(String.class)),
-                        key(InstructionData.Fields.destinations)
-                                .value(destinationsField)))
-                .as(INSTRUCTIONS_DATA))
+                        key(InstructionData.Fields.destinations).value(destinationsField)))
+                    .as(INSTRUCTIONS_DATA))
                 .from(LOADING_INSTRUCTIONS)
                 .join(COUNTERPARTIES)
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
                 .outerApply(destinations)
+                .outerApply(buyerDataByActs)
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+    }
+
+    private Select<? extends Record> buildBuyerDataByActs(Field<String[]> namesField,
+                                                          Field<String[]> englishNamesField,
+                                                          Field<UUID> loadingInstructionId,
+                                                          Field<UUID> customerId) {
+        val actDate = field("act_date", LocalDate.class);
+        val actsDates = buildActsSelection(TRANSSHIPMENT_ACTS.DATE.as(actDate),
+                true,
+                TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId),
+                Collections.emptyList());
+        val counterpartyData = Routines.getCounterpartyData(customerId, actDate);
+
+        return select(arrayAggDistinct(counterpartyData.NAME).as(namesField),
+                    arrayAggDistinct(counterpartyData.ENGLISH_NAME).as(englishNamesField))
+                .from(actsDates)
+                .crossApply(counterpartyData);
+    }
+
+    private Select<? extends Record> buildActsSelection(@NonNull Field<?> field,
+                                                        boolean distinct,
+                                                        @NonNull Condition condition,
+                                                        @NonNull Collection<Pair<Table<?>, Condition>> joins) {
+        var select = (distinct
+                        ? selectDistinct(field)
+                        : select(field))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                .join(TANKERLOAD_POSITIONS)
+                    .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(UOMS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID));
+
+        for (Pair<Table<?>, Condition> join : joins) {
+            select = select.leftJoin(join.getFirst()).on(join.getSecond());
+        }
+
+        return select.where(condition
+                .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
+                .andNot(TANKERLOAD_POSITIONS.DELETED)
+                .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
+                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA)));
     }
 
     private PortShipmentDto convert(Record r,
@@ -529,10 +559,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         if (instructionsArray != null && instructionsArray.length > 0) {
             return Arrays.stream(instructionsArray)
                     .map(i -> {
-                        CounterpartyDto buyer = CounterpartyDto.builder()
-                                .name(i.getBuyerName())
-                                .englishName(i.getBuyerEnglishName())
-                                .build();
+                        PortShipmentDto.BuyerData buyer = new PortShipmentDto.BuyerData(
+                                i.getBuyerId(), i.getBuyerNames(), i.getBuyerEnglishNames());
 
                         return PortShipmentDto.InstructionData.builder()
                                 .buyer(buyer)
@@ -584,13 +612,22 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     @Value
     @FieldNameConstants
     private static class InstructionData {
-        String buyerName;
-        String buyerEnglishName;
+        String buyerId;
+        List<String> buyerNames;
+        List<String> buyerEnglishNames;
         List<String> destinations;
         String charterPartyDate;
 
         LocalDate getCharterPartyDate() {
             return DateUtils.parse(charterPartyDate);
+        }
+
+        UUID getBuyerId() {
+            if (StringUtils.hasText(buyerId)) {
+                return UUID.fromString(buyerId);
+            } else {
+                return null;
+            }
         }
     }
 }

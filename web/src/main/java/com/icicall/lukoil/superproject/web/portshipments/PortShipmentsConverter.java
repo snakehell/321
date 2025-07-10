@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.portshipments;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentDto;
+import com.icicall.lukoil.superproject.common.web.portshipments.PortShipmentDto.BuyerData;
 import com.icicall.lukoil.superproject.common.web.utils.LocalizedNameProvider;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -10,10 +11,12 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.Function;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
@@ -60,6 +63,7 @@ abstract class PortShipmentsConverter<T> {
                 .map(PortShipmentDto.InstructionData::getDestinations)
                 .filter(Objects::nonNull)
                 .flatMap(List::stream)
+                .distinct()
                 .collect(Collectors.joining(", "));
     }
 
@@ -73,11 +77,34 @@ abstract class PortShipmentsConverter<T> {
     }
 
     protected String getBuyer(PortShipmentDto portShipment) {
+        Collector<BuyerData, BuyerData, BuyerData> buyerDataCollector =
+                Collector.of(BuyerData::new, this::combine, this::combine);
+
         return portShipment.getInstructions()
                 .stream()
                 .map(PortShipmentDto.InstructionData::getBuyer)
+                .collect(Collectors.groupingBy(BuyerData::getId, buyerDataCollector))
+                .values()
+                .stream()
                 .map(getLocalizedFunction())
-                .collect(Collectors.joining(", "));
+                .collect(Collectors.joining("; "));
+    }
+
+    private BuyerData combine(BuyerData recipient, BuyerData contributor) {
+        recipient.setId(contributor.getId());
+
+        collectUnique(recipient.getNames(), contributor.getNames());
+        collectUnique(recipient.getEnglishNames(), contributor.getEnglishNames());
+
+        return recipient;
+    }
+
+    private void collectUnique(Collection<String> receiver, Collection<String> source) {
+        for (String item : source) {
+            if (!receiver.contains(item)) {
+                receiver.add(item);
+            }
+        }
     }
 
     protected String getContract(PortShipmentDto portShipment) {

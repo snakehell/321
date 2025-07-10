@@ -69,8 +69,8 @@ public class PortShipmentsManager implements Serializable {
 
     final PortShipmentsService service;
     final PortShipmentsExcelExporter excelExporter;
-    final PortShipmentsReportConverter portShipmentsReportConverter;
-    final PortShipmentsPrintedFormConverter portShipmentsPrintedFormConverter;
+    final PortShipmentsConverter<PortShipmentReportItem> portShipmentsReportConverter;
+    final PortShipmentsConverter<PortShipmentsPrintedForm> portShipmentsPrintedFormConverter;
     final ResourceBundle messagesBundle;
     final LocaleController localeController;
     @Getter
@@ -85,8 +85,8 @@ public class PortShipmentsManager implements Serializable {
 
     public PortShipmentsManager(PortShipmentsService service,
                                 PortShipmentsExcelExporter excelExporter,
-                                PortShipmentsReportConverter portShipmentsReportConverter,
-                                PortShipmentsPrintedFormConverter portShipmentsPrintedFormConverter,
+                                PortShipmentsConverter<PortShipmentReportItem> portShipmentsReportConverter,
+                                PortShipmentsConverter<PortShipmentsPrintedForm> portShipmentsPrintedFormConverter,
                                 ResourceBundle messagesBundle,
                                 LocaleController localeController,
                                 ShipmentConditions shipmentConditions,
@@ -344,10 +344,8 @@ public class PortShipmentsManager implements Serializable {
         public PortShipmentSearchCriteria toSearchCriteria(UUID shipmentConditionId) {
             return PortShipmentSearchCriteria.builder()
                     .username(username)
-                    .periodType(periodType)
-                    .month(month)
-                    .since(since)
-                    .till(till)
+                    .since(getReportPeriodSince())
+                    .till(getReportPeriodTill())
                     .port(port)
                     .loadingStatus(loadingStatus)
                     .oilType(oilType)
@@ -361,6 +359,24 @@ public class PortShipmentsManager implements Serializable {
                     .surveyorIds(extractIds(surveyors))
                     .shipmentConditionId(shipmentConditionId)
                     .build();
+        }
+
+        YearMonth getReportPeriodSince() {
+            if (periodType == ShippingPeriodType.MONTH) {
+                return month;
+            } else if (periodType == ShippingPeriodType.PERIOD) {
+                return since;
+            }
+            return null;
+        }
+
+        YearMonth getReportPeriodTill() {
+            if (periodType == ShippingPeriodType.MONTH) {
+                return month;
+            } else if (periodType == ShippingPeriodType.PERIOD) {
+                return till;
+            }
+            return null;
         }
 
         private boolean isPeriodMoreThanYear() {
