@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.common.web.portshipments;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
@@ -17,8 +16,6 @@ import java.util.UUID;
 @Builder
 public class PortShipmentSearchCriteria {
     String username;
-    ShippingPeriodType periodType;
-    YearMonth month;
     YearMonth since;
     YearMonth till;
     RouteNodeDto port;
