@@ -37,6 +37,7 @@ public class ContractDto implements Serializable, Identifiable<UUID>, ContractCo
     String fullNumber;
     String additionalAgreementNumber;
     String quantityConversionTable;
+    String parentContractNumber;
     boolean active;
     List<OilTypeDto> oilTypes;
     List<ContractPositionDto> positions;

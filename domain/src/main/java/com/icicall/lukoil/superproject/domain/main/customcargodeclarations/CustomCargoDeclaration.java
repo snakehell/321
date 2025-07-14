@@ -121,11 +121,11 @@ public class CustomCargoDeclaration {
     CustomDeclarationType type;
 
     /**
-     * Производитель.
+     * Отправитель.
      */
     @ManyToOne
-    @JoinColumn(name = "producer_id")
-    Counterparty producer;
+    @JoinColumn(name = "consignor_id")
+    Counterparty consignor;
 
     /**
      * Дата рег. ГТД.

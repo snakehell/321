@@ -3263,6 +3263,66 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    public CounterpartyDto getCcdRecipient() {
+        if (planBatch.isCommissionOilPlanBatch()) {
+            return planBatch.getCustomer();
+        }
+
+        if (planBatch.getCargoType() == OIL_PRODUCT) {
+            return planBatch.getConsignee();
+        }
+
+        return null;
+    }
+
+    public String getCcdSalesContractNumber() {
+        if (planBatch.isCommissionOilPlanBatch()) {
+            val salesContract = planBatch.getSalesContract();
+            val parentContractNumber = extractField(salesContract, ContractDto::getParentContractNumber);
+
+            return !StringUtils.isBlank(parentContractNumber)
+                    ? parentContractNumber
+                    : extractField(salesContract, ContractDto::getFullNumber);
+        }
+
+        return null;
+    }
+
+    public String getCcdPurchaseContractNumber() {
+        if (planBatch.isCommissionOilPlanBatch()) {
+            val purchaseContract = planBatch.getPurchaseContract();
+            val parentContractNumber = extractField(purchaseContract, ContractDto::getParentContractNumber);
+
+            return !StringUtils.isBlank(parentContractNumber)
+                    ? parentContractNumber
+                    : extractField(purchaseContract, ContractDto::getFullNumber);
+        }
+
+        return null;
+    }
+
+    public CounterpartyDto getCcdProducer() {
+        if (planBatch.isCommissionOilPlanBatch() || planBatch.getCargoType() == OIL_PRODUCT) {
+            return planBatch.getProducer();
+        }
+
+        return null;
+    }
+
+    public boolean isCcdChooserDisabled() {
+        if (planBatch.isCommissionOilPlanBatch()) {
+            return planBatch.getSalesContract() == null && planBatch.getPurchaseContract() == null;
+        }
+
+        if (planBatch.getCargoType() == OIL_PRODUCT) {
+            return planBatch.getMarket() == EXPORT
+                    && planBatch.getProducer() == null
+                    && planBatch.getConsignee() == null;
+        }
+
+        return false;
+    }
+
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)

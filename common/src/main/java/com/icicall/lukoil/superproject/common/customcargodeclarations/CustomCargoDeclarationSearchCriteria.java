@@ -13,9 +13,13 @@ import java.util.UUID;
 public class CustomCargoDeclarationSearchCriteria {
     List<UUID> ids;
     String template;
-    UUID contractId;
     DeclarationTermType termType;
     UUID recipientId;
+    String recipientNameTemplate;
+    UUID producerId;
+    String producerNameTemplate;
+    String salesContractNumber;
+    String commissionContractNumber;
     UUID supplyConditionId;
     LocalDate startDate;
     String username;

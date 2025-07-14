@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.components.customcargodeclarations;
 
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -20,21 +19,41 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser";
 
-    public CustomCargoDeclarationSearchCriteria getSearchCriteria(@NotBlank String username) {
-        ContractDto contract = getContract();
+    public void init() {
         CounterpartyDto recipient = getRecipient();
+        if (recipient != null) {
+            setRecipientName(recipient.getName());
+        }
+
+        CounterpartyDto producer = getProducer();
+        if (producer != null) {
+            setProducerName(producer.getName());
+        }
+    }
+
+    public CustomCargoDeclarationSearchCriteria getSearchCriteria(@NotBlank String username) {
+        CounterpartyDto recipient = getRecipient();
+        CounterpartyDto producer = getProducer();
         LocalDate startDate = getSubmissionMonth() != null
                 ? getSubmissionMonth().minusMonths(CUSTOM_DECLARATION_DEADLINE_IN_MONTHS).atDay(1)
                 : null;
 
         return CustomCargoDeclarationSearchCriteria.builder()
                 .template(strip(getNumberTemplate()))
-                .contractId(contract != null
-                        ? contract.getId()
-                        : null)
                 .termType(getTermType())
                 .recipientId(recipient != null
                         ? recipient.getId()
+                        : null)
+                .recipientNameTemplate(recipient == null
+                        ? strip(getRecipientName())
+                        : null)
+                .salesContractNumber(strip(getSalesContractNumberFilter()))
+                .commissionContractNumber(strip(getCommissionContractNumberFilter()))
+                .producerId(producer != null
+                        ? producer.getId()
+                        : null)
+                .producerNameTemplate(producer == null
+                        ? strip(getProducerName())
                         : null)
                 .supplyConditionId(getSupplyConditionId())
                 .startDate(startDate)
@@ -51,8 +70,48 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.numberTemplate, template);
     }
 
-    private ContractDto getContract() {
-        return (ContractDto) getStateHelper().eval(PropertyKeys.contract);
+    public String getRecipientName() {
+        return (String) getStateHelper().get(PropertyKeys.recipientName);
+    }
+
+    public void setRecipientName(String template) {
+        getStateHelper().put(PropertyKeys.recipientName, template);
+    }
+
+    public String getSalesContractNumberFilter() {
+        if (getAttributes().get("salesContractNumber") != null) {
+            return (String) getAttributes().get("salesContractNumber");
+        }
+
+        return (String) getStateHelper().get(PropertyKeys.salesContractNumberFilter);
+    }
+
+    public void setSalesContractNumberFilter(String template) {
+        getStateHelper().put(PropertyKeys.salesContractNumberFilter, template);
+    }
+
+    public String getProducerName() {
+        return (String) getStateHelper().get(PropertyKeys.producerName);
+    }
+
+    public void setProducerName(String template) {
+        getStateHelper().put(PropertyKeys.producerName, template);
+    }
+
+    private CounterpartyDto getProducer() {
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.producer);
+    }
+
+    public String getCommissionContractNumberFilter() {
+        if (getAttributes().get("commissionContractNumber") != null) {
+            return (String) getAttributes().get("commissionContractNumber");
+        }
+
+        return (String) getStateHelper().get(PropertyKeys.commissionContractNumberFilter);
+    }
+
+    public void setCommissionContractNumberFilter(String template) {
+        getStateHelper().put(PropertyKeys.commissionContractNumberFilter, template);
     }
 
     private DeclarationTermType getTermType() {
@@ -77,10 +136,14 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
 
     private enum PropertyKeys {
         numberTemplate,
-        contract,
         termType,
         recipient,
         supplyConditionId,
-        submissionMonth
+        submissionMonth,
+        recipientName,
+        salesContractNumberFilter,
+        producerName,
+        producer,
+        commissionContractNumberFilter,
     }
 }

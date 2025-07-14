@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.application.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.Contracts;
+import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
@@ -23,10 +25,13 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_DECLARATION_TYPES;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -74,17 +79,35 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
 
     @Override
     public Collection<CustomCargoDeclaration> getAll(@NonNull CustomCargoDeclarationSearchCriteria searchCriteria) {
+        val recipients = COUNTERPARTIES.as("recipients");
+        val producers = COUNTERPARTIES.as("ccd_producers");
+        val commissionContracts = CONTRACTS.as("commission_contracts");
+        val salesContracts = CONTRACTS.as("sales_contracts");
+
         var query = jooq.create()
                 .select()
                 .from(CUSTOM_CARGO_DECLARATIONS)
                 .leftJoin(CUSTOM_DECLARATION_TYPES)
                     .on(CUSTOM_CARGO_DECLARATIONS.TYPE_ID.eq(CUSTOM_DECLARATION_TYPES.ID))
-                .where(buildCondition(searchCriteria));
+                .join(recipients)
+                    .on(recipients.ID.eq(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID))
+                .join(salesContracts)
+                    .on(salesContracts.ID.eq(CUSTOM_CARGO_DECLARATIONS.CONTRACT_ID))
+                .leftJoin(commissionContracts)
+                    .on(commissionContracts.ID.eq(CUSTOM_CARGO_DECLARATIONS.COMMISSION_CONTRACT_ID))
+                .leftJoin(producers)
+                    .on(producers.ID.eq(
+                        coalesce(commissionContracts.CUSTOMER_ID, CUSTOM_CARGO_DECLARATIONS.CONSIGNOR_ID)))
+                .where(buildCondition(searchCriteria, recipients, producers, salesContracts, commissionContracts));
 
         return jooq.fetch(query, CustomCargoDeclaration.class);
     }
 
-    private Condition buildCondition(CustomCargoDeclarationSearchCriteria searchCriteria) {
+    private Condition buildCondition(CustomCargoDeclarationSearchCriteria searchCriteria,
+                                     Counterparties recipients,
+                                     Counterparties producers,
+                                     Contracts salesContracts,
+                                     Contracts commissionContracts) {
         Condition condition = noCondition();
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
@@ -97,16 +120,40 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
             condition = condition.and(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER.likeIgnoreCase(pattern));
         }
 
-        if (searchCriteria.getContractId() != null) {
-            condition = condition.and(CUSTOM_CARGO_DECLARATIONS.CONTRACT_ID.eq(searchCriteria.getContractId()));
-        }
-
         if (searchCriteria.getTermType() != null) {
             condition = condition.and(CUSTOM_DECLARATION_TYPES.TERM_TYPE.eq(searchCriteria.getTermType().name()));
         }
 
         if (searchCriteria.getRecipientId() != null) {
             condition = condition.and(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(searchCriteria.getRecipientId()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getRecipientNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getRecipientNameTemplate());
+            condition = condition.and(recipients.NAME.likeIgnoreCase(pattern)
+                    .or(recipients.SHORT_NAME.likeIgnoreCase(pattern))
+                    .or(recipients.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(recipients.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.getProducerId() != null) {
+            condition = condition.and((producers.ID.eq(searchCriteria.getProducerId())));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getProducerNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getProducerNameTemplate());
+            condition = condition.and(producers.NAME.likeIgnoreCase(pattern)
+                    .or(producers.SHORT_NAME.likeIgnoreCase(pattern))
+                    .or(producers.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(producers.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getSalesContractNumber())) {
+            condition = condition.and(salesContracts.FULL_NUMBER.eq(searchCriteria.getSalesContractNumber()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCommissionContractNumber())) {
+            condition = condition.and(commissionContracts.FULL_NUMBER.eq(searchCriteria.getCommissionContractNumber()));
         }
 
         if (searchCriteria.getSupplyConditionId() != null) {
@@ -122,7 +169,7 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         if (searchCriteria.isRestricted()) {
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
-                    CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID,
+                    CUSTOM_CARGO_DECLARATIONS.CONSIGNOR_ID,
                     UUID.class,
                     UserRestrictionType.PRODUCER);
 
