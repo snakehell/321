@@ -16,12 +16,14 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
-        <cc:attribute name="contract" type="com.icicall.lukoil.superproject.common.contracts.ContractDto"/>
         <cc:attribute name="termType" type="com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType"/>
         <cc:attribute name="recipient" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
         <cc:attribute name="supplyConditionId" type="java.util.UUID"/>
         <cc:attribute name="submissionMonth" type="java.time.YearMonth"/>
         <cc:attribute name="restricted" type="java.lang.Boolean" default="true"/>
+        <cc:attribute name="salesContractNumber" type="java.lang.String"/>
+        <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="commissionContractNumber" type="java.lang.String"/>
     </cc:interface>
 
     <cc:implementation>
@@ -39,7 +41,8 @@
                        onChange="#{cc.attrs.onChange}"
                        focusFieldId="numberTemplate"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details"
-                       valueFormatter="#{ccd -> ccd.externalNumber}">
+                       valueFormatter="#{ccd -> ccd.externalNumber}"
+                       beforePopupOpen="#{cc.init()}">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto"-->
                 <f:facet name="itemLayout">
@@ -54,6 +57,9 @@
 
                         <h:outputText value=" #{applicationBundle['recipient']}: #{item.recipient.name};"/>
                         <h:outputText value=" #{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(item.contract)};"/>
+                        <h:outputText value=" #{applicationBundle['producer']}: #{item.producer.name};"/>
+                        <h:outputText value=" #{applicationBundle['commissionContract']}: #{item.commissionContract.fullNumber};"
+                                      rendered="#{not empty item.commissionContract}"/>
                         <h:outputText value=" #{applicationBundle['incoterms1']}: #{item.supplyCondition};"/>
                         <h:outputText value=" #{applicationBundle['incoterms2']}: #{item.supplyDirection};"/>
                         <h:outputText value=" #{applicationBundle['incoterms2Text']}: #{item.supplyDirectionText}"/>
@@ -65,6 +71,26 @@
                                  value="#{cc.numberTemplate}"
                                  label="#{applicationBundle['number']}"
                                  styleClass="col s12"/>
+
+                    <i:inputText disabled="#{not empty cc.attrs.recipient}"
+                                 value="#{cc.recipientName}"
+                                 label="#{applicationBundle['recipient']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText disabled="#{not empty cc.attrs.salesContractNumber}"
+                                 value="#{cc.salesContractNumberFilter}"
+                                 label="#{applicationBundle['salesContract']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText disabled="#{not empty cc.attrs.producer}"
+                                 value="#{cc.producerName}"
+                                 label="#{applicationBundle['producer']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText disabled="#{not empty cc.attrs.commissionContractNumber}"
+                                 value="#{cc.commissionContractNumberFilter}"
+                                 label="#{applicationBundle['commissionContract']}"
+                                 styleClass="col s12 m6"/>
                 </div>
             </i:chooser>
         </div>

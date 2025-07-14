@@ -29,8 +29,15 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     String supplyDirectionText;
     String externalNumber;
     CustomDeclarationTypeDto type;
-    CounterpartyDto producer;
+    CounterpartyDto consignor;
     LocalDate registrationDate;
+    ContractDto commissionContract;
 
     List<CustomCargoDeclarationPositionDto> positions;
+
+    public CounterpartyDto getProducer() {
+        return commissionContract == null
+                ? consignor
+                : commissionContract.getCustomer();
+    }
 }

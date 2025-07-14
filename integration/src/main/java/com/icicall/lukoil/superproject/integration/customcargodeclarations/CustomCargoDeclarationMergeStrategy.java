@@ -118,7 +118,7 @@ public class CustomCargoDeclarationMergeStrategy
                 dto.getProducer(),
                 counterpartyService::findByCode,
                 true,
-                entity::setProducer,
+                entity::setConsignor,
                 status,
                 messageBundle);
 

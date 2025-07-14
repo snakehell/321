@@ -18,7 +18,11 @@
             <div class="row">
                 <i:inputText value="#{customCargoDeclaration.id}"
                              label="#{portalBundle['id']}"
-                             styleClass="col s12"/>
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.type.name}"
+                             label="#{applicationBundle['typeName']} #{applicationBundle['ccd']}"
+                             styleClass="col s12 m8"/>
 
                 <i:inputText value="#{customCargoDeclaration.registrationDate}"
                              label="#{applicationBundle['registrationDate']}"
@@ -28,24 +32,16 @@
                              label="#{applicationBundle['typeCode']} #{applicationBundle['ccd']}"
                              styleClass="col s12 m2"/>
 
-                <i:inputText value="#{customCargoDeclaration.type.name}"
-                             label="#{applicationBundle['typeName']} #{applicationBundle['ccd']}"
-                             styleClass="col s12 m8"/>
-
                 <i:inputText value="#{customCargoDeclaration.number}"
                              label="#{applicationBundle['number']}"
-                             styleClass="col s12 m4"/>
-
-                <i:inputText value="#{contractNamingHelper.getDocumentNumber(customCargoDeclaration.contract)}"
-                             label="#{applicationBundle['contractNumber']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.externalNumber}"
                              label="#{applicationBundle['goodsDeclaration']}"
                              styleClass="col s12 m4"/>
 
-                <i:inputText value="#{customCargoDeclaration.producer.name}"
-                             label="#{applicationBundle['producer']}"
+                <i:inputText value="#{contractNamingHelper.getDocumentNumber(customCargoDeclaration.contract)}"
+                             label="#{applicationBundle['salesContract']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.recipient.name}"
@@ -54,6 +50,18 @@
 
                 <i:inputText value="#{customCargoDeclaration.customer.name}"
                              label="#{applicationBundle['customer']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.commissionContract.fullNumber}"
+                             label="#{applicationBundle['commissionContract']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.producer.name}"
+                             label="#{applicationBundle['producer']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.consignor.name}"
+                             label="#{applicationBundle['sender']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.countryCode}"
