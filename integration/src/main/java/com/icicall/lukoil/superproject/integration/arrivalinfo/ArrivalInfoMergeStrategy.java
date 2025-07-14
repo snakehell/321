@@ -45,7 +45,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
         EntityUtils.setFieldValue(ArrivalInfoDto.Fields.borderCrossingLocationCode,
                 formatCode(dto.getBorderCrossingLocationCode()),
                 routeNodeService::findByKnote,
-                false,
+                dto.getBorderCrossingDate() != null,
                 found::setForwardingTerminationPoint,
                 status,
                 messagesBundle);
