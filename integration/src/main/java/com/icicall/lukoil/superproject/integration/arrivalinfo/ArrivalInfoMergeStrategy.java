@@ -38,7 +38,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 formatCode(dto.getArrivalLocationCode()),
                 routeNodeService::findByKnote,
                 true,
-                found::setArrivalPoint,
+                found::setForwardingTerminationPoint,
                 status,
                 messagesBundle);
 
@@ -46,7 +46,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 formatCode(dto.getBorderCrossingLocationCode()),
                 routeNodeService::findByKnote,
                 dto.getBorderCrossingDate() != null,
-                found::setForwardingTerminationPoint,
+                found::setArrivalPoint,
                 status,
                 messagesBundle);
 
