@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.riverloads;
 
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadCommentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
@@ -10,7 +11,7 @@ import org.mapstruct.NullValueMappingStrategy;
 
 import java.util.List;
 
-@Mapper(uses = RiverloadPositionCopyStrategy.class)
+@Mapper(uses = {RiverloadPositionCopyStrategy.class, RiverloadCommentCopyStrategy.class})
 public abstract class RiverloadCopyStrategy implements CopyStrategy<TankerloadDto> {
     @Override
     @Mapping(target = "id", ignore = true)
@@ -19,4 +20,7 @@ public abstract class RiverloadCopyStrategy implements CopyStrategy<TankerloadDt
 
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     abstract List<TankerloadPositionDto> copyPositions(List<TankerloadPositionDto> positions);
+
+    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
+    abstract List<TankerloadCommentDto> copyComments(List<TankerloadCommentDto> comments);
 }
