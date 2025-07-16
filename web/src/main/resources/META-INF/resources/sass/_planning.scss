@@ -7,6 +7,12 @@ table.planned-orders {
     &.notification-indicator {
       background-color: $notification-indicator;
     }
+
+    &.nested-table-holder {
+      tfoot tr td {
+        font-size: 0.9rem;
+      }
+    }
   }
 
   tfoot tr td {
@@ -44,6 +50,7 @@ table.planned-order-settings-table {
       min-width: 60px;
       max-width: 60px;
       width: 60px;
+      padding: 0;
     }
 
     &.long-text {

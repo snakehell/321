@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.plannedorders;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
@@ -74,8 +75,14 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
 
         return source.getSettings()
                 .stream()
+                .filter(setting -> existsInCargoFlows(setting.getProduct(), cargoFlows))
                 .map(s -> Mappers.getMapper(SettingCopyStrategy.class).copy(s, cargoFlows))
                 .collect(Collectors.toList());
+    }
+
+    private boolean existsInCargoFlows(MaterialTechnicalResourceNodeDto product, List<CargoFlowDto> cargoFlows) {
+        return cargoFlows.stream()
+                .anyMatch(c -> c.isContainedInProducts(product));
     }
 
     @AfterMapping
