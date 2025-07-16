@@ -43,7 +43,12 @@ public enum TradeDocumentType {
     /**
      * ZZAG О:ЗК Поставки.
      */
-    SHIPMENT_SO(List.of(ContractType.SO));
+    SHIPMENT_SO(List.of(ContractType.SO)),
+
+    /**
+     * ZCSO О:ЗК КомиссПоставки.
+     */
+    COMMISSION_SO(List.of(ContractType.SO));
 
     Collection<ContractType> contractTypes;
 }

@@ -44,7 +44,12 @@ public enum TradeDocumentType {
     /**
      * ZZAG О:ЗК Поставки.
      */
-    SHIPMENT_SO(List.of(ContractType.SO), "ZZAG");
+    SHIPMENT_SO(List.of(ContractType.SO), "ZZAG"),
+
+    /**
+     * ZCSO О:ЗК КомиссПоставки.
+     */
+    COMMISSION_SO(List.of(ContractType.SO), "ZCSO");
 
     private static final List<TradeDocumentType> VALUES = List.of(values());
 
