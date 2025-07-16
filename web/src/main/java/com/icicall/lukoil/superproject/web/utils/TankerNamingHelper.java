@@ -50,6 +50,10 @@ public class TankerNamingHelper {
         return extractField(getTankerNameObject(tanker, date), TankerNameDto::getEnglishName, "");
     }
 
+    public String getTankerName(TankerDto tanker) {
+        return getTankerName(tanker, null);
+    }
+
     public static TankerNameDto getTankerNameDto(TankerDto tanker, LocalDate date) {
         return getTankerNameObject(tanker, date);
     }
