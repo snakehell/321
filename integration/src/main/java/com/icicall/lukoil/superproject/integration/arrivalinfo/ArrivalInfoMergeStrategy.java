@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.integration.arrivalinfo;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
@@ -18,7 +17,6 @@ import org.springframework.util.CollectionUtils;
 import java.util.Collection;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.integration.utils.Constants.ROUTE_NODE_KNOTE_RAILWAY_PREFIX;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -35,7 +33,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
         val found = new Found();
 
         EntityUtils.setFieldValue(ArrivalInfoDto.Fields.arrivalLocationCode,
-                formatCode(dto.getArrivalLocationCode()),
+                dto.getArrivalLocationCode(),
                 routeNodeService::findByKnote,
                 true,
                 found::setForwardingTerminationPoint,
@@ -43,7 +41,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 messagesBundle);
 
         EntityUtils.setFieldValue(ArrivalInfoDto.Fields.borderCrossingLocationCode,
-                formatCode(dto.getBorderCrossingLocationCode()),
+                dto.getBorderCrossingLocationCode(),
                 routeNodeService::findByKnote,
                 dto.getBorderCrossingDate() != null,
                 found::setArrivalPoint,
@@ -68,13 +66,6 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
             entity.setArrivalPoint(found.getArrivalPoint());
             entity.setForwardingTerminationPoint(found.getForwardingTerminationPoint());
         });
-    }
-
-    private String formatCode(String code) {
-        if (StringUtils.isBlank(code)) {
-            return "";
-        }
-        return ROUTE_NODE_KNOTE_RAILWAY_PREFIX + code.strip();
     }
 
     @Data
