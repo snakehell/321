@@ -69,9 +69,14 @@
                                      required="true"
                                      styleClass="col s12 m6"/>
 
-                        <i:inputText value="#{plannedOrder.appendixNumber}"
+                        <i:inputText id="appendixNumber"
+                                     value="#{plannedOrder.appendixNumber}"
                                      label="#{applicationBundle['appendixNumber']}"
                                      styleClass="col s12 m3">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update="appendixNumber"
+                                    partialSubmit="true"/>
                             <f:validateLongRange for="input" minimum="0"/>
                         </i:inputText>
 
@@ -205,7 +210,7 @@
 
                                             <p:headerRow groupBy="#{item.producerRouteNodeGroupKey}"
                                                          expandable="true"
-                                                         expanded="false">
+                                                         expanded="true">
                                                 <p:column styleClass="group-row action"/>
 
                                                 <p:column styleClass="group-row action">
@@ -315,10 +320,9 @@
                                 <f:facet name="header">
                                     <p:commandLink action="#{plannedOrderSettingsManagerByOilProduct.createComment()}"
                                                    process="@this commentsTable"
-                                                   update="commentsTable
-                                                           @([id$=commentSelection])"
+                                                   update="commentsTable"
                                                    styleClass="btn-flat"
-                                                   title="#{portalBundle['create']}">
+                                                   title="#{applicationBundle['addComment']}">
                                         <i class="fa fa-plus-circle"/>
                                     </p:commandLink>
                                 </f:facet>
@@ -327,7 +331,7 @@
                                                process="@this"
                                                update="commentsTable
                                                        @([id$=commentSelection])"
-                                               title="#{applicationBundle['deleteDocument']}"
+                                               title="#{portalBundle['delete']}"
                                                rendered="#{plannedOrderSettingsManagerByOilProduct.isCommentCanBeDeleted(comment)}"
                                                styleClass="btn-flat">
                                     <p:confirm header="#{portalBundle['deleteRecord']}"

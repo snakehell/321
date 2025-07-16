@@ -432,7 +432,7 @@ public abstract class PlannedOrderSettingsManager {
         Set<MaterialTechnicalResourceNodeDto> products = cargoFlows.stream()
                 .map(CargoFlowDto::getProducts)
                 .flatMap(Collection::stream)
-                .filter(MaterialTechnicalResourceNodeDto::isActiveAndAvailableForPlanning)
+                .filter(MaterialTechnicalResourceNodeDto::isSelectableAndAvailableForPlanning)
                 .collect(Collectors.toSet());
 
         // добавляем новые продукты по необходимости

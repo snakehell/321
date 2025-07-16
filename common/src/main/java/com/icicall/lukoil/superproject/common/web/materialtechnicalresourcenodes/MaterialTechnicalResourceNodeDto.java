@@ -27,7 +27,7 @@ public class MaterialTechnicalResourceNodeDto implements Serializable, Identifia
     boolean selectable;
     boolean availableForPlanning;
 
-    public boolean isActiveAndAvailableForPlanning() {
-        return active && availableForPlanning;
+    public boolean isSelectableAndAvailableForPlanning() {
+        return selectable && availableForPlanning;
     }
 }

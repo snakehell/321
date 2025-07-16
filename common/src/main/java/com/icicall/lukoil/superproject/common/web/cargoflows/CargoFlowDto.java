@@ -53,7 +53,7 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
 
     public boolean isContainedInProducts(MaterialTechnicalResourceNodeDto product) {
         return products.stream()
-                .filter(MaterialTechnicalResourceNodeDto::isActiveAndAvailableForPlanning)
+                .filter(MaterialTechnicalResourceNodeDto::isSelectableAndAvailableForPlanning)
                 .anyMatch(p -> Objects.equals(p, product));
     }
 }
