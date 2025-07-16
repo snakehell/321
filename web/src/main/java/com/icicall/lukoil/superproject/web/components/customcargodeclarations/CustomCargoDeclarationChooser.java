@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.components.customcargodeclarations;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import lombok.val;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -18,18 +19,6 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.CUSTOM_DECLARA
 public class CustomCargoDeclarationChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser";
-
-    public void init() {
-        CounterpartyDto recipient = getRecipient();
-        if (recipient != null) {
-            setRecipientName(recipient.getName());
-        }
-
-        CounterpartyDto producer = getProducer();
-        if (producer != null) {
-            setProducerName(producer.getName());
-        }
-    }
 
     public CustomCargoDeclarationSearchCriteria getSearchCriteria(@NotBlank String username) {
         CounterpartyDto recipient = getRecipient();
@@ -71,7 +60,11 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     }
 
     public String getRecipientName() {
-        return (String) getStateHelper().get(PropertyKeys.recipientName);
+        val recipient = getRecipient();
+
+        return recipient != null
+                ? recipient.getName()
+                : (String) getStateHelper().get(PropertyKeys.recipientName);
     }
 
     public void setRecipientName(String template) {
@@ -91,7 +84,11 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     }
 
     public String getProducerName() {
-        return (String) getStateHelper().get(PropertyKeys.producerName);
+        val producer = getProducer();
+
+        return producer != null
+                ? producer.getName()
+                : (String) getStateHelper().get(PropertyKeys.producerName);
     }
 
     public void setProducerName(String template) {
@@ -99,7 +96,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     }
 
     private CounterpartyDto getProducer() {
-        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.producer);
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.producer.name());
     }
 
     public String getCommissionContractNumberFilter() {
@@ -119,7 +116,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     }
 
     private CounterpartyDto getRecipient() {
-        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.recipient);
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.recipient.name());
     }
 
     private UUID getSupplyConditionId() {
