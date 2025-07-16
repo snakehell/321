@@ -3,7 +3,8 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
 
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser">
         <cc:attribute name="value" required="true"/>
@@ -41,8 +42,7 @@
                        onChange="#{cc.attrs.onChange}"
                        focusFieldId="numberTemplate"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details"
-                       valueFormatter="#{ccd -> ccd.externalNumber}"
-                       beforePopupOpen="#{cc.init()}">
+                       valueFormatter="#{ccd -> ccd.externalNumber}">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto"-->
                 <f:facet name="itemLayout">
@@ -51,7 +51,7 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['registrationDate']}: #{item.registrationDate};"/>
+                        <h:outputText value="#{applicationBundle['registrationDate']}: #{if:formatDateTime(item.registrationDate, 'dd.MM.yyyy')};"/>
                         <h:outputText value=" #{portalBundle['type']}: #{item.type.code}, #{item.type.name};"
                                       rendered="#{not empty item.type}"/>
 
