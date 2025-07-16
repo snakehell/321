@@ -1,0 +1,52 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tankers.multichooser.TankerMultiChooser">
+        <cc:attribute name="value" type="java.util.List" required="true"/>
+        <cc:attribute name="label" type="java.lang.String"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="boolean" default="false"/>
+        <cc:attribute name="disabled" type="boolean" default="false"/>
+        <cc:attribute name="onChange" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="eagerLoading" type="boolean" default="false"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:multichooser id="chooser"
+                            value="#{cc.attrs.value}"
+                            label="#{cc.attrs.label}"
+                            searchAction="#{tankerMultiChooserManager.search(cc.getSearchCriteria())}"
+                            popupTitle="#{cc.attrs.popupTitle}"
+                            beforePopupOpen="#{cc.init()}"
+                            eagerLoading="#{cc.attrs.eagerLoading}"
+                            required="#{cc.attrs.required}"
+                            valueFormatter="#{tanker -> tankerNamingHelper.getTankerName(tanker)}"
+                            disabled="#{cc.attrs.disabled}"
+                            onChange="#{cc.attrs.onChange}"
+                            styleClass="#{cc.attrs.styleClass}">
+
+                <div class="row">
+                    <i:inputText value="#{cc.nameTemplate}"
+                                 label="#{applicationBundle['name']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.imo}"
+                                 label="#{applicationBundle['imo']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.mmsi}"
+                                 label="#{applicationBundle['mmsi']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:selectBooleanCheckbox value="#{cc.activeNameSign}"
+                                             label="#{applicationBundle['searchActual']}"
+                                             styleClass="col s12 m3"/>
+                </div>
+            </i:multichooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

@@ -11,7 +11,7 @@ import java.util.function.Function;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 public class TankerChooserNameHelper {
-    protected static Comparator<TankerDto> getTankerComparator(String nameTemplate) {
+    public static Comparator<TankerDto> getTankerComparator(String nameTemplate) {
         return Comparator.<TankerDto, Integer>comparing(tanker ->
                         TankerChooserNameHelper.isNameTemplateMatches(tanker, nameTemplate))
                 .thenComparing(TankerDto::getEnglishName, String.CASE_INSENSITIVE_ORDER);

@@ -13,6 +13,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -66,8 +67,8 @@ public class TankersImpl implements Tankers {
         if (StringUtils.hasText(searchCriteria.getImo())) {
             condition = condition.and(TANKERS.IMO.cast(String.class).eq(searchCriteria.getImo().strip()));
         }
-        if (searchCriteria.getId() != null) {
-            condition = condition.and(TANKERS.ID.eq(searchCriteria.getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(TANKERS.ID.in(searchCriteria.getIds()));
         }
 
         val tankerId = field("tanker_id", Integer.class);
@@ -127,6 +128,10 @@ public class TankersImpl implements Tankers {
 
         if (searchCriteria.getTypeCargoType() != null) {
             condition = condition.and(TANKER_TYPES.CARGO_TYPE.eq(searchCriteria.getTypeCargoType().name()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(TANKERS.ID.in(searchCriteria.getIds()));
         }
 
         return condition;

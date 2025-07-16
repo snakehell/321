@@ -2,9 +2,11 @@ package com.icicall.lukoil.superproject.common.tankers;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
+import lombok.Singular;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 
 @Value
 @Builder
@@ -17,7 +19,8 @@ public class TankerSearchCriteria {
     @Builder.Default
     boolean onlyActive = true;
     Boolean draft;
-    Integer id;
+    @Singular(ignoreNullCollections = true)
+    Collection<Integer> ids;
     @Builder.Default
     boolean searchByActiveName = true;
     LocalDate tankerNameSearchDate;
