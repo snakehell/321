@@ -429,4 +429,16 @@ public class PlanBatchesGeneralInfoView {
                     ? CompareStatus.EQUAL
                     : CompareStatus.UNEQUAL;
     }
+
+    protected static BigDecimal buildNetLeftVolume(BigDecimal planBatchVolume, BigDecimal netVolume) {
+        if (netVolume == null) {
+            return planBatchVolume;
+        }
+
+        BigDecimal netLeftVolume = planBatchVolume.subtract(netVolume);
+
+        return netLeftVolume.signum() < 0
+                ? BigDecimal.ZERO
+                : netLeftVolume;
+    }
 }

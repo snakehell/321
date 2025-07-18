@@ -90,4 +90,11 @@ public class ApplicationResourceBundleConfig {
         final String validationBundleName = "com.icicall.lukoil.superproject.web.Validation";
         return ResourceBundle.getBundle(validationBundleName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle excelExporterConfigurationBundle(LocaleController localeController) {
+        final String excelExporterConfigurationName = "com.icicall.lukoil.superproject.web.ExcelExporterConfiguration";
+        return ResourceBundle.getBundle(excelExporterConfigurationName, localeController.getLocale());
+    }
 }
