@@ -81,6 +81,7 @@ public class PlanBatchService {
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     PlanBatchPrintedFormQuery printedFormQuery;
+    PlanBatchCustomizablePrintedFormQuery customizablePrintedFormQuery;
     IntegrationRequestHistoryQuery<PlanBatch> integrationRequestHistoryQuery;
     IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
@@ -396,6 +397,15 @@ public class PlanBatchService {
 
     public List<PlanBatchPrintedForm> getPlanBatchPrintedFormReport(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return printedFormQuery.perform(searchCriteria)
+                .stream()
+                .sorted(Comparator.comparing(PlanBatchPrintedForm::getId, nullsLast(reverseOrder())))
+                .collect(Collectors.toList());
+    }
+
+    public List<PlanBatchPrintedForm> getPlanBatchCustomizablePrintedFormReport(
+            @NonNull PlanBatchSearchCriteria searchCriteria) {
+
+        return customizablePrintedFormQuery.perform(searchCriteria)
                 .stream()
                 .sorted(Comparator.comparing(PlanBatchPrintedForm::getId, nullsLast(reverseOrder())))
                 .collect(Collectors.toList());

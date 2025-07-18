@@ -31,8 +31,11 @@ import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalized
 public class PlanBatchExcelExporter {
     private static final String PLAN_BATCH_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/planBatchesTemplate.xlsx";
+    private static final String PLAN_BATCH_CUSTOMIZABLE_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/planBatchesCustomizableTemplate.xlsx";
 
-    private static final String FILE_NAME_BUNDLE = "planBatchReport";
+    private static final String PLAN_BATCH_CUSTOMIZABLE_REPORT_TEMPLATE = "planBatchCustomizableDataRegisterReport";
+    private static final String PLAN_BATCH_REPORT_TEMPLATE = "planBatchExtendedDataRegisterReport";
 
     PrintedFormHelper printedFormHelper;
     EnumsNamingHelper enumsNamingHelper;
@@ -51,10 +54,29 @@ public class PlanBatchExcelExporter {
 
         byte[] excelContent = excelProcessor.process(data);
 
-        Faces.sendFile(excelContent, generateFileName(shippingPeriod), true);
+        Faces.sendFile(excelContent, generateFileName(shippingPeriod, PLAN_BATCH_REPORT_TEMPLATE), true);
     }
 
-    private String generateFileName(List<YearMonth> shippingPeriod) {
+    public void downloadCustomizableReport(List<PlanBatchPrintedForm> report,
+                                           List<YearMonth> shippingPeriod,
+                                           List<Integer> excludedColumns) throws IOException {
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("report", report);
+        data.put("enumsNamingHelper", enumsNamingHelper);
+        data.put("instructionPositionNamingHelper", instructionPositionNamingHelper);
+        data.put("consigneeNamingHelper", consigneeNamingHelper);
+        data.put("excludedColumnIndexes", excludedColumns);
+
+        ExcelProcessor excelProcessor = new ExcelProcessor(PLAN_BATCH_CUSTOMIZABLE_TEMPLATE_PATH);
+
+        byte[] excelContent = excelProcessor.process(data);
+
+        Faces.sendFile(excelContent, generateFileName(shippingPeriod, PLAN_BATCH_CUSTOMIZABLE_REPORT_TEMPLATE), true);
+    }
+
+    private String generateFileName(List<YearMonth> shippingPeriod, String fileNameTemplate) {
         String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
         String shippingDate;
@@ -66,6 +88,6 @@ public class PlanBatchExcelExporter {
             shippingDate = getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1), locale);
         }
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, currentDate));
+        return printedFormHelper.generateFileName(fileNameTemplate, List.of(shippingDate, currentDate));
     }
 }

@@ -443,7 +443,8 @@ public class PlanBatchesManager implements Serializable {
     }
 
     private void clickHiddenDownloadButton() {
-        String query = "document.getElementById('hiddenPlanBatchesDownloadButton').click()";
+        String query = "document.getElementById('planBatchesForm:planBatchesWrapper:"
+                + "hiddenPlanBatchesDownloadButton').click()";
         Ajax.oncomplete(query);
     }
 
