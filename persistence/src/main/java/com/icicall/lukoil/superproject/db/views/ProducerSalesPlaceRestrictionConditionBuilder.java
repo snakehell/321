@@ -16,7 +16,7 @@ import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionB
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.checkRestrictionExists;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.not;
-import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ProducerSalesPlaceRestrictionConditionBuilder {
@@ -62,10 +62,9 @@ public class ProducerSalesPlaceRestrictionConditionBuilder {
                 USER_RESTRICTION_ELEMENTS.VALUE.cast(UUID.class).eq(producerId)));
 
         Condition isMatchedBySalesPlace = buildRelatedCargoFlowCondition(username,
-                producerId,
-                CARGO_FLOWS.PRODUCER_ID,
                 CARGO_FLOWS.SALES_PLACES_ID,
-                UserRestrictionType.SALES_PLACE);
+                UserRestrictionType.SALES_PLACE,
+                CARGO_FLOWS.PRODUCER_ID.eq(producerId));
 
         Condition hasProducerRestrictions = exists(checkRestrictionExists(username, UserRestrictionType.PRODUCER));
         Condition hasSalesPlaceRestrictions = exists(checkRestrictionExists(username, UserRestrictionType.SALES_PLACE));
@@ -82,10 +81,9 @@ public class ProducerSalesPlaceRestrictionConditionBuilder {
                                                        @NonNull Field<UUID> salesPlaceId) {
 
         Condition isMatchedByProducer = buildRelatedCargoFlowCondition(username,
-                salesPlaceId,
-                CARGO_FLOWS.SALES_PLACES_ID,
                 CARGO_FLOWS.PRODUCER_ID,
-                UserRestrictionType.PRODUCER);
+                UserRestrictionType.PRODUCER,
+                CARGO_FLOWS.SALES_PLACES_ID.eq(salesPlaceId));
 
         Condition isMatchedBySalesPlace = exists(checkRestrictionExists(username,
                 UserRestrictionType.SALES_PLACE,
@@ -103,16 +101,16 @@ public class ProducerSalesPlaceRestrictionConditionBuilder {
     }
 
     private static Condition buildRelatedCargoFlowCondition(String username,
-                                                            @NonNull Field<UUID> fieldToCheck,
-                                                            @NonNull TableField<?, UUID> selectField,
-                                                            @NonNull TableField<?, UUID> joinField,
-                                                            @NonNull UserRestrictionType restrictionType) {
+                                                            @NonNull TableField<?, UUID> restrictionJoinField,
+                                                            @NonNull UserRestrictionType restrictionType,
+                                                            @NonNull Condition matchingCondition) {
 
-        return fieldToCheck.in(select(selectField)
+        return exists(selectOne()
                 .from(CARGO_FLOWS)
                 .join(USER_RESTRICTION_ELEMENTS)
-                    .on(USER_RESTRICTION_ELEMENTS.VALUE.cast(UUID.class).eq(joinField))
+                    .on(USER_RESTRICTION_ELEMENTS.VALUE.cast(UUID.class).eq(restrictionJoinField))
                 .where(USER_RESTRICTION_ELEMENTS.USERNAME.eq(username)
-                        .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(restrictionType.name()))));
+                        .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(restrictionType.name()))
+                        .and(matchingCondition)));
     }
 }
