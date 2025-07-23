@@ -15,6 +15,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.YearMonth;
@@ -153,8 +154,8 @@ public class PipeOilSuppliesPrintedFormQueryImpl implements PipeOilSuppliesPrint
                         PLAN_BATCHES.PRODUCER_ID,
                         PLAN_BATCHES.SALES_PLACE_ID));
 
-        if (searchCriteria.getProducerId() != null) {
-            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
+            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
         }
 
         if (searchCriteria.getMarket() != null) {

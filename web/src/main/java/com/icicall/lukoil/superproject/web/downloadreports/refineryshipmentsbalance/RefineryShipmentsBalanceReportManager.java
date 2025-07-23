@@ -8,7 +8,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -25,9 +25,11 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 
 @Component
 @ViewScoped
@@ -96,7 +98,7 @@ public class RefineryShipmentsBalanceReportManager {
         final WorkplaceFilter<LocalDate> tillDateFilter;
         final WorkplaceFilter<LocalDate> balanceDateFilter;
         final WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
-        final WorkplaceFilter<CounterpartyDto> refineryFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> refineriesFilter;
 
         final User currentUser;
 
@@ -104,12 +106,12 @@ public class RefineryShipmentsBalanceReportManager {
         LocalDate tillDate;
         LocalDate balanceDate;
         RouteNodeDto transshipmentPoint;
-        CounterpartyDto refinery;
+        Collection<CounterpartyDto> refineries;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       CounterpartyFilterConverter counterpartyFilterConverter) {
+                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
             this.workplaceSettings = workplaceSettings;
             this.currentUser = currentUser;
 
@@ -117,7 +119,7 @@ public class RefineryShipmentsBalanceReportManager {
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             balanceDateFilter = WorkplaceFilter.ofLocalDate("balanceDateFilter");
             transshipmentPointFilter = new WorkplaceFilter<>("transshipmentPointFilter", routeNodeFilterConverter);
-            refineryFilter = new WorkplaceFilter<>("refineryFilter", counterpartyFilterConverter);
+            refineriesFilter = new WorkplaceFilter<>("refineriesFilter", counterpartiesFilterConverter);
 
             setFiltersValues();
         }
@@ -131,8 +133,8 @@ public class RefineryShipmentsBalanceReportManager {
                     .orElseGet(LocalDate::now);
             transshipmentPoint = workplaceSettings.getFilterValue(transshipmentPointFilter)
                     .orElse(null);
-            refinery = workplaceSettings.getFilterValue(refineryFilter)
-                    .orElse(null);
+            refineries = new ArrayList<>(workplaceSettings.getFilterValue(refineriesFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         void save() {
@@ -140,7 +142,7 @@ public class RefineryShipmentsBalanceReportManager {
             workplaceSettings.setFilterValue(tillDateFilter, tillDate);
             workplaceSettings.setFilterValue(balanceDateFilter, balanceDate);
             workplaceSettings.setFilterValue(transshipmentPointFilter, transshipmentPoint);
-            workplaceSettings.setFilterValue(refineryFilter, refinery);
+            workplaceSettings.setFilterValue(refineriesFilter, refineries);
             workplaceSettings.save();
         }
 
@@ -150,7 +152,7 @@ public class RefineryShipmentsBalanceReportManager {
                     .tillDate(tillDate)
                     .balanceDate(balanceDate)
                     .transshipmentPointId(transshipmentPoint.getId())
-                    .refineryId(extractField(refinery, CounterpartyDto::getId))
+                    .refineryIds(extractIds(refineries))
                     .username(currentUser.getUsername())
                     .build();
         }

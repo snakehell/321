@@ -6,6 +6,7 @@ import lombok.NonNull;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -15,7 +16,7 @@ public class PipeOilSuppliesSearchCriteria {
     YearMonth monthSince;
     @NonNull
     YearMonth monthTill;
-    UUID producerId;
+    Collection<UUID> producerIds;
     Market market;
     UUID salesPlaceId;
     String enlargedDirectionNameTemplate;

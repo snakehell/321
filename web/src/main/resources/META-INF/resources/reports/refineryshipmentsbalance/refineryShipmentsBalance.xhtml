@@ -46,11 +46,11 @@
                                                 required="true"
                                                 styleClass="col s12 m6"/>
 
-                        <super:counterpartyChooser label="#{applicationBundle['refineryFull']}"
-                                                   value="#{filters.refinery}"
-                                                   restricted="true"
-                                                   roles="#{[Role.NPZ]}"
-                                                   styleClass="col s12 m6"/>
+                        <super:counterpartyMultiChooser label="#{applicationBundle['refineryFull']}"
+                                                        value="#{filters.refineries}"
+                                                        restricted="true"
+                                                        roles="#{[Role.NPZ]}"
+                                                        styleClass="col s12 m6"/>
                     </div>
 
                     <div class="card-action">

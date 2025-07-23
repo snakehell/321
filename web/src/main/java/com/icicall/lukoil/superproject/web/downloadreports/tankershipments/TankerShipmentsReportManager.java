@@ -10,7 +10,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipment
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -28,9 +28,12 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 
 @Component
 @ViewScoped
@@ -107,25 +110,25 @@ public class TankerShipmentsReportManager {
         final WorkplaceFilter<YearMonth> sincePeriodFilter;
         final WorkplaceFilter<YearMonth> tillPeriodFilter;
         final WorkplaceFilter<RouteNodeDto> terminalFilter;
-        final WorkplaceFilter<CounterpartyDto> refineryFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> refineriesFilter;
 
         final String username;
         YearMonth sincePeriod;
         YearMonth tillPeriod;
         RouteNodeDto terminal;
-        CounterpartyDto refinery;
+        Collection<CounterpartyDto> refineries;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       CounterpartyFilterConverter counterpartyFilterConverter) {
+                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter =  WorkplaceFilter.ofYearMonth("tillPeriodFilter");
             terminalFilter = new WorkplaceFilter<>("terminalFilter", routeNodeFilterConverter);
-            refineryFilter = new WorkplaceFilter<>("refineryFilter", counterpartyFilterConverter);
+            refineriesFilter = new WorkplaceFilter<>("refineriesFilter", counterpartiesFilterConverter);
 
             setFiltersValues();
         }
@@ -137,15 +140,15 @@ public class TankerShipmentsReportManager {
                     .orElseGet(YearMonth::now);
             terminal = workplaceSettings.getFilterValue(terminalFilter)
                     .orElse(null);
-            refinery = workplaceSettings.getFilterValue(refineryFilter)
-                    .orElse(null);
+            refineries = new ArrayList<>(workplaceSettings.getFilterValue(refineriesFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         void save() {
             workplaceSettings.setFilterValue(sincePeriodFilter, sincePeriod);
             workplaceSettings.setFilterValue(tillPeriodFilter, tillPeriod);
             workplaceSettings.setFilterValue(terminalFilter, terminal);
-            workplaceSettings.setFilterValue(refineryFilter, refinery);
+            workplaceSettings.setFilterValue(refineriesFilter, refineries);
             workplaceSettings.save();
         }
 
@@ -154,7 +157,7 @@ public class TankerShipmentsReportManager {
                     .sincePeriod(sincePeriod)
                     .tillPeriod(tillPeriod)
                     .terminalId(extractField(terminal, RouteNodeDto::getId))
-                    .refineryId(extractField(refinery, CounterpartyDto::getId))
+                    .refineryIds(extractIds(refineries))
                     .username(username)
                     .build();
         }
