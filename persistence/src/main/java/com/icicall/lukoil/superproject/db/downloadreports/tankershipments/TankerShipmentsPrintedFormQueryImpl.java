@@ -19,6 +19,7 @@ import org.jooq.Record;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -125,8 +126,8 @@ public class TankerShipmentsPrintedFormQueryImpl implements TankerShipmentsPrint
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTerminalId()));
         }
 
-        if (searchCriteria.getRefineryId() != null) {
-            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getRefineryIds())) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.in(searchCriteria.getRefineryIds()));
         }
 
         return condition;

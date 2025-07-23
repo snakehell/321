@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -13,6 +14,6 @@ public class RefineryShipmentsBalanceSearchCriteria {
     LocalDate tillDate;
     LocalDate balanceDate;
     UUID transshipmentPointId;
-    UUID refineryId;
+    Collection<UUID> refineryIds;
     String username;
 }

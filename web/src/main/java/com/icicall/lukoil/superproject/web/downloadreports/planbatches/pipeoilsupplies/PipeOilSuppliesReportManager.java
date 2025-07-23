@@ -9,7 +9,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplie
 import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplies.PipeOilSuppliesSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -27,9 +27,12 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
@@ -101,7 +104,7 @@ public class PipeOilSuppliesReportManager {
         final WorkplaceSettingsHolder workplaceSettings;
         final WorkplaceFilter<YearMonth> monthSinceFilter;
         final WorkplaceFilter<YearMonth> monthTillFilter;
-        final WorkplaceFilter<CounterpartyDto> producerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
         final WorkplaceFilter<Market> marketFilter;
         final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
         final WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
@@ -109,21 +112,21 @@ public class PipeOilSuppliesReportManager {
         final String username;
         YearMonth monthSince;
         YearMonth monthTill;
-        CounterpartyDto producer;
+        Collection<CounterpartyDto> producers;
         Market market;
         SalesPlaceDto salesPlace;
         String enlargedDirectionNameTemplate;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
-                       CounterpartyFilterConverter counterpartyFilterConverter,
+                       CounterpartiesFilterConverter counterpartiesFilterConverter,
                        SalesPlaceFilterConverter salesPlaceFilterConverter) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            monthSinceFilter = WorkplaceFilter.ofYearMonth("monthSinceFilter");;
-            monthTillFilter = WorkplaceFilter.ofYearMonth("monthTillFilter");;
-            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
+            monthSinceFilter = WorkplaceFilter.ofYearMonth("monthSinceFilter");
+            monthTillFilter = WorkplaceFilter.ofYearMonth("monthTillFilter");
+            producersFilter = new WorkplaceFilter<>("producersFilter", counterpartiesFilterConverter);
             marketFilter = WorkplaceFilter.ofEnum("marketFilter", Market.class);
             salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
             enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
@@ -136,8 +139,8 @@ public class PipeOilSuppliesReportManager {
                     .orElseGet(YearMonth::now);
             monthTill = workplaceSettings.getFilterValue(monthTillFilter)
                     .orElseGet(YearMonth::now);
-            producer = workplaceSettings.getFilterValue(producerFilter)
-                    .orElse(null);
+            producers = new ArrayList<>(workplaceSettings.getFilterValue(producersFilter)
+                    .orElseGet(ArrayList::new));
             market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
             salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
@@ -149,7 +152,7 @@ public class PipeOilSuppliesReportManager {
         void save() {
             workplaceSettings.setFilterValue(monthSinceFilter, monthSince);
             workplaceSettings.setFilterValue(monthTillFilter, monthTill);
-            workplaceSettings.setFilterValue(producerFilter, producer);
+            workplaceSettings.setFilterValue(producersFilter, producers);
             workplaceSettings.setFilterValue(marketFilter, market);
             workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
             workplaceSettings.setFilterValue(enlargedDirectionNameTemplateFilter, enlargedDirectionNameTemplate);
@@ -157,10 +160,6 @@ public class PipeOilSuppliesReportManager {
         }
 
         public PipeOilSuppliesSearchCriteria toSearchCriteria() {
-            UUID producerId = producer != null
-                    ? producer.getId()
-                    : null;
-
             UUID salesPlaceId = salesPlace != null
                     ? salesPlace.getId()
                     : null;
@@ -168,7 +167,7 @@ public class PipeOilSuppliesReportManager {
             return PipeOilSuppliesSearchCriteria.builder()
                     .monthSince(monthSince)
                     .monthTill(monthTill)
-                    .producerId(producerId)
+                    .producerIds(extractIds(producers))
                     .market(market)
                     .salesPlaceId(salesPlaceId)
                     .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))

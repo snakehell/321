@@ -28,6 +28,7 @@ import org.jooq.SelectHavingStep;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -644,8 +645,8 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
     private Condition buildRefineryCondition(@NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria,
                                              Field<UUID> refineryId) {
 
-        if (searchCriteria.getRefineryId() != null) {
-            return refineryId.eq(searchCriteria.getRefineryId());
+        if (!CollectionUtils.isEmpty(searchCriteria.getRefineryIds())) {
+            return refineryId.in(searchCriteria.getRefineryIds());
         }
 
         return noCondition();

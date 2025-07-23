@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -12,6 +13,6 @@ public class TankerShipmentsSearchCriteria {
     YearMonth sincePeriod;
     YearMonth tillPeriod;
     UUID terminalId;
-    UUID refineryId;
+    Collection<UUID> refineryIds;
     String username;
 }
