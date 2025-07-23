@@ -129,10 +129,11 @@
 
                                 <div jsf:id="manufacturerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('manufacturerSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.manufacturer}">
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.manufacturers}">
                                     <h:outputText value="#{applicationBundle['producer']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.manufacturer.name}"
+                                    <h:outputText value="#{cargoMovementManager.filters.manufacturers}"
+                                                  converter="CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -178,10 +179,11 @@
 
                                 <div jsf:id="tankerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tankerSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.tanker}">
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.tankers}">
                                     <h:outputText value="#{applicationBundle['vehicleNumber']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.tanker.englishName}"
+                                    <h:outputText value="#{cargoMovementManager.filters.tankers}"
+                                                  converter="super.tankersConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -455,7 +457,7 @@
                                                         cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:drainDeviationPresenceFilter
-                                                        cargoMovementForm:cargoMovementWrapper:waterVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:tankersFilter
                                                         cargoMovementForm:cargoMovementWrapper:vehicleNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDateSinceFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDateTillFilter
@@ -498,7 +500,7 @@
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDateTillFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentVehicleNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDocumentNumberFilter
-                                                        cargoMovementForm:cargoMovementWrapper:producerFilter
+                                                        cargoMovementForm:cargoMovementWrapper:manufacturersFilter
                                                         cargoMovementForm:cargoMovementWrapper:contractFilter
                                                         cargoMovementForm:cargoMovementWrapper:info
                                                         cargoMovementForm:cargoMovementWrapper:salesContractFilter
@@ -545,7 +547,7 @@
                                                 update="cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:drainDeviationPresenceFilter
-                                                        cargoMovementForm:cargoMovementWrapper:waterVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:tankersFilter
                                                         cargoMovementForm:cargoMovementWrapper:vehicleNumberFilter"
                                                 partialSubmit="true"/>
                                     </i:selectOneMenu>
@@ -621,13 +623,13 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="producerFilter"
+                            <p:panel id="manufacturersFilter"
                                      styleClass="#{not empty filters.cargoType ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
-                                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                               value="#{filters.manufacturer}"
-                                                               restricted="true"
-                                                               styleClass="col s12 m6 xl12"/>
+                                    <super:counterpartyMultiChooser label="#{applicationBundle['producer']}"
+                                                                    value="#{filters.manufacturers}"
+                                                                    restricted="true"
+                                                                    styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
@@ -750,12 +752,12 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="waterVehicleNumberFilter"
+                            <p:panel id="tankersFilter"
                                      styleClass="#{cargoMovementManager.isShipmentConditionSea() or cargoMovementManager.isShipmentConditionRiver() ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
-                                    <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
-                                                         value="#{filters.tanker}"
-                                                         styleClass="col s12 m6 xl12"/>
+                                    <super:tankerMultiChooser label="#{applicationBundle['vehicleNumber']}"
+                                                              value="#{filters.tankers}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

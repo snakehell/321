@@ -145,8 +145,8 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
         }
 
-        if (searchCriteria.getManufacturer() != null) {
-            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getManufacturer().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.in(searchCriteria.getManufacturerIds()));
         }
 
         if (searchCriteria.getShipmentCondition() != null) {
@@ -241,8 +241,8 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern));
         }
 
-        if (searchCriteria.getTanker() != null) {
-            condition = condition.and(SHIPMENTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(SHIPMENTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         if (!searchCriteria.isShowDeleted()) {

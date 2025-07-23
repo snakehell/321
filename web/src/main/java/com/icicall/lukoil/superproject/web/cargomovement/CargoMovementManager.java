@@ -30,12 +30,12 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
@@ -74,6 +74,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.util.Comparator.naturalOrder;
@@ -194,7 +195,7 @@ public class CargoMovementManager implements Serializable {
     public void onReportTypeChange() {
         if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
             filters.setOilType(null);
-            filters.setTanker(null);
+            filters.setTankers(new ArrayList<>());
             filters.setRouteTelegram(null);
             filters.setOperationPoint(null);
             filters.setTransshipmentStatuses(null);
@@ -216,7 +217,7 @@ public class CargoMovementManager implements Serializable {
     public void onCargoTypeChange() {
         filters.setMtrNode(null);
         filters.setOilType(null);
-        filters.setManufacturer(null);
+        filters.setManufacturers(new ArrayList<>());
         filters.setMarket(null);
         filters.setContractNumber(null);
         if (filters.cargoType == CargoType.OIL_PRODUCT) {
@@ -235,7 +236,7 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void onShipmentConditionChange() {
-        filters.setTanker(null);
+        filters.setTankers(new ArrayList<>());
         filters.setVehicleNumber(null);
     }
 
@@ -475,10 +476,10 @@ public class CargoMovementManager implements Serializable {
         final WorkplaceFilter<CargoType> cargoTypeFilter;
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        final WorkplaceFilter<CounterpartyDto> manufacturerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> manufacturersFilter;
         final WorkplaceFilter<SalesMarket> marketFilter;
         final WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
-        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
         final WorkplaceFilter<String> routeTelegramFilter;
         final WorkplaceFilter<String> vehicleNumberFilter;
         final WorkplaceFilter<LocalDate> sinceDateFilter;
@@ -513,9 +514,9 @@ public class CargoMovementManager implements Serializable {
         CargoType cargoType;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
-        CounterpartyDto manufacturer;
+        Collection<CounterpartyDto> manufacturers;
         ShipmentConditionDto shipmentCondition;
-        TankerDto tanker;
+        Collection<TankerDto> tankers;
         String routeTelegram;
         SalesMarket market;
         String vehicleNumber;
@@ -550,9 +551,9 @@ public class CargoMovementManager implements Serializable {
                        UserService userService,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
-                       CounterpartyFilterConverter manufacturerFilterConverter,
+                       CounterpartiesFilterConverter manufacturersFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
-                       TankerFilterConverter tankerFilterConverter,
+                       TankersFilterConverter tankersFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter) {
 
@@ -563,11 +564,11 @@ public class CargoMovementManager implements Serializable {
             cargoTypeFilter = WorkplaceFilter.ofEnum("cargoTypeFilter", CargoType.class);
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter  = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
-            manufacturerFilter  = new WorkplaceFilter<>("manufacturerFilter", manufacturerFilterConverter);
+            manufacturersFilter  = new WorkplaceFilter<>("manufacturersFilter", manufacturersFilterConverter);
             marketFilter = WorkplaceFilter.ofEnum("marketFilter", SalesMarket.class);
             shipmentConditionFilter  = new WorkplaceFilter<>("shipmentConditionFilter",
                     shipmentConditionFilterConverter);
-            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             routeTelegramFilter = WorkplaceFilter.ofString("routeTelegramFilter");
             vehicleNumberFilter = WorkplaceFilter.ofString("vehicleNumberFilter");
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
@@ -611,12 +612,12 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
-            manufacturer = workplaceSettings.getFilterValue(manufacturerFilter)
-                    .orElse(null);
+            manufacturers = new ArrayList<>(workplaceSettings.getFilterValue(manufacturersFilter)
+                    .orElseGet(ArrayList::new));
             shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
                     .orElse(null);
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
             market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
             routeTelegram = workplaceSettings.getFilterValue(routeTelegramFilter)
@@ -681,9 +682,9 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
-            workplaceSettings.setFilterValue(manufacturerFilter, manufacturer);
+            workplaceSettings.setFilterValue(manufacturersFilter, manufacturers);
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
-            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(marketFilter, market);
             workplaceSettings.setFilterValue(routeTelegramFilter, routeTelegram);
             workplaceSettings.setFilterValue(vehicleNumberFilter, vehicleNumber);
@@ -724,9 +725,9 @@ public class CargoMovementManager implements Serializable {
             cargoType = null;
             mtrNode = null;
             oilType = null;
-            manufacturer = null;
+            manufacturers = new ArrayList<>();
             shipmentCondition = null;
-            tanker = null;
+            tankers = new ArrayList<>();
             market = null;
             routeTelegram = null;
             vehicleNumber = null;
@@ -761,8 +762,8 @@ public class CargoMovementManager implements Serializable {
         // из БД подтягивались обновленные данные. (Пока что нужно для отображения актуального наименования танкера
         // если он был изменен в другой сессии).
         private void updateFilterValues() {
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            tankers = workplaceSettings.getFilterValue(tankersFilter)
+                    .orElse(new ArrayList<>());
         }
 
         String validateFilters() {
@@ -798,9 +799,9 @@ public class CargoMovementManager implements Serializable {
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .salesMarket(market)
-                    .manufacturer(manufacturer)
+                    .manufacturerIds(extractIds(manufacturers))
                     .shipmentCondition(shipmentCondition)
-                    .tanker(tanker)
+                    .tankerIds(extractIds(tankers))
                     .routeTelegrams(routeTelegrams)
                     .vehicleNumbers(vehicleNumbers)
                     .documentNumbers(documentNumbers)
