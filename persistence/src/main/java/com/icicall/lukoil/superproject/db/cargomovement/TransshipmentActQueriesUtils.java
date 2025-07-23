@@ -287,8 +287,8 @@ public class TransshipmentActQueriesUtils {
                     TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
 
-        if (searchCriteria.getTanker() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
@@ -499,10 +499,10 @@ public class TransshipmentActQueriesUtils {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
         }
 
-        if (searchCriteria.getManufacturer() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())) {
             condition = condition.and(
                     coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
-                            .eq(searchCriteria.getManufacturer().getId()));
+                            .in(searchCriteria.getManufacturerIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
