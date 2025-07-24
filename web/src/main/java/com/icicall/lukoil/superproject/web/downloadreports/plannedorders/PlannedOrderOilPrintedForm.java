@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -595,7 +596,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .filter(producer -> producer.getRouteNodes()
                         .stream()
                         .map(RouteNode::getSalesPlaceValues)
-                        .anyMatch(values -> values.get(salesPlace) != null))
+                        .anyMatch(values -> !BigDecimalUtils.isNullOrZero(values.get(salesPlace).getAmount())))
                 .map(producer -> {
                     BigDecimal totalDistribution = getDistribution(producer,
                             null,
