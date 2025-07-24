@@ -32,6 +32,10 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> implemen
     @Getter
     Integer sheetIndex;
     @Getter
+    String sheetName;
+    @Getter
+    boolean includeHiddenSheets;
+    @Getter
     Supplier<T> newEntitySupplier;
     @Getter
     Collection<UploadConfigurationValueDto> values;
@@ -42,9 +46,21 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> implemen
                                   String displayName,
                                   String charset,
                                   Integer sheetIndex,
+                                  String sheetName,
+                                  boolean includeHiddenSheets,
                                   Supplier<T> newEntitySupplier,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, id, name, displayName, dataType.getClazz(), charset, sheetIndex, newEntitySupplier, values);
+        this(dataType,
+                id,
+                name,
+                displayName,
+                dataType.getClazz(),
+                charset,
+                sheetIndex,
+                sheetName,
+                includeHiddenSheets,
+                newEntitySupplier,
+                values);
     }
 
     public UploadConfigurationDto(DataType dataType,
@@ -53,8 +69,19 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> implemen
                                   String displayName,
                                   String charset,
                                   Integer sheetIndex,
+                                  String sheetName,
+                                  Boolean includeHiddenSheets,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, id, name, displayName, charset, sheetIndex, dataType.getNewEntitySupplier(), values);
+        this(dataType,
+                id,
+                name,
+                displayName,
+                charset,
+                sheetIndex,
+                sheetName,
+                Boolean.TRUE.equals(includeHiddenSheets),
+                dataType.getNewEntitySupplier(),
+                values);
     }
 
     public String getConfigurationName() {

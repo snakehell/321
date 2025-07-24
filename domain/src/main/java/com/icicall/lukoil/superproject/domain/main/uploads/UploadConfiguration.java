@@ -55,6 +55,12 @@ public class UploadConfiguration {
     @Column(name = "sheet_index")
     Integer sheetIndex;
 
+    @Column(name = "sheet_name")
+    String sheetName;
+
+    @Column(name = "include_hidden_sheets", nullable = false)
+    boolean includeHiddenSheets = false;
+
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "upload_configuration_id", nullable = false)
     @NotAudited

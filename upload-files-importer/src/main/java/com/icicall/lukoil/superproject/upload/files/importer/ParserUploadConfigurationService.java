@@ -54,6 +54,8 @@ public class ParserUploadConfigurationService {
                 configuration.getDisplayName(),
                 configuration.getCharset(),
                 configuration.getSheetIndex(),
+                configuration.getSheetName(),
+                configuration.isIncludeHiddenSheets(),
                 values);
     }
 
@@ -132,6 +134,8 @@ public class ParserUploadConfigurationService {
                 dataType.name() + " FPT version",
                 "Cp866",
                 null,
+                null,
+                false,
                 newEntitySupplier,
                 values));
     }

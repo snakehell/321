@@ -24,6 +24,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.events.ShippingDocu
 import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEventUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.events.UploadEntity;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -63,14 +64,35 @@ public class UploadDocumentParseProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> process(
-            UploadDocumentEventDto uploadDocumentEventDto,
-            Collection<UploadConfigurationDto<T>> uploadConfigurations,
+            @NonNull UploadDocumentEventDto uploadDocumentEventDto,
+            @NonNull Collection<UploadConfigurationDto<T>> uploadConfigurations,
             byte[] content,
-            UploadDocumentImportProcessingConfig importProcessingConfig) {
+            @NonNull UploadDocumentImportProcessingConfig importProcessingConfig) {
+
+        UploadResult<Collection<T>> result = process(uploadConfigurations,
+                uploadDocumentEventDto.getDataType(),
+                uploadDocumentEventDto.getFileName(),
+                content);
+
+        Objects.requireNonNullElse(result.getObject(), Collections.<T>emptyList())
+                .forEach(r -> {
+                    r.setFileName(uploadDocumentEventDto.getFileName());
+                    r.setUploadDocumentHeaderId(uploadDocumentEventDto.getUploadDocumentHeaderId());
+                });
+
+        pushEvent(uploadDocumentEventDto, importProcessingConfig, result.getStatus(), result.getMessages());
+        return result;
+    }
+
+    public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> process(
+            @NonNull Collection<UploadConfigurationDto<T>> uploadConfigurations,
+            @NonNull DataType dataType,
+            @NonNull String fileName,
+            byte[] content) {
         UploadResult.Builder<Collection<T>> parsingResultBuilder = UploadResult.builder();
 
         Optional<FileType> foundFileType =
-                Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
+                Optional.ofNullable(getFilenameExtension(fileName))
                         .flatMap(FileType::get);
 
         if (foundFileType.isEmpty()) {
@@ -88,23 +110,21 @@ public class UploadDocumentParseProcessor {
         }
 
         if (parsingResultBuilder.hasErrors()) {
-            UploadResult<Collection<T>> result = parsingResultBuilder.build();
-            pushEvent(uploadDocumentEventDto, importProcessingConfig, result.getStatus(), result.getMessages());
-            return result;
+            return parsingResultBuilder.build();
         }
 
         Parser parser = foundParser.get();
 
         //TODO: refactor!!!
         if (parser.processedFileType() == FileType.FPT) {
-            uploadConfigurations = buildFptUploadConfigurations(uploadDocumentEventDto);
+            uploadConfigurations = buildFptUploadConfigurations(dataType, fileName);
             if (uploadConfigurations.isEmpty()) {
                 String message = filesImporterMessagesBundle.getString("unknownObject")
-                                + " " + stripFilenameExtension(getFilename(uploadDocumentEventDto.getFileName()))
-                                + ".dbf";
+                        + " " + stripFilenameExtension(getFilename(fileName))
+                        + ".dbf";
                 return parsingResultBuilder.addError(UploadResult.Category.MISSING_ENTITY, message, false)
-                                .withStatus(UploadStatus.PARSING_ERROR)
-                                .build();
+                        .withStatus(UploadStatus.PARSING_ERROR)
+                        .build();
             }
         }
 
@@ -124,15 +144,8 @@ public class UploadDocumentParseProcessor {
                     .withStatus(UploadStatus.PARSED);
         }
 
-        Objects.requireNonNullElse(parsingResult.getResult(), Collections.<T>emptyList())
-                .forEach(r -> {
-                    r.setFileName(uploadDocumentEventDto.getFileName());
-                    r.setUploadDocumentHeaderId(uploadDocumentEventDto.getUploadDocumentHeaderId());
-                });
-
-        UploadResult<Collection<T>> result = parsingResultBuilder.withObject(parsingResult.getResult()).build();
-        pushEvent(uploadDocumentEventDto, importProcessingConfig, result.getStatus(), result.getMessages());
-        return result;
+        return parsingResultBuilder.withObject(parsingResult.getResult())
+                .build();
     }
 
     private <T extends UploadDocumentContentDto> void addParsingMessage(
@@ -147,9 +160,8 @@ public class UploadDocumentParseProcessor {
     }
 
     private <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
-            UploadDocumentEventDto uploadDocumentEventDto) {
-        Optional<ShippingDocument> found = Arrays.stream(uploadDocumentEventDto.getFileName()
-                        .split("_"))
+            @NonNull DataType dataType, @NonNull String fileName) {
+        Optional<ShippingDocument> found = Arrays.stream(fileName.split("_"))
                 .findFirst()
                 .map(n -> ShippingDocumentSearchCriteria.builder()
                         .paymentAssignmentNumber(n)
@@ -159,14 +171,13 @@ public class UploadDocumentParseProcessor {
 
         if (found.isPresent()) {
             ShippingDocument shippingDocument = found.get();
-            DataType dataType = uploadDocumentEventDto.getDataType();
 
             if (dataType == TN_PAYMENT_DOCUMENT) {
                 Collection<PaymentDocument> documents =
                         DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class);
                 documents.removeIf(d -> Boolean.TRUE.equals(d.getTariffChanges()));
                 return uploadConfigurationService.buildFptUploadConfigurations(
-                        uploadDocumentEventDto.getDataType(),
+                        dataType,
                         documents,
                         PaymentAssignmentDocumentDto.Fields.text,
                         PaymentAssignmentDocumentDto.Fields.documentTypeId,
@@ -178,7 +189,7 @@ public class UploadDocumentParseProcessor {
                         DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class);
                 documents.removeIf(d -> !Boolean.TRUE.equals(d.getTariffChanges()));
                 return uploadConfigurationService.buildFptUploadConfigurations(
-                        uploadDocumentEventDto.getDataType(),
+                        dataType,
                         documents,
                         PaymentAssignmentDocumentDto.Fields.text,
                         PaymentAssignmentDocumentDto.Fields.documentTypeId,
@@ -187,7 +198,7 @@ public class UploadDocumentParseProcessor {
 
             if (dataType == TN_MPDOC) {
                 return uploadConfigurationService.buildFptUploadConfigurations(
-                        uploadDocumentEventDto.getDataType(),
+                        dataType,
                         DocumentsExtractor.get(shippingDocument.getTexts(), RouteTelegramDocument.class),
                         RouteTelegramDocumentDto.Fields.text,
                         RouteTelegramDocumentDto.Fields.documentTypeId,
