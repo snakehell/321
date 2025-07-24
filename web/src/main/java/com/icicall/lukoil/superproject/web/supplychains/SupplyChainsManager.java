@@ -24,11 +24,11 @@ import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
@@ -60,6 +60,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.util.Comparator.naturalOrder;
@@ -284,7 +285,7 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<LocalDate> tillDateFilter;
         final WorkplaceFilter<String> contractNumberFilter;
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
-        final WorkplaceFilter<CounterpartyDto> manufacturerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> manufacturersFilter;
         final WorkplaceFilter<String> customsCargoDeclarationFilter;
         final WorkplaceFilter<String> routeTelegramFilter;
         final WorkplaceFilter<Boolean> withDeviationsFilter;
@@ -292,7 +293,7 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         final WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
         final WorkplaceFilter<String> vehicleNumberFilter;
-        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
         final WorkplaceFilter<RouteNodeDto> operationPointFilter;
         final WorkplaceFilter<RouteNodeDto> destinationPointFilter;
         final WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
@@ -315,7 +316,7 @@ public class SupplyChainsManager implements Serializable {
         LocalDate tillDate;
         String contractNumber;
         MaterialTechnicalResourceNodeDto mtrNode;
-        CounterpartyDto manufacturer;
+        Collection<CounterpartyDto> manufacturers;
         String customsCargoDeclaration;
         String routeTelegram;
         Boolean withDeviations;
@@ -323,7 +324,7 @@ public class SupplyChainsManager implements Serializable {
         ShipmentConditionDto shipmentCondition;
         List<TransshipmentActTypeDto> transshipmentActTypes;
         String vehicleNumber;
-        TankerDto tanker;
+        Collection<TankerDto> tankers;
         RouteNodeDto operationPoint;
         RouteNodeDto destinationPoint;
         List<TransshipmentStatus> transshipmentStatuses;
@@ -343,10 +344,10 @@ public class SupplyChainsManager implements Serializable {
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                       CounterpartyFilterConverter manufacturerFilterConverter,
+                       CounterpartiesFilterConverter manufacturersFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
-                       TankerFilterConverter tankerFilterConverter,
+                       TankersFilterConverter tankersFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
@@ -356,7 +357,7 @@ public class SupplyChainsManager implements Serializable {
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             contractNumberFilter = WorkplaceFilter.ofString("contractNumberFilter");
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
-            manufacturerFilter  = new WorkplaceFilter<>("manufacturerFilter", manufacturerFilterConverter);
+            manufacturersFilter  = new WorkplaceFilter<>("manufacturersFilter", manufacturersFilterConverter);
             customsCargoDeclarationFilter = WorkplaceFilter.ofString("customsCargoDeclarationFilter");
             routeTelegramFilter = WorkplaceFilter.ofString("routeTelegramFilter");
             withDeviationsFilter = WorkplaceFilter.ofBoolean("withDeviationsFilter");
@@ -366,7 +367,7 @@ public class SupplyChainsManager implements Serializable {
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
             vehicleNumberFilter = WorkplaceFilter.ofString("vehicleNumberFilter");
-            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
             destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
             transshipmentStatusesFilter = WorkplaceFilter.ofEnumCollection("transshipmentStatusFilter",
@@ -398,8 +399,8 @@ public class SupplyChainsManager implements Serializable {
                     .orElse(null);
             mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
                     .orElse(null);
-            manufacturer = workplaceSettings.getFilterValue(manufacturerFilter)
-                    .orElse(null);
+            manufacturers = new ArrayList<>(workplaceSettings.getFilterValue(manufacturersFilter)
+                    .orElseGet(ArrayList::new));
             customsCargoDeclaration = workplaceSettings.getFilterValue(customsCargoDeclarationFilter)
                     .orElse(null);
             routeTelegram = workplaceSettings.getFilterValue(routeTelegramFilter)
@@ -414,8 +415,8 @@ public class SupplyChainsManager implements Serializable {
                     .orElseGet(ArrayList::new));
             vehicleNumber = workplaceSettings.getFilterValue(vehicleNumberFilter)
                     .orElse(null);
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
             operationPoint = workplaceSettings.getFilterValue(operationPointFilter)
                     .orElse(null);
             destinationPoint = workplaceSettings.getFilterValue(destinationPointFilter)
@@ -455,7 +456,7 @@ public class SupplyChainsManager implements Serializable {
             workplaceSettings.setFilterValue(tillDateFilter, tillDate);
             workplaceSettings.setFilterValue(contractNumberFilter, contractNumber);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
-            workplaceSettings.setFilterValue(manufacturerFilter, manufacturer);
+            workplaceSettings.setFilterValue(manufacturersFilter, manufacturers);
             workplaceSettings.setFilterValue(customsCargoDeclarationFilter, customsCargoDeclaration);
             workplaceSettings.setFilterValue(routeTelegramFilter, routeTelegram);
             workplaceSettings.setFilterValue(withDeviationsFilter, withDeviations);
@@ -463,7 +464,7 @@ public class SupplyChainsManager implements Serializable {
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
             workplaceSettings.setFilterValue(transshipmentActTypesFilter, transshipmentActTypes);
             workplaceSettings.setFilterValue(vehicleNumberFilter, vehicleNumber);
-            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(operationPointFilter, operationPoint);
             workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
             workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
@@ -489,7 +490,7 @@ public class SupplyChainsManager implements Serializable {
             tillDate = LocalDate.now();
             contractNumber = null;
             mtrNode = null;
-            manufacturer = null;
+            manufacturers = new ArrayList<>();
             customsCargoDeclaration = null;
             routeTelegram = null;
             withDeviations = null;
@@ -497,7 +498,7 @@ public class SupplyChainsManager implements Serializable {
             shipmentCondition = null;
             transshipmentActTypes = new ArrayList<>();
             vehicleNumber = null;
-            tanker = null;
+            tankers = new ArrayList<>();
             operationPoint = null;
             destinationPoint = null;
             transshipmentStatuses = new ArrayList<>();
@@ -534,7 +535,7 @@ public class SupplyChainsManager implements Serializable {
                     .tillDate(tillDate)
                     .contractNumberTemplate(strip(contractNumber))
                     .mtrId(extractField(mtrNode, MaterialTechnicalResourceNodeDto::getId))
-                    .manufacturerId(extractField(manufacturer, CounterpartyDto::getId))
+                    .manufacturerIds(extractIds(manufacturers))
                     .customsCargoDeclaration(strip(customsCargoDeclaration))
                     .routeTelegrams(routeTelegrams)
                     .withDeviations(withDeviations)
@@ -542,7 +543,7 @@ public class SupplyChainsManager implements Serializable {
                     .shipmentConditionId(extractField(shipmentCondition, ShipmentConditionDto::getId))
                     .transshipmentActTypes(transshipmentActTypes)
                     .vehicleNumbers(vehicleNumbers)
-                    .tankerId(extractField(tanker, TankerDto::getId))
+                    .tankerIds(extractIds(tankers))
                     .operationPointId(extractField(operationPoint, RouteNodeDto::getId))
                     .destinationPointId(extractField(destinationPoint, RouteNodeDto::getId))
                     .transshipmentStatuses(transshipmentStatuses)
