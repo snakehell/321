@@ -182,8 +182,8 @@ public class RiverloadsReportQueryImpl implements RiverloadsReportQuery {
                     .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true));
         }
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         if (searchCriteria.getShipmentConditionId() != null) {

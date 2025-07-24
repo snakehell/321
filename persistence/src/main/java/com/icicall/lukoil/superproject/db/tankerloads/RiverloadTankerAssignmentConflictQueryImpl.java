@@ -29,7 +29,7 @@ public class RiverloadTankerAssignmentConflictQueryImpl implements RiverloadTank
                                 .and(TANKERLOADS.BERTH.eq(searchCriteria.getBerths().get(0)))
                                 .and(TANKERLOADS.SHIPPING_DATE.eq(searchCriteria.getShippingDate()))
                                 .and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()))
-                                .and(TANKERLOADS.TANKER_ID.ne(searchCriteria.getTankerId()))
+                                .and(TANKERLOADS.TANKER_ID.notIn(searchCriteria.getTankerIds()))
                                 .and(TANKERLOADS.ID.isDistinctFrom(searchCriteria.getRiverloadId()))
                                 .andNot(TANKERLOADS.DELETED)));
     }
