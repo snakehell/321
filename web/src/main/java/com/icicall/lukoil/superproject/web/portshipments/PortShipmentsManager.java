@@ -21,13 +21,12 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubSubTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
@@ -208,10 +207,10 @@ public class PortShipmentsManager implements Serializable {
         final WorkplaceFilter<RouteNodeDto> portFilter;
         final WorkplaceFilter<LoadingStatus> loadingStatusFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        final WorkplaceFilter<CounterpartyDto> customerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> customersFilter;
         final WorkplaceFilter<String> tankerFlagFilter;
         final WorkplaceFilter<UnloadPointDto> unloadPointFilter;
-        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
         final WorkplaceFilter<TankerTypeDto> tankerTypeFilter;
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
         final WorkplaceFilter<TankerSubSubTypeDto> tankerSubSubTypeFilter;
@@ -226,10 +225,10 @@ public class PortShipmentsManager implements Serializable {
         LoadingStatus loadingStatus;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
-        CounterpartyDto customer;
+        Collection<CounterpartyDto> customers;
         String tankerFlag;
         UnloadPointDto unloadPoint;
-        TankerDto tanker;
+        Collection<TankerDto> tankers;
         TankerTypeDto tankerType;
         TankerSubTypeDto tankerSubType;
         TankerSubSubTypeDto tankerSubSubType;
@@ -239,9 +238,9 @@ public class PortShipmentsManager implements Serializable {
                        User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
-                       CounterpartyFilterConverter counterpartyFilterConverter,
+                       CounterpartiesFilterConverter customersFilterConverter,
                        UnloadPointFilterConverter unloadPointFilterConverter,
-                       TankerFilterConverter tankerFilterConverter,
+                       TankersFilterConverter tankersFilterConverter,
                        TankerTypeFilterConverter tankerTypeFilterConverter,
                        TankerSubTypeFilterConverter tankerSubTypeFilterConverter,
                        TankerSubSubTypeFilterConverter tankerSubSubTypeFilterConverter,
@@ -257,10 +256,10 @@ public class PortShipmentsManager implements Serializable {
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
             loadingStatusFilter = WorkplaceFilter.ofEnum("loadingStatusFilter", LoadingStatus.class);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
-            customerFilter = new WorkplaceFilter<>("customerFilter", counterpartyFilterConverter);
+            customersFilter = new WorkplaceFilter<>("customersFilter", customersFilterConverter);
             tankerFlagFilter = WorkplaceFilter.ofString("tankerFlagFilter");
             unloadPointFilter = new WorkplaceFilter<>("unloadPointFilter", unloadPointFilterConverter);
-            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             tankerTypeFilter = new WorkplaceFilter<>("tankerTypeFilter", tankerTypeFilterConverter);
             tankerSubTypeFilter = new WorkplaceFilter<>("tankerSubTypeFilter", tankerSubTypeFilterConverter);
             tankerSubSubTypeFilter = new WorkplaceFilter<>("tankerSubSubTypeFilter",
@@ -285,14 +284,14 @@ public class PortShipmentsManager implements Serializable {
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
-            customer = workplaceSettings.getFilterValue(customerFilter)
-                    .orElse(null);
+            customers = new ArrayList<>(workplaceSettings.getFilterValue(customersFilter)
+                    .orElseGet(ArrayList::new));
             tankerFlag = workplaceSettings.getFilterValue(tankerFlagFilter)
                     .orElse(null);
             unloadPoint = workplaceSettings.getFilterValue(unloadPointFilter)
                     .orElse(null);
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
             tankerType = workplaceSettings.getFilterValue(tankerTypeFilter)
                     .orElse(null);
             tankerSubType = workplaceSettings.getFilterValue(tankerSubTypeFilter)
@@ -311,10 +310,10 @@ public class PortShipmentsManager implements Serializable {
             workplaceSettings.setFilterValue(portFilter, port);
             workplaceSettings.setFilterValue(loadingStatusFilter, loadingStatus);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
-            workplaceSettings.setFilterValue(customerFilter, customer);
+            workplaceSettings.setFilterValue(customersFilter, customers);
             workplaceSettings.setFilterValue(tankerFlagFilter, tankerFlag);
             workplaceSettings.setFilterValue(unloadPointFilter, unloadPoint);
-            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(tankerTypeFilter, tankerType);
             workplaceSettings.setFilterValue(tankerSubTypeFilter, tankerSubType);
             workplaceSettings.setFilterValue(tankerSubSubTypeFilter, tankerSubSubType);
@@ -331,10 +330,10 @@ public class PortShipmentsManager implements Serializable {
             port = null;
             loadingStatus = null;
             oilType = null;
-            customer = null;
+            customers = new ArrayList<>();
             tankerFlag = null;
             unloadPoint = null;
-            tanker = null;
+            tankers = new ArrayList<>();
             tankerType = null;
             tankerSubType = null;
             tankerSubSubType = null;
@@ -349,10 +348,10 @@ public class PortShipmentsManager implements Serializable {
                     .port(port)
                     .loadingStatus(loadingStatus)
                     .oilType(oilType)
-                    .customer(customer)
+                    .customerIds(extractIds(customers))
                     .tankerFlag(strip(tankerFlag))
                     .unloadPointId(extractField(unloadPoint, UnloadPointDto::getId))
-                    .tankerId(extractField(tanker, TankerDto::getId))
+                    .tankerIds(extractIds(tankers))
                     .tankerTypeId(extractField(tankerType, TankerTypeDto::getId))
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
