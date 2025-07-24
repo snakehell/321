@@ -175,14 +175,14 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="producerFilter"
+                            <p:panel id="producersFilter"
                                      styleClass="#{'dashboard-panel'}">
                                 <div class="filter-div">
-                                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                               value="#{filters.manufacturer}"
-                                                               restricted="true"
-                                                               roles="#{[Roles.NPZ]}"
-                                                               styleClass="col s12 m6 xl12"/>
+                                    <super:counterpartyMultiChooser label="#{applicationBundle['producer']}"
+                                                                    value="#{filters.manufacturers}"
+                                                                    restricted="true"
+                                                                    roles="#{[Roles.NPZ]}"
+                                                                    styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
@@ -281,12 +281,12 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="tankerFilter"
+                            <p:panel id="tankersFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:tankerChooser label="#{applicationBundle['tanker']}"
-                                                         value="#{filters.tanker}"
-                                                         styleClass="col s12 m6 xl12"/>
+                                    <super:tankerMultiChooser label="#{applicationBundle['tanker']}"
+                                                              value="#{filters.tankers}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

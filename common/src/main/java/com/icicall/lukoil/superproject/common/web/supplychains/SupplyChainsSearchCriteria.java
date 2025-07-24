@@ -20,7 +20,7 @@ public class SupplyChainsSearchCriteria {
     LocalDate tillDate;
     String contractNumberTemplate;
     UUID mtrId;
-    UUID manufacturerId;
+    List<UUID> manufacturerIds;
     String customsCargoDeclaration;
     List<String> routeTelegrams;
     Boolean withDeviations;
@@ -28,7 +28,7 @@ public class SupplyChainsSearchCriteria {
     UUID shipmentConditionId;
     List<TransshipmentActTypeDto> transshipmentActTypes;
     List<String> vehicleNumbers;
-    Integer tankerId;
+    List<Integer> tankerIds;
     UUID operationPointId;
     UUID destinationPointId;
     List<TransshipmentStatus> transshipmentStatuses;

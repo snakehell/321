@@ -244,9 +244,9 @@ class SupplyChainsInfoView {
                     .or(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrId()));
         }
 
-        if (searchCriteria.getManufacturerId() != null) {
-            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getManufacturerId())
-                    .or(INVENTORY_POSITIONS.REFINERY_ID.eq(searchCriteria.getManufacturerId())));
+        if (!CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.in(searchCriteria.getManufacturerIds())
+                    .or(INVENTORY_POSITIONS.REFINERY_ID.in(searchCriteria.getManufacturerIds())));
         }
 
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
@@ -291,8 +291,8 @@ class SupplyChainsInfoView {
                     TRANSSHIPMENT_ACTS.VEHICLE_NUMBER));
         }
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         if (searchCriteria.getOperationPointId() != null) {
@@ -427,7 +427,7 @@ class SupplyChainsInfoView {
                 || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
                 || searchCriteria.getShipmentConditionId() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())
-                || searchCriteria.getTankerId() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getTankerIds())
                 || searchCriteria.getDestinationPointId() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())
                 || searchCriteria.getSalesMarket() != null) {
@@ -454,8 +454,8 @@ class SupplyChainsInfoView {
             condition = condition.and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrId()));
         }
 
-        if (searchCriteria.getManufacturerId() != null) {
-            condition = condition.and(INVENTORY_POSITIONS.REFINERY_ID.eq(searchCriteria.getManufacturerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())) {
+            condition = condition.and(INVENTORY_POSITIONS.REFINERY_ID.in(searchCriteria.getManufacturerIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
@@ -804,8 +804,8 @@ class SupplyChainsInfoView {
             condition = condition.and(mtrId.eq(searchCriteria.getMtrId()));
         }
 
-        if (searchCriteria.getManufacturerId() != null) {
-            condition = condition.and(refineryId.eq(searchCriteria.getManufacturerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())) {
+            condition = condition.and(refineryId.in(searchCriteria.getManufacturerIds()));
         }
 
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
@@ -838,8 +838,8 @@ class SupplyChainsInfoView {
             condition = condition.and(buildVehicleNumberCondition(searchCriteria.getVehicleNumbers(), vehicleNumber));
         }
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(tankerId.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(tankerId.in(searchCriteria.getTankerIds()));
         }
 
         if (searchCriteria.getOperationPointId() != null) {
