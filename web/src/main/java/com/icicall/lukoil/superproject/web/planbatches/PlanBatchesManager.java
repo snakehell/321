@@ -44,7 +44,6 @@ import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations
 import com.icicall.lukoil.superproject.web.converters.filterconverters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
@@ -91,6 +90,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
@@ -677,7 +677,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<Collection<CargoType>> cargoTypesFilter;
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        final WorkplaceFilter<CounterpartyDto> producerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
         final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
         final WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
         final WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
@@ -709,7 +709,7 @@ public class PlanBatchesManager implements Serializable {
         List<CargoType> cargoTypes;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
-        CounterpartyDto producer;
+        Collection<CounterpartyDto> producers;
         SalesPlaceDto salesPlace;
         String enlargedDirectionNameTemplate;
         ShippingPeriodType shippingPeriodType;
@@ -743,7 +743,7 @@ public class PlanBatchesManager implements Serializable {
                        AvailableCargoTypes availableCargoTypes,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
-                       CounterpartyFilterConverter counterpartyFilterConverter,
+                       CounterpartiesFilterConverter producersFilterConverter,
                        SalesPlaceFilterConverter salesPlaceFilterConverter,
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionConverter,
@@ -763,7 +763,7 @@ public class PlanBatchesManager implements Serializable {
             cargoTypesFilter = WorkplaceFilter.ofEnumCollection("cargoTypesFilter", CargoType.class);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
-            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
+            producersFilter = new WorkplaceFilter<>("producersFilter", producersFilterConverter);
             salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
             enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
             shippingPeriodTypeFilter = WorkplaceFilter.ofEnum("shippingPeriodTypeFilter", ShippingPeriodType.class);
@@ -805,8 +805,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
-            producer = workplaceSettings.getFilterValue(producerFilter)
-                    .orElse(null);
+            producers = new ArrayList<>(workplaceSettings.getFilterValue(producersFilter)
+                    .orElseGet(ArrayList::new));
             salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
                     .orElse(null);
             enlargedDirectionNameTemplate = workplaceSettings.getFilterValue(enlargedDirectionNameTemplateFilter)
@@ -864,7 +864,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(cargoTypesFilter, cargoTypes);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
-            workplaceSettings.setFilterValue(producerFilter, producer);
+            workplaceSettings.setFilterValue(producersFilter, producers);
             workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
             workplaceSettings.setFilterValue(enlargedDirectionNameTemplateFilter, enlargedDirectionNameTemplate);
             workplaceSettings.setFilterValue(shippingPeriodTypeFilter, shippingPeriodType);
@@ -901,7 +901,7 @@ public class PlanBatchesManager implements Serializable {
                     cargoTypeClassification);
             mtrNode = null;
             oilType = null;
-            producer = null;
+            producers = new ArrayList<>();
             salesPlace = null;
             enlargedDirectionNameTemplate = null;
             shippingPeriodType = ShippingPeriodType.MONTH;
@@ -967,7 +967,7 @@ public class PlanBatchesManager implements Serializable {
                     .cargoTypes(cargoTypes)
                     .mtrNode(mtrNode)
                     .oilType(oilType)
-                    .producer(producer)
+                    .producerIds(extractIds(producers))
                     .salesPlace(salesPlace)
                     .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))
                     .purchaseContract(purchaseContract)

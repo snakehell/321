@@ -133,8 +133,8 @@ public class PlanBatchesGeneralInfoView {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
         }
 
-        if (searchCriteria.getProducer() != null) {
-            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
+            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
         }
 
         if (searchCriteria.getSupplyDirection() != null) {
