@@ -96,10 +96,11 @@
 
                                 <div jsf:id="producerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('producerSubtotalId')}"
-                                     jsf:rendered="#{not empty planBatchesManager.filters.producer.name}">
+                                     jsf:rendered="#{not empty planBatchesManager.filters.producers}">
                                     <h:outputText value="#{applicationBundle['producer']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.filters.producer.name}"
+                                    <h:outputText value="#{planBatchesManager.filters.producers}"
+                                                  converter="CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -791,10 +792,10 @@
                             <p:panel id="producerFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                               value="#{filters.producer}"
-                                                               restricted="true"
-                                                               styleClass="col s12 m6 xl12"/>
+                                    <super:counterpartyMultiChooser label="#{applicationBundle['producer']}"
+                                                                    value="#{filters.producers}"
+                                                                    restricted="true"
+                                                                    styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

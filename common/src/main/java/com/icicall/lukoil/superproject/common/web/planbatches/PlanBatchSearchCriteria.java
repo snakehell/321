@@ -20,6 +20,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class PlanBatchSearchCriteria {
     List<PlanBatchType> planBatchTypes;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
-    CounterpartyDto producer;
+    Collection<UUID> producerIds;
     String producerNameTemplate;
     SupplyDirectionDto supplyDirection;
     String supplyDirectionNameTemplate;

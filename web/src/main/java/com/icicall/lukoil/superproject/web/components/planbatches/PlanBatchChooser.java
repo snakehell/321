@@ -37,7 +37,9 @@ public class PlanBatchChooser extends UINamingContainer {
                         ? getOilType()
                         : null)
                 .shippingPeriod(getShippingPeriod())
-                .producer(producer)
+                .producerIds(producer == null
+                        ? null
+                        : List.of(producer.getId()))
                 .producerNameTemplate(producer == null
                         ? strip(getProducerNameTemplateValue())
                         : null)

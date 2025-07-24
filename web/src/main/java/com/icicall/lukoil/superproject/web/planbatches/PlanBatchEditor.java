@@ -2671,7 +2671,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .planBatchTypes(List.of(PlanBatchType.AGENT_OIL))
                         .cargoType(planBatch.getCargoType())
                         .shippingPeriod(planBatch.getShippingPeriod())
-                        .producer(planBatch.getProducer())
+                        .producerIds(planBatch.getProducer() == null
+                                ? null
+                                : List.of(planBatch.getProducer().getId()))
                         .salesPlace(planBatch.getSalesPlace())
                         .resourceOwner(getLukoilCounterparty())
                         .parentless(true)

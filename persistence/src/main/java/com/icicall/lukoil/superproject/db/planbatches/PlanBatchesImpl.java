@@ -163,8 +163,8 @@ public class PlanBatchesImpl implements PlanBatches {
             condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
         }
 
-        if (searchCriteria.getProducer() != null) {
-            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
+            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
         }
 
         if (StringUtils.hasText(searchCriteria.getProducerNameTemplate())) {
