@@ -14,8 +14,8 @@ public class OilQualitySearchCriteria {
     YearMonth tillPeriod;
     UUID salesPlaceId;
     UUID oilTypeId;
-    UUID producerId;
-    Integer tankerId;
+    List<UUID> producerIds;
+    List<Integer> tankerIds;
     List<String> routeTelegramNumbers;
     String username;
 }

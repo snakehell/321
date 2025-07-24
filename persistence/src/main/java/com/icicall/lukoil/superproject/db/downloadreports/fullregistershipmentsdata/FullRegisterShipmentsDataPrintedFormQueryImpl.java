@@ -256,12 +256,12 @@ public class FullRegisterShipmentsDataPrintedFormQueryImpl implements FullRegist
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilTypeId()));
         }
 
-        if (searchCriteria.getProducerId() != null) {
-            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
+            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
         }
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         var routeTelegramNumbers = searchCriteria.getRouteTelegramNumbers();

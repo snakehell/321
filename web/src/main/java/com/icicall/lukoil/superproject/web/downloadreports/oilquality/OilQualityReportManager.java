@@ -11,10 +11,10 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.Oil
 import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualitySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -32,9 +32,12 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
@@ -111,23 +114,23 @@ public class OilQualityReportManager {
         final WorkplaceFilter<YearMonth> tillPeriodFilter;
         final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
-        final WorkplaceFilter<CounterpartyDto> producerFilter;
-        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
         final WorkplaceFilter<String> routeTelegramNumberFilter;
 
         YearMonth sincePeriod;
         YearMonth tillPeriod;
         SalesPlaceDto salesPlace;
         OilTypeDto oilType;
-        CounterpartyDto producer;
-        TankerDto tanker;
+        Collection<CounterpartyDto> producers;
+        Collection<TankerDto> tankers;
         String routeTelegramNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        SalesPlaceFilterConverter salesPlaceFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
-                       CounterpartyFilterConverter counterpartyFilterConverter,
-                       TankerFilterConverter tankerFilterConverter,
+                       CounterpartiesFilterConverter counterpartiesFilterConverter,
+                       TankersFilterConverter tankersFilterConverter,
                        User currentUser) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
@@ -136,8 +139,8 @@ public class OilQualityReportManager {
             tillPeriodFilter = WorkplaceFilter.ofYearMonth("tillPeriodFilter");
             salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
-            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            producersFilter = new WorkplaceFilter<>("producersFilter", counterpartiesFilterConverter);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             routeTelegramNumberFilter = WorkplaceFilter.ofString("routeTelegramNumberFilter");
 
             setFiltersValues();
@@ -152,10 +155,10 @@ public class OilQualityReportManager {
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
-            producer = workplaceSettings.getFilterValue(producerFilter)
-                    .orElse(null);
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            producers = new ArrayList<>(workplaceSettings.getFilterValue(producersFilter)
+                    .orElseGet(ArrayList::new));
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
             routeTelegramNumber = workplaceSettings.getFilterValue(routeTelegramNumberFilter)
                     .orElse(null);
         }
@@ -165,8 +168,8 @@ public class OilQualityReportManager {
             workplaceSettings.setFilterValue(tillPeriodFilter, tillPeriod);
             workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
-            workplaceSettings.setFilterValue(producerFilter, producer);
-            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(producersFilter, producers);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(routeTelegramNumberFilter, routeTelegramNumber);
 
             workplaceSettings.save();
@@ -175,8 +178,8 @@ public class OilQualityReportManager {
         public OilQualitySearchCriteria toSearchCriteria() {
             var salesPlaceId = extractField(salesPlace, SalesPlaceDto::getId);
             var oilTypeId = extractField(oilType, OilTypeDto::getId);
-            var producerId = extractField(producer, CounterpartyDto::getId);
-            var tankerId = extractField(tanker, TankerDto::getId);
+            var producerId = extractIds(producers);
+            var tankerIds = extractIds(tankers);
             var routeTelegramNumberSplit = StringUtils.split(
                     strip(routeTelegramNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
@@ -185,8 +188,8 @@ public class OilQualityReportManager {
                     .tillPeriod(tillPeriod)
                     .salesPlaceId(salesPlaceId)
                     .oilTypeId(oilTypeId)
-                    .producerId(producerId)
-                    .tankerId(tankerId)
+                    .producerIds(producerId)
+                    .tankerIds(tankerIds)
                     .routeTelegramNumbers(routeTelegramNumberSplit)
                     .username(username)
                     .build();
