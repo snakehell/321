@@ -95,10 +95,11 @@
 
                                 <div jsf:id="customerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('customerSubtotalId')}"
-                                     jsf:rendered="#{not empty tankerloadsManager.filters.customer}">
+                                     jsf:rendered="#{not empty tankerloadsManager.filters.customers}">
                                     <h:outputText value="#{applicationBundle['buyer']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{tankerloadsManager.filters.customer.name}"
+                                    <h:outputText value="#{tankerloadsManager.filters.customers}"
+                                                  converter="CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -237,7 +238,7 @@
                                                 listener="#{tankerloadsManager.onCargoTypeChange()}"
                                                 process="@this"
                                                 update="tankerloadsForm:tankerloadsWrapper:mtrChooserFilter
-                                                        tankerloadsForm:tankerloadsWrapper:buyerFilter
+                                                        tankerloadsForm:tankerloadsWrapper:customersFilter
                                                         tankerloadsForm:tankerloadsWrapper:cargoFilter"/>
                                     </i:selectOneMenu>
                                 </div>
@@ -327,25 +328,25 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="buyerFilter"
+                            <p:panel id="customersFilter"
                                      styleClass="#{tankerloadsManager.cargoTypeOil ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
-                                    <super:counterpartyChooser id="customerChooser"
-                                                               value="#{filters.customer}"
-                                                               label="#{applicationBundle['buyer']}"
-                                                               styleClass="col s12 m6 xl12"/>
+                                    <super:counterpartyMultiChooser id="customerMultiChooser"
+                                                                    value="#{filters.customers}"
+                                                                    label="#{applicationBundle['buyer']}"
+                                                                    styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="tankerFilter"
+                            <p:panel id="tankersFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:tankerChooser id="tankerChooser"
-                                                         label="#{applicationBundle['tanker']}"
-                                                         value="#{filters.tanker}"
-                                                         styleClass="col s12 m6 xl12"/>
+                                    <super:tankerMultiChooser id="tankerMultiChooser"
+                                                              label="#{applicationBundle['tanker']}"
+                                                              value="#{filters.tankers}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
