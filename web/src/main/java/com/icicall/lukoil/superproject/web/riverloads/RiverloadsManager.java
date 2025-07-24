@@ -25,7 +25,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
@@ -57,6 +57,7 @@ import java.util.stream.IntStream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
@@ -253,7 +254,7 @@ public class RiverloadsManager implements Serializable {
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         final WorkplaceFilter<Boolean> showDeletedFilter;
         final WorkplaceFilter<String> berthFilter;
-        final WorkplaceFilter<TankerDto> tankerFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
 
         final String username;
         ShippingPeriodType periodType;
@@ -265,13 +266,13 @@ public class RiverloadsManager implements Serializable {
         MaterialTechnicalResourceNodeDto mtrNode;
         boolean showDeleted;
         String berth;
-        TankerDto tanker;
+        Collection<TankerDto> tankers;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                       TankerFilterConverter tankerFilterConverter) {
+                       TankersFilterConverter tankersFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
@@ -286,7 +287,7 @@ public class RiverloadsManager implements Serializable {
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             berthFilter = WorkplaceFilter.ofString("berthFilter");
-            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
 
             setFiltersValues();
         }
@@ -309,8 +310,8 @@ public class RiverloadsManager implements Serializable {
                     .orElse(null);
             showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
                     .orElse(false);
-            tanker = workplaceSettings.getFilterValue(tankerFilter)
-                    .orElse(null);
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
             berth = workplaceSettings.getFilterValue(berthFilter)
                     .orElse(null);
         }
@@ -324,7 +325,7 @@ public class RiverloadsManager implements Serializable {
             workplaceSettings.setFilterValue(vettingInspectionStatusesFilter, vettingInspectionStatuses);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
-            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(berthFilter, berth);
             workplaceSettings.save();
         }
@@ -339,7 +340,7 @@ public class RiverloadsManager implements Serializable {
             vettingInspectionStatuses = new ArrayList<>();
             mtrNode = null;
             showDeleted = false;
-            tanker = null;
+            tankers = new ArrayList<>();
             berth = null;
         }
 
@@ -355,7 +356,7 @@ public class RiverloadsManager implements Serializable {
                     .portId(extractField(port, RouteNodeDto::getId))
                     .mtrNodeId(extractField(mtrNode, MaterialTechnicalResourceNodeDto::getId))
                     .showDeleted(showDeleted)
-                    .tankerId(extractField(tanker, TankerDto::getId))
+                    .tankerIds(extractIds(tankers))
                     .shipmentConditionId(shipmentConditionId)
                     .berths(berths)
                     .vettingInspectionStatuses(vettingInspectionStatuses)

@@ -80,10 +80,11 @@
 
                                 <div jsf:id="tankerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tankerStatusSubtotalId')}"
-                                     jsf:rendered="#{not empty riverloadsManager.filters.tanker.name}">
+                                     jsf:rendered="#{not empty riverloadsManager.filters.tankers}">
                                     <h:outputText value="#{applicationBundle['tanker']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{riverloadsManager.filters.tanker.name}"
+                                    <h:outputText value="#{riverloadsManager.filters.tankers}"
+                                                  converter="super.tankersConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -223,13 +224,13 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="tankerFilter"
+                            <p:panel id="tankersFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:tankerChooser id="tankerChooser"
-                                                         label="#{applicationBundle['tanker']}"
-                                                         value="#{filters.tanker}"
-                                                         styleClass="col s12 m6 xl12"/>
+                                    <super:tankerMultiChooser id="tankersChooser"
+                                                              label="#{applicationBundle['tanker']}"
+                                                              value="#{filters.tankers}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
