@@ -128,8 +128,8 @@ public class FilesLoadingManager {
         return dto != null
                 && dto.getStatus() == UploadStatus.PROCESSING_ERROR
                 && !dto.isSuspended()
-                && (dto.getDataType() != DataType.TRANSSHIPMENT_ACT_UPLOADS
-                    || dto.getDataType() != DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
+                && dto.getDataType() != DataType.TRANSSHIPMENT_ACT_UPLOADS
+                && dto.getDataType() != DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
     }
 
     public void reimport(UploadDocumentEventDto dto) {

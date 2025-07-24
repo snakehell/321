@@ -64,7 +64,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
                 try {
                     DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
 
-                    for (Sheet sheet : getSheets(workbook, uploadConfiguration.getSheetIndex())) {
+                    for (Sheet sheet : getSheets(workbook, uploadConfiguration)) {
                         Iterator<Row> rowIterator = sheet.rowIterator();
 
                         ParsedDataHelper helper = new ParsedDataHelper();
@@ -140,15 +140,25 @@ public abstract class ExcelPoiParser extends AbstractParser {
 
     protected abstract Workbook getWorkbook(InputStream is) throws IOException;
 
-    private List<Sheet> getSheets(Workbook workbook, Integer customizedSheetIndex) {
-        if (customizedSheetIndex != null) {
-            return List.of(workbook.getSheetAt(customizedSheetIndex));
+    private <T extends UploadDocumentContentDto> List<Sheet> getSheets(Workbook workbook,
+                                                                       UploadConfigurationDto<T> uploadConfiguration) {
+        if (uploadConfiguration.getSheetIndex() != null) {
+            return Optional.ofNullable(workbook.getSheetAt(uploadConfiguration.getSheetIndex()))
+                    .stream()
+                    .toList();
+        }
+
+        if (StringUtils.hasText(uploadConfiguration.getSheetName())) {
+            return Optional.ofNullable(workbook.getSheet(uploadConfiguration.getSheetName()))
+                    .stream()
+                    .toList();
         }
 
         return IntStream.range(0, workbook.getNumberOfSheets())
-                .filter(i -> !workbook.isSheetHidden(i) && !workbook.isSheetVeryHidden(i))
+                .filter(i -> uploadConfiguration.isIncludeHiddenSheets()
+                        || (!workbook.isSheetHidden(i) && !workbook.isSheetVeryHidden(i)))
                 .mapToObj(workbook::getSheetAt)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private <T extends UploadDocumentContentDto> boolean tryBuildMapping(Row row,
