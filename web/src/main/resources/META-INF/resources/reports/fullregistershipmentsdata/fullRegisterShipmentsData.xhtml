@@ -52,17 +52,17 @@
                                            itemLabel="#{oilType.name}"/>
                         </i:selectOneMenu>
 
-                        <super:counterpartyChooser id="producer"
-                                                   value="#{filters.producer}"
-                                                   label="#{applicationBundle['producer']}"
-                                                   roles="#{[Role.NGDO]}"
-                                                   restricted="true"
-                                                   styleClass="col s12 m6"/>
+                        <super:counterpartyMultiChooser id="producers"
+                                                        value="#{filters.producers}"
+                                                        label="#{applicationBundle['producer']}"
+                                                        roles="#{[Role.NGDO]}"
+                                                        restricted="true"
+                                                        styleClass="col s12 m6"/>
 
-                        <super:tankerChooser id="tanker"
-                                             value="#{filters.tanker}"
-                                             label="#{applicationBundle['tanker']}"
-                                             styleClass="col s12 m3"/>
+                        <super:tankerMultiChooser id="tankers"
+                                                  value="#{filters.tankers}"
+                                                  label="#{applicationBundle['tanker']}"
+                                                  styleClass="col s12 m3"/>
 
                         <i:inputText id="routeTelegramNumber"
                                      value="#{filters.routeTelegramNumber}"

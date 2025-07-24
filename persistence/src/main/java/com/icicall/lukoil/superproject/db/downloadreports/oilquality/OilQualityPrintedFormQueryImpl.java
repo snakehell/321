@@ -313,8 +313,8 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
                 .and(TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill))
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         String username = searchCriteria.getUsername();
@@ -379,9 +379,9 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
                     PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilTypeId())));
         }
 
-        if (searchCriteria.getProducerId() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
             condition = condition.and(buildPlanBatchCondition(
-                    PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducerId())));
+                    PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds())));
         }
 
         var routeTelegramNumbers = searchCriteria.getRouteTelegramNumbers();
