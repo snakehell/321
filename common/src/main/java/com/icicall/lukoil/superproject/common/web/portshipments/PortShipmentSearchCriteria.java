@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.portshipments;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
@@ -9,6 +8,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,10 +22,10 @@ public class PortShipmentSearchCriteria {
     LoadingStatus loadingStatus;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
-    CounterpartyDto customer;
+    Collection<UUID> customerIds;
     String tankerFlag;
     UUID unloadPointId;
-    Integer tankerId;
+    Collection<Integer> tankerIds;
     UUID tankerTypeId;
     UUID tankerSubTypeId;
     UUID tankerSubSubTypeId;

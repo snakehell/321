@@ -189,25 +189,25 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="buyerFilter"
+                            <p:panel id="customersFilter"
                                      styleClass="#{'dashboard-panel'}">
                                 <div class="filter-div">
-                                    <super:counterpartyChooser id="customerChooser"
-                                                               value="#{filters.customer}"
-                                                               label="#{portShipmentsBundle['buyer']}"
-                                                               styleClass="col s12 m6 xl12"/>
+                                    <super:counterpartyMultiChooser id="customerMultiChooser"
+                                                                    value="#{filters.customers}"
+                                                                    label="#{portShipmentsBundle['buyer']}"
+                                                                    styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="tankerFilter"
+                            <p:panel id="tankersFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:tankerChooser id="tankerChooser"
-                                                         label="#{portShipmentsBundle['vessel']}"
-                                                         value="#{filters.tanker}"
-                                                         styleClass="col s12 m6 xl12"/>
+                                    <super:tankerMultiChooser id="tankerMultiChooser"
+                                                              label="#{portShipmentsBundle['vessel']}"
+                                                              value="#{filters.tankers}"
+                                                              styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

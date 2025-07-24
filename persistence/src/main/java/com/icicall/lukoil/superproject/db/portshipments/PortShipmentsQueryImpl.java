@@ -190,7 +190,7 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
             }
         }
 
-        if (searchCriteria.getCustomer() != null
+        if (!CollectionUtils.isEmpty(searchCriteria.getCustomerIds())
                 || searchCriteria.getOilType() != null) {
 
             condition = condition.and(addPositionsCondition(searchCriteria));
@@ -205,8 +205,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
             condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointId()));
         }
 
-        if (searchCriteria.getTankerId() != null) {
-            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTankerId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
         if (searchCriteria.getTankerTypeId() != null) {
@@ -271,13 +271,13 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         var positionsSubquery = selectOne()
                 .from(TANKERLOAD_POSITIONS);
 
-        if (searchCriteria.getCustomer() != null || searchCriteria.getOilType() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getCustomerIds()) || searchCriteria.getOilType() != null) {
             positionsSubquery = positionsSubquery
                     .join(PLAN_BATCHES)
                         .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID));
 
-            if (searchCriteria.getCustomer() != null) {
-                condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.eq(searchCriteria.getCustomer().getId()));
+            if (!CollectionUtils.isEmpty(searchCriteria.getCustomerIds())) {
+                condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.in(searchCriteria.getCustomerIds()));
             }
 
             if (searchCriteria.getOilType() != null) {
