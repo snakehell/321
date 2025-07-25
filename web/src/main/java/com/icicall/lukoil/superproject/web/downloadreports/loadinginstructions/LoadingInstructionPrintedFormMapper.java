@@ -35,6 +35,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.utils.TankerNamingHelper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.val;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -542,10 +543,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
                                 position.getBillOfLadingPlanNumber(),
                                 extractField(position.getPlanBatch().getProducer(),
                                         CounterpartyDto::getEnglishName),
-                                extractField(position.getPlanBatch().getSalesContract(),
-                                        ContractDto::getFullNumber),
-                                extractField(position.getPlanBatch().getPurchaseContract(),
-                                        ContractDto::getFullNumber)),
+                                extractField(position.getPlanBatch().getSalesContract(), this::getContractNumber),
+                                extractField(position.getPlanBatch().getPurchaseContract(), this::getContractNumber)),
                         HashMap::new,
                         Collectors.mapping(position -> position, Collectors.toList())))
                 .entrySet()
@@ -553,6 +552,12 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .sorted(comparing(entry -> entry.getKey().getBillOfLadingPlanNumber(), nullsLast(naturalOrder())))
                 .map(this::buildDetailItem)
                 .collect(Collectors.toList());
+    }
+
+    private String getContractNumber(@NonNull ContractDto contract) {
+        return !StringUtils.isBlank(contract.getParentContractNumber())
+                ? contract.getParentContractNumber()
+                : contract.getFullNumber();
     }
 
     private DetailItemPrintedForm buildDetailItem(Map.Entry<DetailsGroupBy, List<TankerloadPositionDto>> detailEntry) {
