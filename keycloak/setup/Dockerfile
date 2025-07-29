@@ -7,7 +7,7 @@ RUN dnf install --installroot /mnt/rootfs curl --releasever 9 --setopt install_w
 RUN rm -rf /mnt/rootfs/sys
 RUN rm -rf /mnt/rootfs/proc
 
-FROM quay.io/keycloak/keycloak:21.0.2
+FROM quay.io/keycloak/keycloak:21.1.2
 COPY --from=ubi-micro-build /mnt/rootfs /
 
 COPY --chown=1000 setup.sh /opt/keycloak/
