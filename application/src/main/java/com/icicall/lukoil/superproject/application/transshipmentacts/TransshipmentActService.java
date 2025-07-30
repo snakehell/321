@@ -238,11 +238,7 @@ public class TransshipmentActService {
             transshipmentActDto.setAdditionalDocumentsVersion(Instant.now());
         }
 
-        boolean storedActIsDeleted = extractField(stored, p -> p.getPositions()
-                .stream()
-                .allMatch(TransshipmentActPositionDto::isDeleted), false);
-
-        if (isActDeleted(transshipmentActDto) && !storedActIsDeleted
+        if (isActDeleted(transshipmentActDto) && !isActDeleted(stored)
                 && hasEverBeenIntegrated(transshipmentActDto.getId())) {
 
             transshipmentActDto.setApprovalStatus(ApprovalStatus.APPROVED);

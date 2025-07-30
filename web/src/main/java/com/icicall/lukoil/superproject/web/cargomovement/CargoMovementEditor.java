@@ -268,8 +268,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             Faces.validationFailed();
         }
 
-        setApprovedIfDeletion();
-
         var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon,
                 volumeTonUom, conversionTableNumber, density15, density20, massFractionWater, massFractionSediments,
                 massFractionSulfur, massFractionChlorineSalts, massFractionChlorineSaltsMg);
@@ -1331,18 +1329,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 && transshipmentAct != null
                 && transshipmentActService.isActDeleted(transshipmentAct)
                 && !hasEverBeenIntegrated;
-    }
-
-    private void setApprovedIfDeletion() {
-        UUID id = transshipmentAct.getId();
-        TransshipmentActDto savedAct = transshipmentActService.get(id);
-        if (transshipmentActService.isActDeleted(transshipmentAct)
-                && (savedAct == null
-                    || !transshipmentActService.isActDeleted(savedAct))
-                && transshipmentActService.hasEverBeenIntegrated(id)) {
-
-            transshipmentAct.setApprovalStatus(APPROVED);
-        }
     }
 
     public void onApprovalStatusChange() {
