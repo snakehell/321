@@ -1,16 +1,19 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.ShipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -18,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
@@ -25,6 +29,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -32,6 +37,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.extractChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
@@ -40,6 +46,8 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -47,12 +55,16 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
+    private static final Field<String> TRANSPORT_EVENT_DATES_TRANSFER_STATUS
+            = field("transport_event_dates_transfer_status", String.class);
+
     Jooq jooq;
 
     @Override
@@ -66,9 +78,14 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val receiptInfo = buildReceiptInfo(childDocumentsDataField);
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
+        val transferStatusConverter = new TransferStatusConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
         val receiptValue = getReceiptValue(receiptInfo);
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
+        val transportEventDatesTransferStatus = buildCurrentRequestStatus(SHIPMENTS.ID.cast(String.class),
+                inline(null, LocalDateTime.class),
+                SHIPMENT_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.TRANSPORT_EVENT_DATES);
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -100,7 +117,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         childDocumentsDataField,
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         SHIPMENTS.DELETED,
-                        SHIPMENTS.ARRIVAL_DATE)
+                        SHIPMENTS.ARRIVAL_DATE,
+                        coalesce(transportEventDatesTransferStatus.field(STATUS),
+                                inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS))
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -116,6 +135,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(receiptInfo)
                 .outerApply(tankerName)
+                .outerApply(transportEventDatesTransferStatus)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -158,6 +178,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .drainDeviationPercent(drainDeviationPercent)
                             .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
                             .deleted(r.get(SHIPMENTS.DELETED))
+                            .transportEventDatesStatus(
+                                    r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
                             .build();
                 });
     }

@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.requests.DataFlow;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
@@ -33,11 +34,17 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Validator;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
 
 @Component
 @Transactional
@@ -47,6 +54,7 @@ import java.util.function.Supplier;
 public class MessageImporter {
 
     Validator validator;
+    ResourceBundle messagesBundle;
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     IntegrationRequestService integrationRequestService;
@@ -59,7 +67,7 @@ public class MessageImporter {
     TankerService tankerService;
     FreightCostService freightCostService;
 
-    @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
+    @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE, exclusive = true, concurrency = "1")
     public void doImport(ProcessingStatusMessageDto dto) {
         importer.importData(dto, buildConfig(dto));
     }
@@ -89,103 +97,116 @@ public class MessageImporter {
                 : IntegrationRequestStatus.Status.ERROR;
     }
 
-    private void updateEntity(ProcessingStatusMessageDto.DataFlow dataFlow,
+    private Collection<DataFlow> resolveAvailableDataFlows(ProcessingStatusMessageDto.DataFlow incomingDataFlow) {
+        if (incomingDataFlow == null) {
+            return List.of();
+        }
+
+        return switch (incomingDataFlow) {
+            case ACTS -> List.of(DataFlow.ACTS);
+            case PLAN_BATCHES -> List.of(DataFlow.PLAN_BATCHES);
+            case PLAN_BATCHES_LINKS -> List.of(DataFlow.PLAN_BATCHES_LINKS);
+            case ROUTE_TELEGRAMS -> List.of(DataFlow.ROUTE_TELEGRAMS);
+            case PAYMENT_ASSIGNMENTS -> List.of(DataFlow.PAYMENT_ASSIGNMENTS);
+            case FREIGHT_COSTS -> List.of(DataFlow.FREIGHT_COSTS);
+            case INVENTORY_ACTS -> List.of(DataFlow.INVENTORY_ACTS);
+            case TARIFF_SECTIONS -> List.of(DataFlow.TARIFF_SECTIONS);
+            case TANKERS -> List.of(DataFlow.TANKERS);
+            case ACT_ADDITIONAL_DOCUMENTS -> List.of(DataFlow.ACT_ADDITIONAL_DOCUMENTS);
+            case TRANSPORT_EVENT_DATES -> List.of(DataFlow.TRANSPORT_EVENT_DATES, DataFlow.ACT_TRANSPORT_EVENT_DATES);
+        };
+    }
+
+    private void updateEntity(ProcessingStatusMessageDto.DataFlow incomingDataFlow,
                               IntegrationRequestResponse response,
                               Status.Builder<IntegrationRequestResponse> status) {
         IntegrationRequest integrationRequest = integrationRequestService.get(response.getMessageId());
 
+        if (integrationRequest == null) {
+            status.addValidationError(ProcessingStatusMessageDto.Fields.messageGuid,
+                    format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), response.getMessageId()));
+            return;
+        }
+
+        DataFlow dataFlow = integrationRequest.getDataFlow();
+        Collection<DataFlow> dataFlows = resolveAvailableDataFlows(incomingDataFlow);
+
+        if (!dataFlows.contains(dataFlow)) {
+            status.addValidationError(ProcessingStatusMessageDto.Fields.dataFlow,
+                    format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), incomingDataFlow));
+            return;
+        }
+
         switch (dataFlow) {
-            case ACTS:
-                process(response,
-                        (r) -> transshipmentActService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        transshipmentActService::updateExternalCode,
-                        () -> new TransshipmentActIntegrationRequestStatus(
-                                integrationRequest,
-                                transshipmentActService.getTransshipmentActIdFor(response.getEntityId())),
-                        status);
-                break;
-            case PLAN_BATCHES:
-                process(response,
-                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        (e, c) -> planBatchService.updateExternalCode(Integer.parseInt(e), c),
-                        () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            case PLAN_BATCHES_LINKS:
-                process(response,
-                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        (e, c) -> planBatchService.updatePlanBatchLinksExternalCode(Integer.parseInt(e), c),
-                        () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            case ROUTE_TELEGRAMS:
-                process(response,
-                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
-                                integrationRequest, r),
-                        (e, c) -> shippingDocumentService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new ShippingDocumentIntegrationRequestStatus(
-                                integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            case PAYMENT_ASSIGNMENTS:
-                process(response,
-                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
-                                integrationRequest, r),
-                        (e, c) -> servicePaymentService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new ShippingDocumentIntegrationRequestStatus(
-                                integrationRequest,
-                                shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
-                        status);
-                break;
-            case FREIGHT_COSTS:
-                process(response,
-                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
-                                integrationRequest, r),
-                        (e, c) -> freightCostService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new ShippingDocumentIntegrationRequestStatus(
-                                integrationRequest,
-                                shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
-                        status);
-                break;
-            case INVENTORY_ACTS:
-                process(response,
-                        (r) -> inventoryService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        (e, c) -> inventoryService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new InventoryIntegrationRequestStatus(
-                                integrationRequest, inventoryService.getInventoryFor(response.getEntityId())),
-                        status);
-                break;
-            case TARIFF_SECTIONS:
-                process(response,
-                        (r) -> routeService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        (e, c) -> {},
-                        () -> new RouteIntegrationRequestStatus(
-                                integrationRequest,
-                                routeService.getRouteByTariffSection(response.getEntityId())),
-                        status);
-                break;
-            case TANKERS:
-                process(response,
-                        (r) -> tankerService.isIntegrationRequestResponseProcessable(integrationRequest, r),
-                        (e, c) -> {},
-                        () -> new TankerIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            case ACT_ADDITIONAL_DOCUMENTS:
-                process(response,
-                        (r) -> false,
-                        (e, c) -> {},
-                        () -> new TransshipmentActIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            case TRANSPORT_EVENT_DATES:
-                process(response,
-                        (r) -> false,
-                        (e, c) -> {},
-                        () -> new ShipmentIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        status);
-                break;
-            default:
+            case ACTS -> process(response,
+                    (r) -> transshipmentActService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    transshipmentActService::updateExternalCode,
+                    () -> new TransshipmentActIntegrationRequestStatus(
+                            integrationRequest,
+                            transshipmentActService.getTransshipmentActIdFor(response.getEntityId())),
+                    status);
+            case PLAN_BATCHES -> process(response,
+                    (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    (e, c) -> planBatchService.updateExternalCode(Integer.parseInt(e), c),
+                    () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                    status);
+            case PLAN_BATCHES_LINKS -> process(response,
+                    (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    (e, c) -> planBatchService.updatePlanBatchLinksExternalCode(Integer.parseInt(e), c),
+                    () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                    status);
+            case ROUTE_TELEGRAMS -> process(response,
+                    (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
+                            integrationRequest, r),
+                    (e, c) -> shippingDocumentService.updateExternalCode(UUID.fromString(e), c),
+                    () -> new ShippingDocumentIntegrationRequestStatus(
+                            integrationRequest, response.getEntityId()),
+                    status);
+            case PAYMENT_ASSIGNMENTS -> process(response,
+                    (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
+                            integrationRequest, r),
+                    (e, c) -> servicePaymentService.updateExternalCode(UUID.fromString(e), c),
+                    () -> new ShippingDocumentIntegrationRequestStatus(
+                            integrationRequest,
+                            shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
+                    status);
+            case FREIGHT_COSTS -> process(response,
+                    (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
+                            integrationRequest, r),
+                    (e, c) -> freightCostService.updateExternalCode(UUID.fromString(e), c),
+                    () -> new ShippingDocumentIntegrationRequestStatus(
+                            integrationRequest,
+                            shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
+                    status);
+            case INVENTORY_ACTS -> process(response,
+                    (r) -> inventoryService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    (e, c) -> inventoryService.updateExternalCode(UUID.fromString(e), c),
+                    () -> new InventoryIntegrationRequestStatus(
+                            integrationRequest, inventoryService.getInventoryFor(response.getEntityId())),
+                    status);
+            case TARIFF_SECTIONS -> process(response,
+                    (r) -> routeService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    (e, c) -> {},
+                    () -> new RouteIntegrationRequestStatus(
+                            integrationRequest,
+                            routeService.getRouteByTariffSection(response.getEntityId())),
+                    status);
+            case TANKERS -> process(response,
+                    (r) -> tankerService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                    (e, c) -> {},
+                    () -> new TankerIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                    status);
+            case ACT_ADDITIONAL_DOCUMENTS, ACT_TRANSPORT_EVENT_DATES -> process(response,
+                    (r) -> false,
+                    (e, c) -> {},
+                    () -> new TransshipmentActIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                    status);
+            case TRANSPORT_EVENT_DATES -> process(response,
+                    (r) -> false,
+                    (e, c) -> {},
+                    () -> new ShipmentIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                    status);
+            default -> { }
         }
     }
 

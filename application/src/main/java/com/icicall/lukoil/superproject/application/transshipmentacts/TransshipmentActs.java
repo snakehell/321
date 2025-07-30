@@ -70,4 +70,6 @@ public interface TransshipmentActs {
     void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode);
 
     boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId);
+
+    Collection<TransshipmentActDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids);
 }

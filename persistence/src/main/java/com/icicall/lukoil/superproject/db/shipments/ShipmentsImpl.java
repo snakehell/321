@@ -439,4 +439,28 @@ public class ShipmentsImpl implements Shipments {
                 .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
                 .build());
     }
+
+    /**
+     * Метод отфильтровывает отгрузки, которые хотят отправить в S/4HANA по потоку "Даты транспортных событий",
+     * чтобы были заполнены поля "Пункт окончания экспедирования" и "Дата окончания экспедирования".
+     * @param ids - Список id отгрузок.
+     * @return Список отгрузок, которые нельзя отправить из-за ограничений.
+     */
+    @Override
+    public Collection<ShipmentDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids) {
+        var query = jooq.create()
+                .select(SHIPMENTS.ID,
+                        SHIPMENTS.WAYBILL_NUMBER,
+                        SHIPMENTS.SHIPMENT_DATE)
+                .from(SHIPMENTS)
+                .where(SHIPMENTS.ID.in(ids)
+                        .and(SHIPMENTS.FORWARDING_TERMINATION_POINT_ID.isNull()
+                                .or(SHIPMENTS.FORWARDING_TERMINATION_DATE.isNull())));
+
+        return query.fetch(r -> ShipmentDto.builder()
+                .id(r.get(SHIPMENTS.ID))
+                .waybillNumber(r.get(SHIPMENTS.WAYBILL_NUMBER))
+                .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
+                .build());
+    }
 }
