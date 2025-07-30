@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.web.planbatches.TransshipmentActsFreightCostInfo;
+
 import javax.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.util.Optional;
 
 public interface PlanBatchReceiptVolumeCalculationQuery {
-    Optional<BigDecimal> perform(@NotNull Integer planBatchId);
+    TransshipmentActsFreightCostInfo perform(@NotNull Integer planBatchId, boolean preliminaryCalc);
 }

@@ -144,6 +144,9 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     PlanBatchSummaryInfo selectedInfo = new PlanBatchSummaryInfo(PlanBatchReportDto::isSelected);
 
+    @Setter
+    PlanBatchReportDto selectedItem;
+
     boolean viewIsCreated = false;
 
     @PostConstruct
@@ -171,6 +174,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void update() {
+        selectedItem = null;
         String validateMessage = filters.validateFilters();
 
         if (!StringUtils.isBlank(validateMessage)) {
@@ -391,8 +395,12 @@ public class PlanBatchesManager implements Serializable {
         shippingDocumentIntegrationService.exportRouteTelegram(transportationOrderId);
     }
 
-    public void exportFreightCosts(Integer planBatchId) {
-        RequestStatus requestStatus = freightCostService.recalculateFreightCosts(planBatchId);
+    public void exportFreightCosts() {
+        if (selectedItem == null) {
+            throw new IllegalStateException("Plan batch not selected to freight cost recalculate");
+        }
+
+        RequestStatus requestStatus = freightCostService.recalculateFreightCosts(selectedItem.getId());
 
         if (requestStatus.hasMessages()) {
             if (requestStatus.isFailure()) {
@@ -401,6 +409,22 @@ public class PlanBatchesManager implements Serializable {
                 ToastAssistant.showInfo(requestStatus.getMessage(messagesBundle));
             }
         }
+    }
+
+    public String buildFreightCostsInfo() {
+        if (selectedItem == null) {
+            return "";
+        }
+
+        RequestStatus requestStatus = freightCostService.checkFreightCostsInfo(selectedItem.getId());
+        StringJoiner message = new StringJoiner(System.lineSeparator());
+
+        if (requestStatus.hasMessages()) {
+            message.add(requestStatus.getMessage(messagesBundle));
+        }
+
+        return message.add(messagesBundle.getString("areYouSureToSendFreightCostsToLukoilImsManually"))
+                .toString();
     }
 
     public void delete(Integer planBatchId) {

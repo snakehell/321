@@ -6,6 +6,7 @@
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:superui="http://icicall.com/super/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
@@ -33,6 +34,11 @@
                            var="RouteNodePointType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus"
                            var="PaymentOrderStatus"/>
+
+        <superui:customizableConfirmDialog dialogWidgetName="freightCostsManualExportConfirmDialog"
+                                           dialogTitle="#{applicationBundle['transferOfFreightCosts']}"
+                                           messageProvider="#{i -> planBatchesManager.buildFreightCostsInfo()}"
+                                           onConfirm="#{i -> planBatchesManager.exportFreightCosts()}"/>
 
         <div id="planBatchesContainer" class="extra-wide-container">
             <h:form id="planBatchesForm">
@@ -1325,7 +1331,10 @@
                                     <p:commandLink value="#{applicationBundle['freightCosts']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.exportFreightCosts(item.id)}">
+                                                   update="freightCostsManualExportConfirmDialog"
+                                                   oncomplete="PF('freightCostsManualExportConfirmDialog').show();">
+                                        <f:setPropertyActionListener value="#{item}"
+                                                                     target="#{planBatchesManager.selectedItem}"/>
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>

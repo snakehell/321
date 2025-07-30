@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.PlanBatchRe
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.planbatches.TransshipmentActsFreightCostInfo;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.FreightCost;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
@@ -17,6 +18,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.isEqual;
 
 @Slf4j
 @Service
@@ -117,20 +121,40 @@ public class FreightCostService {
 
         ShippingDocument shippingDocument = foundShippingDocument.get();
 
-        Optional<BigDecimal> closureQuantity = planBatchReceiptVolumeCalculationQuery.perform(planBatchId);
+        BigDecimal closureQuantity = planBatchReceiptVolumeCalculationQuery.perform(planBatchId, false)
+                .getReceiptVolumeValues();
 
-        if (closureQuantity.isEmpty()) {
+        if (closureQuantity == null) {
             log.error("Plan batch {} have no receipt volume", planBatchId);
             //TODO: add appropriate message
             return RequestStatus.builder().buildFailure("freightCostsExportConditionsAreNotFollowed");
         }
 
-        calculateFreightCosts(shippingDocument, closureQuantity.get(), false)
+        calculateFreightCosts(shippingDocument, closureQuantity, false)
                 .forEach(freightCosts::add);
 
         exportFreightCosts(shippingDocument.getId());
 
         return RequestStatus.builder().buildSuccess();
+    }
+
+    @Transactional(readOnly = true)
+    public RequestStatus checkFreightCostsInfo(Integer planBatchId) {
+        val requestStatus = RequestStatus.builder();
+        TransshipmentActsFreightCostInfo freightCostInfo =
+                planBatchReceiptVolumeCalculationQuery.perform(planBatchId, true);
+
+        if (!isEqual(freightCostInfo.getReceiptVolumeValues(), freightCostInfo.getRouteTelegramQuantityOut(), false)) {
+            requestStatus.withMessage("sumOfTheMassesNotEqualsToTheMassOfTheQuantityOutFromTheRouteOrder",
+                    List.of(freightCostInfo.getRouteTelegramNumber()));
+        }
+
+        if (Boolean.TRUE.equals(freightCostInfo.getDraftActsExist())) {
+            requestStatus.withMessage("thereAreDraftTransshipmentActs",
+                    List.of(freightCostInfo.getRouteTelegramNumber()));
+        }
+
+        return requestStatus.buildSuccess();
     }
 
     @Transactional
