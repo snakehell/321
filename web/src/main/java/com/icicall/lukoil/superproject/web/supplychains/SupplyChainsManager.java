@@ -76,6 +76,7 @@ public class SupplyChainsManager implements Serializable {
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
     final ResourceBundle messagesBundle;
     final UserService userService;
+    final User currentUser;
 
     @Getter
     final Filters filters;
@@ -96,7 +97,7 @@ public class SupplyChainsManager implements Serializable {
 
     @PostConstruct
     private void init() {
-        userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
+        userWithEnclosedInformation = userService.build(currentUser.getId(), true);
     }
 
     public void update() {
@@ -310,8 +311,6 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<Boolean> showChildFilter;
         final WorkplaceFilter<String> shoulderNumberFilter;
 
-        final User currentUser;
-
         LocalDate sinceDate;
         LocalDate tillDate;
         String contractNumber;
@@ -342,7 +341,6 @@ public class SupplyChainsManager implements Serializable {
         String shoulderNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       User currentUser,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        CounterpartiesFilterConverter manufacturersFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
@@ -351,7 +349,6 @@ public class SupplyChainsManager implements Serializable {
                        RouteNodeFilterConverter routeNodeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.currentUser = currentUser;
 
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
