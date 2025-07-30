@@ -2,8 +2,10 @@ package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class RequestHistoryProvider {
     PlanBatchService planBatchService;
     ShippingDocumentIntegrationService shippingDocumentIntegrationService;
     InventoryService inventoryService;
+    ShipmentService shipmentService;
 
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
         return getRequestHistory(transshipmentActId, transshipmentActService::getTransshipmentActRequestHistory);
@@ -31,6 +34,15 @@ public class RequestHistoryProvider {
 
     public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID transshipmentActId) {
         return getRequestHistory(transshipmentActId, transshipmentActService::getAdditionalDocumentsRequestHistory);
+    }
+
+    public Collection<RequestHistory> getTransportEventDatesRequestHistory(UUID id, ReportDataType reportDataType) {
+        if (reportDataType == ReportDataType.SHIPMENT) {
+            return getRequestHistory(id, shipmentService::getTransportEventDatesRequestHistory);
+        } else if (reportDataType == ReportDataType.TRANSSHIPMENT) {
+            return getRequestHistory(id, transshipmentActService::getTransportEventDatesRequestHistory);
+        }
+        return Collections.emptyList();
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {

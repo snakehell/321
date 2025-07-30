@@ -30,6 +30,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     TransshipmentActTypeDto actType;
     TransferStatus transferStatus;
     TransferStatus additionalDocumentsTransferStatus;
+    TransferStatus transportEventDatesStatus;
     ReportDataType dataType;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;

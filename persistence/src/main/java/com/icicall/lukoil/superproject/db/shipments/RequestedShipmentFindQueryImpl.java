@@ -21,6 +21,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RequestedShipmentFindQueryImpl implements RequestedEntitiesFindQuery<Shipment> {
+
     Jooq jooq;
 
     @Override
@@ -31,6 +32,7 @@ public class RequestedShipmentFindQueryImpl implements RequestedEntitiesFindQuer
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(SHIPMENTS.ID.cast(String.class)))
                 .where(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(integrationRequestId));
+
         return jooq.fetch(query, Shipment.class);
     }
 }

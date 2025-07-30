@@ -279,11 +279,11 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void exportTransportEventDates() {
-        var shipmentIds = getSelected()
+        var ids = getSelected()
                 .map(CargoMovementReportDto::getId)
                 .toList();
 
-        if (shipmentIds.isEmpty()) {
+        if (ids.isEmpty()) {
             ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
             return;
         }
@@ -297,7 +297,18 @@ public class CargoMovementManager implements Serializable {
             return;
         }
 
-        shipmentService.exportTransportEventDates(shipmentIds);
+        RequestStatus requestStatus;
+        if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
+            requestStatus = shipmentService.exportTransportEventDates(ids);
+        } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
+            requestStatus = transshipmentActService.exportTransportEventDates(ids);
+        } else {
+            return;
+        }
+
+        if (requestStatus.hasMessages()) {
+            ToastAssistant.showError(requestStatus.getMessage(messagesBundle, LINE_BREAK));
+        }
     }
 
     public void approveSelectedDocuments() {

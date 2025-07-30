@@ -963,7 +963,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="sendTransportEventDatesToolbarItem"
-                                       rendered="#{accessLevels.canWrite() and filters.reportDataType == ReportDataType.SHIPMENT}">
+                                       rendered="#{accessLevels.canWrite() and (filters.reportDataType == ReportDataType.SHIPMENT
+                                                        or filters.reportDataType == ReportDataType.TRANSSHIPMENT)}">
                             <p:commandLink id="sendTransportEventDatesCommandLink"
                                            action="#{cargoMovementManager.exportTransportEventDates()}"
                                            process="@this"
@@ -1297,6 +1298,24 @@
                                            listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getAdditionalDocumentsRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.additionalDocumentsTransferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="transportEventDatesTransferStatus"
+                                  headerText="#{applicationBundle['transportEventDatesShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('transportEventDatesTransferStatus')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                              or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  style="#{columnWidthController.getWidthStyle('additionalDocumentsTransferStatus')}"
+                                  styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.transportEventDatesStatus.styleClass}">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transportEventDatesStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{item.transportEventDatesStatus != TransferStatus.UNAVAILABLE}"
+                                           listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getTransportEventDatesRequestHistory(item.id, item.dataType))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.transportEventDatesStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 

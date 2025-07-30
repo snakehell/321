@@ -43,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -152,6 +153,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
     private static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
             = field("has_external_linked_documents", Boolean.class);
+    private static final Field<String> TRANSPORT_EVENT_DATES_TRANSFER_STATUS
+            = field("transport_event_dates_transfer_status", String.class);
 
     Jooq jooq;
 
@@ -164,6 +167,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
                 TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
                 DataFlow.ACTS);
+        val transportEventDatesTransferStatus = buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
+                inline(null, LocalDateTime.class),
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.ACT_TRANSPORT_EVENT_DATES);
         val defaultStatusValues = buildDefaultTransferStatusValues();
         val actTankerloads = buildActTankerloads(searchCriteria.getReportDataType());
         val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus(TRANSSHIPMENT_ACTS.ID,
@@ -200,6 +207,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
                         additionalDocumentsTransferStatusField.as(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS),
+                        coalesce(transportEventDatesTransferStatus.field(STATUS),
+                                inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.CODE),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME),
@@ -297,6 +306,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(currentRequestStatus)
                 .outerApply(actTankerloads)
                 .outerApply(additionalDocumentsRequestStatus)
+                .outerApply(transportEventDatesTransferStatus)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -352,6 +362,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .additionalDocumentsTransferStatus(
                                     r.get(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS, transferStatusConverter))
+                            .transportEventDatesStatus(
+                                    r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
                             .dataType(searchCriteria.getReportDataType())
                             .shipmentCondition(buildShipmentCondition(r,
                                     transportationTypeConverter, shipmentConditionsRestriction))

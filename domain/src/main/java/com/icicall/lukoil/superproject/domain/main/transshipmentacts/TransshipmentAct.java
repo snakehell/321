@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondit
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
+import com.icicall.lukoil.superproject.domain.main.utils.TransportEventDatesInfoContent;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -62,7 +63,7 @@ import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Tran
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @BatchSize(size = DEFAULT_BATCH_SIZE)
-public class TransshipmentAct implements ArrivalInfoContent {
+public class TransshipmentAct implements ArrivalInfoContent, TransportEventDatesInfoContent {
 
     static final int DEFAULT_BATCH_SIZE = 5;
 
@@ -333,5 +334,35 @@ public class TransshipmentAct implements ArrivalInfoContent {
             additionalDocuments.forEach(p -> p.setTransshipmentAct(this));
             this.additionalDocuments.addAll(additionalDocuments);
         }
+    }
+
+    @Override
+    public String getActNumber() {
+        return number;
+    }
+
+    @Override
+    public LocalDate getActDate() {
+        return date;
+    }
+
+    @Override
+    public String getActId() {
+        return id.toString();
+    }
+
+    @Override
+    public String getInitialShipmentId() {
+        return null;
+    }
+
+    @Override
+    public String getCode() {
+        return null;
+    }
+
+    @Override
+    public String getTicketCode() {
+        return null;
     }
 }

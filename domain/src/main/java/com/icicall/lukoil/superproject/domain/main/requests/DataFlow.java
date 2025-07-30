@@ -75,7 +75,12 @@ public enum DataFlow {
     FREIGHT_COSTS_EXTERNAL_LINKED_DOCUMENTS_REQUEST,
 
     /**
-     * Даты транспортных событий.
+     * Даты транспортных событий для отгрузок.
      */
-    TRANSPORT_EVENT_DATES
+    TRANSPORT_EVENT_DATES,
+
+    /**
+     * Даты транспортных событий для актов отгрузки.
+     */
+    ACT_TRANSPORT_EVENT_DATES
 }

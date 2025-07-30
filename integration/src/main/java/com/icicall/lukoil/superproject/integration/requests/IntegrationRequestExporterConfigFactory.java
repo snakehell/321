@@ -21,7 +21,6 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.shipments.ShipmentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
@@ -32,6 +31,7 @@ import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequ
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.utils.TransportEventDatesInfoContent;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
@@ -44,7 +44,7 @@ import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchT
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.integration.planbatchlinks.PlanBatchLink;
 import com.icicall.lukoil.superproject.integration.reconciliations.ReconciliationDto;
-import com.icicall.lukoil.superproject.integration.shipments.ConvertShipmentToTransportEventDateDtoStrategy;
+import com.icicall.lukoil.superproject.integration.shipments.ConvertToTransportEventDateDtoStrategy;
 import com.icicall.lukoil.superproject.integration.shipments.TransportEventDateDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts.FreightCostDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments.PaymentAssignmentDto;
@@ -429,14 +429,15 @@ public class IntegrationRequestExporterConfigFactory {
                         (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
     }
 
-    public ExportConfig<Collection<Shipment>, IntegrationRequest,
+    public ExportConfig<Collection<TransportEventDatesInfoContent>, IntegrationRequest,
             TransferDto<Collection<TransportEventDateDto>>, Boolean>
             getTransportEventDateExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
-                (object, exportResult) -> shipmentService.getRequestedEntities(object.getId()),
+                (object, exportResult) ->
+                        shipmentService.getTransportEventDatesInfoDatesRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        new ConvertShipmentToTransportEventDateDtoStrategy()),
+                        new ConvertToTransportEventDateDtoStrategy()),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
                         exportResult.skipExport("Empty export entities");
@@ -445,7 +446,27 @@ public class IntegrationRequestExporterConfigFactory {
                     return sender.send(RabbitConfig.TRANSPORT_EVENT_DATES_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
-                        (e) -> new ShipmentIntegrationRequestStatus(integrationRequest, e)));
+                        (e) -> new ShipmentIntegrationRequestStatus(integrationRequest, String.valueOf(e.getId()))));
+    }
+
+    public ExportConfig<Collection<TransportEventDatesInfoContent>, IntegrationRequest,
+            TransferDto<Collection<TransportEventDateDto>>, Boolean>
+            getActTransportEventDateExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) ->
+                        transshipmentActService.getTransportEventDatesInfoDatesRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertToTransportEventDateDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.TRANSPORT_EVENT_DATES_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TransshipmentActIntegrationRequestStatus(integrationRequest, e.getId())));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>

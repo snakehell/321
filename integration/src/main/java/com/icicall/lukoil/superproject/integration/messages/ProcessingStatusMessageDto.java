@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.integration.messages;
 
 import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -10,6 +11,7 @@ import java.time.Instant;
  * Возвращаемые статусы обработки передаваемых данных.
  */
 @Value
+@FieldNameConstants
 public class ProcessingStatusMessageDto {
     /**
      * Идентификатор системы-получателя.
@@ -112,7 +114,7 @@ public class ProcessingStatusMessageDto {
         TARIFF_SECTIONS,
 
         /**
-         * Даты транспортных событий.
+         * Даты транспортных событий для отгрузок/актов отгрузки.
          */
         TRANSPORT_EVENT_DATES
     }

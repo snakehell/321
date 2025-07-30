@@ -33,4 +33,6 @@ public interface Shipments {
     Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds);
 
     Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids);
+
+    Collection<ShipmentDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids);
 }

@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
@@ -48,6 +49,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
+import com.icicall.lukoil.superproject.domain.main.utils.TransportEventDatesInfoContent;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -544,6 +546,12 @@ public class TransshipmentActService {
         return requestedActsFindQuery.perform(integrationRequestId);
     }
 
+    public Collection<TransportEventDatesInfoContent> getTransportEventDatesInfoDatesRequestedEntities(
+            @NonNull UUID integrationRequestId) {
+
+        return new ArrayList<>(requestedActsFindQuery.perform(integrationRequestId));
+    }
+
     public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> codes,
                                                                 @NonNull EntityCodeType entityCodeType) {
         return transshipmentActs.getActPositions(codes, entityCodeType);
@@ -650,6 +658,10 @@ public class TransshipmentActService {
 
     public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.ACT_ADDITIONAL_DOCUMENTS);
+    }
+
+    public Collection<RequestHistory> getTransportEventDatesRequestHistory(UUID id) {
+        return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.ACT_TRANSPORT_EVENT_DATES);
     }
 
     /**
@@ -797,6 +809,43 @@ public class TransshipmentActService {
     @Transactional
     public RequestStatus markDeleted(@NonNull UUID id, @NonNull String userCompanyId) {
         return markDeleted(List.of(id), userCompanyId);
+    }
+
+    @Transactional
+    public RequestStatus exportTransportEventDates(@NotNull Collection<UUID> ids) {
+        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
+        try {
+            Collection<TransshipmentActDto> invalidActs = transshipmentActs.getInvalidTransportEventDates(ids);
+            Set<UUID> invalidActIds = invalidActs.stream()
+                    .map(TransshipmentActDto::getId)
+                    .collect(Collectors.toSet());
+            val entities = ids.stream()
+                    .filter(id -> !invalidActIds.contains(id))
+                    .map(entityId ->
+                            new ExportEntity() {
+                                @Override
+                                public String getEntityId() {
+                                    return String.valueOf(entityId);
+                                }
+
+                                @Override
+                                public Instant getEntityIntegrationVersion() {
+                                    return null;
+                                }
+                            })
+                    .toList();
+            if (!CollectionUtils.isEmpty(entities)) {
+                integrationRequestService.post(DataFlow.ACT_TRANSPORT_EVENT_DATES,
+                        entities,
+                        TransshipmentActIntegrationRequestStatus::new);
+            }
+            invalidActs.forEach(act -> requestStatusBuilder.withMessage(
+                    "transportEventDatesFieldsAreNotFilledInAct",
+                    List.of(act.getNumber(), DateUtils.getDateFormatter().format(act.getDate()))));
+        } catch (Exception e) {
+            log.error("Failed to post integration request of shipment transport events with ids = " + ids, e);
+        }
+        return requestStatusBuilder.build();
     }
 
     /**

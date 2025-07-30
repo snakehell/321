@@ -715,4 +715,28 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         return jooq.create().fetchExists(query);
     }
+
+    /**
+     * Метод отфильтровывает акты, которые хотят отправить в S/4HANA по потоку "Даты транспортных событий",
+     * чтобы были заполнены поля "Пункт окончания экспедирования" и "Дата окончания экспедирования".
+     * @param ids - Список id актов.
+     * @return Список актов, которые нельзя отправить из-за ограничений.
+     */
+    @Override
+    public Collection<TransshipmentActDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids) {
+        var query = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.ID,
+                        TRANSSHIPMENT_ACTS.NUMBER,
+                        TRANSSHIPMENT_ACTS.DATE)
+                .from(TRANSSHIPMENT_ACTS)
+                .where(TRANSSHIPMENT_ACTS.ID.in(ids)
+                        .and(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_POINT_ID.isNull()
+                                .or(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE.isNull())));
+
+        return query.fetch(r -> TransshipmentActDto.builder()
+                .id(r.get(TRANSSHIPMENT_ACTS.ID))
+                .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
+                .date(r.get(TRANSSHIPMENT_ACTS.DATE))
+                .build());
+    }
 }
