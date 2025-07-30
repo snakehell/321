@@ -173,6 +173,12 @@ public class TransportationOrder {
     Counterparty producer;
 
     /**
+     * Наименование Производителя на дату заказа.
+     */
+    @Column(name = "producer_name")
+    String producerName;
+
+    /**
      * Грузоотправитель (код справочника КССС «Контрагенты»).
      * Компания, планирующая отгрузку.
      */
@@ -180,6 +186,12 @@ public class TransportationOrder {
     @JoinColumn(name = "consignor_id", nullable = false)
     @NotNull
     Counterparty consignor;
+
+    /**
+     * Наименование Грузоотправителя на дату заказа.
+     */
+    @Column(name = "consignor_name")
+    String consignorName;
 
     /**
      * Грузополучатель (код справочника КССС «Контрагенты»).
@@ -203,11 +215,23 @@ public class TransportationOrder {
     Counterparty tariffPayer;
 
     /**
+     * Наименование Плательщика тарифа на дату заказа.
+     */
+    @Column(name = "tariff_payer_name")
+    String tariffPayerName;
+
+    /**
      * Экспортер (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
     @JoinColumn(name = "exporter_id")
     Counterparty exporter;
+
+    /**
+     * Наименование Экспортера тарифа на дату заказа.
+     */
+    @Column(name = "exporter_name")
+    String exporterName;
 
     /**
      * Номер декларации на товары (Customs Cargo Declaration).
@@ -297,6 +321,12 @@ public class TransportationOrder {
     @ManyToOne
     @JoinColumn(name = "schedule_owner_id")
     Counterparty scheduleOwner;
+
+    /**
+     * Наименование Владелеца графика на дату заказа.
+     */
+    @Column(name = "schedule_owner_name")
+    String scheduleOwnerName;
 
     /**
      * Номер месячной заявки.

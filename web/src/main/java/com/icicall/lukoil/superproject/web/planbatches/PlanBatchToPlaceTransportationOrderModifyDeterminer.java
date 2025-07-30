@@ -27,6 +27,7 @@ import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static java.util.function.Function.identity;
 
 /**
  * При внесении изменений здесь, надо также поменять логику вьюшки
@@ -36,17 +37,20 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
     public boolean isModified(PlanBatchDto planBatch,
                               TransportationOrderDto lastOrder,
-                              List<TankerloadPositionDto> tankerloadPositions) {
+                              List<TankerloadPositionDto> tankerloadPositions,
+                              boolean routeTelegramExists) {
         if (planBatch == null || lastOrder == null) {
             return false;
         }
 
-        return !buildDeterminerDto(planBatch, tankerloadPositions)
-                .equals(buildDeterminerDto(lastOrder, planBatch.getCargoType()));
+        return !buildDeterminerDto(planBatch, tankerloadPositions, lastOrder.getCreationDate(), routeTelegramExists)
+                .equals(buildDeterminerDto(lastOrder, planBatch.getCargoType(), routeTelegramExists));
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch,
-                                                           List<TankerloadPositionDto> tankerloadPositions) {
+                                                           List<TankerloadPositionDto> tankerloadPositions,
+                                                           LocalDate transportationOrderDate,
+                                                           boolean routeTelegramExists) {
         CargoType cargoType = planBatch.getCargoType();
 
         TankerloadDto tankerload = getTankerloadByInitialPosition(tankerloadPositions);
@@ -58,13 +62,28 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(planBatch.getSalesPlace(), SalesPlaceDto::getName),
-                extractField(planBatch.getProducer(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : extractField(planBatch.getProducer(), c -> c.getDisplayName(false, transportationOrderDate)),
                 extractField(planBatch.getConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getSubConsignee(), CounterpartyDto::getName),
-                getComparedValueByCargoType(planBatch.getConsignor(), CounterpartyDto::getName, cargoType, OIL),
-                extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
-                extractField(planBatch.getExporter(), CounterpartyDto::getName),
-                extractField(planBatch.getScheduleOwner(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : getComparedValueByCargoType(planBatch.getConsignor(),
+                                c -> c.getDisplayName(false, transportationOrderDate),
+                                cargoType,
+                                OIL),
+                routeTelegramExists
+                        ? ""
+                        : extractField(planBatch.getTransportationTariffPayer(),
+                                c -> c.getDisplayName(false, transportationOrderDate)),
+                routeTelegramExists
+                        ? ""
+                        : extractField(planBatch.getExporter(), c -> c.getDisplayName(false, transportationOrderDate)),
+                routeTelegramExists
+                        ? ""
+                        : extractField(planBatch.getScheduleOwner(),
+                                c -> c.getDisplayName(false, transportationOrderDate)),
                 planBatch.isHeadLossCalculated(),
                 extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber),
@@ -79,7 +98,11 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
         );
     }
 
-    private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder, CargoType cargoType) {
+    private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder,
+                                                           CargoType cargoType,
+                                                           boolean routeTelegramExists) {
+        LocalDate transportationOrderDate = lastOrder.getCreationDate();
+
         return new OrderFieldsModifyDeterminer(
                 lastOrder.getMarket(),
                 lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
@@ -87,13 +110,23 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(lastOrder.getSalesPlace(), SalesPlaceDto::getName),
-                extractField(lastOrder.getProducer(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getProducerName(),
                 extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getSubConsignee(), CounterpartyDto::getName),
-                getComparedValueByCargoType(lastOrder.getConsignor(), CounterpartyDto::getName, cargoType, OIL),
-                extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
-                extractField(lastOrder.getExporter(), CounterpartyDto::getName),
-                extractField(lastOrder.getScheduleOwner(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : getComparedValueByCargoType(lastOrder.getConsignorName(), identity(), cargoType, OIL),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getTariffPayerName(),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getExporterName(),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getScheduleOwnerName(),
                 lastOrder.isHeadLossCalculated(),
                 lastOrder.getCcd(),
                 lastOrder.getPortPositionNumber(),
@@ -116,10 +149,10 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 .orElse(null);
     }
 
-    private <T> String getComparedValueByCargoType(T data,
-                                                   Function<T, String> extract,
-                                                   CargoType cargoType,
-                                                   CargoType excludableByCargoType) {
+    private <T, R> R getComparedValueByCargoType(T data,
+                                                 Function<T, R> extract,
+                                                 CargoType cargoType,
+                                                 CargoType excludableByCargoType) {
         if (data == null || cargoType == excludableByCargoType) {
             return null;
         }

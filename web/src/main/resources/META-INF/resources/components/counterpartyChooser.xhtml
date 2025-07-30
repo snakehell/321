@@ -22,6 +22,7 @@
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="roles" type="java.util.List"/>
         <cc:attribute name="restricted" type="java.lang.Boolean" default="false"/>
+        <cc:attribute name="displayDate" type="java.time.LocalDate"/>
     </cc:interface>
 
     <cc:implementation>
@@ -34,7 +35,7 @@
                        beforePopupOpen="#{cc.init()}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{counterparty -> counterparty.getDisplayName(cc.attrs.englishEnable)}"
+                       valueFormatter="#{counterparty -> counterparty.getDisplayName(cc.attrs.englishEnable, cc.attrs.displayDate)}"
                        renderOnSearch="nameTemplate code counterpartyRoles"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"

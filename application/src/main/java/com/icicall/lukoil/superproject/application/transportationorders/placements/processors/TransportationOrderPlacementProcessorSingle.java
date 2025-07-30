@@ -229,7 +229,7 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
 
             String mainHeaderInfo = MessageFormat.format(
                     placementBundle.getString(headerInfoTemplate),
-                    transportationOrder.getConsignor().getName(),
+                    transportationOrder.getConsignorName(),
                     cargoType,
                     buildShippingPeriod(transportationOrder.getShippingPeriod())
             );

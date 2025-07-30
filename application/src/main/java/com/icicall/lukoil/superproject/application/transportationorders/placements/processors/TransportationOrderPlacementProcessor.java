@@ -353,14 +353,19 @@ public abstract class TransportationOrderPlacementProcessor {
                     ResponsiblePersonDto::getLastName
             );
 
+            val creationDate = LocalDate.now();
+
             TransportationOrderDto.TransportationOrderDtoBuilder builder = TransportationOrderDto.builder()
                     .id(UUID.randomUUID())
+                    .creationDate(creationDate)
                     .consignor(planBatch.getConsignor())
+                    .consignorName(extractField(planBatch.getConsignor(), c -> c.getDisplayName(false, creationDate)))
                     .transportationContract(planBatch.getTransportationContract())
                     .material(planBatch.getMaterial())
                     .quantity(extractField(planBatch.getAmount(), AmountDto::getValue))
                     .headLossCalculated(planBatch.isHeadLossCalculated())
                     .producer(planBatch.getProducer())
+                    .producerName(extractField(planBatch.getProducer(), c -> c.getDisplayName(false, creationDate)))
                     .departurePoint(planBatch.getDeparturePoint())
                     .destinationPoint(planBatch.getDestinationPoint())
                     .salesPlace(planBatch.getSalesPlace())
@@ -368,8 +373,11 @@ public abstract class TransportationOrderPlacementProcessor {
                     .consignee(planBatch.getConsignee())
                     .subConsignee(planBatch.getSubConsignee())
                     .tariffPayer(planBatch.getTransportationTariffPayer())
+                    .tariffPayerName(extractField(planBatch.getTransportationTariffPayer(),
+                            c -> c.getDisplayName(false, creationDate)))
                     .market(planBatch.getMarket())
                     .exporter(planBatch.getExporter())
+                    .exporterName(extractField(planBatch.getExporter(), c -> c.getDisplayName(false, creationDate)))
                     .executive(extractField(userPresentation, ResponsiblePersonDto::getFullName))
                     .executivePhoneNumber(extractField(userPresentation, ResponsiblePersonDto::getPhone))
                     .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
@@ -380,11 +388,12 @@ public abstract class TransportationOrderPlacementProcessor {
                     .shippingDateSince(extractField(tankerload, TankerloadDto::getShippingDateSince))
                     .shippingDateTill(extractField(tankerload, TankerloadDto::getShippingDateTill))
                     .shippingPeriod(planBatch.getShippingPeriod())
-                    .creationDate(LocalDate.now())
                     .transportationOrderType(placementConfig.getOrderType())
                     .notes(planBatch.getNote())
                     .compoundType(planBatch.getCompoundType())
                     .scheduleOwner(planBatch.getScheduleOwner())
+                    .scheduleOwnerName(extractField(planBatch.getScheduleOwner(),
+                            c -> c.getDisplayName(false, creationDate)))
                     .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
                     .transportationOrderSignatoryName(transportationOrderSignatoryName)
                     .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
@@ -532,9 +541,9 @@ public abstract class TransportationOrderPlacementProcessor {
                     .mainHeaderInfo(getMainHeaderInfo(placementContext))
                     .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                     .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
-                    .consignor(transportationOrder.getConsignor().getName())
+                    .consignor(transportationOrder.getConsignorName())
                     .cargoType(cargoTypeFromBundle)
-                    .tariffPayer(transportationOrder.getTariffPayer().getName())
+                    .tariffPayer(transportationOrder.getTariffPayerName())
                     .headLossCalculated(transportationOrder.isHeadLossCalculated())
                     .currentDate(getDateFormatter().format(LocalDate.now()))
                     .outgoingNumberFull(TransportationDocumentNumberBuilder
@@ -602,7 +611,7 @@ public abstract class TransportationOrderPlacementProcessor {
             var consigneeNamingHelper = placementConfig.getConsigneeNamingHelper();
 
             return TransportationOrderPrintedFormItem.builder()
-                    .consignor(transportationOrder.getConsignor().getName())
+                    .consignor(transportationOrder.getConsignorName())
                     .salesOrder(transportationOrder.getNumber())
                     .changeNumber(transportationOrder.getChangeNumber())
                     .contractNumber(transportationOrder.getTransportationContract().getFullNumber())
@@ -610,18 +619,18 @@ public abstract class TransportationOrderPlacementProcessor {
                     .materialQuantity(transportationOrder.getQuantity())
                     .materialQuantityFormatted(formatDecimalValue(transportationOrder.getQuantity()))
                     .materialQuantityBefore(materialQuantityBefore)
-                    .producer(extractField(transportationOrder.getProducer(), CounterpartyDto::getName))
+                    .producer(transportationOrder.getProducerName())
                     .departurePoint(setDeparturePoint(transportationOrder, matchingHelper))
                     .destinationPoint(setDestinationPoint(transportationOrder, matchingHelper))
                     .destinationCountry(
                             extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, "")
                     )
                     .consignee(setConsignee(transportationOrder, matchingHelper, consigneeNamingHelper))
-                    .tariffPayer(extractField(transportationOrder.getTariffPayer(), CounterpartyDto::getName))
+                    .tariffPayer(transportationOrder.getTariffPayerName())
                     .headLossCalculated(transportationOrder.isHeadLossCalculated())
                     .market(market)
                     .ccd(transportationOrder.getCcd())
-                    .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
+                    .exporter(transportationOrder.getExporterName())
                     .portPositionNumber(transportationOrder.getPortPositionNumber())
                     .shippingDateSince(extractField(transportationOrder.getShippingDateSince(),
                             date -> getDateFormatter().format(date)))
@@ -631,7 +640,7 @@ public abstract class TransportationOrderPlacementProcessor {
                     .sea(transportationOrder.getPlanBatch().getShipmentCondition().isSea())
                     .notes(transportationOrder.getNotes())
                     .conditions(conditions)
-                    .scheduleOwnerName(extractField(transportationOrder.getScheduleOwner(), CounterpartyDto::getName))
+                    .scheduleOwnerName(transportationOrder.getScheduleOwnerName())
                     .build();
         }
 
@@ -693,13 +702,16 @@ public abstract class TransportationOrderPlacementProcessor {
                     transportationOrder,
                     t -> extractField(transportationOrder.getConsignee(), CounterpartyDto::getCode),
                     ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                    .orElseGet(() -> extractField(transportationOrder.getConsignee(), CounterpartyDto::getName, ""));
+                    .orElseGet(() -> extractField(transportationOrder.getConsignee(),
+                            c -> c.getDisplayName(false, transportationOrder.getCreationDate()),
+                            ""));
 
             String subConsignee = matchingHelper.getDescription(
                     transportationOrder,
                     t -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getCode),
                     ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                    .orElseGet(() -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getName));
+                    .orElseGet(() -> extractField(transportationOrder.getSubConsignee(),
+                            c -> c.getDisplayName(false, transportationOrder.getCreationDate())));
 
             return consigneeNamingHelper.getConsigneeFullName(subConsignee, consignee);
         }

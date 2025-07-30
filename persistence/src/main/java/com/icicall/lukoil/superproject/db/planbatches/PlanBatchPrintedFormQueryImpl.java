@@ -18,7 +18,6 @@ import com.icicall.lukoil.superproject.db.converters.MarketConverter;
 import com.icicall.lukoil.superproject.db.converters.PaymentOrderStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
-import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +39,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_ASTM;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
@@ -121,8 +121,6 @@ import static org.jooq.impl.DSL.sum;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery {
-    private static final Counterparties CUSTOMER = COUNTERPARTIES.as("customer");
-    private static final Counterparties SELLER = COUNTERPARTIES.as("seller");
     private static final Field<BigDecimal> SUM_AGENT_OUT = field("sum_agent_out", BigDecimal.class);
     private static final Field<String> ACTS_NUMBERS = field("acts_numbers", String.class);
     Jooq jooq;
@@ -166,6 +164,10 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val acceptanceToCommissionActsInfo = buildAcceptanceToCommissionActsInfo();
         val acceptedVolume = buildVolumeQuery(ActionType.RECEIPT).asTable("accepted_volume_table");
         val shippedVolume = buildVolumeQuery(ActionType.DISPATCH).asTable("shipped_volume_table");
+        val seller = getCounterpartyData(PLAN_BATCHES.SELLER_ID, PLAN_BATCHES.CREATION_DATE).as("seller");
+        val customer = COUNTERPARTIES.as("customer");
+        val customerData = getCounterpartyData(customer.ID, PLAN_BATCHES.CREATION_DATE)
+                .as("customer_data");
 
         val transferStatusConverter = new TransferStatusConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
@@ -190,9 +192,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         OIL_TYPES.NAME,
                         PRODUCER.NAME,
-                        CUSTOMER.NAME,
+                        customerData.NAME,
                         COUNTRIES.NAME,
-                        SELLER.NAME,
+                        seller.NAME,
                         PURCHASE_CONTRACTS.FULL_NUMBER,
                         PURCHASE_CONTRACTS.CODE,
                         SALES_CONTRACTS.FULL_NUMBER,
@@ -262,9 +264,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .leftJoin(TRANSPORTATION_CONTRACTS)
                     .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
-                .leftJoin(PRODUCER).on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCER.ID))
-                .leftJoin(CUSTOMER).on(PLAN_BATCHES.CUSTOMER_ID.eq(CUSTOMER.ID))
-                .leftJoin(SELLER).on(PLAN_BATCHES.SELLER_ID.eq(SELLER.ID))
+                .leftJoin(customer).on(PLAN_BATCHES.CUSTOMER_ID.eq(customer.ID))
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
                  .leftJoin(PLAN_BATCHES_AUD).on(PLAN_BATCHES_AUD.ID.eq(PLAN_BATCHES.ID))
@@ -281,7 +281,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
                 .leftJoin(RELATED_PLAN_BATCHES).on(PLAN_BATCHES.ID.eq(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .leftJoin(COUNTRIES).on(CUSTOMER.COUNTRY_ID.eq(COUNTRIES.ID))
+                .leftJoin(COUNTRIES).on(customer.COUNTRY_ID.eq(COUNTRIES.ID))
                 .leftJoin(TANKERLOAD_POSITIONS)
                     .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
                         .and(TANKERLOAD_POSITIONS.INITIAL)
@@ -302,12 +302,12 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
                 .leftJoin(SHIPMENT_CONDITIONS)
                     .on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .leftJoin(CONSIGNEE)
-                    .on(PLAN_BATCHES.CONSIGNEE_ID.eq(CONSIGNEE.ID))
-                .leftJoin(SUB_CONSIGNEE)
-                    .on(PLAN_BATCHES.SUB_CONSIGNEE_ID.eq(SUB_CONSIGNEE.ID))
-                .leftJoin(RESOURCE_OWNER)
-                    .on(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(RESOURCE_OWNER.ID))
+                .outerApply(CONSIGNEE)
+                .outerApply(SUB_CONSIGNEE)
+                .outerApply(RESOURCE_OWNER)
+                .outerApply(PRODUCER)
+                .outerApply(seller)
+                .outerApply(customerData)
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
@@ -380,9 +380,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .cargoType(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                     .cargoName(r.get(OIL_TYPES.NAME))
                     .producerName(r.get(PRODUCER.NAME))
-                    .customerName(r.get(CUSTOMER.NAME))
+                    .customerName(r.get(customerData.NAME))
                     .customerCountryName(r.get(COUNTRIES.NAME))
-                    .sellerName(r.get(SELLER.NAME))
+                    .sellerName(r.get(seller.NAME))
                     .purchaseContractFullNumber(r.get(PURCHASE_CONTRACTS.FULL_NUMBER))
                     .purchaseContractCode(r.get(PURCHASE_CONTRACTS.CODE))
                     .salesContractFullNumber(r.get(SALES_CONTRACTS.FULL_NUMBER))

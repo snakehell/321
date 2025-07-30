@@ -16,7 +16,7 @@
 
     <div class="row">
         <i:inputText label="#{applicationBundle['consignor']}"
-                     value="#{selectedOrder.consignor.name}"
+                     value="#{selectedOrder.consignorName}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
@@ -36,7 +36,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['factoryProducer']}"
-                     value="#{selectedOrder.producer.name}"
+                     value="#{selectedOrder.producerName}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
@@ -56,7 +56,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['tariffPayer']}"
-                     value="#{selectedOrder.tariffPayer.name}"
+                     value="#{selectedOrder.tariffPayerName}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
@@ -66,7 +66,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['exporter']}"
-                     value="#{selectedOrder.exporter.name}"
+                     value="#{selectedOrder.exporterName}"
                      disabled="true"
                      rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 m6"/>

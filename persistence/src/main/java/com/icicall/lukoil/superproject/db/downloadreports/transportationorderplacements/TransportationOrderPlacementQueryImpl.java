@@ -55,6 +55,7 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.RESPONSIBLE_PERSONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
@@ -102,7 +103,10 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
         val readinessStatusConverter = new ReadinessStatusConverter();
-        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
+        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID,
+                lastUnloadedOrdersTable.field(ID),
+                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -165,6 +169,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .leftJoin(DEPARTURE_POINT).on(DEPARTURE_POINT.ID.eq(PLAN_BATCHES.DEPARTURE_POINT_ID))
                 .leftJoin(DESTINATION_POINT).on(DESTINATION_POINT.ID.eq(PLAN_BATCHES.DESTINATION_POINT_ID))
                 .leftJoin(CONSIGNEE).on(CONSIGNEE.ID.eq(PLAN_BATCHES.CONSIGNEE_ID))
+                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .join(CONSIGNOR).on(CONSIGNOR.ID.eq(PLAN_BATCHES.CONSIGNOR_ID))
                 .leftJoin(TARIFF_PAYER).on(TARIFF_PAYER.ID.eq(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
@@ -211,7 +216,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
-                field(exists(modifiedPlanBatchesView)).as(MODIFIED),
+                MODIFIED,
                 PLAN_BATCHES.DELETED,
                 AUTHORITY_DOCUMENTS.ID,
                 AUTHORITY_DOCUMENTS.AUTHORITY_ID,
