@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<facelet-taglib xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-facelettaglibrary_2_2.xsd"
+                version="2.2">
+    <namespace>http://icicall.com/super/ui</namespace>
+    <short-name>superui</short-name>
+
+    <tag>
+        <tag-name>customizableConfirmDialog</tag-name>
+        <source>tags/customizableConfirmDialog.xhtml</source>
+        <attribute>
+            <name>dialogWidgetName</name>
+            <required>true</required>
+            <type>java.lang.String</type>
+        </attribute>
+        <attribute>
+            <name>dialogTitle</name>
+            <required>true</required>
+            <type>java.lang.String</type>
+        </attribute>
+        <attribute>
+            <name>messageProvider</name>
+            <required>true</required>
+            <type>javax.el.LambdaExpression</type>
+        </attribute>
+        <attribute>
+            <name>onConfirm</name>
+            <required>true</required>
+            <type>javax.el.LambdaExpression</type>
+        </attribute>
+        <attribute>
+            <name>updateOnConfirm</name>
+            <type>java.lang.String</type>
+        </attribute>
+        <attribute>
+            <name>afterConfirm</name>
+            <type>java.lang.String</type>
+        </attribute>
+    </tag>
+</facelet-taglib>
