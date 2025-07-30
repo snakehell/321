@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.ConsigneeNaming;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +24,17 @@ public class ConsigneeNamingHelper implements ConsigneeNaming {
             return "";
         }
 
-        String consigneeName = extractField(transportationOrder.getConsignee(), CounterpartyDto::getName, "");
+        String consigneeName = extractField(transportationOrder.getConsignee(),
+                c -> c.getDisplayName(false, transportationOrder.getCreationDate()),
+                "");
 
         if (transportationOrder.getSubConsignee() == null) {
             return consigneeName;
         }
 
-        return getConsigneeFullName(transportationOrder.getSubConsignee().getName(), consigneeName);
+        String subConsigneeName = transportationOrder.getSubConsignee()
+                .getDisplayName(false, transportationOrder.getCreationDate());
+        return getConsigneeFullName(subConsigneeName, consigneeName);
     }
 
     @Override

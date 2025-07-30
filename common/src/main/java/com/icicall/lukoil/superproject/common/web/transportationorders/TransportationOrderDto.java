@@ -52,12 +52,17 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     SalesPlaceDto salesPlace;
     CountryDto destinationCountry;
     CounterpartyDto producer;
+    String producerName;
     CounterpartyDto consignor;
+    String consignorName;
     CounterpartyDto consignee;
     CounterpartyDto subConsignee;
     CounterpartyDto tariffPayer;
+    String tariffPayerName;
     CounterpartyDto exporter;
+    String exporterName;
     CounterpartyDto scheduleOwner;
+    String scheduleOwnerName;
     String ccd;
     String ccdRecipient;
     String conditions;

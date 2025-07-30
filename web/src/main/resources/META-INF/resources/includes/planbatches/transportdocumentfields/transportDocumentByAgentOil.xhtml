@@ -21,7 +21,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['oilProducer']}"
-                     value="#{selectedOrder.producer.name}"
+                     value="#{selectedOrder.producerName}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
@@ -36,12 +36,12 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['tariffPayer']}"
-                     value="#{selectedOrder.tariffPayer.name}"
+                     value="#{selectedOrder.tariffPayerName}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['scheduleOwner']}"
-                     value="#{selectedOrder.scheduleOwner.name}"
+                     value="#{selectedOrder.scheduleOwnerName}"
                      disabled="true"
                      rendered="#{planBatch.market eq Market.EXPORT}"
                      styleClass="col s12 m6"/>
@@ -57,7 +57,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['exporter']}"
-                     value="#{selectedOrder.exporter.name}"
+                     value="#{selectedOrder.exporterName}"
                      disabled="true"
                      rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>

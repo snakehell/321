@@ -186,7 +186,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val freightCostsExistCondition = FreightCostsInfoView.buildPresenceCheckCondition(
                 freightCostsExist, freightCostsDeleted, SHIPPING_DOCUMENTS);
 
-        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
+        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID,
+                lastUnloadedOrdersTable.field(ID),
+                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
                 getTankerloadDateForTankerName(TANKERLOADS));
 
@@ -289,10 +292,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .leftJoin(PRODUCER)
-                    .on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCER.ID))
-                .leftJoin(RESOURCE_OWNER)
-                    .on(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(RESOURCE_OWNER.ID))
                 .leftJoin(PURCHASE_CONTRACTS)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS)
@@ -324,6 +323,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
+                .outerApply(PRODUCER)
+                .outerApply(RESOURCE_OWNER)
                 .outerApply(lastUnloadedOrdersTable)
                 .outerApply(acceptedVolume)
                 .outerApply(shippedVolume)
@@ -332,8 +333,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                             .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                     .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
-                .leftJoin(CONSIGNEE).on(PLAN_BATCHES.CONSIGNEE_ID.eq(CONSIGNEE.ID))
-                .leftJoin(SUB_CONSIGNEE).on(PLAN_BATCHES.SUB_CONSIGNEE_ID.eq(SUB_CONSIGNEE.ID))
+                .outerApply(CONSIGNEE)
+                .outerApply(SUB_CONSIGNEE)
                 .leftJoin(PLAN_BATCH_CODES)
                     .on(PLAN_BATCH_CODES.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                             .and(PLAN_BATCH_CODES.CODE_TYPE.eq(PLAN_BATCH_LINK_OUTBOUND.name()))

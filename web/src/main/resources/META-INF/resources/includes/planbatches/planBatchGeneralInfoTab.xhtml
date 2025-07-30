@@ -111,6 +111,7 @@
                                        restricted="true"
                                        disabled="#{planBatchEditor.producerDisabled}"
                                        required="#{not planBatchType.oilProduct}"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS ? 'm3' : 'm6'}"/>
 
             <p:remoteCommand name="onProducerChange"
@@ -149,6 +150,7 @@
                                            disabled="#{planBatchEditor.sellerDisabled}"
                                            onChange="onSellerChange()"
                                            roles="#{[Role.SELLER]}"
+                                           displayDate="#{planBatch.creationDate}"
                                            styleClass="col s12 m3"/>
 
                 <p:remoteCommand name="onSellerChange"
@@ -189,6 +191,7 @@
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                                        disabled="#{planBatchEditor.planBatchHasLinkedActPositionWithPostStatus}"
                                        onChange="onCustomerChange()"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m6"/>
 
             <p:remoteCommand name="onCustomerChange"
@@ -434,6 +437,7 @@
                                        label="#{applicationBundle['consignor']}"
                                        required="true"
                                        onChange="onConsignorChooserChange()"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onConsignorChooserChange"
@@ -446,6 +450,7 @@
                                        rendered="#{planBatchType eq PlanBatchType.AGENT_OIL}"
                                        eagerLoading="true"
                                        roles="#{[Role.RESOURCE_OWNER]}"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <super:counterpartyChooser id="subConsigneeChooser"
@@ -457,6 +462,7 @@
                                                     or planBatchType eq PlanBatchType.AGENT_OIL}"
                                        required="#{planBatchEditor.complete}"
                                        roles="#{planBatch.cargoType eq CargoType.OIL ? [Role.CONSIGNEE] : null}"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onSubConsigneeChange"
@@ -474,6 +480,7 @@
                                        disabled="#{planBatchEditor.consigneeChooserDisabled}"
                                        onChange="onConsigneeChooserChange()"
                                        roles="#{planBatchEditor.rolesForConsignee}"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onConsigneeChooserChange"
@@ -502,6 +509,7 @@
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
                                        onChange="onExporterChooserChange()"
                                        required="true"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onExporterChooserChange"
@@ -533,6 +541,7 @@
                                        rendered="#{businessOperation.transportable}"
                                        required="true"
                                        onChange="onTransportationTariffPayerChooserChange()"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onTransportationTariffPayerChooserChange"
@@ -564,6 +573,7 @@
                                                        and businessOperation.transportable}"
                                        onChange="onScheduleOwnerChooserChange()"
                                        roles="#{[Role.SCHEDULE_OWNER]}"
+                                       displayDate="#{planBatch.creationDate}"
                                        styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onScheduleOwnerChooserChange"
@@ -597,6 +607,7 @@
                                            rendered="#{planBatchEditor.renderedContractServiceRecipient}"
                                            onChange="onContractServiceRecipientChooserChange()"
                                            roles="#{[Role.LGO]}"
+                                           displayDate="#{planBatch.creationDate}"
                                            styleClass="col s12 m3"/>
 
                 <p:remoteCommand name="onContractServiceRecipientChooserChange"

@@ -8,8 +8,8 @@ import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.db.routines.GetCounterpartyData;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
-import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -34,9 +34,9 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -81,10 +81,14 @@ public class PlanBatchesGeneralInfoView {
     protected static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
     protected static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
     protected static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
-    protected static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
-    protected static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
-    protected static final Counterparties RESOURCE_OWNER = COUNTERPARTIES.as("resource_owner");
-    protected static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
+    protected static final GetCounterpartyData CONSIGNEE =
+            getCounterpartyData(PLAN_BATCHES.CONSIGNEE_ID, PLAN_BATCHES.CREATION_DATE).as("consignee");
+    protected static final GetCounterpartyData SUB_CONSIGNEE =
+            getCounterpartyData(PLAN_BATCHES.SUB_CONSIGNEE_ID, PLAN_BATCHES.CREATION_DATE).as("sub_consignee");
+    protected static final GetCounterpartyData RESOURCE_OWNER =
+            getCounterpartyData(PLAN_BATCHES.RESOURCE_OWNER_ID, PLAN_BATCHES.CREATION_DATE).as("resource_owner");
+    protected static final GetCounterpartyData PRODUCER =
+            getCounterpartyData(PLAN_BATCHES.PRODUCER_ID, PLAN_BATCHES.CREATION_DATE).as("producer");
     protected static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
     protected static final Field<Integer> ACCEPTANCE_TO_COMMISSION_COUNT

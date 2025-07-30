@@ -1095,7 +1095,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             dropPreviewTransportationOrderIfPresent();
 
             TransportationOrderDto lastSavedTransportationOrder = transportationOrders.get(0);
-            if (modifyDeterminer.isModified(planBatch, lastSavedTransportationOrder, positions)) {
+            if (modifyDeterminer.isModified(planBatch,
+                    lastSavedTransportationOrder,
+                    positions,
+                    shippingDocument != null && shippingDocument.isRouteTelegramExists())) {
                 var placementContext = placementContextBuilder
                         .transportationOrderLastVersion(lastSavedTransportationOrder)
                         .build();
@@ -1620,7 +1623,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         TransportationOrderDto lastTransportationOrder = getLastOrderExceptPreview();
 
         if (lastTransportationOrder != null) {
-            if (modifyDeterminer.isModified(planBatch, lastTransportationOrder, positions)) {
+            if (modifyDeterminer.isModified(planBatch,
+                    lastTransportationOrder,
+                    positions,
+                    shippingDocument != null && shippingDocument.isRouteTelegramExists())) {
                 planBatch.setTransportationOrder(null);
             } else {
                 planBatch.setTransportationOrder(lastTransportationOrder);
@@ -2537,8 +2543,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
                 TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
         return previewMode && selectedTransportationOrder.equals(lastOrderExceptPreview)
-                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview, positions)
-                && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
+                || (modifyDeterminer.isModified(planBatch,
+                            lastOrderExceptPreview,
+                            positions,
+                            shippingDocument != null && shippingDocument.isRouteTelegramExists())
+                        && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
     }
 
     public String getTransportationOrderPlacingConfirmation() {
@@ -2581,7 +2590,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public String getTransportationOrderHeaderInfo() {
         return MessageFormat.format(transportationOrderPlacementBundle.getString("transportationOrderHeaderInfo"),
-                selectedTransportationOrder.getConsignor().getName(),
+                selectedTransportationOrder.getConsignorName(),
                 getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
     }
 

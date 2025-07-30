@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PipeTransportation;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -67,5 +68,9 @@ public class ShippingDocumentDto implements Serializable, Identifiable<UUID>, Pi
                 .min(Comparator.comparing(ServicePaymentDto::getQuantityOut))
                 .map(ServicePaymentDto::getQuantityOut)
                 .orElse(null);
+    }
+
+    public boolean isRouteTelegramExists() {
+        return !StringUtils.isBlank(routeTelegramNumber) || routeTelegramDate != null;
     }
 }

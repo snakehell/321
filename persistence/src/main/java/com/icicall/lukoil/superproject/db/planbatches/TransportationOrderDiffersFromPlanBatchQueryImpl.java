@@ -13,6 +13,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
@@ -34,6 +35,7 @@ public class TransportationOrderDiffersFromPlanBatchQueryImpl implements Transpo
                 .from(PLAN_BATCHES)
                 .join(TRANSPORTATION_ORDERS)
                     .on(TRANSPORTATION_ORDERS.ID.eq(transportationOrderId))
+                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS)
                     .on(CUSTOM_CARGO_DECLARATIONS.ID.eq(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID))
                 .leftJoin(TANKERLOAD_POSITIONS)
@@ -42,7 +44,8 @@ public class TransportationOrderDiffersFromPlanBatchQueryImpl implements Transpo
                 .leftJoin(TANKERLOADS)
                     .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .where(PLAN_BATCHES.ID.eq(planBatchId)
-                        .and(not(buildEqualCondition())))
+                        .and(not(buildEqualCondition(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE))))
                 .limit(1);
         return jooq.create().fetchExists(query);
     }
