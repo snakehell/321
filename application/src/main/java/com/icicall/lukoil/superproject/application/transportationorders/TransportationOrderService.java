@@ -142,7 +142,7 @@ public class TransportationOrderService {
         Integer outgoingNumber = order.getOutgoingNumber();
         UUID transportationContractId = order.getTransportationContract().getId();
 
-        return transportationOrders.findMaxChangeNumberFromRelatedOrder(outgoingNumber, transportationContractId)
+        return transportationOrders.findMaxChangeNumberWithinMultipleOrder(outgoingNumber, transportationContractId)
                         .map(changeNumber -> changeNumber + 1);
     }
 
