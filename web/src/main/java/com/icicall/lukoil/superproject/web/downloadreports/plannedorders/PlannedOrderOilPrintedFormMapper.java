@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItem
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.oil.PlannedOrderReportDto;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -162,7 +163,7 @@ public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrint
                 .filter(report -> report.getProducerRouteNode().getProducer().isThirdParty())
                 .flatMap(report -> report.getItemsBySalesPlaceGroup().values().stream())
                 .flatMap(List::stream)
-                .filter(item -> item.getAmount() != null)
+                .filter(item -> !BigDecimalUtils.isNullOrZero(item.getAmount()))
                 .map(PlannedOrderItemDto::getSalesPlace)
                 .map(SalesPlaceDto::getId)
                 .collect(Collectors.toSet());
