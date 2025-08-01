@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -24,9 +25,12 @@ public class SalesPlaceChooserManager {
     ResourceBundle messagesBundle;
 
     public List<SalesPlaceDto> search(SalesPlaceSearchCriteria searchCriteria) {
-        if (!StringUtils.hasText(searchCriteria.getNameTemplate())
+        val nameTemplate = searchCriteria.getNameTemplate();
+        val countryNameTemplate = searchCriteria.getCountryNameTemplate();
+
+        if ((!StringUtils.hasText(nameTemplate) || nameTemplate.length() < 3)
                 && !StringUtils.hasText(searchCriteria.getCode())
-                && !StringUtils.hasText(searchCriteria.getCountryNameTemplate())) {
+                && (!StringUtils.hasText(countryNameTemplate) || countryNameTemplate.length() < 3)) {
 
             ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
