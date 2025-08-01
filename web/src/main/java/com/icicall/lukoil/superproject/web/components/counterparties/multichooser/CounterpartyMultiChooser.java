@@ -22,6 +22,7 @@ public class CounterpartyMultiChooser extends UINamingContainer {
     public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(strip(getNameTemplate()))
+                .searchByActiveName(getActiveNameSign())
                 .code(strip(getCode()))
                 .roles(getRoleList())
                 .username(username)
@@ -67,6 +68,14 @@ public class CounterpartyMultiChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.onlyUsed, onlyUsed);
     }
 
+    public boolean getActiveNameSign() {
+        return (boolean) getStateHelper().eval(PropertyKeys.activeName, true);
+    }
+
+    public void setActiveNameSign(boolean onlyActive) {
+        getStateHelper().put(PropertyKeys.activeName, onlyActive);
+    }
+
     private boolean isRestricted() {
         return (boolean) getAttributes().get("restricted");
     }
@@ -75,7 +84,8 @@ public class CounterpartyMultiChooser extends UINamingContainer {
         nameTemplate,
         code,
         roleList,
-        onlyUsed
+        onlyUsed,
+        activeName
     }
 }
 

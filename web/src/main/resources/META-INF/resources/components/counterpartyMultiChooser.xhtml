@@ -25,19 +25,21 @@
     <cc:implementation>
         <div id="#{cc.clientId}">
             <i:multichooser id="chooser"
-                       value="#{cc.attrs.value}"
-                       label="#{cc.attrs.label}"
-                       searchAction="#{counterpartyMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
-                       popupTitle="#{cc.attrs.popupTitle}"
-                       beforePopupOpen="#{cc.init()}"
-                       eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
-                       required="#{cc.attrs.required}"
-                       valueFormatter="#{counterparty -> counterparty.name}"
-                       disabled="#{cc.attrs.disabled}"
-                       onChange="#{cc.attrs.onChange}"
-                       styleClass="#{cc.attrs.styleClass}"
-                       instantSearch="#{cc.attrs.instantSearch}"
-                       rendered="#{cc.attrs.rendered}">
+                            value="#{cc.attrs.value}"
+                            label="#{cc.attrs.label}"
+                            searchAction="#{counterpartyMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                            popupTitle="#{cc.attrs.popupTitle}"
+                            beforePopupOpen="#{cc.init()}"
+                            eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
+                            required="#{cc.attrs.required}"
+                            valueFormatter="#{counterparty -> counterparty.name}"
+                            selectedItemFormatter="#{counterparty -> counterpartyMultiChooserManager.getDisplayName(counterparty)}"
+                            availableItemFormatter="#{counterparty -> counterpartyMultiChooserManager.getAvailableItemDisplayName(counterparty)}"
+                            disabled="#{cc.attrs.disabled}"
+                            onChange="#{cc.attrs.onChange}"
+                            styleClass="#{cc.attrs.styleClass}"
+                            instantSearch="#{cc.attrs.instantSearch}"
+                            rendered="#{cc.attrs.rendered}">
 
                 <div class="row">
                     <div class="input-field col s12 m6">
@@ -65,9 +67,13 @@
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
                     </i:selectManyMenu>
 
+                    <i:selectBooleanCheckbox value="#{cc.activeNameSign}"
+                                             label="#{applicationBundle['searchActual']}"
+                                             styleClass="col s12 m3"/>
+
                     <i:selectBooleanCheckbox value="#{cc.onlyUsedSign}"
                                              label="#{applicationBundle['onlyUsed']}"
-                                             styleClass="col s12 m6"/>
+                                             styleClass="col s12 m3"/>
                 </div>
             </i:multichooser>
         </div>
