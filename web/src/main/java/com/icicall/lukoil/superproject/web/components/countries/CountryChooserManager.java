@@ -24,7 +24,8 @@ public class CountryChooserManager {
     ResourceBundle messagesBundle;
 
     public List<CountryDto> search(CountrySearchCriteria searchCriteria) {
-        if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
+        if ((!StringUtils.hasText(searchCriteria.getNameTemplate()) || searchCriteria.getNameTemplate().length() < 3)
+                && !StringUtils.hasText(searchCriteria.getCode())) {
             ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }
