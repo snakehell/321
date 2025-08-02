@@ -15,7 +15,7 @@ public class MonitoringEventDto {
     Instant timestamp;
     String message;
     Integer numberOfRecords;
-    String error;
+    String details;
 
     public enum Type {
         INTEGRATION
@@ -23,6 +23,7 @@ public class MonitoringEventDto {
 
     public enum Status {
         SUCCESS,
-        FAILURE
+        FAILURE,
+        SKIPPED
     }
 }

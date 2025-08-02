@@ -81,4 +81,31 @@ public class StatusUtils {
                 .map(StatusUtils::buildMessage)
                 .collect(Collectors.joining("\n"));
     }
+
+    public void addImportSkippedMessage(Status.Builder status) {
+        status.addValidationError((String) null, getImportSkippedMessage());
+    }
+
+    private String getImportSkippedMessage() {
+        return "SKIPPED IMPORT";
+    }
+
+    private boolean isSkippedMessage(Status.Message message) {
+        return message.getType() == Status.Message.Type.ERROR
+                && getImportSkippedMessage().equalsIgnoreCase(message.getMessage());
+    }
+
+    public boolean isImportSkipped(Status<?> status) {
+        return status.getMessages()
+                .stream()
+                .anyMatch(StatusUtils::isSkippedMessage);
+    }
+
+    public String buildImportSkippedMessage(Status<?> status) {
+        return status.getMessages()
+                .stream()
+                .filter(m -> !isSkippedMessage(m))
+                .map(StatusUtils::buildMessage)
+                .collect(Collectors.joining("\n"));
+    }
 }
