@@ -2,9 +2,8 @@ package com.icicall.lukoil.superproject.integration.routenodes;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.integration.utils.KnotePrefix;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.util.StringUtils.hasText;
-import static org.springframework.util.StringUtils.startsWithIgnoreCase;
 
 @Component
 @Transactional
@@ -30,33 +28,16 @@ public class RouteNodeMergeStrategy implements DtoMergeStrategy<RouteNodeDto, Ro
         entity.setActive(isActive(dto.getActive()));
 
         if (hasText(dto.getKnote())) {
-            mergeTransportationType(entity);
-            mergeCargoType(entity);
-        }
-    }
+            KnotePrefix.findByKnote(dto.getKnote())
+                    .ifPresent(knotePrefix -> {
+                        if (entity.getTransportationType() == null) {
+                            entity.setTransportationType(knotePrefix.getTransportationType());
+                        }
 
-    private void mergeTransportationType(RouteNode entity) {
-        if (entity.getTransportationType() == null) {
-            TransportationType transportationType = TransportationType.findByKnote(entity.getKnote())
-                    .orElse(null);
-
-            entity.setTransportationType(transportationType);
-        }
-    }
-
-    private void mergeCargoType(RouteNode entity) {
-        if (entity.getCargoType() == null) {
-            if (entity.getTransportationType() == TransportationType.PIPE) {
-                String knote = entity.getKnote();
-
-                if (startsWithIgnoreCase(knote, "TNP")) {
-                    entity.setCargoType(CargoType.OIL_PRODUCT);
-                } else if (startsWithIgnoreCase(knote, "T")) {
-                    entity.setCargoType(CargoType.OIL);
-                } else if (startsWithIgnoreCase(knote, "G")) {
-                    entity.setCargoType(CargoType.GAS_CONDENSATE);
-                }
-            }
+                        if (entity.getCargoType() == null) {
+                            entity.setCargoType(knotePrefix.getCargoType());
+                        }
+                    });
         }
     }
 
