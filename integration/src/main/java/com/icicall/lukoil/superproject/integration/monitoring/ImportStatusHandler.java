@@ -9,7 +9,9 @@ import lombok.NoArgsConstructor;
 public class ImportStatusHandler {
 
     public static ImportStatusResult handle(Status<?> status) {
-        if (status.hasErrors()) {
+        if (StatusUtils.isImportSkipped(status)) {
+            return ImportStatusResult.buildSkipped(StatusUtils.buildImportSkippedMessage(status));
+        } else if (status.hasErrors()) {
             return ImportStatusResult.buildFailure(StatusUtils.getErrorString(status));
         } else {
             return ImportStatusResult.buildSuccess();

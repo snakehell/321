@@ -3,9 +3,11 @@ package com.icicall.lukoil.superproject.integration.monitoring;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
@@ -42,11 +44,11 @@ public class MonitoringService {
         try {
             ImportStatusResult result = statusSupplier.get();
 
-            if (result.isSuccess()) {
-                sendSuccessMonitoringEvent(dataFlowCode, message, monitoringItems.size());
-            } else {
-                sendFailureMonitoringEvent(dataFlowCode, result.getMessage(), message, monitoringItems.size());
-            }
+            sendMonitoringEvent(dataFlowCode,
+                    result.getMonitoringEventStatus(),
+                    message,
+                    monitoringItems.size(),
+                    result.getMessage());
 
         } catch (Exception e) {
             sendFailureMonitoringEvent(dataFlowCode, e, message, monitoringItems.size());
@@ -66,37 +68,6 @@ public class MonitoringService {
         }
     }
 
-    private void sendSuccessMonitoringEvent(IntegrationDataFlowCode dataFlowCode, String message, int numberOfRecords) {
-        sendIntegrationMonitoringEvent(
-                MonitoringEventDto.builder()
-                        .timestamp(Instant.now())
-                        .type(MonitoringEventDto.Type.INTEGRATION)
-                        .dataFlowCode(dataFlowCode)
-                        .status(MonitoringEventDto.Status.SUCCESS)
-                        .message(message)
-                        .numberOfRecords(numberOfRecords)
-                        .build()
-        );
-    }
-
-    private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
-                                            String error,
-                                            String message,
-                                            int numberOfRecords) {
-
-        sendIntegrationMonitoringEvent(
-                MonitoringEventDto.builder()
-                        .timestamp(Instant.now())
-                        .type(MonitoringEventDto.Type.INTEGRATION)
-                        .dataFlowCode(dataFlowCode)
-                        .status(MonitoringEventDto.Status.FAILURE)
-                        .message(message)
-                        .numberOfRecords(numberOfRecords)
-                        .error(error)
-                        .build()
-        );
-    }
-
     private void sendFailureMonitoringEvent(IntegrationDataFlowCode dataFlowCode,
                                             Exception exception,
                                             String message,
@@ -107,10 +78,24 @@ public class MonitoringService {
         exception.printStackTrace(pw);
         String stackTrace = sw.toString();
 
-        sendFailureMonitoringEvent(dataFlowCode, stackTrace, message, numberOfRecords);
+        sendMonitoringEvent(dataFlowCode, MonitoringEventDto.Status.FAILURE, message, numberOfRecords, stackTrace);
     }
 
-    private void sendIntegrationMonitoringEvent(MonitoringEventDto monitoringEvent) {
+    private void sendMonitoringEvent(@NonNull IntegrationDataFlowCode dataFlowCode,
+                                     @NonNull MonitoringEventDto.Status status,
+                                     @NonNull String message,
+                                     int numberOfRecords,
+                                     String details) {
+        val monitoringEvent = MonitoringEventDto.builder()
+                .timestamp(Instant.now())
+                .type(MonitoringEventDto.Type.INTEGRATION)
+                .dataFlowCode(dataFlowCode)
+                .status(status)
+                .message(message)
+                .numberOfRecords(numberOfRecords)
+                .details(details)
+                .build();
+
         rabbitTemplate.convertAndSend(MONITORING_EVENTS_QUEUE, monitoringEvent);
     }
 }
