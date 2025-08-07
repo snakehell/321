@@ -31,6 +31,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.Planned
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormValuesHolder;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderCopyStrategy;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderHighlighter;
+import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrdersManager;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -41,7 +42,6 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -204,12 +204,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
 
         setting.getGroupedSalesPlaces()
                 .forEach(groupedSalesPlace -> {
-                    val items = itemsBySalesPlaceGroup.values()
-                            .stream()
-                            .flatMap(Collection::stream)
-                            .collect(Collectors.toList());
-
-                    val foundSalesPlaceOpt = findExistingSalesPlace(items, groupedSalesPlace);
+                    val foundSalesPlaceOpt = findExistingSalesPlace(itemsBySalesPlaceGroup, groupedSalesPlace);
 
                     if (foundSalesPlaceOpt.isEmpty()) {
                         val item = buildOrdinaryItem(groupedSalesPlace, producerRouteNode, setting);
@@ -338,7 +333,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         val reportBuilder = PlannedOrderReportDto.builder();
 
         reportBuilder.producerRouteNode(buildProducerRouteNode(setting, producerRouteNode));
-        reportBuilder.period(chosenPlannedOrder.getPeriod());
+        reportBuilder.periodDaysNumber(chosenPlannedOrder.getPeriod().lengthOfMonth());
         reportBuilder.delivery(buildDifferentItem(existingItems, producerRouteNode, DELIVERY, setting.getProduct()));
         reportBuilder.mobileOil(buildDifferentItem(existingItems, producerRouteNode, MOBILE_OIL, setting.getProduct()));
         reportBuilder.startOfThePeriodRemains(buildDifferentItem(
@@ -349,7 +344,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                         .stream()
                         .map(PlanBatchPlanningDataDto::getAmount)
                         .filter(Objects::nonNull)
-                        .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                        .map(PlannedOrderUtils::setScale)
                         .reduce(BigDecimal::add)
                         .orElse(null));
 
@@ -422,9 +417,13 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .noneMatch(p -> Objects.equals(p, producerRouteNode));
     }
 
-    private Optional<PlannedOrderItemDto> findExistingSalesPlace(List<PlannedOrderItemDto> existingGroupItems,
-                                                                 SettingSalesPlaceDto groupedSalesPlace) {
-        return existingGroupItems.stream()
+    private Optional<PlannedOrderItemDto> findExistingSalesPlace(
+            Map<SalesPlaceDirection, List<PlannedOrderItemDto>> existingItems,
+            SettingSalesPlaceDto groupedSalesPlace) {
+
+        return existingItems.values()
+                .stream()
+                .flatMap(Collection::stream)
                 .filter(e -> Objects.equals(e.getSalesPlace(), groupedSalesPlace.getSalesPlace()))
                 .findAny();
     }
@@ -638,7 +637,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .stream()
                 .map(PlanBatchPlanningDataDto::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(ZERO);
 
@@ -649,7 +648,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .filter(p -> p.getType() == START_OF_THE_PERIOD_REMAINS)
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(ZERO);
 
@@ -660,7 +659,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .filter(p -> p.getType() == DELIVERY)
                 .map(PlannedOrderItemDto::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(ZERO);
 
@@ -796,7 +795,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .filter(Objects::nonNull)
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
     }
@@ -838,7 +837,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .filter(report -> producersEqual(report, producer))
                 .map(mapFunction)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
     }
@@ -933,7 +932,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .filter(i -> salesPlaceId == null || UUID.fromString(salesPlaceId).equals(i.getSalesPlace().getId()))
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
     }

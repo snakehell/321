@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -358,7 +359,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .filter(Objects::nonNull)
                 .map(OrderItemData::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .map(this::getConvertedValue)
                 .orElse(null);
@@ -379,7 +380,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .filter(Objects::nonNull)
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .map(this::getConvertedValue)
                 .orElse(null);
@@ -572,7 +573,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
                 .filter(i -> salesPlaceId == null || salesPlaceId.equals(i.getSalesPlace().getId()))
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .map(this::getConvertedValue)
                 .orElse(null);

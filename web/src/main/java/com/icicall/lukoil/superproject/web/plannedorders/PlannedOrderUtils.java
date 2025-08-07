@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
@@ -14,8 +15,10 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -23,6 +26,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.NPZ;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlannedOrderUtils {
@@ -72,5 +76,21 @@ public class PlannedOrderUtils {
     private static boolean hasSubConsigneeWithNpzRole(SalesPlaceDto salesPlace) {
         CounterpartyDto subConsignee = salesPlace.getSubConsignee();
         return subConsignee != null && subConsignee.hasRole(NPZ);
+    }
+
+    public static BigDecimal setScale(BigDecimal amount) {
+        return amount != null
+                ? amount.setScale(0, RoundingMode.HALF_UP)
+                : null;
+    }
+
+    public static BigDecimal getRoundedAmount(OrderItem item) {
+        return getRoundedAmount(() -> extractField(item, OrderItem::getAmount));
+    }
+
+    public static BigDecimal getRoundedAmount(@NonNull Supplier<BigDecimal> amountSupplier) {
+        return Optional.ofNullable(amountSupplier.get())
+                .map(PlannedOrderUtils::setScale)
+                .orElse(BigDecimal.ZERO);
     }
 }
