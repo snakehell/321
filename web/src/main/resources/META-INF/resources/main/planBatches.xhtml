@@ -387,7 +387,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryVolumeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['plan']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['plan']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.volume}"
                                                   styleClass="value">
@@ -432,7 +432,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryVolumeBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeBySelectedItemsSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['planByChosenItems']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['plan']} #{applicationBundle['byChosenItems']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.volume}"
                                                   styleClass="value">
@@ -476,7 +476,8 @@
 
                             <div class="row info-row">
                                 <div jsf:id="headMassNetSummarySubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('headMassNetSummarySubtotalId')}">
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('headMassNetSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly or planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.headMass}"
@@ -485,13 +486,12 @@
                                     </h:outputText>
                                 </div>
 
-                                <div jsf:id="reconciliationRouteTelegramMassSummarySubtotalId"
-                                     class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSummarySubtotalId')}"
-                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
+                                <div jsf:id="tailMassNetSummarySubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tailMassNetSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly or planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{totalInfo.reconciliationRouteTelegramMass}"
+                                    <h:outputText value="#{totalInfo.tailMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -510,23 +510,23 @@
                             </div>
 
                             <div class="row info-row">
-                                <div jsf:id="tailMassNetSummarySubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tailMassNetSummarySubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
+                                <div jsf:id="summaryMassOnHeadBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassOnHeadBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly or planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['onHead']} #{applicationBundle['byChosenItems']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{totalInfo.tailMass}"
+                                    <h:outputText value="#{selectedInfo.headMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
                                 </div>
 
-                                <div jsf:id="reconciliationRouteTelegramMassSelectedSubtotalId"
-                                     class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSelectedSubtotalId')}"
-                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
+                                <div jsf:id="summaryMassOnTailBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassOnTailBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly or planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['onTail']} #{applicationBundle['byChosenItems']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{selectedInfo.reconciliationRouteTelegramMass}"
+                                    <h:outputText value="#{selectedInfo.tailMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -575,6 +575,20 @@
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
                                 </div>
+                            </div>
+
+                            <div class="row info-row">
+                                <div jsf:id="reconciliationRouteTelegramMassSummarySubtotalId"
+                                     class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSummarySubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{totalInfo.reconciliationRouteTelegramMass}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
                                 <div jsf:id="acceptedNetLeftVolumeSummaryOilSubtotalId"
                                      class="col s12 m4
@@ -594,6 +608,20 @@
                                     <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedNetLeftVolume}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+                            </div>
+
+                            <div class="row info-row">
+                                <div jsf:id="reconciliationRouteTelegramMassSelectedSubtotalId"
+                                     class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reconciliationRouteTelegramMassSelectedSubtotalId')}"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                    <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{selectedInfo.reconciliationRouteTelegramMass}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -1543,7 +1571,7 @@
                         </p:column>
 
                         <p:column id="volume"
-                                  headerText="#{applicationBundle['plan']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['plan']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volume')}"
                                   style="#{columnWidthController.getWidthStyle('volume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
