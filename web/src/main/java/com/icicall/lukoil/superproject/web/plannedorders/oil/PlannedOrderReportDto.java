@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItem
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +16,6 @@ import lombok.val;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.YearMonth;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -24,8 +24,8 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.UnaryOperator;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.getRoundedAmount;
 
 @Data
 @Builder
@@ -33,9 +33,9 @@ import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtil
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class PlannedOrderReportDto implements Serializable {
     /**
-     * Период заявки.
+     * Количество дней в периоде заявки.
      */
-    YearMonth period;
+    int periodDaysNumber;
     /**
      * Оформлено.
      */
@@ -78,22 +78,18 @@ public class PlannedOrderReportDto implements Serializable {
                 .filter(Objects::nonNull)
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
     }
 
     public PlannedOrderItemDto getMobileOil() {
         if (producerRouteNode.isEndOfThePeriodRemainsEqualZero()) {
-            val changeAmount = extractField(delivery, PlannedOrderItemDto::getAmount) == null
-                    ? BigDecimal.ZERO
-                    : delivery.getAmount().setScale(0, RoundingMode.HALF_UP);
+            val changeAmount = getRoundedAmount(delivery);
 
             val amount = changeAmount
                     .multiply(BigDecimal.valueOf(2))
-                    .divide(BigDecimal.valueOf(extractField(period, YearMonth::lengthOfMonth)),
-                            3,
-                            RoundingMode.HALF_UP);
+                    .divide(BigDecimal.valueOf(periodDaysNumber), 3, RoundingMode.HALF_UP);
 
             mobileOil.setAmount(amount);
         }
@@ -106,38 +102,25 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BigDecimal getEndOfThePeriodRemains(UnaryOperator<OrderItem> itemExtractor) {
-        val dividedPeriod = BigDecimal.valueOf(extractField(period, YearMonth::lengthOfMonth));
+        val dividedPeriodDaysNumber = BigDecimal.valueOf(periodDaysNumber);
 
         OrderItem delivery = itemExtractor.apply(this.delivery);
         OrderItem mobileOil = itemExtractor.apply(this.mobileOil);
 
-        val changeAmount = extractField(delivery, OrderItem::getAmount) == null
-                ? BigDecimal.ZERO
-                : delivery.getAmount().setScale(0, RoundingMode.HALF_UP);
-        val mobileOilAmount = extractField(mobileOil, OrderItem::getAmount) == null
-                ? BigDecimal.ZERO
-                : mobileOil.getAmount().setScale(0, RoundingMode.HALF_UP);
+        val changeAmount = getRoundedAmount(delivery);
+        val mobileOilAmount = getRoundedAmount(mobileOil);
 
         return changeAmount
-                .divide(dividedPeriod, 3, RoundingMode.HALF_UP)
+                .divide(dividedPeriodDaysNumber, 3, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(2))
                 .setScale(0, RoundingMode.HALF_UP)
                 .subtract(mobileOilAmount);
     }
 
     public BigDecimal getAvailableResources() {
-        val changeAmount = extractField(delivery, PlannedOrderItemDto::getAmount) == null
-                ? BigDecimal.ZERO
-                : delivery.getAmount().setScale(0, RoundingMode.HALF_UP);
-
-        val startOfThePeriodRemainsAmount =
-                extractField(startOfThePeriodRemains, PlannedOrderItemDto::getAmount) == null
-                        ? BigDecimal.ZERO
-                        : startOfThePeriodRemains.getAmount().setScale(0, RoundingMode.HALF_UP);
-
-        val planBatchAmount = getPlanBatchVolume() == null
-                ? BigDecimal.ZERO
-                : getPlanBatchVolume().setScale(0, RoundingMode.HALF_UP);
+        val changeAmount = getRoundedAmount(delivery);
+        val startOfThePeriodRemainsAmount = getRoundedAmount(startOfThePeriodRemains);
+        val planBatchAmount = getRoundedAmount(this::getPlanBatchVolume);
 
         return startOfThePeriodRemainsAmount
                 .add(changeAmount)
@@ -160,7 +143,7 @@ public class PlannedOrderReportDto implements Serializable {
                 .filter(i -> i.getDirection() == direction)
                 .map(OrderItem::getAmount)
                 .filter(Objects::nonNull)
-                .map(a -> a.setScale(0, RoundingMode.HALF_UP))
+                .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
     }
