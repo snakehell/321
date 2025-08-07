@@ -39,6 +39,8 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     ContractDto transportationContract;
     AuthorityDocumentDto authorityDocument;
     String addressee;
+    String changedOutgoingNumber;
+    LocalDate changedDate;
     Instant lastChangeTimestamp;
     @Builder.Default
     List<SettingDto> settings = new ArrayList<>();

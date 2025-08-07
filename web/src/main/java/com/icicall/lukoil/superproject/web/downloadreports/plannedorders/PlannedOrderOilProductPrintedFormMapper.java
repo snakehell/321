@@ -36,6 +36,8 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
 
     @Mapping(target = "outgoingNumber", source = "plannedOrder.outgoingNumber")
     @Mapping(target = "letterDate", source = "plannedOrder.letterDate")
+    @Mapping(target = "changedOutgoingNumber", source = "plannedOrder.changedOutgoingNumber")
+    @Mapping(target = "changedDate", source = "plannedOrder.changedDate")
     @Mapping(target = "changeNumber", source = "plannedOrder.changeNumber")
     @Mapping(target = "correction", expression = "java(!holder.getPlannedOrder().isFirstVersion())")
     @Mapping(target = "addressee", source = "plannedOrder.addressee")

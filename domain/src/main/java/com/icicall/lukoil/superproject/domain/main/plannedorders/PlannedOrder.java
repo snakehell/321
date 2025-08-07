@@ -139,9 +139,23 @@ public class PlannedOrder {
     @JoinColumn(name = "transportation_contract_id")
     Contract transportationContract;
 
-
+    /**
+     * Количество приложений.
+     */
     @Column(name = "appendix_number")
     Integer appendixNumber;
+
+    /**
+     * Исходящий номер заявки (изм.).
+     */
+    @Column(name = "changed_outgoing_number")
+    String changedOutgoingNumber;
+
+    /**
+     * Дата заявки (изм.).
+     */
+    @Column(name = "planned_order_changed_date")
+    LocalDate changedDate;
 
     /**
      * Настройки выведения строк и столбцов.

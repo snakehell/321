@@ -21,7 +21,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -40,9 +39,6 @@ import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecima
 @Value
 public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
-    private static final ResourceBundle bundle = ResourceBundle.getBundle(
-            "com.icicall.lukoil.superproject.web.PlannedOrderPrintedForm");
-
     /**
      * Номер заявки.
      */
@@ -52,6 +48,16 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
      * Дата заявки.
      */
     LocalDate letterDate;
+
+    /**
+     * Номер заявки (изм.).
+     */
+    String changedOutgoingNumber;
+
+    /**
+     * Дата заявки (изм.).
+     */
+    LocalDate changedDate;
 
     /**
      * Версия заявки.
@@ -185,22 +191,22 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
     }
 
     @SuppressWarnings("unused")
-    public static String getDirectionLabel(SalesPlaceDirection direction) {
+    public String getDirectionLabel(SalesPlaceDirection direction) {
         return switch (direction) {
-            case INTERNAL_MARKET -> bundle.getString("internalMarketDelivery");
-            case EAEU -> bundle.getString("eaeuDelivery");
-            case EXPORT -> bundle.getString("exportDelivery");
-            case OTHERS -> bundle.getString("othersDelivery");
+            case INTERNAL_MARKET -> getBundle().getString("internalMarketDelivery");
+            case EAEU -> getBundle().getString("eaeuDelivery");
+            case EXPORT -> getBundle().getString("exportDelivery");
+            case OTHERS -> getBundle().getString("othersDelivery");
         };
     }
 
     @SuppressWarnings("unused")
-    public static String getDirectionTotalLabel(SalesPlaceDirection direction) {
+    public String getDirectionTotalLabel(SalesPlaceDirection direction) {
         return switch (direction) {
-            case INTERNAL_MARKET -> bundle.getString("internalMarketDeliveryTotal");
-            case EAEU -> bundle.getString("eaeuDeliveryTotal");
-            case EXPORT -> bundle.getString("exportDeliveryTotal");
-            case OTHERS -> bundle.getString("othersDeliveryTotal");
+            case INTERNAL_MARKET -> getBundle().getString("internalMarketDeliveryTotal");
+            case EAEU -> getBundle().getString("eaeuDeliveryTotal");
+            case EXPORT -> getBundle().getString("exportDeliveryTotal");
+            case OTHERS -> getBundle().getString("othersDeliveryTotal");
         };
     }
 
@@ -607,13 +613,13 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
                     String formattedValue = formatDecimalValue("#,##0.000", totalDistribution);
 
-                    return String.format(bundle.getString("producerDistributionInfo"),
+                    return String.format(getBundle().getString("producerDistributionInfo"),
                             producer.getName().toUpperCase(),
                             formattedValue);
                 })
                 .collect(Collectors.joining(SEMICOLON));
 
-        return String.format(bundle.getString("thirdPartySalesPlaceDistributionMessage"),
+        return String.format(getBundle().getString("thirdPartySalesPlaceDistributionMessage"),
                 PlannedOrderPrintedFormUtils.getBulletPoint(salesPlace.getStarCount()),
                 salesPlace.getName().toUpperCase(),
                 producersDistributionInfo);
