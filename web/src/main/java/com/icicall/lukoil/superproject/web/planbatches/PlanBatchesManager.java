@@ -638,6 +638,8 @@ public class PlanBatchesManager implements Serializable {
                     PlanBatchReportDto::getReconciliationActualMass);
             reconciliationRouteTelegramMass = sum(item, reconciliationRouteTelegramMass,
                     PlanBatchReportDto::getReconciliationRouteTelegramMass);
+            headMass = sum(item, headMass, PlanBatchReportDto::getQuantityIn);
+            tailMass = sum(item, tailMass, PlanBatchReportDto::getQuantityOut);
 
             // Подсчет только для обычных записей.
             // В случае с выбранными записями, данные для этих полей не пересчитываются.
@@ -662,8 +664,6 @@ public class PlanBatchesManager implements Serializable {
                         extractAcceptedVolume(PlanBatchReportDto.VolumeInfo::getBarrelVolume));
                 shippedBarrelVolume = sum(item, shippedBarrelVolume,
                         extractShippedVolume(PlanBatchReportDto.VolumeInfo::getBarrelVolume));
-                headMass = sum(item, headMass, PlanBatchReportDto::getQuantityIn);
-                tailMass = sum(item, tailMass, PlanBatchReportDto::getQuantityOut);
             }
         }
 
