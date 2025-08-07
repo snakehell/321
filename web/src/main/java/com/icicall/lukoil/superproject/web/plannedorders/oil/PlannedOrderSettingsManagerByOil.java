@@ -49,9 +49,11 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                                             @Qualifier("plannedOrderSignatories")
                                             List<ResponsiblePersonDto> availableSignatories,
                                             @Qualifier("plannedOrderExecutors")
-                                            List<ResponsiblePersonDto> availableExecutors) {
+                                            List<ResponsiblePersonDto> availableExecutors,
+                                            ResourceBundle applicationBundle) {
         super(authorityDocumentsService,
                 messagesBundle,
+                applicationBundle,
                 contractService,
                 cargoFlowService,
                 settingCopyStrategy,
@@ -99,6 +101,8 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
 
     @Override
     public void validate() {
+        super.validate();
+
         if (settings.stream()
                 .map(SettingDto::getProducerRouteNodes)
                 .flatMap(Collection::stream)

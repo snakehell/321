@@ -59,9 +59,11 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
                                                    @Qualifier("plannedOrderSignatories")
                                                    List<ResponsiblePersonDto> availableSignatories,
                                                    @Qualifier("plannedOrderExecutors")
-                                                   List<ResponsiblePersonDto> availableExecutors) {
+                                                   List<ResponsiblePersonDto> availableExecutors,
+                                                   ResourceBundle applicationBundle) {
         super(authorityDocumentsService,
                 messagesBundle,
+                applicationBundle,
                 contractService,
                 cargoFlowService,
                 settingCopyStrategy,
@@ -146,6 +148,8 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
 
     @Override
     public void validate() {
+        super.validate();
+
         if (!isAnySalesPlaceChosen()) {
             ToastAssistant.showError(messagesBundle.getString("materialTechnicalResourceIsRequired"));
             Faces.validationFailed();

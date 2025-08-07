@@ -30,12 +30,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.faces.validator.Validator;
 import javax.faces.validator.ValidatorException;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -63,6 +66,7 @@ public abstract class PlannedOrderSettingsManager {
 
     final AuthorityDocumentsService authorityDocumentsService;
     protected final ResourceBundle messagesBundle;
+    final ResourceBundle applicationBundle;
     final ContractService contractService;
     final CargoFlowService cargoFlowService;
     protected final SettingCopyStrategy settingCopyStrategy;
@@ -141,7 +145,32 @@ public abstract class PlannedOrderSettingsManager {
                 .noneMatch(s -> s.getComment() != null && Objects.equals(comment, s.getComment()));
     }
 
-    public abstract void validate();
+    public void validate() {
+        val previousLetterEmptyFields = validatePreviousLetterEmptyFields();
+        if (previousLetterEmptyFields != null) {
+            String errorMessage = messagesBundle.getString("plannedOrderFieldsNotFilled");
+            ToastAssistant.showError(MessageFormat.format(errorMessage, previousLetterEmptyFields));
+            Faces.validationFailed();
+        }
+    }
+
+    private String validatePreviousLetterEmptyFields() {
+        List<String> emptyFieldNames = new ArrayList<>();
+
+        if (!StringUtils.hasText(plannedOrder.getChangedOutgoingNumber())) {
+            emptyFieldNames.add(
+                    applicationBundle.getString("outgoingNumber") + applicationBundle.getString("changed"));
+        }
+
+        if (plannedOrder.getChangedDate() == null) {
+            emptyFieldNames.add(
+                    applicationBundle.getString("plannedOrderDate") + applicationBundle.getString("changed"));
+        }
+
+        return emptyFieldNames.size() == 1
+                ? emptyFieldNames.get(0)
+                : null;
+    }
 
     public void applyChanges() {
         settings.forEach(setting -> {

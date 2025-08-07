@@ -12,7 +12,6 @@ import java.time.YearMonth;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToPrepositionalCase;
@@ -21,9 +20,6 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.WHITESPACE;
 
 @Value
 public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedForm {
-
-    private static final ResourceBundle bundle = ResourceBundle.getBundle(
-            "com.icicall.lukoil.superproject.web.PlannedOrderPrintedForm");
 
     /**
      * Номер заявки.
@@ -34,6 +30,16 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
      * Дата заявки.
      */
     LocalDate letterDate;
+
+    /**
+     * Номер заявки (изм.).
+     */
+    String changedOutgoingNumber;
+
+    /**
+     * Дата заявки (изм.).
+     */
+    LocalDate changedDate;
 
     /**
      * Версия заявки.
@@ -136,7 +142,7 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
 
     @Override
     public String getSheetName() {
-        return bundle.getString(correction
+        return getBundle().getString(correction
                 ? "correction"
                 : "plannedOrder");
     }

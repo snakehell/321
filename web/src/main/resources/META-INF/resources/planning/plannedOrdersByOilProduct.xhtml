@@ -59,7 +59,9 @@
                                     <h:outputText value="#{plannedOrdersByOilProductManager.filters.version}"
                                                   styleClass="value"/>
                                 </div>
+                            </div>
 
+                            <div class="row info-row">
                                 <div jsf:id="letterNumberId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('letterNumberId')}"
                                      jsf:rendered="#{not empty chosenPlannedOrder.outgoingNumber and not empty chosenPlannedOrder.letterDate}">
@@ -68,6 +70,14 @@
                                     <h:outputText value="#{of:format2(applicationBundle['numberFromDateFormat'],
                                                                       chosenPlannedOrder.outgoingNumber,
                                                                       if:formatDateTime(chosenPlannedOrder.letterDate, 'dd.MM.yyyy'))}"/>
+                                </div>
+
+                                <div jsf:id="previousLetterData" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('previousLetterData')}"
+                                     jsf:rendered="#{plannedOrdersByOilProductManager.previousLetterDataFilled}">
+                                    <h:outputText value="#{applicationBundle['previousLetterNumber']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{plannedOrdersByOilProductManager.previousLetterData}"/>
                                 </div>
                             </div>
 

@@ -40,6 +40,8 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "letterDate", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     @Mapping(target = "authorityDocument", ignore = true)
+    @Mapping(target = "changedDate", ignore = true)
+    @Mapping(target = "changedOutgoingNumber", ignore = true)
     @Mapping(target = "changeNumber", expression = "java(source.getChangeNumber() + 1)")
     @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source);
@@ -54,6 +56,8 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "period", source = "period")
     @Mapping(target = "changeNumber", constant = "0")
     @Mapping(target = "authorityDocument", ignore = true)
+    @Mapping(target = "changedDate", ignore = true)
+    @Mapping(target = "changedOutgoingNumber", ignore = true)
     @Mapping(target = "settings", source = "source", qualifiedByName = "extractValidSettings")
     @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source, YearMonth period);

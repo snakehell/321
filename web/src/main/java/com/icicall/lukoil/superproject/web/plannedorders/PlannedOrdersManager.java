@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
@@ -33,7 +34,7 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -41,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -48,6 +50,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
+import static java.text.MessageFormat.format;
 
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PROTECTED)
@@ -302,7 +305,7 @@ public abstract class PlannedOrdersManager implements Serializable {
 
         if (!emptyFieldNames.isEmpty()) {
             String errorMessage = messagesBundle.getString("plannedOrderFieldsNotFilled");
-            return MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames));
+            return format(errorMessage, String.join(", ", emptyFieldNames));
         }
 
         return null;
@@ -336,7 +339,7 @@ public abstract class PlannedOrdersManager implements Serializable {
 
         if (!emptyFieldNames.isEmpty()) {
             String errorMessage = messagesBundle.getString("allItemsAmountShouldBeFilled");
-            return MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames));
+            return format(errorMessage, String.join(", ", emptyFieldNames));
         }
 
         return null;
@@ -362,7 +365,7 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     protected void showMessages(List<String> items, String messageKey) {
         if (!items.isEmpty()) {
-            String message = MessageFormat.format(messagesBundle.getString(messageKey), String.join(COMMA, items));
+            String message = format(messagesBundle.getString(messageKey), String.join(COMMA, items));
             ToastAssistant.showInfo(message);
         }
     }
@@ -399,6 +402,26 @@ public abstract class PlannedOrdersManager implements Serializable {
         int nextChangeNumber = chosenPlannedOrder.getChangeNumber();
         filters.getVersions().add(nextChangeNumber);
         filters.setVersion(nextChangeNumber);
+    }
+
+    public boolean isPreviousLetterDataFilled() {
+        return Optional.ofNullable(chosenPlannedOrder)
+                .map(order -> !chosenPlannedOrder.isFirstVersion()
+                        || (order.getChangedDate() != null && StringUtils.hasText(order.getChangedOutgoingNumber())))
+                .orElse(false);
+    }
+
+    public String getPreviousLetterData() {
+        return chosenPlannedOrder.getChangedDate() != null
+                    && StringUtils.hasText(chosenPlannedOrder.getChangedOutgoingNumber())
+                ? formatLetterData(chosenPlannedOrder.getChangedDate(), chosenPlannedOrder.getChangedOutgoingNumber())
+                : formatLetterData(previousPlannedOrder.getLetterDate(), previousPlannedOrder.getOutgoingNumber());
+    }
+
+    private String formatLetterData(LocalDate letterDate, String outgoingNumber) {
+        return format(applicationBundle.getString("numberFromDateFormat"),
+                outgoingNumber,
+                DateUtils.getDateFormatter().format(letterDate));
     }
 
     @Getter

@@ -96,7 +96,7 @@
                                          required="true"
                                          converter="#{selectItemsIdentifiableConverter}"
                                          hideNoSelectionOption="true"
-                                         styleClass="col s12 m4">
+                                         styleClass="col s12 m2">
                             <f:selectItem itemLabel="" noSelectionOption="true"/>
                             <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.availableSignatories}"
                                            var="signatory"
@@ -116,7 +116,7 @@
                                          required="true"
                                          converter="#{selectItemsIdentifiableConverter}"
                                          hideNoSelectionOption="true"
-                                         styleClass="col s12 m4">
+                                         styleClass="col s12 m2">
                             <f:selectItem itemLabel="" noSelectionOption="true"/>
                             <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.authorityDocuments}"
                                            var="document"
@@ -127,13 +127,23 @@
                         <i:selectManyMenu value="#{plannedOrder.executors}"
                                           label="#{applicationBundle['executor']}"
                                           required="true"
-                                          styleClass="col s12 m4">
+                                          styleClass="col s12 m2">
                             <f:selectItems value="#{plannedOrderSettingsManagerByOilProduct.selectableExecutors}"
                                            var="executor"
                                            itemLabel="#{executor.formattedNameEndingWithInitials}"/>
                             <f:validator for="input"
                                          binding="#{plannedOrderSettingsManagerByOilProduct.executorValidator}"/>
                         </i:selectManyMenu>
+
+                        <i:inputText id="changedOutgoingNumber"
+                                     value="#{plannedOrder.changedOutgoingNumber}"
+                                     label="#{applicationBundle['outgoingNumber']} #{applicationBundle['changed']}"
+                                     styleClass="col s12 m3"/>
+
+                        <i:datepicker id="changedDate"
+                                      label="#{applicationBundle['plannedOrderDate']} #{applicationBundle['changed']}"
+                                      value="#{plannedOrder.changedDate}"
+                                      styleClass="col s12 m3"/>
 
                         <i:inputTextarea value="#{plannedOrder.addressee}"
                                          label="#{applicationBundle['addressee']}"
