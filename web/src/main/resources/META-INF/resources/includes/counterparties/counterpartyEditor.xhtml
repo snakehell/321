@@ -2,13 +2,9 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:p="http://primefaces.org/ui"
-                xmlns:if="http://icicall.com/idealfaces/functions"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+                xmlns:p="http://primefaces.org/ui">
     <h:form id="counterpartyEditorForm">
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
                            var="Role"/>
@@ -22,146 +18,22 @@
             <c:set var="counterparty"
                    value="#{counterpartyEditor.counterparty}"/>
 
-            <div class="row editor-block">
-                <i:inputText value="#{counterparty.id}"
-                             label="#{portalBundle['id']}"
-                             disabled="true"
-                             styleClass="col s12"/>
+            <p:tabView id="counterpartyTabs"
+                       activeIndex="#{counterpartyEditor.activeTabIndex}"
+                       styleClass="tabs">
 
-                <i:inputText value="#{counterparty.code}"
-                             label="#{portalBundle['code']}"
-                             disabled="true"
-                             styleClass="col s12 m3"/>
+                <p:tab id="loadingInstructionTab"
+                       title="#{applicationBundle['counterparty']}"
+                       titleStyleClass="tab">
+                    <ui:include src="counterpartyGeneralInfoTab.xhtml"/>
+                </p:tab>
 
-                <i:selectBooleanCheckbox value="#{counterparty.active}"
-                                         label="#{applicationBundle['active']}"
-                                         disabled="true"
-                                         styleClass="col s12 m3"/>
-
-                <i:inputText value="#{counterparty.okpo}"
-                             label="#{applicationBundle['okpo']}"
-                             disabled="true"
-                             styleClass="col s12 m3"/>
-
-                <i:inputText value="#{counterparty.inn}"
-                             label="#{applicationBundle['inn']}"
-                             disabled="true"
-                             styleClass="col s12 m3"/>
-
-                <i:inputText value="#{counterparty.name}"
-                             label="#{applicationBundle['name']}"
-                             disabled="true"
-                             styleClass="col s12 m6"/>
-
-                <i:inputText value="#{counterparty.englishName}"
-                             label="#{portalBundle['englishName']}"
-                             disabled="true"
-                             styleClass="col s12 m6"/>
-
-                <i:inputText value="#{counterparty.fullName}"
-                             label="#{applicationBundle['fullName']}"
-                             disabled="true"
-                             styleClass="col s12"/>
-
-                <i:inputTextarea value="#{counterparty.address}"
-                                 label="#{portalBundle['address']}"
-                                 disabled="true"
-                                 styleClass="col s12"/>
-
-                <i:inputTextarea value="#{counterparty.postAddress}"
-                                 label="#{applicationBundle['postAddress']}"
-                                 disabled="true"
-                                 styleClass="col s12"/>
-
-                <i:inputText value="#{counterparty.phone}"
-                             label="#{portalBundle['phone']}"
-                             disabled="true"
-                             styleClass="col s12 m4"/>
-
-                <i:inputText value="#{counterparty.railwayCode}"
-                             label="#{applicationBundle['railwayCode']}"
-                             disabled="true"
-                             styleClass="col s12 m4"/>
-
-                <i:inputText value="#{counterparty.country.name}"
-                             label="#{applicationBundle['country']}"
-                             disabled="true"
-                             styleClass="col s12 m4"/>
-            </div>
-
-            <div class="editor-block">
-                <div class="row">
-                    <i:selectManyMenu label="#{applicationBundle['roles']}"
-                                      value="#{counterparty.roles}"
-                                      styleClass="col s12 m6">
-                        <f:selectItems value="#{Role.values()}"
-                                       var="role"
-                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
-                    </i:selectManyMenu>
-
-                    <i:inputText value="#{counterparty.shortName}"
-                                 label="#{applicationBundle['shortname']}"
-                                 styleClass="col s12 m6"/>
-                </div>
-
-                <div jsf:id="routeNodesTable" class="row">
-                    <div class="row">
-                        <h:outputText value="#{applicationBundle['routeNodes']}"
-                                      styleClass="editor-block-title"/>
-                    </div>
-
-                    <div class="row">
-                        <p:dataTable id="linkedRouteNodesTable"
-                                     value="#{counterparty.linkedRouteNodes}"
-                                     var="routeNode"
-                                     emptyMessage="#{dataTableBundle['noData']}"
-                                     tableStyleClass="if-data-table highlight">
-                            <p:column styleClass="action">
-                                <f:facet name="header">
-                                    <super:routeNodeCounterpartyInlineChooser id="routeNodeInlineChooser"
-                                                                              popupTitle="#{applicationBundle['routeNode']}"
-                                                                              value="#{counterpartyEditor.chosenRouteNode}"
-                                                                              excludableCounterpartyFilter="#{counterparty.id}"
-                                                                              linkStyleClass="btn-flat"
-                                                                              icon="fa fa-plus-circle"
-                                                                              onChange="onRouteNodeChosen()"
-                                                                              title="#{portalBundle['add']}"/>
-
-                                    <p:remoteCommand name="onRouteNodeChosen"
-                                                     process="@this routeNodeInlineChooser"
-                                                     update="linkedRouteNodesTable"
-                                                     actionListener="#{counterpartyEditor.addChosenRouteNode()}"
-                                                     partialSubmit="true"/>
-                                </f:facet>
-
-                                <p:commandLink action="#{counterpartyEditor.removeLinkedRouteNode(routeNode)}"
-                                               process="@this"
-                                               update="linkedRouteNodesTable"
-                                               styleClass="btn-flat">
-                                    <p:confirm header="#{portalBundle['deleteRecord']}"
-                                               message="#{portalBundle['deleteConfirmation']}"/>
-                                    <i class="fa fa-trash-o"/>
-                                </p:commandLink>
-                            </p:column>
-
-                            <p:column headerText="#{applicationBundle['name']}"
-                                      styleClass="long-text">
-                                <h:outputText value="#{routeNode.name}"/>
-                            </p:column>
-
-                            <p:column headerText="#{applicationBundle['ksssCode']}"
-                                      styleClass="code">
-                                <h:outputText value="#{routeNode.code}"/>
-                            </p:column>
-
-                            <p:column headerText="#{applicationBundle['routeCode']}"
-                                      styleClass="code">
-                                <h:outputText value="#{routeNode.knote}"/>
-                            </p:column>
-                        </p:dataTable>
-                    </div>
-                </div>
-            </div>
+                <p:tab id="tankerLoadGeneralInfoTab"
+                       title="#{applicationBundle['history']}"
+                       titleStyleClass="tab">
+                    <ui:include src="counterpartyHistoryTab.xhtml"/>
+                </p:tab>
+            </p:tabView>
         </i:editor>
     </h:form>
 </ui:composition>

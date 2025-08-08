@@ -27,9 +27,13 @@ public class CounterpartyEditor implements EditorController<CounterpartyDto> {
     @Setter
     RouteNodeDto chosenRouteNode;
 
+    @Getter
+    Integer activeTabIndex;
+
     @Override
     public void prepare(CounterpartyDto counterparty) {
         this.counterparty = counterparty;
+        activeTabIndex = 0;
     }
 
     @Override
