@@ -1,0 +1,43 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+    <c:set var="counterparty"
+           value="#{counterpartyEditor.counterparty}"/>
+
+    <div class="editor-block">
+        <div class="row">
+            <h:outputText value="#{applicationBundle['counterpartyNames']}"
+                          styleClass="editor-block-title"/>
+        </div>
+
+        <div class="row">
+            <p:dataTable value="#{counterparty.histories}"
+                         var="history"
+                         emptyMessage="#{dataTableBundle['noData']}"
+                         tableStyleClass="if-data-table highlight">
+
+                <p:column headerText="#{applicationBundle['name']}"
+                          styleClass="long-text">
+                    <h:outputText value="#{history.name}"/>
+                </p:column>
+
+                <p:column headerText="#{portalBundle['englishName']}"
+                          styleClass="long-text">
+                    <h:outputText value="#{history.englishName}"/>
+                </p:column>
+
+                <p:column headerText="#{portalBundle['date']} #{applicationBundle['sinceLowerCase']}"
+                          styleClass="date">
+                    <h:outputText value="#{history.startDate}"/>
+                </p:column>
+
+                <p:column headerText="#{portalBundle['date']} #{applicationBundle['tillLowerCase']}"
+                          styleClass="date">
+                    <h:outputText value="#{history.endDate}"/>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </div>
+</ui:composition>
