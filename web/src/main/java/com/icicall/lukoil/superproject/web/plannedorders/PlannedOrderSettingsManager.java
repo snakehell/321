@@ -158,18 +158,20 @@ public abstract class PlannedOrderSettingsManager {
         List<String> emptyFieldNames = new ArrayList<>();
 
         if (!StringUtils.hasText(plannedOrder.getChangedOutgoingNumber())) {
-            emptyFieldNames.add(
-                    applicationBundle.getString("outgoingNumber") + applicationBundle.getString("changed"));
+            emptyFieldNames.add(getPreviousLetterFormattedFieldName(applicationBundle.getString("outgoingNumber")));
         }
 
         if (plannedOrder.getChangedDate() == null) {
-            emptyFieldNames.add(
-                    applicationBundle.getString("plannedOrderDate") + applicationBundle.getString("changed"));
+            emptyFieldNames.add(getPreviousLetterFormattedFieldName(applicationBundle.getString("plannedOrderDate")));
         }
 
         return emptyFieldNames.size() == 1
                 ? emptyFieldNames.get(0)
                 : null;
+    }
+
+    private String getPreviousLetterFormattedFieldName(String fieldName) {
+        return String.format("%s %s", fieldName, applicationBundle.getString("changed"));
     }
 
     public void applyChanges() {
