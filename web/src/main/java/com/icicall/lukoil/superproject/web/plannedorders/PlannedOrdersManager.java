@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -487,6 +488,8 @@ public abstract class PlannedOrdersManager implements Serializable {
             this.versions.addAll(versions.isEmpty()
                     ? List.of(0)
                     : versions);
+
+            this.versions.sort(Comparator.reverseOrder());
         }
 
         protected Integer getLastVersion() {
