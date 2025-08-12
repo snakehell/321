@@ -1,12 +1,10 @@
 package com.icicall.lukoil.superproject.web.portshipments;
 
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import processor.ExcelProcessor;
@@ -17,10 +15,9 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
-
-import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 
 @Component
 @ViewScoped
@@ -47,13 +44,17 @@ public class PortShipmentsExcelExporter {
         Faces.sendFile(excelContent, generateFileName(since, till), true);
     }
 
-    private String generateFileName(YearMonth sinceDate, YearMonth tillDate) {
-        val monthYearFormatter = getDateFormatter(DateUtils.DatePattern.MONTH_YEAR);
-
-        String since = monthYearFormatter.format(sinceDate);
-        String till = monthYearFormatter.format(tillDate);
+    private String generateFileName(YearMonth since, YearMonth till) {
         String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+        String date;
+        Locale locale = new Locale("ru");
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, currentDate));
+        if (till == null) {
+            date = printedFormHelper.getLocalizedYearMonth(since, locale);
+        } else {
+            date = printedFormHelper.getLocalizedIntervalYearMonth(since, till, locale);
+        }
+
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(date, currentDate));
     }
 }

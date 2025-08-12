@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedIntervalYearMonth;
-
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -85,7 +83,8 @@ public class PlanBatchExcelExporter {
         if (shippingPeriod.size() < 2) {
             shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod.get(0), locale);
         } else {
-            shippingDate = getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1), locale);
+            shippingDate = printedFormHelper.getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1),
+                    locale);
         }
 
         return printedFormHelper.generateFileName(fileNameTemplate, List.of(shippingDate, currentDate));

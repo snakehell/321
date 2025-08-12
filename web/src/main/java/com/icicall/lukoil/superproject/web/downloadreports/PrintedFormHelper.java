@@ -1,13 +1,17 @@
 package com.icicall.lukoil.superproject.web.downloadreports;
 
+import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
+import java.text.MessageFormat;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 @Component
@@ -29,5 +33,18 @@ public class PrintedFormHelper {
         String fileNameTemplate = printedFormBundle.getString(fileNameTemplateBundleName);
         return String.format(fileNameTemplate, params.toArray())
                 .replace(' ', '_');
+    }
+
+    public String getLocalizedYearMonth(YearMonth shippingPeriod, Locale locale) {
+        return MessageFormat.format(printedFormBundle.getString("timeMonth"),
+                FormatUtils.getLocalizedYearMonth(shippingPeriod, locale));
+    }
+
+    public String getLocalizedIntervalYearMonth(YearMonth shippingPeriodSince,
+                                                YearMonth shippingPeriodTill,
+                                                Locale locale) {
+        return MessageFormat.format(printedFormBundle.getString("timeInterval"),
+                FormatUtils.getLocalizedYearMonth(shippingPeriodSince, locale),
+                FormatUtils.getLocalizedYearMonth(shippingPeriodTill, locale));
     }
 }

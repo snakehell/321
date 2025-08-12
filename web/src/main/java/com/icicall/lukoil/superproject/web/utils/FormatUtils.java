@@ -17,13 +17,6 @@ public class FormatUtils {
         return String.format("%s %d", monthName, year);
     }
 
-    public static String getLocalizedIntervalYearMonth(YearMonth shippingPeriodSince,
-                                                       YearMonth shippingPeriodTill,
-                                                       Locale locale) {
-        return String.format("с_%s_по_%s", getLocalizedYearMonth(shippingPeriodSince, locale),
-                getLocalizedYearMonth(shippingPeriodTill, locale));
-    }
-
     public static String formatDecimalValue(String pattern, BigDecimal value) {
         char defaultDecimalSeparator = ',';
         return formatDecimalValue(pattern, defaultDecimalSeparator, value);

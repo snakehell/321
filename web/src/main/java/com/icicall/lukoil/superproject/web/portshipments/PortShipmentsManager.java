@@ -138,7 +138,18 @@ public class PortShipmentsManager implements Serializable {
 
     public void downloadReport() throws IOException {
         if (!CollectionUtils.isEmpty(printedForm)) {
-            excelExporter.downloadReport(printedForm, YearMonth.now(), YearMonth.now());
+            YearMonth since;
+            YearMonth till;
+
+            if (filters.getPeriodType() == ShippingPeriodType.MONTH) {
+                since = filters.getMonth();
+                till = null;
+            } else {
+                since = filters.getSince();
+                till = filters.getTill();
+            }
+
+            excelExporter.downloadReport(printedForm, since, till);
         }
         printedForm = Collections.emptyList();
     }
