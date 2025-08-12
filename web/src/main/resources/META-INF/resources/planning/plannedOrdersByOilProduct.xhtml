@@ -190,7 +190,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="downloadReport"
-                                       rendered="#{plannedOrdersByOilProductManager.plannedOrderExists and not plannedOrdersByOilProductManager.editMode}">
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilProductManager.plannedOrderExists
+                                       and not plannedOrdersByOilProductManager.editMode}">
                             <p:commandLink action="#{plannedOrdersByOilProductManager.prepareReport()}"
                                            title="#{applicationBundle['placePlannedOrder']}"
                                            styleClass="btn-flat waves-effect">
@@ -347,8 +348,9 @@
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.startOfThePeriodRemains)}">
                                     <p:inputText value="#{report.startOfThePeriodRemains.amount}"
+                                                 rendered="#{plannedOrdersByOilProductManager.editMode}"
                                                  styleClass="numeric-input-text"
-                                                 disabled="#{report.startOfThePeriodRemains.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                                 disabled="#{report.startOfThePeriodRemains.disabled}">
                                         <p:ajax event="change"
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
@@ -356,12 +358,17 @@
                                         <f:converter for="input" converterId="super.amountConverter"/>
                                         <f:validateDoubleRange for="input" minimum="0"/>
                                     </p:inputText>
+
+                                    <h:outputText value="#{report.startOfThePeriodRemains.amount}"
+                                                  rendered="#{not plannedOrdersByOilProductManager.editMode}"
+                                                  converter="super.amountConverter"/>
                                 </p:column>
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.mobileLeftovers)}">
                                     <p:inputText value="#{report.mobileLeftovers.amount}"
+                                                 rendered="#{plannedOrdersByOilProductManager.editMode}"
                                                  styleClass="numeric-input-text"
-                                                 disabled="#{report.mobileLeftovers.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                                 disabled="#{report.mobileLeftovers.disabled}">
                                         <p:ajax event="change"
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
@@ -369,6 +376,10 @@
                                         <f:converter for="input" converterId="super.amountConverter"/>
                                         <f:validateDoubleRange for="input" minimum="0"/>
                                     </p:inputText>
+
+                                    <h:outputText value="#{report.mobileLeftovers.amount}"
+                                                  rendered="#{not plannedOrdersByOilProductManager.editMode}"
+                                                  converter="super.amountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
@@ -380,8 +391,9 @@
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.acceptanceOgl)}">
                                     <p:inputText value="#{report.acceptanceOgl.amount}"
+                                                 rendered="#{plannedOrdersByOilProductManager.editMode}"
                                                  styleClass="numeric-input-text"
-                                                 disabled="#{report.acceptanceOgl.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                                 disabled="#{report.acceptanceOgl.disabled}">
                                         <p:ajax event="change"
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
@@ -389,6 +401,10 @@
                                         <f:converter for="input" converterId="super.amountConverter"/>
                                         <f:validateDoubleRange for="input" minimum="0"/>
                                     </p:inputText>
+
+                                    <h:outputText value="#{report.acceptanceOgl.amount}"
+                                                  rendered="#{not plannedOrdersByOilProductManager.editMode}"
+                                                  converter="super.amountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
@@ -407,8 +423,9 @@
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.delivery)}">
                                     <p:inputText value="#{report.delivery.amount}"
+                                                 rendered="#{plannedOrdersByOilProductManager.editMode}"
                                                  styleClass="numeric-input-text"
-                                                 disabled="#{report.delivery.disabled or not plannedOrdersByOilProductManager.editMode}">
+                                                 disabled="#{report.delivery.disabled}">
                                         <p:ajax event="change"
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
@@ -416,6 +433,10 @@
                                         <f:converter for="input" converterId="super.amountConverter"/>
                                         <f:validateDoubleRange for="input" minimum="0"/>
                                     </p:inputText>
+
+                                    <h:outputText value="#{report.delivery.amount}"
+                                                  rendered="#{not plannedOrdersByOilProductManager.editMode}"
+                                                  converter="super.amountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"

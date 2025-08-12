@@ -190,7 +190,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id = "downloadReport"
-                                       rendered="#{plannedOrdersByOilManager.plannedOrderExists and not plannedOrdersByOilManager.editMode}">
+                                       rendered="#{accessLevels.canWrite() and plannedOrdersByOilManager.plannedOrderExists
+                                       and not plannedOrdersByOilManager.editMode}">
                             <p:commandLink action="#{plannedOrdersByOilManager.prepareReport()}"
                                            title="#{applicationBundle['placePlannedOrder']}"
                                            styleClass="btn-flat waves-effect">
@@ -478,8 +479,9 @@
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.mobileOil)}">
                             <p:inputText value="#{item.mobileOil.amount}"
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
                                          styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersByOilManager.editMode or item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
+                                         disabled="#{item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -487,6 +489,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{item.mobileOil.amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="long-text">
@@ -495,8 +501,8 @@
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.startOfThePeriodRemains)}">
                             <p:inputText value="#{item.startOfThePeriodRemains.amount}"
-                                         styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersByOilManager.editMode}">
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         styleClass="numeric-input-text">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -504,12 +510,16 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{item.startOfThePeriodRemains.amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
                             <p:inputText value="#{item.delivery.amount}"
-                                         styleClass="numeric-input-text"
-                                         disabled="#{not plannedOrdersByOilManager.editMode}">
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         styleClass="numeric-input-text">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -517,6 +527,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{item.delivery.amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.endOfThePeriodRemainsChangedSupplier)}">
@@ -536,7 +550,8 @@
                                    styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled or not plannedOrdersByOilManager.editMode}"
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled}"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -545,6 +560,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
@@ -559,7 +578,8 @@
                                    var="column"
                                    styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled or not plannedOrdersByOilManager.editMode}"
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled}"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -568,6 +588,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
@@ -582,7 +606,8 @@
                                    styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled or not plannedOrdersByOilManager.editMode}"
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled}"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -591,6 +616,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
@@ -605,7 +634,8 @@
                                    styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
-                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled or not plannedOrdersByOilManager.editMode}"
+                                         rendered="#{plannedOrdersByOilManager.editMode}"
+                                         disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled}"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -614,6 +644,10 @@
                                 <f:converter for="input" converterId="super.tonsToKilogramsConverter"/>
                                 <f:validateDoubleRange for="input" minimum="0"/>
                             </p:inputText>
+
+                            <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}"
+                                          rendered="#{not plannedOrdersByOilManager.editMode}"
+                                          converter="super.tonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
