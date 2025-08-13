@@ -17,6 +17,10 @@ public interface TransportHubs {
 
     TransportHub add(TransportHub transportHub);
 
+    List<RouteNode> findRouteNodesFor(@NonNull UUID transportHubId,
+                                      @NonNull String transportationTypeName,
+                                      @NonNull String cargoTypeName);
+
     Optional<RouteNode> findTransshipmentUnitFor(@NonNull UUID arrivalPointId,
                                                  @NonNull String transshipmentShipmentConditionCode,
                                                  @NonNull String cargoTypeName);

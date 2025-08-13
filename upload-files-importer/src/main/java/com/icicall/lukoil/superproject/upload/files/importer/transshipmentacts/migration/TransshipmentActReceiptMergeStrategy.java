@@ -18,7 +18,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.ShipmentFilter;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
@@ -270,14 +269,9 @@ public class TransshipmentActReceiptMergeStrategy
     }
 
     private TransshipmentActType resolveTransshipmentActType(ShipmentCondition shipmentCondition) {
-        val shipmentConditionFilter = ShipmentConditionDto.builder()
-                .id(shipmentCondition.getId())
-                .code(shipmentCondition.getCode())
-                .build();
-
         val searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.RECEIPT)
-                .shipmentCondition(shipmentConditionFilter)
+                .shipmentConditionId(shipmentCondition.getId())
                 .outside(false)
                 .build();
 

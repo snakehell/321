@@ -119,7 +119,7 @@ public class TransshipmentActDataProvider {
 
         TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.RECEIPT)
-                .shipmentCondition(shipmentCondition)
+                .shipmentConditionId(shipmentCondition.getId())
                 .build();
         TransshipmentActTypeDto transshipmentActType = transshipmentActTypeService.getAll(searchCriteria)
                 .stream()

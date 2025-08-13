@@ -48,6 +48,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUBS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUB_UNITS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
@@ -110,6 +111,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, TransshipmentAct.class);
     }
@@ -218,6 +220,10 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTankerId()));
         }
 
+        if (searchCriteria.getTankerImo() != null) {
+            condition = condition.and(TANKERS.IMO.eq(searchCriteria.getTankerImo()));
+        }
+
         if (Boolean.TRUE.equals(searchCriteria.getEmptyTanker())) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.isNull());
         }
@@ -240,8 +246,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         if (searchCriteria.getApprovalStatus() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS
-                    .eq(searchCriteria.getApprovalStatus().name()));
+            condition = condition.and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(searchCriteria.getApprovalStatus().name()));
+        }
+
+        if (searchCriteria.getCreator() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.CREATOR.eq(searchCriteria.getCreator().name()));
         }
 
         return condition;
