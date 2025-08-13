@@ -50,6 +50,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -150,6 +151,11 @@ public abstract class PlannedOrderSettingsManager {
         if (previousLetterEmptyFields != null) {
             String errorMessage = messagesBundle.getString("plannedOrderFieldsNotFilled");
             ToastAssistant.showError(MessageFormat.format(errorMessage, previousLetterEmptyFields));
+            Faces.validationFailed();
+        }
+
+        if (!isCommentSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("plannedOrderCommentSortNumberShouldBeUnique"));
             Faces.validationFailed();
         }
     }
@@ -506,4 +512,16 @@ public abstract class PlannedOrderSettingsManager {
     }
 
     protected abstract ProducerRouteNodeDto convert(SettingDto setting, CargoFlowDto cargoFlow);
+
+    private boolean isCommentSortNumberUnique() {
+        return isSortNumberUnique(plannedOrder.getComments().stream(), PlannedOrderCommentDto::getSortNumber);
+    }
+
+    protected  <T> boolean isSortNumberUnique(Stream<T> toValidate, ToIntFunction<T> sortNumberExtractFunction) {
+        return toValidate
+                .collect(Collectors.groupingBy(sortNumberExtractFunction::applyAsInt))
+                .values()
+                .stream()
+                .noneMatch(list -> list.size() > 1);
+    }
 }

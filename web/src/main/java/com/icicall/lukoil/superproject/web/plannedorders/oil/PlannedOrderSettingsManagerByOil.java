@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Faces;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -118,6 +119,21 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
             ToastAssistant.showError(messagesBundle.getString("salesPlaceNotSelected"));
             Faces.validationFailed();
         }
+
+        if (!isProducerSortNumberUnique()) {
+            ToastAssistant.showError(messagesBundle.getString("producersSortNumberMustBeUnique"));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean isProducerSortNumberUnique() {
+        val groupKeyStream = settings.stream()
+                .flatMap(setting -> setting.getProducerRouteNodes().stream())
+                .filter(ProducerRouteNodeDto::isSelected)
+                .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
+                .distinct();
+
+        return isSortNumberUnique(groupKeyStream, ProducerRouteNodeGroupKey::getSortNumber);
     }
 
     @Override
