@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.integration.monitoring;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.integration.importer.MonitoringItemHolder;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,10 @@ public class MonitoringService {
                         IntegrationDataFlowCode dataFlowCode,
                         Supplier<ImportStatusResult> statusSupplier) {
         log.debug("Try to process monitoring event: data flow {}, item {}", dataFlowCode, monitoringItem);
+
+        if (monitoringItem instanceof MonitoringItemHolder holder) {
+            monitoringItem = holder.getMonitoringItem();
+        }
 
         processInternal(List.of(monitoringItem), dataFlowCode, statusSupplier);
     }

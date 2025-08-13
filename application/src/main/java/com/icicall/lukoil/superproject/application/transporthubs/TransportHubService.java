@@ -65,14 +65,6 @@ public class TransportHubService {
                 .collect(Collectors.toList());
     }
 
-    public List<RouteNode> findTransshipmentUnitsFor(@NonNull RouteNode arrivalPoint,
-                                                     String transshipmentShipmentConditionCode,
-                                                     @NonNull CargoType cargoType) {
-        return transportHubs.findTransshipmentUnitsFor(arrivalPoint.getId(),
-                transshipmentShipmentConditionCode,
-                cargoType.name());
-    }
-
     public Set<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds) {
         return transportHubs.findTransportRouteNodes(routeNodesIds);
     }

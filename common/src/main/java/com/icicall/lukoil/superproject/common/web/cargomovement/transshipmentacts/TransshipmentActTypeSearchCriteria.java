@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -14,5 +13,5 @@ public class TransshipmentActTypeSearchCriteria {
     List<UUID> ids;
     ActionType actionType;
     Boolean outside;
-    ShipmentConditionDto shipmentCondition;
+    UUID shipmentConditionId;
 }

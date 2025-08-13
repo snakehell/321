@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.integration.postingdocuments;
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -15,12 +14,15 @@ import java.util.ResourceBundle;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PostingDocumentSaveStrategy implements EntitySaveStrategy<TransshipmentAct> {
+public class PostingDocumentSaveStrategy implements EntitySaveStrategy<TransshipmentActsWrapper> {
     TransshipmentActService service;
     ResourceBundle messagesBundle;
 
     @Override
-    public Optional<TransshipmentAct> save(TransshipmentAct entity, Status.Builder<TransshipmentAct> status) {
+    public Optional<TransshipmentActsWrapper> save(TransshipmentActsWrapper entity,
+                                                   Status.Builder<TransshipmentActsWrapper> status) {
+        entity.getTransshipmentActs()
+                .forEach(service::save);
         return Optional.empty();
     }
 }

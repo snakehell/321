@@ -93,9 +93,10 @@ public class TransshipmentActPlacementService {
         }
 
         ShipmentConditionDto shipmentCondition = shipmentConditionService.getByCode(PIPE);
+
         TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.DISPATCH)
-                .shipmentCondition(shipmentCondition)
+                .shipmentConditionId(shipmentCondition.getId())
                 .build();
 
         TransshipmentActTypeDto shipmentActType = transshipmentActTypeService.getAll(searchCriteria)
@@ -106,7 +107,7 @@ public class TransshipmentActPlacementService {
 
         searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.RECEIPT)
-                .shipmentCondition(shipmentCondition)
+                .shipmentConditionId(shipmentCondition.getId())
                 .build();
 
         TransshipmentActTypeDto acceptanceActType = transshipmentActTypeService.getAll(searchCriteria)

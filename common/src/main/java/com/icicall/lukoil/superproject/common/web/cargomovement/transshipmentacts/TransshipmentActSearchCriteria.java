@@ -61,6 +61,8 @@ public class TransshipmentActSearchCriteria {
     Boolean emptyVehicleNumber;
     Boolean emptyDestinationPoint;
     Integer tankerId;
+    Integer tankerImo;
     Boolean emptyTanker;
     boolean restricted;
+    TransshipmentActCreator creator;
 }

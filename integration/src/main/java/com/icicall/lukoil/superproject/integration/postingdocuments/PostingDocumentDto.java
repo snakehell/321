@@ -1,7 +1,11 @@
 package com.icicall.lukoil.superproject.integration.postingdocuments;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Setter;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
+import lombok.experimental.NonFinal;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -146,6 +150,7 @@ public class PostingDocumentDto {
 
     @Value
     @FieldNameConstants
+    @JsonIgnoreProperties(value = "postingDocument", ignoreUnknown = true)
     public static class Acceptance {
         /**
          * Номер документа приема (акта приема, инвентаризации, смешения, производства и т.д.).
@@ -189,5 +194,10 @@ public class PostingDocumentDto {
          * Номер ИМО танкера.
          */
         String acceptanceTankerImo;
+
+        @NonFinal
+        @Setter
+        @JsonIgnore
+        PostingDocumentDto postingDocument;
     }
 }

@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTeleg
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
@@ -150,7 +149,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         entity.setCargoType(CargoType.OIL_PRODUCT);
         entity.setApproval(new Approval());
         entity.setShipmentCondition(pipeShipmentCondition);
-        entity.setActType(resolveTransshipmentActType(pipeShipmentCondition));
+        entity.setActType(resolveTransshipmentActType());
 
         Optional<MaterialTechnicalResource> foundMaterial =
                 Optionals.firstNonEmpty(() -> Optional.ofNullable(planBatch.getMaterial()),
@@ -184,15 +183,10 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         }
     }
 
-    private TransshipmentActType resolveTransshipmentActType(ShipmentCondition shipmentCondition) {
-        val shipmentConditionFilter = ShipmentConditionDto.builder()
-                .id(shipmentCondition.getId())
-                .code(shipmentCondition.getCode())
-                .build();
-
+    private TransshipmentActType resolveTransshipmentActType() {
         val searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.RECEIPT)
-                .shipmentCondition(shipmentConditionFilter)
+                .shipmentConditionId(pipeShipmentCondition.getId())
                 .outside(false)
                 .build();
 
@@ -200,7 +194,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                 .orElseThrow(() -> new NoSuchElementException(
                         String.format("No act type found with action type %s and shipment condition %s",
                                 ActionType.RECEIPT,
-                                shipmentCondition.getCode())));
+                                pipeShipmentCondition.getCode())));
     }
 
     private TransshipmentActPosition findPosition(TransshipmentAct transshipmentAct) {

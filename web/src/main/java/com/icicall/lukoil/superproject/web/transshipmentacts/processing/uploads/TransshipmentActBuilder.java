@@ -121,18 +121,13 @@ public class TransshipmentActBuilder {
 
         ShipmentConditionDto shipmentCondition = entity.getShipmentCondition();
 
-        val shipmentConditionFilter = ShipmentConditionDto.builder()
-                .id(shipmentCondition.getId())
-                .code(shipmentCondition.getCode())
-                .build();
-
         ActionType actionType = entity.getOperation() == Operation.RECEIPT
                 ? ActionType.RECEIPT
                 : ActionType.DISPATCH;
 
         val searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(actionType)
-                .shipmentCondition(shipmentConditionFilter)
+                .shipmentConditionId(shipmentCondition.getId())
                 .outside(false)
                 .build();
 

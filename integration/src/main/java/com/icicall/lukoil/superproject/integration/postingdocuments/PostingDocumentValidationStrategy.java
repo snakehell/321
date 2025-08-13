@@ -13,7 +13,7 @@ import java.util.ResourceBundle;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PostingDocumentValidationStrategy implements DtoValidationStrategy<PostingDocumentDto> {
+public class PostingDocumentValidationStrategy implements DtoValidationStrategy<PostingDocumentDtoWrapper> {
     DtoValidationStrategy<PostingDocumentDto> jsr303Validator;
     ResourceBundle messagesBundle;
 
@@ -23,12 +23,12 @@ public class PostingDocumentValidationStrategy implements DtoValidationStrategy<
     }
 
     @Override
-    public void validate(PostingDocumentDto dto, Status.Builder status) {
-        jsr303Validator.validate(dto, status);
-
-        if (!status.hasErrors()) {
-            status.addInfo("Import isn't implemented yet");
+    public void validate(PostingDocumentDtoWrapper dto, Status.Builder status) {
+        if (!dto.hasImportSetting()) {
+            status.addInfo(messagesBundle.getString("unknownTransshipmentActIntegrationImportSettings"));
             StatusUtils.addImportSkippedMessage(status);
+        } else {
+            jsr303Validator.validate(dto.getPostingDocument(), status);
         }
     }
 }

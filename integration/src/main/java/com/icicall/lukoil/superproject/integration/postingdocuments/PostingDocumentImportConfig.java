@@ -5,7 +5,6 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.DtoValidationStrategy;
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,16 +15,16 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PostingDocumentImportConfig {
-    DtoValidationStrategy<PostingDocumentDto> dtoValidationStrategy;
-    EntitySearchStrategy<PostingDocumentDto, TransshipmentAct> searchStrategy;
-    DtoMergeStrategy<PostingDocumentDto, TransshipmentAct> mergeStrategy;
-    EntitySaveStrategy<TransshipmentAct> entitySaveStrategy;
+    DtoValidationStrategy<PostingDocumentDtoWrapper> validationStrategy;
+    EntitySearchStrategy<PostingDocumentDtoWrapper, TransshipmentActsWrapper> searchStrategy;
+    DtoMergeStrategy<PostingDocumentDtoWrapper, TransshipmentActsWrapper> mergeStrategy;
+    EntitySaveStrategy<TransshipmentActsWrapper> entitySaveStrategy;
 
     @Bean
-    public Config<PostingDocumentDto, TransshipmentAct> postingDocumentImportConfiguration() {
-        return new Config<>(dtoValidationStrategy,
+    public Config<PostingDocumentDtoWrapper, TransshipmentActsWrapper> postingDocumentImportConfiguration() {
+        return new Config<>(validationStrategy,
                 searchStrategy,
-                TransshipmentAct::new,
+                TransshipmentActsWrapper::new,
                 mergeStrategy,
                 entitySaveStrategy);
     }

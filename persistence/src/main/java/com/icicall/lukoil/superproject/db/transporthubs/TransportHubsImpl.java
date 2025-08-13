@@ -57,6 +57,22 @@ public class TransportHubsImpl implements TransportHubs {
     }
 
     @Override
+    public List<RouteNode> findRouteNodesFor(@NonNull UUID transportHubId,
+                                             @NonNull String transportationTypeName,
+                                             @NonNull String cargoTypeName) {
+        val query = jooq.create()
+                .select(ROUTE_NODES.asterisk())
+                .from(ROUTE_NODES)
+                .join(TRANSPORT_HUB_UNITS).on(TRANSPORT_HUB_UNITS.ROUTE_NODE_ID.eq(ROUTE_NODES.ID))
+                .join(SHIPMENT_CONDITIONS).on(SHIPMENT_CONDITIONS.ID.eq(TRANSPORT_HUB_UNITS.SHIPMENT_CONDITION_ID))
+                .where(TRANSPORT_HUB_UNITS.TRANSPORT_HUB_ID.eq(transportHubId)
+                        .and(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE.eq(transportationTypeName))
+                        .and(TRANSPORT_HUB_UNITS.CARGO_TYPE.eq(cargoTypeName)
+                                .or(TRANSPORT_HUB_UNITS.CARGO_TYPE.isNull())));
+        return jooq.fetch(query, RouteNode.class);
+    }
+
+    @Override
     public Optional<RouteNode> findTransshipmentUnitFor(@NonNull UUID arrivalPointId,
                                                         @NonNull String transshipmentShipmentConditionCode,
                                                         @NonNull String cargoTypeName) {

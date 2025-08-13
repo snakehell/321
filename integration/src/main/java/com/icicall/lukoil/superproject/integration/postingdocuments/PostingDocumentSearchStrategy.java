@@ -2,20 +2,64 @@ package com.icicall.lukoil.superproject.integration.postingdocuments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActCreator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+import java.util.ResourceBundle;
+
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PostingDocumentSearchStrategy implements EntitySearchStrategy<PostingDocumentDto, TransshipmentAct> {
+@Slf4j
+public class PostingDocumentSearchStrategy
+        implements EntitySearchStrategy<PostingDocumentDtoWrapper, TransshipmentActsWrapper> {
+    ResourceBundle messagesBundle;
+    TransshipmentActs transshipmentActs;
 
     @Override
-    public TransshipmentAct findCorrespondingEntity(PostingDocumentDto dto,
-                                                    Status.Builder<TransshipmentAct> status) {
-        return null;
+    public TransshipmentActsWrapper findCorrespondingEntity(PostingDocumentDtoWrapper dto,
+                                                            Status.Builder<TransshipmentActsWrapper> status) {
+        TransshipmentActsWrapper entity = new TransshipmentActsWrapper();
+
+        dto.getActs()
+                .keySet()
+                .forEach(a -> {
+                    TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                            .actDate(a.date())
+                            .number(a.number())
+                            .creator(TransshipmentActCreator.INTEGRATION)
+                            .cargoType(dto.getCargoType())
+                            .build();
+                    Collection<TransshipmentAct> found = transshipmentActs.getActs(searchCriteria);
+
+                    if (found.size() > 1) {
+                        status.addValidationError(PostingDocumentDto.Fields.acceptances,
+                                format(messagesBundle.getString("tooManyReceiptActsFoundWithParams"),
+                                        a.number(),
+                                        a.date()));
+                        return;
+                    }
+
+                    if (found.isEmpty()) {
+                        log.info("No acts found with param: number - {}, date - {}", a.number(), a.date());
+                        return;
+                    }
+
+                    TransshipmentAct act = found.iterator().next();
+
+                    entity.add(a, act);
+                });
+
+        return entity;
     }
 }
