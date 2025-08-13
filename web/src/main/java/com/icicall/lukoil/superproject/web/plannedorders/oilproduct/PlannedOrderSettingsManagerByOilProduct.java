@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ItemType;
-import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
@@ -37,7 +36,6 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -169,11 +167,6 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
             ToastAssistant.showError(messagesBundle.getString("settingSalesPlaceSortNumberShouldBeUnique"));
             Faces.validationFailed();
         }
-
-        if (!isCommentSortNumberUnique()) {
-            ToastAssistant.showError(messagesBundle.getString("plannedOrderCommentSortNumberShouldBeUnique"));
-            Faces.validationFailed();
-        }
     }
 
     private boolean isAnySalesPlaceChosen() {
@@ -214,18 +207,6 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
 
                     return isSortNumberUnique(salesPlacesStream, SettingSalesPlaceDto::getSortNumber);
                 });
-    }
-
-    private boolean isCommentSortNumberUnique() {
-        return isSortNumberUnique(plannedOrder.getComments().stream(), PlannedOrderCommentDto::getSortNumber);
-    }
-
-    private <T> boolean isSortNumberUnique(Stream<T> toValidate, ToIntFunction<T> sortNumberExtractFunction) {
-        return toValidate
-                .collect(Collectors.groupingBy(sortNumberExtractFunction::applyAsInt))
-                .values()
-                .stream()
-                .noneMatch(list -> list.size() > 1);
     }
 
     @Override
