@@ -33,15 +33,18 @@ import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderCopyStrateg
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderHighlighter;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils;
 import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrdersManager;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -72,6 +75,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static java.math.BigDecimal.ZERO;
 
 @Component
@@ -935,6 +939,46 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .map(PlannedOrderUtils::setScale)
                 .reduce(BigDecimal::add)
                 .orElse(null);
+    }
+
+    @Override
+    public void save() {
+        String salesPlacesFieldsValidationResult = validateAmountsInSalesPlacesFields();
+
+        if (salesPlacesFieldsValidationResult != null) {
+            ToastAssistant.showError(salesPlacesFieldsValidationResult);
+            Faces.validationFailed();
+            return;
+        }
+
+        super.save();
+    }
+
+    private String validateAmountsInSalesPlacesFields() {
+        val itemsBySalesPlace = reports.stream()
+                .flatMap(report -> report.getItemsBySalesPlaceGroup().values().stream())
+                .flatMap(Collection::stream)
+                .collect(Collectors.groupingBy(PlannedOrderItemDto::getSalesPlace));
+
+        List<String> invalidSalesPlaces = getInvalidSalesPlaces(itemsBySalesPlace);
+
+        if (invalidSalesPlaces.isEmpty()) {
+            return null;
+        }
+
+        String salesPlacesNames = String.join(COMMA, invalidSalesPlaces);
+        return MessageFormat.format(
+                messagesBundle.getString("eachSalesPlaceColumnMustHaveAtLeastOneFieldFilledIn"), salesPlacesNames);
+    }
+
+    private List<String> getInvalidSalesPlaces(Map<SalesPlaceDto, List<PlannedOrderItemDto>> itemsBySalesPlace) {
+        return itemsBySalesPlace.entrySet()
+                .stream()
+                .filter(entry -> entry.getValue()
+                        .stream()
+                        .noneMatch(item -> item.getAmount() != null))
+                .map(entry -> entry.getKey().getName())
+                .toList();
     }
 
     @Component
