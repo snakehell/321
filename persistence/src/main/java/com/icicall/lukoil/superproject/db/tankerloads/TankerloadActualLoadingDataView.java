@@ -37,6 +37,7 @@ import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionCondi
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
@@ -47,6 +48,7 @@ import static org.jooq.impl.DSL.when;
  */
 public class TankerloadActualLoadingDataView {
     public static final Field<LocalDate> LOADING_DATE = field("loading_date", LocalDate.class);
+    public static final Field<LocalDate> MAX_ACT_DATE = field("max_act_date", LocalDate.class);
     public static final Field<BigDecimal> SHIPPED_VOLUME = field("shipped_volume", BigDecimal.class);
     private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
@@ -89,6 +91,7 @@ public class TankerloadActualLoadingDataView {
         val barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("barrel");
 
         return select(min(TRANSSHIPMENT_ACTS.DATE).as(LOADING_DATE),
+                        max(TRANSSHIPMENT_ACTS.DATE).as(MAX_ACT_DATE),
                         sum(convertedPositionAmount).as(SHIPPED_VOLUME),
                         sum(gross.VALUE).as(MASS_GROSS),
                         sum(barrel.VALUE).as(BARREL_VOLUME))

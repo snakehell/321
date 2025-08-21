@@ -70,9 +70,11 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.MAX_ACT_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoinWithRestrictions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
+import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getLastDayOfMonthForYearMonth;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -83,8 +85,10 @@ import static org.jooq.impl.DSL.cardinality;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.greatest;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
+import static org.jooq.impl.DSL.least;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -157,7 +161,9 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .outerApply(actsData)
                 .outerApply(planBatchesData)
                 .outerApply(instructionsData)
-                .where(buildCondition(searchCriteria, actualLoadingData.field(LOADING_DATE)))
+                .where(buildCondition(searchCriteria,
+                        actualLoadingData.field(LOADING_DATE),
+                        actualLoadingData.field(MAX_ACT_DATE)))
                 .orderBy(ROUTE_NODES.ENGLISH_NAME,
                         ROUTE_NODES.NAME,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
@@ -172,11 +178,12 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     }
 
     private Condition buildCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
-                                     @NonNull Field<LocalDate> loadingDate) {
+                                     @NonNull Field<LocalDate> loadingDate,
+                                     @NonNull Field<LocalDate> maxActDate) {
 
         Condition condition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
                 .and(TANKERLOADS.DELETED.isFalse())
-                .and(buildDateCondition(searchCriteria, loadingDate));
+                .and(buildDateCondition(searchCriteria, loadingDate, maxActDate));
 
         if (searchCriteria.getPort() != null) {
             condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getPort().getId()));
@@ -234,34 +241,27 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     }
 
     private Condition buildDateCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
-                                         @NonNull Field<LocalDate> loadingDate) {
+                                         @NonNull Field<LocalDate> loadingDate,
+                                         @NonNull Field<LocalDate> maxActDate) {
 
         LocalDate sincePeriod = null;
-        LocalDate tillPeriodLastDay = null;
-        LocalDate tillPeriodFirstDay = null;
+        LocalDate tillPeriod = null;
 
         if (searchCriteria.getSince() != null && searchCriteria.getTill() != null) {
             sincePeriod = searchCriteria.getSince().atDay(1);
-            tillPeriodFirstDay = searchCriteria.getTill().atDay(1);
-            tillPeriodLastDay = searchCriteria.getTill().atEndOfMonth();
+            tillPeriod = searchCriteria.getTill().atEndOfMonth();
         }
 
-        Condition actualLoadingDataCondition = loadingDate.isNotNull()
-                .and(loadingDate.between(sincePeriod, tillPeriodLastDay));
+        Field<LocalDate> minDate = least(loadingDate,
+                when(TANKERLOADS.TRANSFERRING.isFalse(), TANKERLOADS.SHIPPING_DATE_SINCE)
+                        .otherwise(TANKERLOADS.PLAN_BATCH_SINCE));
 
-        Condition notTransferringNoActualLoadingDateCondition = loadingDate.isNull()
-                .and(TANKERLOADS.TRANSFERRING.isFalse())
-                .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(tillPeriodLastDay))
-                .and(TANKERLOADS.SHIPPING_DATE_TILL.ge(sincePeriod));
+        Field<LocalDate> maxDate = greatest(maxActDate,
+                when(TANKERLOADS.TRANSFERRING.isFalse(), TANKERLOADS.SHIPPING_DATE_TILL)
+                        .otherwise(getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL)));
 
-        Condition transferringNoActualLoadingDateCondition = loadingDate.isNull()
-                .and(TANKERLOADS.TRANSFERRING.isTrue())
-                .and(TANKERLOADS.PLAN_BATCH_SINCE.le(tillPeriodFirstDay))
-                .and(TANKERLOADS.PLAN_BATCH_TILL.ge(sincePeriod));
-
-        return actualLoadingDataCondition
-                .or(notTransferringNoActualLoadingDateCondition)
-                .or(transferringNoActualLoadingDateCondition);
+        return minDate.le(tillPeriod)
+                .and(maxDate.ge(sincePeriod));
     }
 
     private Condition addPositionsCondition(@NonNull PortShipmentSearchCriteria searchCriteria) {
