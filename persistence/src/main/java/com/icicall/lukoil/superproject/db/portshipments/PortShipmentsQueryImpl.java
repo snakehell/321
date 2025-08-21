@@ -201,8 +201,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getTankerFlag())));
         }
 
-        if (searchCriteria.getUnloadPointId() != null) {
-            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getUnloadPointIds())) {
+            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
@@ -288,13 +288,13 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         return exists(positionsSubquery.where(condition));
     }
 
-    private Condition addUnloadPointsCondition(UUID unloadPointId) {
+    private Condition addUnloadPointsCondition(Collection<UUID> unloadPointIds) {
         return exists(selectOne()
                 .from(LOADING_INSTRUCTIONS)
                 .join(LOADING_INSTRUCTION_UNLOAD_POINTS)
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(unloadPointId))));
+                        .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.in(unloadPointIds))));
     }
 
     private Select<? extends Record> buildTankerloadPositionsStatusInfo() {

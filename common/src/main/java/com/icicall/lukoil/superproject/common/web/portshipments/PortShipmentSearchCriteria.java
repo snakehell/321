@@ -24,7 +24,7 @@ public class PortShipmentSearchCriteria {
     OilTypeDto oilType;
     Collection<UUID> customerIds;
     String tankerFlag;
-    UUID unloadPointId;
+    Collection<UUID> unloadPointIds;
     Collection<Integer> tankerIds;
     UUID tankerTypeId;
     UUID tankerSubTypeId;
