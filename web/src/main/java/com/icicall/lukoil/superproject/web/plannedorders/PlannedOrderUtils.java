@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -37,12 +38,16 @@ public class PlannedOrderUtils {
         return () -> !BigDecimalUtils.isEqual(currentSupplier.get(), previousSupplier.get(), true);
     }
 
+    public static boolean isValueChanged(boolean correction, BooleanSupplier changed) {
+        return correction && changed.getAsBoolean();
+    }
+
     public static Set<SettingSalesPlaceDto> findSalesPlace(@NonNull CounterpartyDto producer,
                                                            @NonNull RouteNodeDto departurePoint,
                                                            @NonNull MaterialTechnicalResourceNodeDto product,
                                                            List<CargoFlowDto> cargoFlows) {
         return cargoFlows.stream()
-                .filter(c -> c.isContainedInProducts(product))
+                .filter(c -> c.hasProductMatching(p -> Objects.equals(p, product)))
                 .filter(c -> producer.equals(c.getProducer()) && departurePoint.equals(c.getDeparturePoint()))
                 .map(CargoFlowDto::getSalesPlace)
                 .distinct()
@@ -50,15 +55,11 @@ public class PlannedOrderUtils {
                 .collect(Collectors.toSet());
     }
 
-    public static SettingSalesPlaceDto convertSalesPlace(SalesPlaceDto salesPlace) {
+    private static SettingSalesPlaceDto convertSalesPlace(SalesPlaceDto salesPlace) {
         return SettingSalesPlaceDto.builder()
                 .salesPlace(salesPlace)
                 .selected(false)
                 .build();
-    }
-
-    public static boolean isValueChanged(boolean correction, BooleanSupplier changed) {
-        return correction && changed.getAsBoolean();
     }
 
     public static <T> Comparator<T> createSalesPlaceComparator(Function<T, SalesPlaceDto> salesPlaceExtractor,

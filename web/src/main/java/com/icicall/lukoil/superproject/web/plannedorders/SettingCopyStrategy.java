@@ -66,12 +66,9 @@ public abstract class SettingCopyStrategy implements CopyStrategy<SettingDto> {
 
     private SettingDto resolveProducerRouteNode(SettingDto setting) {
         setting.getGroupedSalesPlaces()
-                .forEach(salesPlace -> {
-                    if (salesPlace.getProducerRouteNode() != null) {
-                        findProducerRouteNode(setting, salesPlace.getProducerRouteNode())
-                                .ifPresent(salesPlace::setProducerRouteNode);
-                    }
-                });
+                .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
+                        .flatMap(producerRouteNodeDto -> findProducerRouteNode(setting, producerRouteNodeDto))
+                        .ifPresent(salesPlace::setProducerRouteNode));
 
         return setting;
     }

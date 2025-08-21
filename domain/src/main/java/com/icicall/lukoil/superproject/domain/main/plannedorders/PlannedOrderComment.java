@@ -46,8 +46,8 @@ public class PlannedOrderComment {
     /**
      * Комментарий.
      */
-    @NotBlank
     @Column(name = "comment", nullable = false)
+    @NotBlank
     String comment;
 
     /**

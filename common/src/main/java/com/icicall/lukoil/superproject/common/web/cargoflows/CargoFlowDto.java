@@ -18,8 +18,8 @@ import lombok.experimental.FieldDefaults;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Data
 @Builder
@@ -51,9 +51,9 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
                 salesPlaceName);
     }
 
-    public boolean isContainedInProducts(MaterialTechnicalResourceNodeDto product) {
+    public boolean hasProductMatching(Predicate<MaterialTechnicalResourceNodeDto> predicate) {
         return products.stream()
                 .filter(MaterialTechnicalResourceNodeDto::isSelectableAndAvailableForPlanning)
-                .anyMatch(p -> Objects.equals(p, product));
+                .anyMatch(predicate);
     }
 }

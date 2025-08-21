@@ -231,7 +231,7 @@ public abstract class PlannedOrdersManager implements Serializable {
                 .anyMatch(c -> Objects.equals(item.getProducer(), c.getProducer())
                         && Objects.equals(item.getDeparturePoint(), c.getDeparturePoint())
                         && Objects.equals(item.getSalesPlace(), c.getSalesPlace())
-                        && c.isContainedInProducts(item.getProduct()));
+                        && c.hasProductMatching(p -> Objects.equals(p, item.getProduct())));
     }
 
     protected abstract boolean isItemDisabled(PlannedOrderItemDto item);

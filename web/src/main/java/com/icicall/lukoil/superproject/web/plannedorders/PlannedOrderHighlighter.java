@@ -43,7 +43,7 @@ public class PlannedOrderHighlighter implements Serializable {
                 : "";
     }
 
-    public String getMobileLeftoversUsageCellStyle(PlannedOrderByOilProductReportDto.Row row) {
+    public String getMobileLeftoversUsageCellStyleClass(PlannedOrderByOilProductReportDto.Row row) {
         val amount = extractField(row, PlannedOrderByOilProductReportDto.Row::getMobileLeftoversUsage);
 
         return amount != null && amount.signum() < 0
