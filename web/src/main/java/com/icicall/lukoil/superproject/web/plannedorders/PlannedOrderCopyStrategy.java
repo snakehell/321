@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItem
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.web.CopyAsNew;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
-import lombok.val;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -24,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -86,7 +86,7 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
 
     private boolean existsInCargoFlows(MaterialTechnicalResourceNodeDto product, List<CargoFlowDto> cargoFlows) {
         return cargoFlows.stream()
-                .anyMatch(c -> c.isContainedInProducts(product));
+                .anyMatch(c -> c.hasProductMatching(p -> Objects.equals(p, product)));
     }
 
     @AfterMapping
@@ -97,26 +97,21 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
             plannedOrder.getSettings()
                     .stream()
                     .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
-                    .forEach(salesPlace -> {
-                        if (salesPlace.getComment() != null) {
-                            val comment = findComment(plannedOrder, salesPlace.getComment());
-                            salesPlace.setComment(comment);
-                        }
-                    });
+                    .forEach(salesPlace -> Optional.ofNullable(salesPlace.getComment())
+                            .flatMap(comment -> findComment(plannedOrder, comment))
+                            .ifPresent(salesPlace::setComment));
         }
 
         return plannedOrder;
     }
 
-    private PlannedOrderCommentDto findComment(PlannedOrderDto plannedOrder, PlannedOrderCommentDto comment) {
+    private Optional<PlannedOrderCommentDto> findComment(PlannedOrderDto plannedOrder, PlannedOrderCommentDto comment) {
         return plannedOrder.getComments()
                 .stream()
                 .filter(c -> Objects.equals(extractField(c, PlannedOrderCommentDto::getComment),
                                             extractField(comment, PlannedOrderCommentDto::getComment))
                             && Objects.equals(extractField(c, PlannedOrderCommentDto::getSortNumber),
                                             extractField(comment, PlannedOrderCommentDto::getSortNumber)))
-                .findFirst()
-                .orElse(null);
+                .findFirst();
     }
-
 }

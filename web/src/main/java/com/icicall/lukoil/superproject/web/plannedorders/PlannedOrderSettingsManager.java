@@ -96,8 +96,6 @@ public abstract class PlannedOrderSettingsManager {
     @Getter
     protected List<SettingDto> settings = new ArrayList<>();
 
-    protected final CargoType cargoType;
-
     public boolean prepare(PlannedOrderDto plannedOrder,
                            PlannedOrderDto previousPlannedOrder) {
         this.plannedOrder = plannedOrder;
@@ -505,7 +503,7 @@ public abstract class PlannedOrderSettingsManager {
     private Set<ProducerRouteNodeDto> getProducerRouteNodesFromNewCargoFlows(SettingDto setting,
                                                                              List<CargoFlowDto> cargoFlows) {
         return cargoFlows.stream()
-                .filter(c -> c.isContainedInProducts(setting.getProduct()))
+                .filter(c -> c.hasProductMatching(p -> Objects.equals(p, setting.getProduct())))
                 .filter(c -> !setting.producerRouteNodeExists(c.getProducer(), c.getDeparturePoint()))
                 .map(c -> convert(setting, c))
                 .collect(Collectors.toSet());

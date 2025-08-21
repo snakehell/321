@@ -559,9 +559,9 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     private PlannedOrderItemDto buildItem(ItemType type,
-                                         ProducerRouteNodeDto producerRouteNode,
-                                         BigDecimal amount,
-                                         MaterialTechnicalResourceNodeDto product) {
+                                          ProducerRouteNodeDto producerRouteNode,
+                                          BigDecimal amount,
+                                          MaterialTechnicalResourceNodeDto product) {
         return PlannedOrderItemDto.builder()
                 .producer(producerRouteNode.getProducer())
                 .departurePoint(producerRouteNode.getDeparturePoint())
@@ -572,8 +572,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     private PlannedOrderItemDto buildItem(ItemType type,
-                                         ProducerRouteNodeDto producerRouteNode,
-                                         MaterialTechnicalResourceNodeDto product) {
+                                          ProducerRouteNodeDto producerRouteNode,
+                                          MaterialTechnicalResourceNodeDto product) {
         return buildItem(type, producerRouteNode, null, product);
     }
 

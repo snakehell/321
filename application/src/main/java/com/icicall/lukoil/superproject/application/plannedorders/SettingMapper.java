@@ -34,12 +34,9 @@ public abstract class SettingMapper extends AbstractEntityMapper<Setting, Settin
     @AfterMapping
     protected Setting resolveProducerRouteNode(@MappingTarget Setting setting) {
         setting.getGroupedSalesPlaces()
-                .forEach(salesPlace -> {
-                    if (salesPlace.getProducerRouteNode() != null) {
-                        findProducerRouteNode(setting, salesPlace.getProducerRouteNode())
-                                .ifPresent(salesPlace::setProducerRouteNode);
-                    }
-                });
+                .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
+                        .flatMap(producerRouteNode -> findProducerRouteNode(setting, producerRouteNode))
+                        .ifPresent(salesPlace::setProducerRouteNode));
 
         return setting;
     }
@@ -58,12 +55,9 @@ public abstract class SettingMapper extends AbstractEntityMapper<Setting, Settin
     protected SettingDto resolveProducerRouteNodeDto(@MappingTarget SettingDto.SettingDtoBuilder settingDtoBuilder) {
         SettingDto settingDto = settingDtoBuilder.build();
         settingDto.getGroupedSalesPlaces()
-                .forEach(salesPlace -> {
-                    if (salesPlace.getProducerRouteNode() != null) {
-                        findProducerRouteNodeDto(settingDto, salesPlace.getProducerRouteNode())
-                                .ifPresent(salesPlace::setProducerRouteNode);
-                    }
-                });
+                .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
+                        .flatMap(producerRouteNodeDto -> findProducerRouteNodeDto(settingDto, producerRouteNodeDto))
+                        .ifPresent(salesPlace::setProducerRouteNode));
 
         return settingDto;
     }

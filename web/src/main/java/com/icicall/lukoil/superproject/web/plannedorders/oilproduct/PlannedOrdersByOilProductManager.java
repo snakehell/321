@@ -133,7 +133,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
     protected boolean isItemDisabled(PlannedOrderItemDto item) {
         return !existsInCargoFlows(item)
                 && cargoFlows.stream()
-                    .noneMatch(c -> c.isContainedInProducts(item.getProduct()));
+                    .noneMatch(c -> c.hasProductMatching(p -> Objects.equals(p, item.getProduct())));
     }
 
     private void updateReport(List<PlannedOrderItemDto> existingItems,
@@ -577,15 +577,13 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
     }
 
     private void addItems(List<PlannedOrderItemDto> items,
-                                 PlannedOrderByOilProductReportDto.Row row,
-                                 Function<PlannedOrderByOilProductReportDto.Row, PlannedOrderItemDto> amountGetter) {
-        PlannedOrderItemDto item = amountGetter.apply(row);
-
-        if (item != null) {
-            val amount = extractField(item, PlannedOrderItemDto::getAmount);
-            item.setAmount(amount);
-            items.add(item);
-        }
+                          PlannedOrderByOilProductReportDto.Row row,
+                          Function<PlannedOrderByOilProductReportDto.Row, PlannedOrderItemDto> amountGetter) {
+        Optional.ofNullable(amountGetter.apply(row))
+                .ifPresent(i -> {
+                    i.setAmount(extractField(i, PlannedOrderItemDto::getAmount));
+                    items.add(i);
+                });
     }
 
     public BigDecimal getStartOfThePeriodRemains() {
@@ -741,7 +739,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
         reports.forEach(r -> r.getRows()
                     .sort(Comparator.comparing((PlannedOrderByOilProductReportDto.Row report)
                                     -> report.getProducerRouteNode().getSortNumber(), nullsLast(naturalOrder()))
-                            .thenComparing((report)
+                            .thenComparing(report
                                     -> report.getDestinationPoint().getSortNumber(), nullsLast(naturalOrder()))));
     }
 

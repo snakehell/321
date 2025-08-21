@@ -43,12 +43,9 @@ public abstract class PlannedOrderMapper extends AbstractEntityMapper<PlannedOrd
             plannedOrder.getSettings()
                     .stream()
                     .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
-                    .forEach(salesPlace -> {
-                        if (salesPlace.getComment() != null) {
-                            findComment(plannedOrder, salesPlace.getComment())
-                                    .ifPresent(salesPlace::setComment);
-                        }
-                    });
+                    .forEach(salesPlace -> Optional.ofNullable(salesPlace.getComment())
+                            .flatMap(comment -> findComment(plannedOrder, comment))
+                            .ifPresent(salesPlace::setComment));
         }
 
         return plannedOrder;

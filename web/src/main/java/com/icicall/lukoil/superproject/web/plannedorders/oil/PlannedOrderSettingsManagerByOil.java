@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
@@ -59,8 +58,7 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                 cargoFlowService,
                 settingCopyStrategy,
                 availableSignatories,
-                availableExecutors,
-                CargoType.OIL);
+                availableExecutors);
     }
 
     @Override
@@ -241,7 +239,7 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
             return new ProducerRouteNodeGroupKey(producer, null, sortNumber, false);
         }
 
-        return  setting.getProducerRouteNodes()
+        return setting.getProducerRouteNodes()
                 .stream()
                 .filter(p -> Objects.equals(producer, p.getProducer()))
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
