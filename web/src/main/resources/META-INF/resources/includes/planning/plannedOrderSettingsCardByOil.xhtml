@@ -51,7 +51,9 @@
                                     process="@this"
                                     listener="#{plannedOrderSettingsManagerByOil.onLetterDateChange()}"
                                     update="plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor:authorityDocument
-                                            plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor:signatory"
+                                            plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor:signatory
+                                            plannedOrderSettingsByOilCard:plannedOrderSettingsByOilEditor:consignor
+                                            @([id$=producersTable])"
                                     partialSubmit="true"/>
                         </i:datepicker>
 
@@ -70,7 +72,9 @@
                                      required="true"
                                      styleClass="col s12 m6"/>
 
-                        <super:counterpartyChooser value="#{plannedOrder.consignor}"
+                        <super:counterpartyChooser id="consignor"
+                                                   value="#{plannedOrder.consignor}"
+                                                   displayDate="#{plannedOrder.letterDate}"
                                                    label="#{applicationBundle['consignor']}"
                                                    required="true"
                                                    styleClass="col s12 m3"/>
@@ -193,7 +197,7 @@
                                                 </i:inputText>
                                             </p:column>
                                             <p:column styleClass="group-row long-text" colspan="2">
-                                                <h:outputText value="#{item.producerRouteNodeGroupKey.producer.name}
+                                                <h:outputText value="#{item.producerRouteNodeGroupKey.producer.getDisplayName(false, plannedOrder.letterDate)}
                                                              #{item.producerRouteNodeGroupKey.producer.thirdParty
                                                                     ? applicationBundle['thirdParty']
                                                                     : ''}"/>

@@ -73,8 +73,8 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
         settings.forEach(setting -> {
             setting.getProducerRouteNodes()
                     .forEach(p -> {
-                        p.setProducerRouteNodeGroupKey(
-                                new ProducerRouteNodeGroupKey(p.getProducer(), null, p.getSortNumber(), true));
+                        p.setProducerRouteNodeGroupKey(new ProducerRouteNodeGroupKey(
+                                p.getProducer(), null, p.getSortNumber(), true, plannedOrder.getLetterDate()));
                         p.setSelected(true);
                     });
 
@@ -238,7 +238,7 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
         Integer sortNumber = getSortNumberFromGroup(setting, producer);
 
         if (CollectionUtils.isEmpty(setting.getProducerRouteNodes())) {
-            return new ProducerRouteNodeGroupKey(producer, null, sortNumber, false);
+            return new ProducerRouteNodeGroupKey(producer, null, sortNumber, false, plannedOrder.getLetterDate());
         }
 
         return  setting.getProducerRouteNodes()
@@ -247,7 +247,8 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
                 .peek(g -> g.setSelectedGroup(false))
                 .findFirst()
-                .orElseGet(() -> new ProducerRouteNodeGroupKey(producer, null, sortNumber, false));
+                .orElseGet(() ->
+                        new ProducerRouteNodeGroupKey(producer, null, sortNumber, false, plannedOrder.getLetterDate()));
     }
 
     private Integer getSortNumberFromGroup(SettingDto setting, CounterpartyDto producer) {

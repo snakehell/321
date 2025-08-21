@@ -316,7 +316,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 producerRouteNodeFromSetting.getProducer(),
                 null,
                 producerRouteNodeFromSetting.getSortNumber(),
-                false);
+                false,
+                chosenPlannedOrder.getLetterDate());
 
         producerRouteNodeFromSetting.setProducerRouteNodeGroupKey(groupKey);
 

@@ -50,7 +50,8 @@
                                     process="@this"
                                     listener="#{plannedOrderSettingsManagerByOilProduct.onLetterDateChange()}"
                                     update="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:authorityDocument
-                                            plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:signatory"
+                                            plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:signatory
+                                            @([id$=producersRouteNodesTable])"
                                     partialSubmit="true"/>
                         </i:datepicker>
 
@@ -247,7 +248,7 @@
                                                     </i:inputText>
                                                 </p:column>
                                                 <p:column styleClass="group-row long-text" colspan="2">
-                                                    <h:outputText value="#{item.producerRouteNodeGroupKey.routeNode.name}, #{item.producerRouteNodeGroupKey.producer.name}"/>
+                                                    <h:outputText value="#{item.producerRouteNodeGroupKey.routeNode.name}, #{item.producerRouteNodeGroupKey.producer.getDisplayName(false, plannedOrder.letterDate)}"/>
                                                 </p:column>
                                             </p:headerRow>
 

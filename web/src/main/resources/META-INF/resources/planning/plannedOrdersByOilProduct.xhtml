@@ -330,7 +330,7 @@
                                          lazy="true">
                                 <!--Необходимо для отображения summaryRow-->
                                 <p:headerRow styleClass="ui-helper-hidden"
-                                             groupBy="#{report.producerRouteNode.producer.name} #{report.producerRouteNode.departurePoint.name}">
+                                             groupBy="#{report.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)} #{report.producerRouteNode.departurePoint.name}">
                                 </p:headerRow>
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getMobileLeftoversUsageCellStyle(report)}">
@@ -341,9 +341,9 @@
 
                                 <p:column styleClass="long-text"
                                           groupRow="true">
-                                    <h:outputText value="#{report.producerRouteNode.producer.name} #{report.producerRouteNode.departurePoint.name}"
+                                    <h:outputText value="#{report.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)} #{report.producerRouteNode.departurePoint.name}"
                                                   styleClass="ui-helper-hidden"/>
-                                    <h:outputText value="#{report.producerRouteNode.departurePoint.name}, #{report.producerRouteNode.producer.name}"/>
+                                    <h:outputText value="#{report.producerRouteNode.departurePoint.name}, #{report.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)}"/>
                                 </p:column>
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.startOfThePeriodRemains)}">

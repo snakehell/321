@@ -62,16 +62,13 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
         return holder.getReports()
                 .stream()
                 .sorted(Comparator.comparingInt(PlannedOrderByOilProductReportDto::getSortNumber))
-                .map(r -> buildProduct(
-                        r, holder.getStarsCountMap(), holder.getMatchingHelper(), holder.getDestinationPointsMap()))
+                .map(r -> buildProduct(r, holder))
                 .collect(Collectors.toList());
     }
 
     private PlannedOrderOilProductPrintedForm.Product buildProduct(
             PlannedOrderByOilProductReportDto report,
-            Map<PlannedOrderCommentDto, Integer> starsCountMap,
-            ExternalDescriptionsMatchingHelper matchingHelper,
-            Map<SalesPlaceDto, RouteNodeDto> destinationPointsMap) {
+            PlannedOrderOilProductPrintedFormValuesHolder holder) {
 
         List<PlannedOrderOilProductPrintedForm.ProducerDeparturePoint> producerDeparturePoints = report.getRows()
                 .stream()
@@ -79,11 +76,11 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
                 .values()
                 .stream()
                 .sorted(Comparator.comparing(r -> r.get(0).getProducerRouteNode().getSortNumber()))
-                .map(r -> buildProducerDeparturePoint(r, starsCountMap, matchingHelper, destinationPointsMap))
+                .map(r -> buildProducerDeparturePoint(r, holder))
                 .collect(Collectors.toList());
 
         return PlannedOrderOilProductPrintedForm.Product.builder()
-                .productName(matchingHelper.getDescription(report.getProduct(),
+                .productName(holder.getMatchingHelper().getDescription(report.getProduct(),
                                 MaterialTechnicalResourceNodeDto::getCode,
                                 ExternalEncodingDictionaryDocumentType.PRODUCT)
                         .orElseGet(() -> report.getProduct().getName()))
@@ -93,19 +90,18 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
 
     private PlannedOrderOilProductPrintedForm.ProducerDeparturePoint buildProducerDeparturePoint(
             List<PlannedOrderByOilProductReportDto.Row> rows,
-            Map<PlannedOrderCommentDto, Integer> starsCountMap,
-            ExternalDescriptionsMatchingHelper matchingHelper,
-            Map<SalesPlaceDto, RouteNodeDto> destinationPointsMap) {
+            PlannedOrderOilProductPrintedFormValuesHolder holder) {
 
         List<PlannedOrderOilProductPrintedForm.DestinationPoint> destinationPoints = rows.stream()
                 .sorted(Comparator.comparingInt(r -> r.getDestinationPoint().getSortNumber()))
-                .map(r -> buildDestinationPoint(r, starsCountMap, matchingHelper, destinationPointsMap))
+                .map(r -> buildDestinationPoint(r, holder))
                 .collect(Collectors.toList());
 
         ProducerRouteNodeDto firstRouteNode = rows.get(0).getProducerRouteNode();
         return PlannedOrderOilProductPrintedForm.ProducerDeparturePoint.builder()
-                .producerName(firstRouteNode.getProducer().getName())
-                .departurePointName(matchingHelper.getDescription(firstRouteNode.getDeparturePoint(),
+                .producerName(firstRouteNode.getProducer().getDisplayName(
+                        false, holder.getPlannedOrder().getLetterDate()))
+                .departurePointName(holder.getMatchingHelper().getDescription(firstRouteNode.getDeparturePoint(),
                                 RouteNodeDto::getCode,
                                 ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
                         .orElseGet(() -> firstRouteNode.getDeparturePoint().getName()))
@@ -115,11 +111,11 @@ public abstract class PlannedOrderOilProductPrintedFormMapper extends PlannedOrd
 
     private PlannedOrderOilProductPrintedForm.DestinationPoint buildDestinationPoint(
             PlannedOrderByOilProductReportDto.Row row,
-            Map<PlannedOrderCommentDto, Integer> starsCountMap,
-            ExternalDescriptionsMatchingHelper matchingHelper,
-            Map<SalesPlaceDto, RouteNodeDto> destinationPointsMap) {
+            PlannedOrderOilProductPrintedFormValuesHolder holder) {
+        ExternalDescriptionsMatchingHelper matchingHelper = holder.getMatchingHelper();
+        Map<PlannedOrderCommentDto, Integer> starsCountMap = holder.getStarsCountMap();
 
-        RouteNodeDto destinationPoint = destinationPointsMap.get(row.getDestinationPoint().getSalesPlace());
+        RouteNodeDto destinationPoint = holder.getDestinationPointsMap().get(row.getDestinationPoint().getSalesPlace());
         String destinationPointName = matchingHelper.getDescription(destinationPoint,
                         RouteNodeDto::getCode,
                         ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
