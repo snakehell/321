@@ -260,20 +260,19 @@ public class PlanBatchesManager implements Serializable {
 
         return FormatUtils
                 .getLocalizedPeriod(filters.getShippingMonthSince(), filters.getShippingMonthTill(), locale);
-
     }
 
     public boolean isCargoTypesFilterNotContainOil() {
-        return filters.cargoTypes != null && !filters.cargoTypes.contains(CargoType.OIL);
+        return filters.isCargoTypeFilled() && !filters.cargoTypes.contains(CargoType.OIL);
     }
 
     public boolean isCargoTypesFilterContainOilOnly() {
-        return filters.cargoTypes != null
+        return filters.isCargoTypeFilled()
                 && filters.cargoTypes.size() == 1 && filters.cargoTypes.contains(CargoType.OIL);
     }
 
     public boolean isCargoTypesFilterContainOilProductOnly() {
-        return filters.cargoTypes != null
+        return filters.isCargoTypeFilled()
                 && filters.cargoTypes.size() == 1 && filters.cargoTypes.contains(CargoType.OIL_PRODUCT);
     }
 
@@ -288,12 +287,10 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void onCargoTypeClassificationChange() {
-        List<CargoType> newValue = availableCargoTypes
+        List<CargoType> availableValues = availableCargoTypes
                 .getValuesByClassification(filters.cargoTypeClassification);
 
-        filters.setCargoTypes(newValue.size() == 1
-                ? newValue
-                : new ArrayList<>());
+        filters.setCargoTypes(filters.getCargoTypeValue(availableValues));
 
         onCargoTypeChange();
     }
@@ -823,8 +820,7 @@ public class PlanBatchesManager implements Serializable {
             planBatchType = workplaceSettings.getFilterValue(planBatchTypeFilter)
                     .orElse(null);
             cargoTypeClassification = getCargoTypeClassificationValue(availableCargoTypes.getValuesClassifications());
-            cargoTypes = getCargoTypeValue(availableCargoTypes.getValuesByClassification(cargoTypeClassification),
-                    cargoTypeClassification);
+            cargoTypes = getCargoTypeValue(availableCargoTypes.getValuesByClassification(cargoTypeClassification));
             mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
@@ -921,8 +917,7 @@ public class PlanBatchesManager implements Serializable {
             template = null;
             planBatchType = null;
             cargoTypeClassification = getDefaultCargoTypeClassification(availableCargoTypes.getValuesClassifications());
-            cargoTypes = getDefaultCargoTypes(availableCargoTypes.getValuesByClassification(cargoTypeClassification),
-                    cargoTypeClassification);
+            cargoTypes = getDefaultCargoTypes(availableCargoTypes.getValuesByClassification(cargoTypeClassification));
             mtrNode = null;
             oilType = null;
             producers = new ArrayList<>();
@@ -1039,20 +1034,18 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
         }
 
-        private List<CargoType> getCargoTypeValue(List<CargoType> availableValues,
-                                                  CargoTypeClassification classification) {
+        private List<CargoType> getCargoTypeValue(List<CargoType> availableValues) {
             Optional<Collection<CargoType>> savedValue = workplaceSettings.getFilterValue(cargoTypesFilter);
 
             if (savedValue.isPresent() && availableValues.containsAll(savedValue.get())) {
                 return new ArrayList<>(savedValue.get());
             }
 
-            return getDefaultCargoTypes(availableValues, classification);
+            return getDefaultCargoTypes(availableValues);
         }
 
-        private List<CargoType> getDefaultCargoTypes(List<CargoType> availableValues,
-                                                     CargoTypeClassification classification) {
-            return classification == CargoTypeClassification.PRODUCTS || availableValues.size() == 1
+        private List<CargoType> getDefaultCargoTypes(List<CargoType> availableValues) {
+            return availableValues.size() == 1
                     ? availableValues
                     : new ArrayList<>();
         }
