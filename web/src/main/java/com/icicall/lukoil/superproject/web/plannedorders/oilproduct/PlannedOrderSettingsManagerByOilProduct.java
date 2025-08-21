@@ -79,7 +79,11 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
             setting.getProducerRouteNodes()
                     .forEach(p -> {
                         p.setProducerRouteNodeGroupKey(new ProducerRouteNodeGroupKey(
-                                p.getProducer(), p.getDeparturePoint(), p.getSortNumber(), true));
+                                p.getProducer(),
+                                p.getDeparturePoint(),
+                                p.getSortNumber(),
+                                true,
+                                plannedOrder.getLetterDate()));
                         p.setSelected(true);
 
                         val sortedSales = getSalesPlacesByProducerRouteNode(p, setting.getGroupedSalesPlaces())
@@ -354,7 +358,7 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
                                                   CounterpartyDto producer,
                                                   RouteNodeDto routeNode) {
         if (CollectionUtils.isEmpty(setting.getProducerRouteNodes())) {
-            return new ProducerRouteNodeGroupKey(producer, routeNode, null, false);
+            return new ProducerRouteNodeGroupKey(producer, routeNode, null, false, plannedOrder.getLetterDate());
         }
 
         return setting.getProducerRouteNodes()
@@ -364,6 +368,7 @@ public class PlannedOrderSettingsManagerByOilProduct extends PlannedOrderSetting
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
                 .peek(g -> g.setSelectedGroup(false))
                 .findFirst()
-                .orElseGet(() -> new ProducerRouteNodeGroupKey(producer, routeNode, null, false));
+                .orElseGet(() ->
+                        new ProducerRouteNodeGroupKey(producer, routeNode, null, false, plannedOrder.getLetterDate()));
     }
 }

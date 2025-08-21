@@ -372,7 +372,7 @@
                             </p:column>
 
                             <p:column styleClass="group-row long-text">
-                                <h:outputText value="#{item.producerRouteNode.producer.name}"/>
+                                <h:outputText value="#{item.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)}"/>
                             </p:column>
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getStartOfThePeriodRemainsTotalStyleClass(item.producerRouteNode.producer)}">

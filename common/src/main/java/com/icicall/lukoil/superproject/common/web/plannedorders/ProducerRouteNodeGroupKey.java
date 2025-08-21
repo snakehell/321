@@ -11,6 +11,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.Optional;
 
@@ -27,6 +28,7 @@ public class ProducerRouteNodeGroupKey implements Serializable, Comparable<Produ
     Integer sortNumber;
     @Setter
     boolean selectedGroup;
+    LocalDate plannedOrderDate;
 
     @Override
     public int compareTo(@NonNull ProducerRouteNodeGroupKey other) {
@@ -35,7 +37,7 @@ public class ProducerRouteNodeGroupKey implements Serializable, Comparable<Produ
                         .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
                         .map(ProducerRouteNodeGroupKey::getProducer)
-                        .map(CounterpartyDto::getName)
+                        .map(producer -> producer.getDisplayName(false, plannedOrderDate))
                         .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
                         .map(ProducerRouteNodeGroupKey::getRouteNode)

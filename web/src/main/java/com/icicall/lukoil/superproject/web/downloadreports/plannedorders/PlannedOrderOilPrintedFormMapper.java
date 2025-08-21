@@ -35,6 +35,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_COMMENTS;
+import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_CONSIGNOR;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_PRODUCERS;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper.MethodNames.BUILD_SALES_PLACES;
 import static com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedFormMapper.MethodNames.BUILD_TRANSPORTATION_CONTRACT;
@@ -54,7 +55,7 @@ public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrint
     @Mapping(target = "correction", expression = "java(!holder.getPlannedOrder().isFirstVersion())")
     @Mapping(target = "addressee", source = "plannedOrder.addressee")
     @Mapping(target = "period", source = "plannedOrder.period")
-    @Mapping(target = "consignor", source = "plannedOrder.consignor.name")
+    @Mapping(target = "consignor", source = "plannedOrder", qualifiedByName = BUILD_CONSIGNOR)
     @Mapping(target = "transportationContract", source = "plannedOrder",
             qualifiedByName = BUILD_TRANSPORTATION_CONTRACT)
     @Mapping(target = "authorityDocumentNumber", source = "plannedOrder.authorityDocument.number")
@@ -79,11 +80,17 @@ public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrint
                 .entrySet().stream()
                 .map(entry -> PlannedOrderOilPrintedForm.Producer.builder()
                         .id(entry.getKey().getId())
-                        .name(entry.getKey().getName().toUpperCase())
+                        .name(entry.getKey().getDisplayName(
+                                false, holder.getPlannedOrder().getLetterDate()).toUpperCase())
                         .thirdParty(entry.getKey().isThirdParty())
                         .routeNodes(entry.getValue())
                         .build())
                 .toList();
+    }
+
+    @Named(BUILD_CONSIGNOR)
+    protected String buildConsignor(PlannedOrderDto plannedOrder) {
+        return plannedOrder.getConsignor().getDisplayName(false, plannedOrder.getLetterDate());
     }
 
     private PlannedOrderOilPrintedForm.RouteNode buildRouteNode(PlannedOrderReportDto report,
@@ -235,5 +242,6 @@ public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrint
         static final String BUILD_PRODUCERS = "buildProducers";
         static final String BUILD_SALES_PLACES = "buildSalesPlaces";
         static final String BUILD_COMMENTS = "buildComments";
+        static final String BUILD_CONSIGNOR = "buildConsignor";
     }
 }
