@@ -27,7 +27,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSub
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointsFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -220,7 +220,7 @@ public class PortShipmentsManager implements Serializable {
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> customersFilter;
         final WorkplaceFilter<String> tankerFlagFilter;
-        final WorkplaceFilter<UnloadPointDto> unloadPointFilter;
+        final WorkplaceFilter<Collection<UnloadPointDto>> unloadPointsFilter;
         final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
         final WorkplaceFilter<TankerTypeDto> tankerTypeFilter;
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
@@ -238,7 +238,7 @@ public class PortShipmentsManager implements Serializable {
         OilTypeDto oilType;
         Collection<CounterpartyDto> customers;
         String tankerFlag;
-        UnloadPointDto unloadPoint;
+        Collection<UnloadPointDto> unloadPoints;
         Collection<TankerDto> tankers;
         TankerTypeDto tankerType;
         TankerSubTypeDto tankerSubType;
@@ -250,7 +250,7 @@ public class PortShipmentsManager implements Serializable {
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartiesFilterConverter customersFilterConverter,
-                       UnloadPointFilterConverter unloadPointFilterConverter,
+                       UnloadPointsFilterConverter unloadPointsFilterConverter,
                        TankersFilterConverter tankersFilterConverter,
                        TankerTypeFilterConverter tankerTypeFilterConverter,
                        TankerSubTypeFilterConverter tankerSubTypeFilterConverter,
@@ -269,7 +269,7 @@ public class PortShipmentsManager implements Serializable {
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             customersFilter = new WorkplaceFilter<>("customersFilter", customersFilterConverter);
             tankerFlagFilter = WorkplaceFilter.ofString("tankerFlagFilter");
-            unloadPointFilter = new WorkplaceFilter<>("unloadPointFilter", unloadPointFilterConverter);
+            unloadPointsFilter = new WorkplaceFilter<>("unloadPointsFilter", unloadPointsFilterConverter);
             tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             tankerTypeFilter = new WorkplaceFilter<>("tankerTypeFilter", tankerTypeFilterConverter);
             tankerSubTypeFilter = new WorkplaceFilter<>("tankerSubTypeFilter", tankerSubTypeFilterConverter);
@@ -299,8 +299,8 @@ public class PortShipmentsManager implements Serializable {
                     .orElseGet(ArrayList::new));
             tankerFlag = workplaceSettings.getFilterValue(tankerFlagFilter)
                     .orElse(null);
-            unloadPoint = workplaceSettings.getFilterValue(unloadPointFilter)
-                    .orElse(null);
+            unloadPoints = workplaceSettings.getFilterValue(unloadPointsFilter)
+                    .orElseGet(ArrayList::new);
             tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
                     .orElseGet(ArrayList::new));
             tankerType = workplaceSettings.getFilterValue(tankerTypeFilter)
@@ -323,7 +323,7 @@ public class PortShipmentsManager implements Serializable {
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(customersFilter, customers);
             workplaceSettings.setFilterValue(tankerFlagFilter, tankerFlag);
-            workplaceSettings.setFilterValue(unloadPointFilter, unloadPoint);
+            workplaceSettings.setFilterValue(unloadPointsFilter, unloadPoints);
             workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.setFilterValue(tankerTypeFilter, tankerType);
             workplaceSettings.setFilterValue(tankerSubTypeFilter, tankerSubType);
@@ -343,7 +343,7 @@ public class PortShipmentsManager implements Serializable {
             oilType = null;
             customers = new ArrayList<>();
             tankerFlag = null;
-            unloadPoint = null;
+            unloadPoints = new ArrayList<>();
             tankers = new ArrayList<>();
             tankerType = null;
             tankerSubType = null;
@@ -361,7 +361,7 @@ public class PortShipmentsManager implements Serializable {
                     .oilType(oilType)
                     .customerIds(extractIds(customers))
                     .tankerFlag(strip(tankerFlag))
-                    .unloadPointId(extractField(unloadPoint, UnloadPointDto::getId))
+                    .unloadPointIds(extractIds(unloadPoints))
                     .tankerIds(extractIds(tankers))
                     .tankerTypeId(extractField(tankerType, TankerTypeDto::getId))
                     .tankerSubTypeId(extractField(tankerSubType, TankerSubTypeDto::getId))

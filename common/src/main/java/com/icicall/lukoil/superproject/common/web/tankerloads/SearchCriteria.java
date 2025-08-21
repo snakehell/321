@@ -29,7 +29,7 @@ public class SearchCriteria {
     Collection<UUID> customerIds;
     boolean showDeleted;
     String tankerFlag;
-    UUID unloadPointId;
+    Collection<UUID> unloadPointIds;
     Collection<Integer> tankerIds;
     UUID tankerTypeId;
     UUID tankerSubTypeId;

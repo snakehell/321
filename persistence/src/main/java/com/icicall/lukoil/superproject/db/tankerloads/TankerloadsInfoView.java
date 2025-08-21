@@ -18,6 +18,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -104,8 +105,8 @@ public class TankerloadsInfoView {
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getTankerFlag())));
         }
 
-        if (searchCriteria.getUnloadPointId() != null) {
-            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getUnloadPointIds())) {
+            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
@@ -164,13 +165,13 @@ public class TankerloadsInfoView {
         return exists(positionsSubquery.where(condition));
     }
 
-    private static Condition addUnloadPointsCondition(UUID unloadPointId) {
+    private static Condition addUnloadPointsCondition(Collection<UUID> unloadPointIds) {
         return exists(selectOne()
                 .from(LOADING_INSTRUCTIONS)
                 .join(LOADING_INSTRUCTION_UNLOAD_POINTS)
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                    .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(unloadPointId))));
+                    .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.in(unloadPointIds))));
     }
 
     public static Select<? extends Record> buildDestinations(Field<String> destinationsField,

@@ -14,6 +14,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.persistence.EntityManager;
 import java.util.List;
@@ -46,6 +47,10 @@ public class UnloadPointsImpl implements UnloadPoints {
         if (!StringUtils.isBlank(searchCriteria.getNameTemplate())) {
             var likePattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
             condition = condition.and(UNLOAD_POINTS.DESTINATION.likeIgnoreCase(likePattern));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(UNLOAD_POINTS.ID.in(searchCriteria.getIds()));
         }
 
         return condition;
