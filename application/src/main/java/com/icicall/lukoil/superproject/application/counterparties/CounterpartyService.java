@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.counterparties;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyReportDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 public class CounterpartyService {
     Counterparties counterparties;
     CounterpartyMapper mapper;
+    CounterpartiesReportQuery counterpartiesReportQuery;
 
     public Optional<Counterparty> findByCode(String code) {
         return counterparties.findByCode(code);
@@ -58,5 +60,9 @@ public class CounterpartyService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public List<CounterpartyReportDto> getReports(@NonNull CounterpartySearchCriteria searchCriteria) {
+        return counterpartiesReportQuery.perform(searchCriteria);
     }
 }

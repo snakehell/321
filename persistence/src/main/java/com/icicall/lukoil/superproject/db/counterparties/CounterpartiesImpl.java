@@ -5,36 +5,23 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySea
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Condition;
-import org.jooq.Field;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_HISTORIES;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
-import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerRestriction;
-import static org.jooq.impl.DSL.exists;
-import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.selectFrom;
-import static org.jooq.impl.DSL.selectOne;
+import static com.icicall.lukoil.superproject.db.counterparties.CounterpartiesView.buildCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -87,64 +74,5 @@ public class CounterpartiesImpl implements Counterparties {
                 .from(COUNTERPARTIES)
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Counterparty.class);
-    }
-
-    private Condition buildCondition(CounterpartySearchCriteria searchCriteria) {
-        Condition condition = noCondition();
-
-        if (searchCriteria.isRestricted()) {
-            condition = condition.and(buildProducerRestriction(searchCriteria.getUsername(), COUNTERPARTIES.ID));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
-
-            Condition historyNameTemplateSearchCondition;
-            if (!searchCriteria.isSearchByActiveName()) {
-                historyNameTemplateSearchCondition = buildHistoryExistsCondition(COUNTERPARTIES.ID, template);
-            } else {
-                historyNameTemplateSearchCondition = noCondition();
-            }
-
-            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(template)
-                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(template))
-                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(template))
-                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(template))
-                    .or(historyNameTemplateSearchCondition));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getRoles()) || searchCriteria.isOnlyUsedSign()) {
-            val existenceCheckQuery = selectOne()
-                    .from(COUNTERPARTY_ROLES)
-                    .where(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID));
-
-            if (!CollectionUtils.isEmpty(searchCriteria.getRoles())) {
-                List<String> roles = searchCriteria.getRoles()
-                        .stream()
-                        .map(Enum::name)
-                        .collect(Collectors.toList());
-                existenceCheckQuery.and(COUNTERPARTY_ROLES.ROLE.in(roles));
-            }
-
-            condition = condition.and(exists(existenceCheckQuery));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
-            condition = condition.and(COUNTERPARTIES.ID.in(searchCriteria.getIds()));
-        }
-
-        return condition;
-    }
-
-    private Condition buildHistoryExistsCondition(@NonNull Field<UUID> counterpartyId, @NonNull String nameTemplate) {
-        return exists(selectFrom(COUNTERPARTY_HISTORIES)
-                .where(COUNTERPARTY_HISTORIES.COUNTERPARTY_ID.eq(counterpartyId)
-                        .and(COUNTERPARTY_HISTORIES.NAME.likeIgnoreCase(nameTemplate)
-                                .or(COUNTERPARTY_HISTORIES.FULL_NAME.likeIgnoreCase(nameTemplate))
-                                .or(COUNTERPARTY_HISTORIES.ENGLISH_NAME.likeIgnoreCase(nameTemplate)))));
     }
 }
