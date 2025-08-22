@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -77,7 +78,11 @@ public class TransshipmentActDeviationsQueryImpl implements TransshipmentActDevi
         return result.entrySet()
                 .stream()
                 .map(deviationEntry -> convertActDeviationEntry(deviationEntry, resultQuery, deviationTypeConverter))
-                .collect(Collectors.groupingBy(TransshipmentActDeviationDto::getDeviationType));
+                .collect(Collectors.groupingBy(
+                        TransshipmentActDeviationDto::getDeviationType,
+                        () -> new EnumMap<>(TransshipmentActDeviationType.class),
+                        Collectors.toList()
+                ));
     }
 
     private TransshipmentActDeviationDto convertActDeviationEntry(
