@@ -12,6 +12,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -34,18 +35,20 @@ public class TransshipmentActDeviationMailingConverter {
             Map<TransshipmentActDeviationType, List<TransshipmentActDeviationDto>> deviations) {
         return deviations.entrySet()
                 .stream()
-                .map(this::convert)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        this::convert,
+                        (a, b) -> b,
+                        () -> new EnumMap<>(TransshipmentActDeviationType.class))
+                );
     }
 
-    private Map.Entry<TransshipmentActDeviationType, List<TransshipmentActDeviation>> convert(
+    private List<TransshipmentActDeviation> convert(
             Map.Entry<TransshipmentActDeviationType, List<TransshipmentActDeviationDto>> entry) {
-        List<TransshipmentActDeviation> deviations = entry.getValue()
+        return entry.getValue()
                 .stream()
                 .map(this::convertDeviation)
                 .toList();
-
-        return Map.entry(entry.getKey(), deviations);
     }
 
     private TransshipmentActDeviation convertDeviation(TransshipmentActDeviationDto sourceDeviation) {
