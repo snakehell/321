@@ -58,6 +58,7 @@
                     </f:facet>
 
                     <i:stickyTableHeader for="tankersTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.tankers.TankerReportDto"-->
                     <p:dataTable id="tankersTable"
                                  value="#{tankersManager.items}"
                                  var="item"
@@ -67,8 +68,8 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight tankers-table"
-                                 rowStyleClass="#{item.foundByHistoryName ? 'highlight-history' : ''}"
+                                 tableStyleClass="if-data-table highlight table-with-history-names"
+                                 rowStyleClass="#{item.getHistoricStyleClass()}"
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action">

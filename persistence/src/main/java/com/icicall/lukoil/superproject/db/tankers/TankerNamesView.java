@@ -27,7 +27,6 @@ import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.when;
 
 public class TankerNamesView {
-    public static final Field<Boolean> FOUND_BY_HISTORY_NAME = field("found_by_history_name", Boolean.class);
     public static final Field<UUID> TANKER_NAME_ID = field("tanker_name_id", UUID.class);
 
     public static Select<? extends Record> getTankerNameByDate(Field<Integer> tankerId, Field<LocalDate> date) {

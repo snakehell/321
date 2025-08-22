@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.tankers;
 
+import com.icicall.lukoil.superproject.common.HistoricallyNamed;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +17,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TankerReportDto implements Serializable, Identifiable<Integer> {
+public class TankerReportDto implements Serializable, Identifiable<Integer>, HistoricallyNamed {
     @EqualsAndHashCode.Include
     Integer id;
     Instant integrationVersion;

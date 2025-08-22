@@ -36,10 +36,20 @@
                                                var="role"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['relevanceName']}"
+                                             value="#{counterpartiesManager.filters.searchByActiveName}">
+                                <f:selectItem itemLabel=""
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['searchActual']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
                     <i:stickyTableHeader for="counterpartiesTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyReportDto"-->
                     <p:dataTable id="counterpartiesTable"
                                  value="#{counterpartiesManager.items}"
                                  var="item"
@@ -49,7 +59,8 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight table-with-history-names"
+                                 rowStyleClass="#{item.getHistoricStyleClass()}"
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action">
@@ -75,7 +86,7 @@
 
                         <p:column headerText="#{applicationBundle['country']}"
                                   styleClass="long-text">
-                            <h:outputText value="#{item.country.name}"/>
+                            <h:outputText value="#{item.countryName}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['active']}"

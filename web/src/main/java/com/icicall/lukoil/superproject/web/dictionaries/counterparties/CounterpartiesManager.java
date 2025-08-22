@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.counterparties;
 
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyReportDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -38,7 +39,7 @@ public class CounterpartiesManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<CounterpartyDto> items = Collections.emptyList();
+    List<CounterpartyReportDto> items = Collections.emptyList();
 
     public void update() {
         CounterpartySearchCriteria searchCriteria = filters.toSearchCriteria();
@@ -50,7 +51,7 @@ public class CounterpartiesManager implements Serializable {
             return;
         }
 
-        items = counterpartyService.getAll(filters.toSearchCriteria());
+        items = counterpartyService.getReports(filters.toSearchCriteria());
     }
 
     public CounterpartyDto get(@NonNull UUID id) {
@@ -67,12 +68,14 @@ public class CounterpartiesManager implements Serializable {
         String template;
         String code;
         List<Role> roles;
+        boolean searchByActiveName = true;
 
         public CounterpartySearchCriteria toSearchCriteria() {
             return CounterpartySearchCriteria.builder()
                     .nameTemplate(strip(template))
                     .code(strip(code))
                     .roles(roles)
+                    .searchByActiveName(searchByActiveName)
                     .build();
         }
     }

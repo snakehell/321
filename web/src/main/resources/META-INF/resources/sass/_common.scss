@@ -152,6 +152,19 @@ table {
       }
     }
   }
+
+  &.table-with-history-names {
+    tbody {
+      tr {
+        &.highlight-history,
+        &.highlight-history:hover {
+          td {
+            background-color: $notification-indicator;
+          }
+        }
+      }
+    }
+  }
 }
 
 .info-row {
