@@ -18,7 +18,6 @@ import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
@@ -38,6 +37,21 @@ import java.util.StringJoiner;
 import java.util.function.Consumer;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DP_PAY;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_REMOV_ZP;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECONCILIATION;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE_PAYMENTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_CATALOG;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_SECTIONS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.nullsFirst;
@@ -46,10 +60,9 @@ import static java.util.Comparator.reverseOrder;
 
 @ViewScoped
 @Component
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FilesLoadingManager {
-    final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+    final DateTimeFormatter dateTimeFormatter;
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
     final UploadDocumentImporter uploadDocumentImporter;
@@ -60,7 +73,43 @@ public class FilesLoadingManager {
     @Getter
     final Filters filters;
     @Getter
+    final List<DataType> availableDataTypes;
+    @Getter
     List<UploadDocumentEventDto> items = Collections.emptyList();
+
+    public FilesLoadingManager(UploadDocumentEventService uploadDocumentEventService,
+                               UploadDocumentService uploadDocumentService,
+                               UploadDocumentImporter uploadDocumentImporter,
+                               ResourceBundle enumsBundle,
+                               ResourceBundle portalBundle,
+                               DataTableContextSorter dataTableContextSorter,
+                               Filters filters) {
+        this.uploadDocumentEventService = uploadDocumentEventService;
+        this.uploadDocumentService = uploadDocumentService;
+        this.uploadDocumentImporter = uploadDocumentImporter;
+        this.enumsBundle = enumsBundle;
+        this.portalBundle = portalBundle;
+        this.dataTableContextSorter = dataTableContextSorter;
+        this.filters = filters;
+
+        dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+        availableDataTypes = List.of(TN_ORDERS,
+                TN_TARIFF_SECTIONS,
+                TN_SERVICE,
+                TN_SERVICE_PAYMENTS,
+                TN_PAYMENT_DOCUMENT,
+                TN_DP_PAY,
+                TN_MPDOC,
+                TN_DOP_MP,
+                TN_REMOV,
+                TN_REMOV_ZP,
+                TN_TARIFF_CATALOG,
+                TN_ROUTE_TELEGRAM_RECEIPTS,
+                TN_ROUTE_TELEGRAM_RECONCILIATION,
+                TRANSSHIPMENT_ACT_UPLOADS,
+                MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
+    }
 
     public void update() {
         items = uploadDocumentEventService.getAll(filters.toSearchCriteria());
@@ -128,8 +177,8 @@ public class FilesLoadingManager {
         return dto != null
                 && dto.getStatus() == UploadStatus.PROCESSING_ERROR
                 && !dto.isSuspended()
-                && dto.getDataType() != DataType.TRANSSHIPMENT_ACT_UPLOADS
-                && dto.getDataType() != DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
+                && dto.getDataType() != TRANSSHIPMENT_ACT_UPLOADS
+                && dto.getDataType() != MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
     }
 
     public void reimport(UploadDocumentEventDto dto) {
@@ -151,9 +200,9 @@ public class FilesLoadingManager {
 
     public boolean isDataTemplateAvailable() {
         return filters.getDataType() != null
-                && filters.getDataType() != DataType.TN_MPDOC
-                && filters.getDataType() != DataType.TN_DOP_MP
-                && filters.getDataType() != DataType.TN_TARIFF_CATALOG;
+                && filters.getDataType() != TN_MPDOC
+                && filters.getDataType() != TN_DOP_MP
+                && filters.getDataType() != TN_TARIFF_CATALOG;
     }
 
     @Component
@@ -172,7 +221,6 @@ public class FilesLoadingManager {
         final WorkplaceFilter<DataType> dataTypeFilter;
         final WorkplaceFilter<Collection<UploadStatus>> eventStatusesFilter;
         final WorkplaceFilter<String>  dataTemplateFilter;
-
 
         String template;
         LocalDate uploadFrom;

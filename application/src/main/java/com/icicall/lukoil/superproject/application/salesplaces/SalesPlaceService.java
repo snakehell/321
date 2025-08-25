@@ -30,6 +30,11 @@ public class SalesPlaceService {
         return salesPlaces.findByCode(code);
     }
 
+    public Optional<SalesPlaceDto> findDtoByCode(String code) {
+        return salesPlaces.findByCode(code)
+                .map(mapper::mapToDto);
+    }
+
     @Transactional
     public SalesPlace save(SalesPlace entity) {
         return salesPlaces.save(entity);

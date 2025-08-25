@@ -42,7 +42,9 @@ public class LastUnloadedTransportationOrdersView {
                 TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE),
                 TRANSPORTATION_ORDERS.OUTGOING_NUMBER,
                 TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE,
-                TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)
+                TRANSPORTATION_ORDERS.PLANNED_ORDER_NUMBER,
+                TRANSPORTATION_ORDERS.PLANNED_ORDER_DATE,
+                TRANSPORTATION_ORDERS.PLANNED_ORDER_CHANGE_NUMBER)
                 .from(TRANSPORTATION_ORDERS)
                 .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId));
 
@@ -58,7 +60,9 @@ public class LastUnloadedTransportationOrdersView {
                 lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_DATE),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_CHANGE_NUMBER)
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SERIAL_NUMBER)
@@ -89,8 +93,11 @@ public class LastUnloadedTransportationOrdersView {
                         transportationOrderTypeConverter))
                 .outgoingNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER)))
                 .outgoingNumberDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)))
-                .monthlyRequestNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)))
                 .executive(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.EXECUTIVE)))
+                .plannedOrderNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_NUMBER)))
+                .plannedOrderDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_DATE)))
+                .plannedOrderChangeNumber(row.get(lastUnloadedOrders.field(
+                        TRANSPORTATION_ORDERS.PLANNED_ORDER_CHANGE_NUMBER)))
                 .build();
     }
 }

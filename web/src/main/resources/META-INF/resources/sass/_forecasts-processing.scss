@@ -1,0 +1,48 @@
+table.forecasts-table{
+  .total-row {
+    td {
+      font-weight: bold;
+    }
+  }
+
+  .departure-point-row {
+    td {
+      font-weight: bold;
+    }
+  }
+
+  .product-row {
+    td {
+      font-weight: bold;
+      background-color: #BEBFC2;
+    }
+  }
+
+  .producer-row {
+    td {
+      font-weight: bold;
+      background-color: #DDDEE0;
+    }
+  }
+
+  .summary-row {
+    td {
+      font-weight: bold;
+      background-color: #DDEBF9;
+    }
+  }
+
+  .exchange-resource-row {
+    td {
+      font-weight: bold;
+      background-color: #DDEBF9;
+    }
+  }
+
+  .total-supplies-row {
+    td {
+      font-weight: bold;
+      background-color: #DDDEE0;
+    }
+  }
+}

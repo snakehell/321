@@ -127,7 +127,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         CONSIGNOR.NAME,
                         TARIFF_PAYER.NAME,
                         PLAN_BATCHES.HEAD_LOSS_CALCULATED,
-                        PLAN_BATCHES.MONTHLY_REQUEST_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
@@ -138,8 +137,10 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_DATE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_CHANGE_NUMBER),
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED),
                         PLAN_BATCHES.DELETED,
                         AUTHORITY_DOCUMENTS.ID,
@@ -203,7 +204,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 CONSIGNOR.NAME,
                 TARIFF_PAYER.NAME,
                 PLAN_BATCHES.HEAD_LOSS_CALCULATED,
-                PLAN_BATCHES.MONTHLY_REQUEST_NUMBER,
                 availableMtrClasses.field(CARGO_TYPE),
                 lastUnloadedOrdersTable.field(ID),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
@@ -214,8 +214,10 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
-                lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                 lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
+                lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_NUMBER),
+                lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_DATE),
+                lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PLANNED_ORDER_CHANGE_NUMBER),
                 MODIFIED,
                 PLAN_BATCHES.DELETED,
                 AUTHORITY_DOCUMENTS.ID,
@@ -268,7 +270,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         TransportationOrderDto lastUnloadedOrder = buildLastUnloadedTransportationOrderFromRecord(key, lastUnloadOrders,
                 transportationOrderTypeConverter);
         Integer outgoingNumber = extractField(lastUnloadedOrder, TransportationOrderDto::getOutgoingNumber);
-        String monthlyRequestNumber = key.get(PLAN_BATCHES.MONTHLY_REQUEST_NUMBER);
 
         AuthorityDocumentDto authorityDocument = buildAuthorityDocument(row);
 
@@ -286,10 +287,9 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .tariffPayer(key.get(TARIFF_PAYER.NAME))
                 .headLossCalculated(key.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
                 .lastUnloadedOrder(lastUnloadedOrder)
-                .groupKey(buildGroupKey(key, outgoingNumber, monthlyRequestNumber))
+                .groupKey(buildGroupKey(key, outgoingNumber))
                 .modified(key.get(MODIFIED))
                 .deleted(key.get(PLAN_BATCHES.DELETED))
-                .monthlyRequestNumber(monthlyRequestNumber)
                 .authorityDocument(authorityDocument)
                 .build();
     }
@@ -351,14 +351,12 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     }
 
     private PlanBatchOrderPlacementGroupRow buildGroupKey(Record row,
-                                                          Integer outgoingNumber,
-                                                          String monthlyRequestNumber) {
+                                                          Integer outgoingNumber) {
         return new PlanBatchOrderPlacementGroupRow(
                 row.get(CONSIGNOR.NAME),
                 row.get(TARIFF_PAYER.NAME),
                 row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED),
-                outgoingNumber,
-                monthlyRequestNumber);
+                outgoingNumber);
     }
 
     private Condition buildCondition(PlacementOrderSearchCriteria searchCriteria,

@@ -3,7 +3,9 @@ package com.icicall.lukoil.superproject.web.plannedorders;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.user.AccessLevels;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
@@ -16,7 +18,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItemData;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
-import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderPrintedForm;
@@ -49,7 +50,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
-import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
+import static com.icicall.lukoil.superproject.common.web.plannedorders.PlanningPeriodType.MONTH;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
@@ -78,6 +79,8 @@ public abstract class PlannedOrdersManager implements Serializable {
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
 
     final PlannedOrderExcelExporter excelExporter;
+
+    final AccessLevels accessLevels;
 
     PlannedOrderPrintedForm printedForm;
 
@@ -154,7 +157,7 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     public PlannedOrderDto createPlannedOrder() {
         val searchCriteria = PlannedOrdersSearchCriteria.builder()
-                .type(PlannedOrderType.MONTH)
+                .type(MONTH)
                 .period(filters.getPeriod().minusMonths(1))
                 .cargoType(filters.getCargoType())
                 .build();
@@ -193,15 +196,17 @@ public abstract class PlannedOrdersManager implements Serializable {
     private void fillPlannedOrders() {
         lastPeriodPlannedOrder = null;
         previousPlannedOrder = null;
-        chosenPlannedOrder = plannedOrderService.find(filters.toSearchCriteria())
+        chosenPlannedOrder = plannedOrderService.find(filters.toSearchCriteria(!accessLevels.canWrite()))
                 .orElse(null);
 
         if (chosenPlannedOrder != null && !chosenPlannedOrder.isFirstVersion()) {
             val searchCriteria = PlannedOrdersSearchCriteria.builder()
-                    .type(PlannedOrderType.MONTH)
+                    .type(MONTH)
                     .period(filters.getPeriod())
                     .cargoType(filters.getCargoType())
                     .version(chosenPlannedOrder.getChangeNumber() - 1)
+                    .readOnly(!accessLevels.canWrite())
+                    .username(filters.getUsername())
                     .build();
 
             previousPlannedOrder = plannedOrderService.find(searchCriteria)
@@ -353,7 +358,7 @@ public abstract class PlannedOrdersManager implements Serializable {
     private PlannedOrderDto createNewPlannedOrder() {
         return PlannedOrderDto.builder()
                 .cargoType(filters.getCargoType())
-                .type(PlannedOrderType.MONTH)
+                .type(MONTH)
                 .period(filters.getPeriod())
                 .changeNumber(0)
                 .consignor(counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE))
@@ -362,13 +367,6 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     private boolean isLastVersion() {
         return filters.getLastVersion().equals(chosenPlannedOrder.getChangeNumber());
-    }
-
-    protected void showMessages(List<String> items, String messageKey) {
-        if (!items.isEmpty()) {
-            String message = format(messagesBundle.getString(messageKey), String.join(COMMA, items));
-            ToastAssistant.showInfo(message);
-        }
     }
 
     public abstract void prepareReport();
@@ -432,6 +430,7 @@ public abstract class PlannedOrdersManager implements Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
         final WorkplaceFilter<YearMonth> periodFilter;
         final PlannedOrderService plannedOrderService;
+        final String username;
         final List<Integer> versions = new ArrayList<>();
 
         YearMonth period;
@@ -439,10 +438,12 @@ public abstract class PlannedOrdersManager implements Serializable {
         CargoType cargoType;
 
         protected Filters(WorkplaceSettingsHolder workplaceSettings,
-                       PlannedOrderService plannedOrderService,
-                       CargoType cargoType) {
+                          PlannedOrderService plannedOrderService,
+                          User currentUser,
+                          CargoType cargoType) {
             this.workplaceSettings = workplaceSettings;
             this.plannedOrderService = plannedOrderService;
+            this.username = currentUser.getUsername();
             this.cargoType = cargoType;
 
             periodFilter = WorkplaceFilter.ofYearMonth("periodFilter");
@@ -479,7 +480,7 @@ public abstract class PlannedOrdersManager implements Serializable {
 
             val searchCriteria = PlannedOrdersSearchCriteria.builder()
                     .cargoType(cargoType)
-                    .type(PlannedOrderType.MONTH)
+                    .type(MONTH)
                     .period(period)
                     .build();
 
@@ -511,12 +512,14 @@ public abstract class PlannedOrdersManager implements Serializable {
             Ajax.oncomplete("onFiltersClear();");
         }
 
-        public PlannedOrdersSearchCriteria toSearchCriteria() {
+        public PlannedOrdersSearchCriteria toSearchCriteria(boolean readOnly) {
             return PlannedOrdersSearchCriteria.builder()
                     .version(version)
                     .cargoType(cargoType)
-                    .type(PlannedOrderType.MONTH)
+                    .type(MONTH)
                     .period(period)
+                    .readOnly(readOnly)
+                    .username(username)
                     .build();
         }
     }

@@ -515,4 +515,15 @@ public class WorkplacesConfig {
                 .path("/planning/plannedOrdersByOilProduct.xhtml")
                 .build();
     }
+
+    /**
+     * Планирование "Загрузка прогнозов".
+     */
+    @Bean
+    public Workplace forecastsProcessingWorkplace() {
+        return Workplace.builder()
+                .id("planning.forecastsProcessing")
+                .path("/planning/forecastsProcessing.xhtml")
+                .build();
+    }
 }

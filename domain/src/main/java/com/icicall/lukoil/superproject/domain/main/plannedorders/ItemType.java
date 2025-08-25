@@ -27,5 +27,13 @@ public enum ItemType {
     /**
      * Мобильный остаток.
      */
-    MOBILE_LEFTOVERS
+    MOBILE_LEFTOVERS,
+    /**
+     * Сторонние ресурсы.
+     */
+    THIRD_PARTY_RESOURCE,
+    /**
+     * Биржевые ресурсы.
+     */
+    EXCHANGE_RESOURCE
 }

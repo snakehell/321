@@ -61,8 +61,7 @@ public class ProducerRouteNode {
      * Пункт отправления (справочник КССС «Транспортные узлы»).
      */
     @ManyToOne
-    @JoinColumn(name = "departure_point_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "departure_point_id")
     RouteNode departurePoint;
 
     /**

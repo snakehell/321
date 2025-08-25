@@ -1,0 +1,197 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <ui:define name="prContent">
+
+        <ui:include src="/includes/uploads/planning/forecastsUploaderPopup.xhtml"/>
+        <ui:include src="/includes/uploads/planning/forecastsUploaderResultPopup.xhtml"/>
+
+        <div id="forecastsProcessingContainer" class="extra-wide-container">
+            <h:form id="forecastsProcessingForm">
+                <i:dataComponentWrapper id="forecastsProcessingWrapper"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
+                                        showClearFiltersButton="true"
+                                        filters="#{forecastsProcessingManager.filters}"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{forecastsProcessingManager.update()}"
+                                        styleClass="card">
+
+                    <p:remoteCommand name="onFiltersClear"
+                                     process="@this"
+                                     actionListener="#{forecastsProcessingManager.onFiltersClear()}"
+                                     update="info filtersBlock toolbarItems"
+                                     partialSubmit="true"/>
+
+                    <f:facet name="info">
+                        <div jsf:id="subtotals">
+                            <div class="row info-row">
+                                <div jsf:id="planningPeriodId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planningPeriodId')}"
+                                     jsf:rendered="#{not empty forecastsProcessingManager.filters.planningPeriod}">
+                                    <h:outputText value="#{applicationBundle['planningPeriod']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{forecastsProcessingManager.filters.planningPeriod.getLocalizedName(localeController.locale)}"
+                                                  styleClass="value">
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="cargoTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('cargoTypeSubtotalId')}"
+                                     jsf:rendered="#{not empty forecastsProcessingManager.filters.cargoType}">
+                                    <h:outputText value="#{applicationBundle['cargoType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, forecastsProcessingManager.filters.cargoType)}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="orderVersionId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('orderVersionId')}"
+                                     jsf:rendered="#{not empty forecastsProcessingManager.filters.version}">
+                                    <h:outputText value="#{applicationBundle['plannedOrderVersion']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{forecastsProcessingManager.filters.version}"
+                                                  styleClass="value"/>
+                                </div>
+                            </div>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{forecastsProcessingManager.filters}"/>
+
+                        <div class="row" jsf:id="filtersBlock">
+                            <super:planningPeriodChooser id="plannedOrderPeriod"
+                                                         periodTypes="#{filters.availablePeriodTypes}"
+                                                         styleClass="col s12 m6 xl12"
+                                                         onChange="onPlanningPeriodChange();"
+                                                         value="#{filters.planningPeriod}"/>
+
+                            <p:remoteCommand name="onPlanningPeriodChange"
+                                             process="@this plannedOrderPeriod"
+                                             update="forecastsProcessingForm:forecastsProcessingWrapper:info
+                                                     forecastsProcessingForm:forecastsProcessingWrapper:filtersBlock
+                                                     forecastsProcessingForm:forecastsProcessingWrapper:toolbarItems
+                                                     forecastsProcessingForm:forecastsProcessingWrapper:forecastsTable"
+                                             actionListener="#{forecastsProcessingManager.onPeriodChange()}"
+                                             partialSubmit="true"/>
+
+                            <i:selectOneMenu id="cargoType"
+                                             value="#{filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{forecastsProcessingManager.availableCargoTypes}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="forecastsProcessingForm:forecastsProcessingWrapper:info
+                                                forecastsProcessingForm:forecastsProcessingWrapper:filtersBlock
+                                                forecastsProcessingForm:forecastsProcessingWrapper:toolbarItems
+                                                forecastsProcessingForm:forecastsProcessingWrapper:forecastsTable"
+                                        listener="#{forecastsProcessingManager.onCargoTypeChange()}"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
+                            <i:selectOneMenu id="plannedOrderVersion"
+                                             value="#{filters.version}"
+                                             label="#{applicationBundle['plannedOrderVersion']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{filters.versions}"
+                                               var="version"
+                                               itemLabel="#{version}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="forecastsProcessingForm:forecastsProcessingWrapper:info
+                                                forecastsProcessingForm:forecastsProcessingWrapper:toolbarItems
+                                                forecastsProcessingForm:forecastsProcessingWrapper:forecastsTable"
+                                        listener="#{forecastsProcessingManager.onVersionChange()}"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem rendered="#{accessLevels.canWrite() and forecastsProcessingManager.uploadAvailable}">
+                            <i:popupHandle popup=":forecastsUploaderPopup"
+                                           rendered="#{accessLevels.canWrite()}"
+                                           listener="#{forecastsUploaderPopupManager.prepare(forecastsProcessingManager.buildContext())}"
+                                           styleClass="btn-flat"
+                                           title="#{forecastsProcessingManager.editable
+                                                             ? portalBundle['edit']
+                                                             : applicationBundle['uploadPlannedOrder']}"
+                                           render=":forecastsUploaderPopup:content">
+                                <i class="fa fa-pencil"
+                                   jsf:rendered="#{forecastsProcessingManager.editable}"/>
+                                <i class="fa fa-plus-circle"
+                                   jsf:rendered="#{forecastsProcessingManager.creatable}"/>
+                            </i:popupHandle>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem rendered="#{accessLevels.canWrite() and forecastsProcessingManager.correctionAvailable}">
+                            <i:popupHandle popup=":forecastsUploaderPopup"
+                                           rendered="#{accessLevels.canWrite()}"
+                                           listener="#{forecastsUploaderPopupManager.prepare(forecastsProcessingManager.buildCorrectionContext())}"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['createCorrection']}"
+                                           render=":forecastsUploaderPopup:content">
+                                <i class="fa fa-files-o"/>
+                            </i:popupHandle>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="forecastsTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.web.plannedorders.ForecastsProcessingRowItem"-->
+                    <p:dataTable id="forecastsTable"
+                                 value="#{forecastsProcessingManager.items}"
+                                 var="item"
+                                 liveResize="true"
+                                 resizeMode="expand"
+                                 widgetVar="forecastsTableWidget"
+                                 rowStyleClass="#{item.rowStyleClass}"
+                                 tableStyleClass="if-data-table highlight forecasts-table"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column headerText="#{forecastsProcessingBundle[forecastsProcessingManager.getColumnBundleKey()]}"
+                                  styleClass="long-text"
+                                  colspan="#{forecastsProcessingManager.getColspan(item)}">
+                            <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <!--@elvariable id="partition" type="com.icicall.lukoil.superproject.web.plannedorders.PlanningPeriod.Partition"-->
+                        <p:columns value="#{forecastsProcessingManager.partitions}"
+                                   var="partition"
+                                   styleClass="amount"
+                                   rendered="#{not item.summaryHeader}"
+                                   headerText="#{partition.getLocalizedName(localeController.locale)}, #{applicationBundle['thousandTons']}">
+                            <h:outputText value="#{item.getPartitionAmount(partition.start)}"
+                                          styleClass="amount">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:columns>
+
+                        <p:column headerText="#{forecastsProcessingManager.filters.planningPeriod.getLocalizedName(localeController.locale)} #{applicationBundle['totalLowerCase']}, #{applicationBundle['thousandTons']}"
+                                  rendered="#{not item.summaryHeader}"
+                                  styleClass="amount">
+                            <h:outputText value="#{item.amount}"
+                                          styleClass="amount">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

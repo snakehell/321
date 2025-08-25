@@ -67,7 +67,8 @@ public class DocumentUploaderPopupManager {
     boolean sendNotification;
     @Getter
     List<FileUploadResult> uploadResults;
-    List<DataType> availableDataTypes;
+    @Getter
+    final List<DataType> availableDataTypes;
 
     public DocumentUploaderPopupManager(UploadDocumentImporter uploadDocumentImporter,
                                         FilesLoadingManager filesLoadingManager,
@@ -78,25 +79,20 @@ public class DocumentUploaderPopupManager {
         this.filesLoadingManager = filesLoadingManager;
         this.messagesBundle = messagesBundle;
         this.currentUser = userService.build(currentUser.getId(), true);
-    }
 
-    public List<DataType> getAvailableDataTypes() {
-        if (availableDataTypes == null) {
-            availableDataTypes = List.of(TN_ORDERS,
-                    TN_TARIFF_SECTIONS,
-                    TN_SERVICE,
-                    TN_SERVICE_PAYMENTS,
-                    TN_PAYMENT_DOCUMENT,
-                    TN_DP_PAY,
-                    TN_MPDOC,
-                    TN_DOP_MP,
-                    TN_REMOV_ZP,
-                    TN_REMOV,
-                    TN_TARIFF_CATALOG,
-                    TN_ROUTE_TELEGRAM_RECEIPTS,
-                    TN_ROUTE_TELEGRAM_RECONCILIATION);
-        }
-        return availableDataTypes;
+        availableDataTypes = List.of(TN_ORDERS,
+                TN_TARIFF_SECTIONS,
+                TN_SERVICE,
+                TN_SERVICE_PAYMENTS,
+                TN_PAYMENT_DOCUMENT,
+                TN_DP_PAY,
+                TN_MPDOC,
+                TN_DOP_MP,
+                TN_REMOV_ZP,
+                TN_REMOV,
+                TN_TARIFF_CATALOG,
+                TN_ROUTE_TELEGRAM_RECEIPTS,
+                TN_ROUTE_TELEGRAM_RECONCILIATION);
     }
 
     public void upload() {

@@ -23,12 +23,14 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.placement
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -371,7 +373,13 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
          */
         @Override
         protected String getMainHeaderInfo(TransportationOrderPlacementContext placementContext) {
-            return null;
+            val placementBundle = placementContext.getPlacementConfig().getTransportationOrderPlacementBundle();
+
+            return MessageFormat.format(
+                    placementBundle.getString("mainHeaderInfoMultipleOrderPrintedForm"),
+                    getPlannedOrderInfo(placementContext.getPlannedOrder(), placementBundle),
+                    buildShippingPeriod(getTransportationOrder(placementContext).getShippingPeriod())
+            );
         }
     }
 

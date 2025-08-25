@@ -19,5 +19,17 @@ public enum SalesPlaceDirection {
     /**
      * Прочие.
      */
-    OTHERS
+    OTHERS,
+    /**
+     * Заводы.
+     */
+    FACTORY_RUS,
+    /**
+     * Поставки в РФ.
+     */
+    RUS,
+    /**
+     * СНГ.
+     */
+    CIS
 }

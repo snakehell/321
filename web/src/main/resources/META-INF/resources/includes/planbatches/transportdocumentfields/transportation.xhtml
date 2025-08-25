@@ -20,16 +20,21 @@
 
     <div class="editor-block">
         <div class="row valign-wrapper">
+            <i:inputText label="#{applicationBundle['plannedOrderData']}"
+                         value="#{plannedOrderNamingHelper.getPlannedOrderFormattedName(selectedOrder)}"
+                         disabled="true"
+                         styleClass="col s12 m3"/>
+
             <i:inputText id="transportationOrderNumber"
                          label="#{applicationBundle['orderNumber']}"
                          value="#{selectedOrder.number}"
                          disabled="true"
                          styleClass="col s12 m3"/>
 
-            <i:inputText label="#{applicationBundle['monthlyRequestNumber']}"
-                         value="#{selectedOrder.monthlyRequestNumber}"
+            <i:inputText label="#{applicationBundle['transportationOrderOutgoingNumber']}"
+                         value="#{selectedOrder.outgoingNumber}"
                          disabled="true"
-                         styleClass="col s12 m3"/>
+                         styleClass="col s12 m2"/>
 
             <i:selectOneMenu id="orderChangeVersionSelectOneMenu"
                              value="#{planBatchEditor.selectedTransportationOrder}"
@@ -37,7 +42,7 @@
                              converter="#{selectItemsIdentifiableConverter}"
                              disabled="#{empty planBatchEditor.transportationOrders}"
                              hideNoSelectionOption="true"
-                             styleClass="col s12 m3">
+                             styleClass="col s12 m2">
                 <f:selectItem itemLabel=""
                               noSelectionOption="true"/>
                 <f:selectItems value="#{planBatchEditor.transportationOrders}"
@@ -50,7 +55,7 @@
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
-            <div jsf:id="legacyVersionMessage" class="col s12 m3">
+            <div jsf:id="legacyVersionMessage" class="col s12 m2">
                 <h:outputText value="#{planBatchEditor.transportationOrderVersionLabel}"
                               styleClass="section-header #{selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
             </div>

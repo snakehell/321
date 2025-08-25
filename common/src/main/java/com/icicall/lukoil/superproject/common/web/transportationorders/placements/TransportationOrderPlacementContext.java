@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.transportationorders.placements;
 
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
@@ -99,6 +100,11 @@ public class TransportationOrderPlacementContext {
      * Представление excel файла.
      */
     UploadDocumentDto transportationOrderUploadDocument;
+
+    /**
+     * Плановая заявка.
+     */
+    PlannedOrderContent plannedOrder;
 
     @Data
     @Builder

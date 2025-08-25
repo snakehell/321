@@ -297,7 +297,7 @@
                                                              required="#{item.selected}"
                                                              styleClass="col s12">
                                                 <f:selectItem/>
-                                                <f:selectItems value="#{SalesPlaceDirection.values()}"
+                                                <f:selectItems value="#{plannedOrderSettingsManagerByOil.availableDirections}"
                                                                var="salesPlaceGroup"
                                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, salesPlaceGroup)}"/>
                                                 <p:ajax event="change"

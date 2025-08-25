@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.uploads;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.planning.PlannedOrderUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderRemovalDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
@@ -245,6 +246,36 @@ public enum DataType {
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
             return () -> (T) new TransshipmentActUploadDto();
+        }
+    },
+
+    /**
+     * Данные квартальной плановой заявки.
+     */
+    QUARTER_PLANNED_ORDER_UPLOADS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) PlannedOrderUploadDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new PlannedOrderUploadDto();
+        }
+    },
+
+    /**
+     * Данные годовой плановой заявки.
+     */
+    YEAR_PLANNED_ORDER_UPLOADS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) PlannedOrderUploadDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new PlannedOrderUploadDto();
         }
     },
 

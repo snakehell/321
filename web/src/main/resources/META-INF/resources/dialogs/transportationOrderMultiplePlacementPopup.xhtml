@@ -22,21 +22,27 @@
                         <i:selectOneMenu label="#{applicationBundle['cargoType']}"
                                          value="#{transportationOrderMultiplePlacementPopup.cargoType}"
                                          disabled="true"
-                                         styleClass="col s12 m4">
+                                         styleClass="col s12 m3">
                             <f:selectItem/>
                             <f:selectItems value="#{availableCargoTypes.values}"
                                            var="cargoType"
                                            itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                         </i:selectOneMenu>
 
+                        <i:inputText id="plannedOrderData"
+                                     label="#{applicationBundle['plannedOrderData']}"
+                                     value="#{plannedOrderNamingHelper.getPlannedOrderFormattedName(transportationOrderMultiplePlacementPopup.latestPlannedOrder)}"
+                                     disabled="true"
+                                     styleClass="col s12 m4"/>
+
                         <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                             value="#{transportationOrderMultiplePlacementPopup.shippingPeriod}"
-                                            styleClass="col s12 m6"/>
+                                            styleClass="col s12 m3"/>
 
                         <div class="inline-search-button">
                             <p:commandLink styleClass="btn-flat"
                                            title="#{portalBundle['refresh']}"
-                                           update="planBatchReportCandidatesTable"
+                                           update="planBatchReportCandidatesTable plannedOrderData"
                                            partialSubmit="true"
                                            action="#{transportationOrderMultiplePlacementPopup.update()}">
                                 <i class="fa fa-refresh"/>
@@ -81,7 +87,6 @@
                                                   value="#{applicationBundle['outgoingNumberShort']}: " styleClass="label"/>
                                     <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
                                                   value="#{transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item)} "/>
-                                    <h:outputText value="#{applicationBundle['monthlyRequestNumber']}: " styleClass="label"/> #{item.monthlyRequestNumber}
                                 </p:column>
                             </p:headerRow>
                             <p:column styleClass="action">
@@ -203,6 +208,7 @@
                                    process="@this"
                                    styleClass="btn-small btn-outlined"
                                    disabled="#{transportationOrderMultiplePlacementPopup.transportationOrderButtonsDisabled()}"
+                                   update="plannedOrderData"
                                    partialSubmit="true"/>
                     <p:commandLink id="hiddenDownloadMultiplePlacementOrder"
                                    ajax="false"

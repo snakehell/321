@@ -1,0 +1,87 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.planning.PlanningPeriodChooser">
+        <cc:attribute name="value" type="com.icicall.lukoil.superproject.web.plannedorders.PlanningPeriod"/>
+        <cc:attribute name="periodTypes" type="java.util.List" default="#{cc.types}"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}" class="#{cc.attrs.styleClass}">
+            <i:selectOneMenu id="planningPeriodTypeSelection"
+                             value="#{cc.planningPeriodType}"
+                             label="#{applicationBundle['planningPeriod']}"
+                             required="true"
+                             converter="#{selectItemsIdentifiableConverter}">
+                <f:selectItems value="#{cc.attrs.periodTypes}"
+                               var="periodType"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, periodType)}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{cc.onPeriodTypeChange()}"
+                        update="#{cc.clientId}:monthChooser
+                                #{cc.clientId}:quarterChooser
+                                #{cc.clientId}:yearChooser"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
+
+            <div jsf:id="monthChooser">
+                <i:yearMonthChooser id="yearMonthSelection"
+                                    value="#{cc.period}"
+                                    rendered="#{cc.monthType}"
+                                    label="#{portalBundle['month']}"
+                                    onChange="onYearMonthChange();"/>
+
+                <p:remoteCommand name="onYearMonthChange"
+                                 process="@this"
+                                 actionListener="#{cc.executeOnChangeIfExists}"
+                                 update="@this"
+                                 partialSubmit="true"/>
+            </div>
+
+            <div jsf:id="quarterChooser">
+                <i:selectOneMenu id="quarterSelection"
+                                 value="#{cc.quarter}"
+                                 label="#{applicationBundle['quarter']}"
+                                 required="true"
+                                 rendered="#{cc.quarterType}">
+                    <f:selectItems value="#{cc.availableQuarters}"
+                                   var="quarterMonth"
+                                   itemLabel="#{cc.getQuarterLabel(quarterMonth)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cc.onQuarterChange()}"
+                            update="@this #{cc.clientId}:quarterChooser"
+                            partialSubmit="true"/>
+                </i:selectOneMenu>
+            </div>
+
+            <div jsf:id="yearChooser">
+                <i:selectOneMenu id="yearSelection"
+                                 value="#{cc.year}"
+                                 label="#{applicationBundle['year']}"
+                                 required="true"
+                                 rendered="#{cc.quarterType or cc.yearType}">
+                    <f:selectItems value="#{cc.availableYears}"
+                                   var="year"
+                                   itemLabel="#{year}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cc.onYearsChange()}"
+                            update="@this #{cc.clientId}:yearChooser"
+                            partialSubmit="true"/>
+                </i:selectOneMenu>
+            </div>
+        </div>
+    </cc:implementation>
+</ui:composition>

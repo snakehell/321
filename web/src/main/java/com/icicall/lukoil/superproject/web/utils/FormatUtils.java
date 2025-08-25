@@ -8,6 +8,9 @@ import java.text.DecimalFormatSymbols;
 import java.time.Month;
 import java.time.YearMonth;
 import java.util.Locale;
+import java.util.ResourceBundle;
+
+import static java.time.temporal.IsoFields.QUARTER_OF_YEAR;
 
 public class FormatUtils {
     public static String getLocalizedYearMonth(YearMonth shippingPeriod, Locale locale) {
@@ -41,5 +44,15 @@ public class FormatUtils {
                                             Locale locale) {
         return String.format("%s - %s", getLocalizedYearMonth(shippingPeriodSince, locale),
                 getLocalizedYearMonth(shippingPeriodTill, locale));
+    }
+
+    public static String buildQuarterLabel(Month month, ResourceBundle bundle) {
+        ResourceBundle romanNumeralsBundle =
+                ResourceBundle.getBundle("com.icicall.lukoil.superproject.common.RomanNumerals");
+        int quarterOfTheYear = month.get(QUARTER_OF_YEAR);
+
+        return romanNumeralsBundle.getString(String.valueOf(quarterOfTheYear))
+                + " "
+                + bundle.getString("quarter");
     }
 }

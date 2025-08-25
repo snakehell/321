@@ -10,24 +10,29 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlac
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.MessageFormat;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.NPZ;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PlannedOrderUtils {
@@ -93,5 +98,23 @@ public class PlannedOrderUtils {
         return Optional.ofNullable(amountSupplier.get())
                 .map(PlannedOrderUtils::setScale)
                 .orElse(BigDecimal.ZERO);
+    }
+
+    public static void showMessages(List<String> items,
+                                    ResourceBundle bundle,
+                                    String messageKey) {
+
+        showMessages(items, bundle, messageKey, ToastAssistant::showInfo);
+    }
+
+    public static void showMessages(List<String> items,
+                                    ResourceBundle bundle,
+                                    String messageKey,
+                                    Consumer<String> messageHandler) {
+
+        if (!items.isEmpty()) {
+            String message = MessageFormat.format(bundle.getString(messageKey), String.join(COMMA, items));
+            messageHandler.accept(message);
+        }
     }
 }

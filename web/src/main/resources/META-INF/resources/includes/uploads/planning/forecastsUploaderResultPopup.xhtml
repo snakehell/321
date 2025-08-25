@@ -1,0 +1,30 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+    <i:popup id="forecastsUploaderResultPopup"
+             title="#{applicationBundle['uploadResult']}">
+        <div jsf:id="messages">
+            <c:set var="uploadResult"
+                   value="#{forecastsUploaderPopupManager.fileUploadResult}"/>
+
+            <h:outputText value="#{uploadResult.fileName}"/><br/>
+
+            <ui:repeat value="#{uploadResult.processingMessages}"
+                       var="processingMessage">
+                <h:outputText value="#{processingMessage.message}"
+                              styleClass="#{processingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+            </ui:repeat>
+        </div>
+
+        <f:facet name="footer">
+            <button type="button"
+                    class="btn modal-close">
+                <h:outputText value="#{portalBundle['ok']}"/>
+            </button>
+        </f:facet>
+    </i:popup>
+</ui:composition>

@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.web.plannedorders.oilproduct;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.user.AccessLevels;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
@@ -61,6 +63,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.MOBILE_LEFTOVERS;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.showMessages;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -82,6 +85,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                                             ExternalEncodingDictionaryService externalEncodingDictionaryService,
                                             PlannedOrderOilProductPrintedFormMapper printedFormMapper,
                                             PlannedOrderExcelExporter excelExporter,
+                                            AccessLevels accessLevels,
                                             Filters filters,
                                             CargoFlowService cargoFlowService) {
         super(counterpartyService,
@@ -92,6 +96,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                 plannedOrderService,
                 externalEncodingDictionaryService,
                 excelExporter,
+                accessLevels,
                 filters);
         this.printedFormMapper = printedFormMapper;
     }
@@ -520,24 +525,24 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                 MaterialTechnicalResourceNodeDto::getCode,
                 MaterialTechnicalResourceNodeDto::getName,
                 PRODUCT,
-                noMatches -> showMessages(noMatches, "productsWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "productsWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "productsWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle, "productsWithMultipleExternalEncoding"));
 
         matchingHelper.handleMappingConflicts(
                 departurePoints,
                 RouteNodeDto::getCode,
                 RouteNodeDto::getName,
                 ROUTE_NODE,
-                noMatches -> showMessages(noMatches, "departurePointsWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "departurePointsWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "departurePointsWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle,  "departurePointsWithMultipleExternalEncoding"));
 
         matchingHelper.handleMappingConflicts(
                 destinationPoints,
                 RouteNodeDto::getCode,
                 RouteNodeDto::getName,
                 ROUTE_NODE,
-                noMatches -> showMessages(noMatches, "destinationPointsWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "destinationPointsWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "destinationPointsWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle, "destinationPointsWithMultipleExternalEncoding"));
 
         Set<RouteNodeDto> oneMatchDestinationPoints = destinationPoints.stream()
                 .filter(d -> matchingHelper.getDescription(d, RouteNodeDto::getCode, ROUTE_NODE).isPresent())
@@ -552,8 +557,8 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                 SalesPlaceDto::getCode,
                 SalesPlaceDto::getName,
                 SALES_PLACE,
-                noMatches -> showMessages(noMatches, "salesPlacesWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "salesPlacesWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "salesPlacesWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle, "salesPlacesWithMultipleExternalEncoding"));
 
         printedForm = printedFormMapper.mapToPrintedForm(PlannedOrderOilProductPrintedFormValuesHolder.of(
                 chosenPlannedOrder, reports, matchingHelper, destinationPointsMap));
@@ -857,8 +862,9 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
     public static class Filters extends PlannedOrdersManager.Filters {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       PlannedOrderService plannedOrderService) {
-            super(workplaceSettings, plannedOrderService, CargoType.OIL_PRODUCT);
+                       PlannedOrderService plannedOrderService,
+                       User currentUser) {
+            super(workplaceSettings, plannedOrderService, currentUser, CargoType.OIL_PRODUCT);
         }
     }
 }

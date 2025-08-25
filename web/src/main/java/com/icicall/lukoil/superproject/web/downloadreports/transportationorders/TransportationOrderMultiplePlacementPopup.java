@@ -2,10 +2,11 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
-import com.icicall.lukoil.superproject.application.transportationorders.MultipleTransportationOrderHasSameMonthRequestNumberQuery;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
@@ -19,6 +20,9 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlanningPeriodType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
@@ -69,6 +73,8 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.TRANSPORTATION_ORDER_EXECUTIVE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
+import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedYearMonth;
+import static java.text.MessageFormat.format;
 
 @Component
 @ViewScoped
@@ -78,7 +84,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final PlanBatchService planBatchService;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementQuery transportationOrderPlacementQuery;
-    final MultipleTransportationOrderHasSameMonthRequestNumberQuery transportationOrderHasSameMonthRequestNumberQuery;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
@@ -86,6 +91,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderHelper transportationOrderHelper;
     final ResponsiblePersonsService responsiblePersonsService;
     final AuthorityDocumentsService authorityDocumentsService;
+    final LocaleController localeController;
+    final PlannedOrderService plannedOrderService;
     User currentUser;
 
     @Getter
@@ -122,6 +129,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     @Getter
     ResponsiblePersonDto executive;
 
+    @Getter
+    PlannedOrderDto latestPlannedOrder;
+
     public boolean prepare(PlanBatchesManager.Filters filters,
                            TransportationOrderDto order,
                            Integer planBatchId) {
@@ -143,14 +153,21 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .orElse(null);
     }
 
+    private void fillPlannedOrderData() {
+        val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                .cargoType(cargoType)
+                .period(shippingPeriod)
+                .type(PlanningPeriodType.MONTH)
+                .build();
+
+        latestPlannedOrder = plannedOrderService.find(searchCriteria)
+                .orElse(null);
+    }
+
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
         this.operationType = TransportationOrderOperationType.CREATION;
 
-        prepareFilters(filters);
-        prepareItems();
-
-        findInitialAuthorities();
-        fillExecutive();
+        prepareData(filters);
 
         return true;
     }
@@ -158,13 +175,18 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     public boolean prepareToCorrect(PlanBatchesManager.Filters filters) {
         this.operationType = TransportationOrderOperationType.CORRECTION;
 
+        prepareData(filters);
+
+        return true;
+    }
+
+    private void prepareData(PlanBatchesManager.Filters filters) {
         prepareFilters(filters);
         prepareItems();
 
         findInitialAuthorities();
         fillExecutive();
-
-        return true;
+        fillPlannedOrderData();
     }
 
     public boolean transportationOrderButtonsDisabled() {
@@ -336,9 +358,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     public void update() {
         prepareItems();
+        fillPlannedOrderData();
     }
 
     public void placeOrders() throws IOException {
+        fillPlannedOrderData();
+
         String validationMessage = getValidationMessage();
         if (validationMessage != null) {
             ToastAssistant.showError(validationMessage);
@@ -360,6 +385,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         var placementContext = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPlacementConfig())
                 .planBatches(planBatches)
+                .plannedOrder(latestPlannedOrder)
                 .build();
 
         val placementResult = orderPlacementService.placeOrder(placementContext);
@@ -373,6 +399,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public void unloadMultipleTransportationOrdersAsDraft() throws IOException {
+        fillPlannedOrderData();
+
         String validationMessage = getValidationMessage();
         if (validationMessage != null) {
             ToastAssistant.showError(validationMessage);
@@ -393,6 +421,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .placementConfig(getDraftPlacementConfig())
                 .planBatches(planBatches)
                 .selectedPlanBatches(getSelectedPlanBatches())
+                .plannedOrder(latestPlannedOrder)
                 .build();
 
         val placementResult = orderPlacementService.buildDraft(placementContext);
@@ -467,16 +496,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
         }
 
-        if (isCorrection()) {
-            var differentMonthlyRequestNumbers = selectedPlanBatches.stream()
-                    .limit(1)
-                    .map(PlanBatchOrderPlacementDto::getLastUnloadedOrder)
-                    .noneMatch(lastOrder -> transportationOrderHasSameMonthRequestNumberQuery.perform(
-                            lastOrder.getOutgoingNumber(), lastOrder.getNumber()));
-
-            if (differentMonthlyRequestNumbers) {
-                return messagesBundle.getString("allPlanBatchesFromFirstMultipleOrderMustHaveSameMonthRequestNumber");
-            }
+        if (latestPlannedOrder == null) {
+            return format(messagesBundle.getString("missingMonthlyPlannedOrder"),
+                    getLocalizedYearMonth(shippingPeriod, localeController.getLocale()));
         }
 
         return null;

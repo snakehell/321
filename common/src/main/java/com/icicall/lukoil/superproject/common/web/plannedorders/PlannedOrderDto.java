@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.plannedorders;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
@@ -24,7 +25,7 @@ import java.util.UUID;
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
+public class PlannedOrderDto implements Serializable, Identifiable<UUID>, PlannedOrderContent {
     @EqualsAndHashCode.Include
     UUID id;
     YearMonth period;
@@ -35,7 +36,7 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
     String header;
     Integer appendixNumber;
     CounterpartyDto consignor;
-    PlannedOrderType type;
+    PlanningPeriodType type;
     ContractDto transportationContract;
     AuthorityDocumentDto authorityDocument;
     String addressee;
@@ -53,7 +54,18 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID> {
 
     boolean initiated;
 
-    public boolean isFirstVersion() {
-        return getChangeNumber() == 0;
+    @Override
+    public String getPlannedOrderNumber() {
+        return outgoingNumber;
+    }
+
+    @Override
+    public LocalDate getPlannedOrderDate() {
+        return letterDate;
+    }
+
+    @Override
+    public Integer getPlannedOrderChangeNumber() {
+        return changeNumber;
     }
 }

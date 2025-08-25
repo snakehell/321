@@ -581,18 +581,6 @@
                              update="scheduleOwnerChooser"
                              partialSubmit="true"/>
 
-            <i:inputText id="monthlyRequestNumber"
-                         label="#{applicationBundle['monthlyRequestNumber']}"
-                         value="#{planBatch.monthlyRequestNumber}"
-                         rendered="#{planBatch.businessOperation.transportable}"
-                         required="#{planBatchEditor.complete}"
-                         styleClass="col s12 m3">
-                <p:ajax event="change"
-                        process="@this"
-                        update="monthlyRequestNumber"
-                        partialSubmit="true"/>
-            </i:inputText>
-
             <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['ccd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
                           rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
@@ -620,9 +608,7 @@
             <i:inputText id="notes"
                          label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
-                         styleClass="col s12 #{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                              and businessOperation.destinationPointRequired
-                                              and businessOperation.shipmentCondition.sea ? 'm6' : 'm3'}">
+                         styleClass="col s12 #{planBatchEditor.noteFieldSizeShort ? 'm3' : 'm6'}">
                 <p:ajax event="change"
                         process="@this"
                         update="notes"
@@ -837,8 +823,7 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:monthlyRequestNumber"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>

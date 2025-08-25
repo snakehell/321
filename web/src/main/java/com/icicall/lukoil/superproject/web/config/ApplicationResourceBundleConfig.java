@@ -97,4 +97,11 @@ public class ApplicationResourceBundleConfig {
         final String excelExporterConfigurationName = "com.icicall.lukoil.superproject.web.ExcelExporterConfiguration";
         return ResourceBundle.getBundle(excelExporterConfigurationName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle forecastsProcessingBundle(LocaleController localeController) {
+        final String applicationName = "com.icicall.lukoil.superproject.web.ForecastsProcessing";
+        return ResourceBundle.getBundle(applicationName, localeController.getLocale());
+    }
 }
