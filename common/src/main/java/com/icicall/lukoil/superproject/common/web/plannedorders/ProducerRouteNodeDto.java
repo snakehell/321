@@ -41,6 +41,14 @@ public class ProducerRouteNodeDto implements Serializable, Identifiable<UUID>, C
         return Comparator.comparing((ProducerRouteNodeDto producerRouteNode) -> Optional.ofNullable(producerRouteNode)
                         .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
                         .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
+                        .map(ProducerRouteNodeDto::getDeparturePoint)
+                        .map(RouteNodeDto::getSiknNumber)
+                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
+                        .map(ProducerRouteNodeDto::getDeparturePoint)
+                        .map(RouteNodeDto::getName)
+                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
                 .compare(this, other);
     }
 }

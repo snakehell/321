@@ -39,14 +39,6 @@ public class ProducerRouteNodeGroupKey implements Serializable, Comparable<Produ
                         .map(ProducerRouteNodeGroupKey::getProducer)
                         .map(producer -> producer.getDisplayName(false, plannedOrderDate))
                         .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
-                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
-                        .map(ProducerRouteNodeGroupKey::getRouteNode)
-                        .map(RouteNodeDto::getSiknNumber)
-                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
-                .thenComparing(producerRouteNode -> Optional.ofNullable(producerRouteNode)
-                        .map(ProducerRouteNodeGroupKey::getRouteNode)
-                        .map(RouteNodeDto::getName)
-                        .orElse(null), Comparator.nullsLast(Comparator.naturalOrder()))
                 .compare(this, other);
     }
 }
