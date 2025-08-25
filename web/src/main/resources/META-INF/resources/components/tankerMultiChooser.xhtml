@@ -25,6 +25,8 @@
                             eagerLoading="#{cc.attrs.eagerLoading}"
                             required="#{cc.attrs.required}"
                             valueFormatter="#{tanker -> tankerNamingHelper.getTankerName(tanker)}"
+                            selectedItemFormatter="#{tanker -> tankerMultiChooserManager.getSelectedItemDisplayName(tanker)}"
+                            availableItemFormatter="#{tanker -> tankerMultiChooserManager.getAvailableItemDisplayName(tanker)}"
                             disabled="#{cc.attrs.disabled}"
                             onChange="#{cc.attrs.onChange}"
                             styleClass="#{cc.attrs.styleClass}">

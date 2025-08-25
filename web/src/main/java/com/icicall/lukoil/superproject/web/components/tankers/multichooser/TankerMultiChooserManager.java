@@ -2,45 +2,72 @@ package com.icicall.lukoil.superproject.web.components.tankers.multichooser;
 
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
-import com.icicall.lukoil.superproject.web.components.tankers.TankerChooserNameHelper;
-import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.components.tankers.AbstractTankerChooserManager;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.util.Collection;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.SEMICOLON;
 
 @Component
 @ViewScoped
-@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TankerMultiChooserManager {
-    TankerService service;
-    ResourceBundle messagesBundle;
+public class TankerMultiChooserManager extends AbstractTankerChooserManager {
+    ResourceBundle portalBundle;
 
-    public Collection<TankerDto> search(TankerSearchCriteria searchCriteria) {
-        String name = searchCriteria.getName();
-        String imo = searchCriteria.getImo();
-        String mmsi = searchCriteria.getMmsi();
+    public TankerMultiChooserManager(ResourceBundle applicationBundle,
+                                     TankerService service,
+                                     ResourceBundle messagesBundle,
+                                     ResourceBundle portalBundle) {
+        super(applicationBundle, service, messagesBundle);
+        this.portalBundle = portalBundle;
+    }
 
-        if ((!StringUtils.hasText(name) || name.length() < 3)
-                && (!StringUtils.hasText(imo) || imo.length() < 3)
-                && (!StringUtils.hasText(mmsi) || mmsi.length() < 3)) {
-
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
-            return Collections.emptyList();
+    /**
+     * Отображает наименование танкера в списке "Выбрано".
+     */
+    public String getSelectedItemDisplayName(TankerDto tanker) {
+        if (tanker == null) {
+            return "";
         }
 
-        return service.getAll(searchCriteria)
-                .stream()
-                .sorted(TankerChooserNameHelper.getTankerComparator(name))
-                .collect(Collectors.toList());
+        return buildOutput(tanker.getEnglishName(), tanker);
+    }
+
+    /**
+     * Отображает наименование танкера в списке "Доступно для выбора".
+     */
+    public String getAvailableItemDisplayName(TankerDto tanker) {
+        String englishName = buildDisplayName(tanker, nameTemplate);
+        return buildOutput(englishName, tanker);
+    }
+
+    private String buildOutput(String englishName, TankerDto tanker) {
+        if (!StringUtils.hasText(englishName)) {
+            return "";
+        }
+
+        List<String> values = new ArrayList<>();
+        String russianName = StringUtils.hasText(tanker.getName())
+                ? tanker.getName()
+                : "";
+
+        values.add(englishName);
+        values.add(russianName);
+        if (tanker.getImo() != null) {
+            String imo = String.format("%s: %d", applicationBundle.getString("imo"), tanker.getImo());
+            values.add(imo);
+        }
+
+        String type = String.format("%s: %s", portalBundle.getString("type"), tanker.getType().getName());
+        values.add(type);
+
+        return String.join(SEMICOLON, values);
     }
 }
