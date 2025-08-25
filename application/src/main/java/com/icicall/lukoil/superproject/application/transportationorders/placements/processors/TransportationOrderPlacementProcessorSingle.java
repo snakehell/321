@@ -231,6 +231,7 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
                     placementBundle.getString(headerInfoTemplate),
                     transportationOrder.getConsignorName(),
                     cargoType,
+                    getPlannedOrderInfo(placementContext.getPlannedOrder(), placementBundle),
                     buildShippingPeriod(transportationOrder.getShippingPeriod())
             );
 

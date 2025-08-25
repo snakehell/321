@@ -198,6 +198,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
             case EAEU -> getBundle().getString("eaeuDelivery");
             case EXPORT -> getBundle().getString("exportDelivery");
             case OTHERS -> getBundle().getString("othersDelivery");
+            default -> throw new IllegalArgumentException("Unsupported direction: " + direction);
         };
     }
 
@@ -208,6 +209,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
             case EAEU -> getBundle().getString("eaeuDeliveryTotal");
             case EXPORT -> getBundle().getString("exportDeliveryTotal");
             case OTHERS -> getBundle().getString("othersDeliveryTotal");
+            default -> throw new IllegalArgumentException("Unsupported direction: " + direction);
         };
     }
 

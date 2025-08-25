@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.plannedorders.oil;
 import com.icicall.ideal.idealfaces.components.datatable.ColumnModel;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.user.AccessLevels;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
@@ -76,6 +77,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
+import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.showMessages;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static java.math.BigDecimal.ZERO;
 
@@ -110,6 +112,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
             ExternalEncodingDictionaryService externalEncodingDictionaryService,
             PlannedOrderOilPrintedFormMapper printedFormMapper,
             PlannedOrderExcelExporter excelExporter,
+            AccessLevels accessLevels,
             User currentUser,
             PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery,
             Filters filters,
@@ -124,6 +127,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 plannedOrderService,
                 externalEncodingDictionaryService,
                 excelExporter,
+                accessLevels,
                 filters);
         this.currentUser = currentUser;
         this.planBatchesPlanningDataQuery = planBatchesPlanningDataQuery;
@@ -487,16 +491,16 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 RouteNodeDto::getCode,
                 RouteNodeDto::getName,
                 ROUTE_NODE,
-                noMatches -> showMessages(noMatches, "routeNodesWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "routeNodesWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "routeNodesWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle, "routeNodesWithMultipleExternalEncoding"));
 
         matchingHelper.handleMappingConflicts(
                 salesPlaces,
                 SalesPlaceDto::getCode,
                 SalesPlaceDto::getName,
                 SALES_PLACE,
-                noMatches -> showMessages(noMatches, "salesPlacesWithoutExternalEncoding"),
-                multiples -> showMessages(multiples, "salesPlacesWithMultipleExternalEncoding"));
+                noMatches -> showMessages(noMatches, messagesBundle, "salesPlacesWithoutExternalEncoding"),
+                multiples -> showMessages(multiples, messagesBundle, "salesPlacesWithMultipleExternalEncoding"));
 
         printedForm = printedFormMapper.mapToPrintedForm(
                 new PlannedOrderOilPrintedFormValuesHolder(chosenPlannedOrder, reports, matchingHelper));
@@ -1167,8 +1171,9 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     public static class Filters extends PlannedOrdersManager.Filters {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       PlannedOrderService plannedOrderService) {
-            super(workplaceSettings, plannedOrderService, CargoType.OIL);
+                       PlannedOrderService plannedOrderService,
+                       User currentUser) {
+            super(workplaceSettings, plannedOrderService, currentUser, CargoType.OIL);
         }
     }
 }

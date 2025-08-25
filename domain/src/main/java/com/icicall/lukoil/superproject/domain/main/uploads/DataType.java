@@ -85,6 +85,16 @@ public enum DataType {
     TRANSSHIPMENT_ACT_UPLOADS,
 
     /**
+     * Данные квартальной плановой заявки.
+     */
+    QUARTER_PLANNED_ORDER_UPLOADS,
+
+    /**
+     * Данные годовой плановой заявки.
+     */
+    YEAR_PLANNED_ORDER_UPLOADS,
+
+    /**
      * Данные по актам слива/погрузки из пунктов перевалки/терминалов (миграция).
      */
     MIGRATION_TRANSSHIPMENT_ACT_UPLOADS

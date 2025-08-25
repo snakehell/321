@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
@@ -55,6 +56,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -394,7 +396,6 @@ public abstract class TransportationOrderPlacementProcessor {
                     .scheduleOwner(planBatch.getScheduleOwner())
                     .scheduleOwnerName(extractField(planBatch.getScheduleOwner(),
                             c -> c.getDisplayName(false, creationDate)))
-                    .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
                     .transportationOrderSignatoryName(transportationOrderSignatoryName)
                     .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
                     .transportationOrderSignatoryLastName(transportationOrderSignatoryLastName)
@@ -411,6 +412,12 @@ public abstract class TransportationOrderPlacementProcessor {
                             planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
                     .exportScheduleChangeDate(planBatch.getExportScheduleChangeDate())
                     .exportScheduleChangeNumber(planBatch.getExportScheduleChangeNumber())
+                    .plannedOrderDate(extractField(
+                            placementContext.getPlannedOrder(), PlannedOrderContent::getPlannedOrderDate))
+                    .plannedOrderNumber(extractField(
+                            placementContext.getPlannedOrder(), PlannedOrderContent::getPlannedOrderNumber))
+                    .plannedOrderChangeNumber(extractField(
+                            placementContext.getPlannedOrder(), PlannedOrderContent::getPlannedOrderChangeNumber))
                     .planBatch(planBatch);
 
             if (placementConfig.isDraft()) {
@@ -555,6 +562,23 @@ public abstract class TransportationOrderPlacementProcessor {
         }
 
         protected abstract String getMainHeaderInfo(TransportationOrderPlacementContext placementContext);
+
+        /**
+         * Метод предоставляет возможность получить информацию о месячной заявке.
+         */
+        protected String getPlannedOrderInfo(PlannedOrderContent plannedOrder,
+                                             ResourceBundle placementBundle) {
+            return plannedOrder.isFirstVersion()
+                    ? MessageFormat.format(
+                        placementBundle.getString("plannedOrderData"),
+                        plannedOrder.getPlannedOrderNumber(),
+                        getDateFormatter().format(plannedOrder.getPlannedOrderDate()))
+                    : MessageFormat.format(
+                        placementBundle.getString("plannedOrderCorrectionData"),
+                        String.valueOf(plannedOrder.getPlannedOrderChangeNumber()),
+                        plannedOrder.getPlannedOrderNumber(),
+                        getDateFormatter().format(plannedOrder.getPlannedOrderDate()));
+        }
 
         protected abstract TransportationOrderDto getTransportationOrder(
                 TransportationOrderPlacementContext placementContext);

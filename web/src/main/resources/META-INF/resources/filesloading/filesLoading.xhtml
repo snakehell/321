@@ -9,7 +9,6 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
-        <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.DataType" var="DataType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.UploadStatus" var="UploadStatus"/>
 
         <ui:include src="/includes/uploads/documentUploaderPopup.xhtml"/>
@@ -120,7 +119,7 @@
                                              label="#{applicationBundle['dataType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
-                                <f:selectItems value="#{DataType.values()}"
+                                <f:selectItems value="#{filesLoadingManager.availableDataTypes}"
                                                var="dataType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
                                 <p:ajax event="change"

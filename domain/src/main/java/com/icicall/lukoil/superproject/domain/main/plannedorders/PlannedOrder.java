@@ -29,7 +29,6 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Version;
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -79,15 +78,13 @@ public class PlannedOrder {
     /**
      * Исходящий номер заявки.
      */
-    @Column(name = "outgoing_number", nullable = false)
-    @NotBlank
+    @Column(name = "outgoing_number")
     String outgoingNumber;
 
     /**
      * Дата письма.
      */
-    @Column(name = "letter_date", nullable = false)
-    @NotNull
+    @Column(name = "letter_date")
     LocalDate letterDate;
 
     /**
@@ -99,8 +96,7 @@ public class PlannedOrder {
     /**
      * Заголовок заявки.
      */
-    @Column(name = "header", nullable = false)
-    @NotBlank
+    @Column(name = "header")
     String header;
 
     /**
@@ -116,7 +112,7 @@ public class PlannedOrder {
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
-    PlannedOrderType type;
+    PlanningPeriodType type;
 
     /**
      * Доверенность.
@@ -128,8 +124,7 @@ public class PlannedOrder {
     /**
      * Адресат.
      */
-    @Column(name = "addressee", nullable = false)
-    @NotBlank
+    @Column(name = "addressee")
     String addressee;
 
     /**

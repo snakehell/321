@@ -120,7 +120,6 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
     Instant integrationVersion;
     CounterpartyDto seller;
-    String monthlyRequestNumber;
     LocalDate exportScheduleChangeDate;
     String exportScheduleChangeNumber;
     BigDecimal shippedGostVolume;

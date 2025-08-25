@@ -53,7 +53,6 @@ public class SettingSalesPlace {
      */
     @ManyToOne
     @JoinColumn(name = "sales_place_id")
-    @NotNull
     SalesPlace salesPlace;
 
     /**

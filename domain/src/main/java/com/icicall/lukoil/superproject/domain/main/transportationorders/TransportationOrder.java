@@ -329,12 +329,6 @@ public class TransportationOrder {
     String scheduleOwnerName;
 
     /**
-     * Номер месячной заявки.
-     */
-    @Column(name = "monthly_request_number")
-    String monthlyRequestNumber;
-
-    /**
      * Имя подписанта заказа.
      */
     @Column(name = "tr_order_signatory_name")
@@ -405,4 +399,22 @@ public class TransportationOrder {
      */
     @Column(name = "export_schedule_change_number")
     String exportScheduleChangeNumber;
+
+    /**
+     * Дата плановой заявки.
+     */
+    @Column(name = "planned_order_date")
+    LocalDate plannedOrderDate;
+
+    /**
+     * Номер плановой заявки.
+     */
+    @Column(name = "planned_order_number")
+    String plannedOrderNumber;
+
+    /**
+     * Номер корректировки плановой заявки.
+     */
+    @Column(name = "planned_order_change_number")
+    Integer plannedOrderChangeNumber;
 }

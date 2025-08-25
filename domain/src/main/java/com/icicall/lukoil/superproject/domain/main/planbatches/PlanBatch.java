@@ -488,12 +488,6 @@ public class PlanBatch {
     Set<PlanBatchCode> codes = new HashSet<>();
 
     /**
-     * Номер месячной заявки.
-     */
-    @Column(name = "monthly_request_number")
-    String monthlyRequestNumber;
-
-    /**
      * Дата изменения экспортного графика.
      */
     @Column(name = "export_schedule_change_date")

@@ -35,6 +35,11 @@ public class CounterpartyService {
         return counterparties.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
+    public Optional<CounterpartyDto> findDtoByCode(String code) {
+        return counterparties.findByCode(code)
+                .map(mapper::mapToDto);
+    }
+
     public CounterpartyDto getByCode(String code) {
         return findByCode(code)
                 .map(mapper::mapToDto)

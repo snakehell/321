@@ -11,8 +11,11 @@ import java.util.UUID;
 @Builder
 public class PlannedOrdersSearchCriteria {
     YearMonth period;
-    PlannedOrderType type;
+    PlanningPeriodType type;
     Integer version;
     CargoType cargoType;
     UUID idToExclude;
+    UUID id;
+    String username;
+    boolean readOnly;
 }

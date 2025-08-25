@@ -13,6 +13,8 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -34,5 +36,7 @@ public class PlannedOrderItemDto implements Serializable, Identifiable<UUID>, Or
     @EqualsAndHashCode.Include
     ItemType type;
     SalesPlaceDirection direction;
+    @Builder.Default
+    List<PartitionAmountDto> amounts = new ArrayList<>();
     boolean disabled;
 }

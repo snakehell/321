@@ -37,7 +37,6 @@ public class PlanBatchOrderPlacementDto implements Identifiable<Integer> {
     String tariffPayer;
     boolean headLossCalculated;
     TransportationOrderDto lastUnloadedOrder;
-    String monthlyRequestNumber;
     boolean modified;
     boolean deleted;
 

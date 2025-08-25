@@ -43,4 +43,6 @@ public final class MessageKeys {
     public static final String INCORRECT_ACT_DESTINATION_POINT = "incorrectActDestinationPoint";
     public static final String TOO_MANY_DESTINATION_POINTS_FOR_ACT = "tooManyDestinationPointsForAct";
     public static final String ACT_POSITION_CCD_MISMATCHED = "actPositionCcdMismatched";
+    public static final String PROCESSED_ROWS_COUNT_BY_CARGO_TYPE = "processedRowsCountByCargoType";
+    public static final String SALES_PLACE_DIRECTION_NOT_FOUND = "salesPlaceDirectionNotFound";
 }

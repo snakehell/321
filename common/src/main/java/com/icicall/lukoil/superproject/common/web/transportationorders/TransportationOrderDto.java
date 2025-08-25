@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.transportationorders;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
@@ -29,7 +30,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
+public class TransportationOrderDto implements Serializable, Identifiable<UUID>, PlannedOrderContent {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude
@@ -76,7 +77,6 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     TransportationOrderType transportationOrderType;
     CompoundType compoundType;
     TransportationOrderDto previousTransportationOrder;
-    String monthlyRequestNumber;
     String transportationOrderSignatoryName;
     String transportationOrderSignatoryMiddleName;
     String transportationOrderSignatoryLastName;
@@ -89,7 +89,9 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     LocalDate refineryConfirmationAuthorityDocumentDate;
     LocalDate exportScheduleChangeDate;
     String exportScheduleChangeNumber;
-
+    LocalDate plannedOrderDate;
+    String plannedOrderNumber;
+    Integer plannedOrderChangeNumber;
 
     public String getOrderSignatoryFormattedName() {
         return FullNameFormatUtils.formatEndingWithInitials(

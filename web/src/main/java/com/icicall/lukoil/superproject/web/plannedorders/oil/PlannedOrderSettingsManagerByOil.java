@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderItemDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeGroupKey;
+import com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
@@ -18,6 +19,7 @@ import com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderSettingsMan
 import com.icicall.lukoil.superproject.web.plannedorders.SettingCopyStrategy;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Faces;
@@ -34,12 +36,19 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection.EAEU;
+import static com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection.EXPORT;
+import static com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection.INTERNAL_MARKET;
+import static com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection.OTHERS;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.findSalesPlace;
 
 @Component
 @ViewScoped
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManager {
+
+    @Getter
+    final List<SalesPlaceDirection> availableDirections = List.of(INTERNAL_MARKET, EAEU, EXPORT, OTHERS);
 
     public PlannedOrderSettingsManagerByOil(AuthorityDocumentsService authorityDocumentsService,
                                             ResourceBundle messagesBundle,

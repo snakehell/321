@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartySe
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
@@ -70,6 +71,9 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.planbatches.RelatedPlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrdersSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.plannedorders.PlanningPeriodType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
@@ -178,6 +182,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
+import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedYearMonth;
 import static com.icicall.lukoil.superproject.web.utils.TankerNamingHelper.getTankerNameDto;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.naturalOrder;
@@ -229,6 +234,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ResourceBundle enumsBundle;
     final CargoFlowService cargoFlowService;
     final LocaleController localeController;
+    final PlannedOrderService plannedOrderService;
 
     @Getter
     @Qualifier("refineryConfirmationSignatories")
@@ -646,6 +652,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             ToastAssistant.showInfo(messagesBundle.getString("cargoDataWasChanged"));
         }
+    }
+
+    private PlannedOrderDto fillPlannedOrderData() {
+        if (!planBatch.getBusinessOperation().isTransportable()) {
+            return null;
+        }
+
+        val searchCriteria = PlannedOrdersSearchCriteria.builder()
+                .cargoType(planBatch.getCargoType())
+                .period(planBatch.getShippingPeriod())
+                .type(PlanningPeriodType.MONTH)
+                .build();
+
+        return plannedOrderService.find(searchCriteria)
+                .orElse(null);
     }
 
     private void fillTransportationOrderSignatories() {
@@ -1086,9 +1107,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         List<TankerloadPositionDto> positions = extractElementFieldsToCollection(planBatchTankerloadPositions,
                 TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new);
 
+        val latestPlannedOrder = fillPlannedOrderData();
+
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPreviewPlacementConfig())
                 .planBatch(planBatch)
+                .plannedOrder(latestPlannedOrder)
                 .tankerloadPositions(positions);
 
         if (isPlanBatchHasTransportationOrders())  {
@@ -2072,6 +2096,23 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    public boolean isNoteFieldSizeShort() {
+        if (planBatch == null) {
+            return false;
+        }
+
+        val businessOperation = planBatch.getBusinessOperation();
+
+        return switch (planBatch.getPlanBatchType()) {
+            case COMMISSION_OIL_WITH_TRANSPORTATION -> businessOperation.isDestinationPointRequired()
+                    && businessOperation.getShipmentCondition().isSea();
+            case AGENT_OIL -> !businessOperation.isDestinationPointRequired()
+                    || businessOperation.getShipmentCondition().isPipe();
+            case AGENT_OIL_PRODUCTS -> planBatch.getMarket() == INTERNAL;
+            default -> false;
+        };
+    }
+
     private void resetSalesContractData() {
         planBatch.setSalesContract(null);
         planBatch.setSalesContractPosition(null);
@@ -2301,10 +2342,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         updatePlanBatchFields();
+        val latestPlannedOrder = fillPlannedOrderData();
+
+        if (latestPlannedOrder == null) {
+            ToastAssistant.showError(format(messagesBundle.getString("missingMonthlyPlannedOrder"),
+                    getLocalizedYearMonth(planBatch.getShippingPeriod(), localeController.getLocale())));
+            return;
+        }
 
         var placementContextBuilder = TransportationOrderPlacementContext.builder()
                 .placementConfig(getPlacementConfig())
                 .planBatch(planBatch)
+                .plannedOrder(latestPlannedOrder)
                 .tankerloadPositions(extractElementFieldsToCollection(planBatchTankerloadPositions,
                         TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new));
 
@@ -2333,12 +2382,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         updatePlanBatchFields();
+        val latestPlannedOrder = fillPlannedOrderData();
+
+        if (latestPlannedOrder == null) {
+            ToastAssistant.showError(format(messagesBundle.getString("missingMonthlyPlannedOrder"),
+                    getLocalizedYearMonth(planBatch.getShippingPeriod(), localeController.getLocale())));
+            return;
+        }
 
         var placementContext = TransportationOrderPlacementContext.builder()
                 .placementConfig(getDraftPlacementConfig())
                 .planBatch(planBatch)
                 .tankerloadPositions(extractElementFieldsToCollection(planBatchTankerloadPositions,
                         TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new))
+                .plannedOrder(latestPlannedOrder)
                 .build();
 
         val placementResult = transportationOrderPlacementService.buildDraft(placementContext);
@@ -3560,12 +3617,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 Faces.validationFailed();
             }
 
-            if (!isValidMonthlyRequestNumber()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillMonthlyRequestNumberField"));
-                Faces.validationFailed();
-            }
-
             if (!isValidContractServiceRecipient()) {
                 ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
                         "needToFillContractServiceRecipientField"));
@@ -3728,15 +3779,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     && planBatch.getMarket() == EXPORT
                     && planBatch.getBusinessOperation().isTransportable()) {
                 return planBatch.getScheduleOwner() != null;
-            }
-
-            return true;
-        }
-
-        private boolean isValidMonthlyRequestNumber() {
-            if (isComplete() && planBatch.getBusinessOperation().isTransportable()) {
-                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(
-                        "planBatchEditorForm:planBatchEditor:planBatchTabs:monthlyRequestNumber:input"));
             }
 
             return true;
