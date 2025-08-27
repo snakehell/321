@@ -18,7 +18,9 @@ public class ShipmentSearchCriteria {
     String materialTechnicalResourceName;
     UUID shipmentConditionId;
     String vehicleNumber;
+    Integer tankerImo;
     String shippingDocumentNumber;
+    LocalDate shipmentDate;
     LocalDate shipmentDateSince;
     LocalDate shipmentDateTill;
     LocalDate shipmentDateAfter;

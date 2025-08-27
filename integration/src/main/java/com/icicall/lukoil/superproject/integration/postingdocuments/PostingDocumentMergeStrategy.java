@@ -41,6 +41,7 @@ import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -279,18 +280,26 @@ public class PostingDocumentMergeStrategy
 
         for (PostingDocumentDto.Acceptance acceptance : acceptances) {
             BigDecimal availableAmount = acceptance.getAcceptanceMass();
+            LocalDate searchDateSince = transshipmentAct.getDate()
+                    .minusMonths(dto.getPreviousActsSearchDepth());
+            String vehicleNumber = water
+                    ? null
+                    : acceptance.getAcceptanceTransportNumber();
+            Integer tankerImo = water
+                    ? Integer.parseInt(acceptance.getAcceptanceTankerImo())
+                    : null;
 
             Collection<TransshipmentAct> previousActs = transshipmentActs.getActs(
                     TransshipmentActSearchCriteria.builder()
                             .actionType(ActionType.DISPATCH)
                             .number(acceptance.getIncomingInvoiceNumber())
-                            .dateSince(acceptance.getIncomingInvoiceDate().minusMonths(water ? 2 : 3))
-                            .dateTill(acceptance.getIncomingInvoiceDate())
+                            .dateSince(searchDateSince)
+                            .actDate(acceptance.getIncomingInvoiceDate())
                             .destinationPointIds(destinationPointIds)
                             .cargoType(dto.getCargoType())
                             .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
-                            .vehicleNumber(water ? null : acceptance.getAcceptanceTransportNumber())
-                            .tankerImo(water ? Integer.parseInt(acceptance.getAcceptanceTankerImo()) : null)
+                            .vehicleNumber(vehicleNumber)
+                            .tankerImo(tankerImo)
                             .onlyActive(true)
                             .build())
                     .stream()
@@ -336,9 +345,11 @@ public class PostingDocumentMergeStrategy
             } else {
                 ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                         .shippingDocumentNumber(acceptance.getIncomingInvoiceNumber())
-                        .vehicleNumber(water ? null : acceptance.getAcceptanceTransportNumber())
+                        .vehicleNumber(vehicleNumber)
+                        .tankerImo(tankerImo)
                         .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
-                        .shipmentDateTill(acceptance.getIncomingInvoiceDate())
+                        .shipmentDateSince(searchDateSince)
+                        .shipmentDate(acceptance.getIncomingInvoiceDate())
                         .onlyActive(true)
                         .build();
                 List<Shipment> foundShipments = shipments.find(searchCriteria);

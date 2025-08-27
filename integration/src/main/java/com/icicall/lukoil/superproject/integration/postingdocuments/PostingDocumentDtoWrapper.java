@@ -86,6 +86,10 @@ public class PostingDocumentDtoWrapper implements MonitoringItemHolder {
         return importSetting.getTransshipmentPoint();
     }
 
+    public int getPreviousActsSearchDepth() {
+        return importSetting.getPreviousActsSearchDepth();
+    }
+
     public boolean isDeleted() {
         return Boolean.TRUE.equals(postingDocument.getDeleted());
     }
