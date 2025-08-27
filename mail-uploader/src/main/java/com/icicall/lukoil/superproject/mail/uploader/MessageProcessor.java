@@ -109,7 +109,7 @@ public class MessageProcessor {
                 attachmentContent.getUploadDocumentEvent(),
                 attachmentContent.getContent(),
                 attachmentContent.isSaveFile(),
-                UploadDocumentImportProcessingConfig.build(true));
+                UploadDocumentImportProcessingConfig.importReport(false));
         log.info("Attachment import result: {}", uploadResult.getMessages());
     }
 

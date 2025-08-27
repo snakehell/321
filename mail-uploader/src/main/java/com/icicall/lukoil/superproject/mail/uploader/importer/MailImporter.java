@@ -47,7 +47,7 @@ public class MailImporter {
         log.trace("Found {} event(s) to import", uploadDocumentEvents.size());
 
         UploadDocumentImportProcessingConfig importProcessingConfig =
-                UploadDocumentImportProcessingConfig.importReport();
+                UploadDocumentImportProcessingConfig.importReport(true);
 
         uploadDocumentEvents.forEach(e -> mailImportService.processImport(e, importProcessingConfig));
     }
