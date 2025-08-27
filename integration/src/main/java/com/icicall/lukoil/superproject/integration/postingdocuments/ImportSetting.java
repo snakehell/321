@@ -23,6 +23,7 @@ class ImportSetting {
     TransportHub transportHub;
     RouteNode transshipmentPoint;
     TransshipmentActIntegrationImportSetting.MappingStrategy mappingStrategy;
+    int previousActsSearchDepth;
 
     ImportSetting(TransshipmentActIntegrationImportSetting integrationImportSetting) {
         this.cargoMovementTypeKeysFilter = Objects.requireNonNullElse(
@@ -39,5 +40,6 @@ class ImportSetting {
         this.transportHub = integrationImportSetting.getTransportHub();
         this.transshipmentPoint = integrationImportSetting.getTransshipmentPoint();
         this.mappingStrategy = integrationImportSetting.getMappingStrategy();
+        this.previousActsSearchDepth = integrationImportSetting.getPreviousActsSearchDepth();
     }
 }

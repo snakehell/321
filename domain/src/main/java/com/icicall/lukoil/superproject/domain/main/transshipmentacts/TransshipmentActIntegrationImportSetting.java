@@ -112,6 +112,12 @@ public class TransshipmentActIntegrationImportSetting {
     @Enumerated(EnumType.STRING)
     MappingStrategy mappingStrategy;
 
+    /**
+     * Глубина поиска документов предыдущего плеча в месяцах.
+     */
+    @Column(name = "previous_acts_search_depth", nullable = false)
+    int previousActsSearchDepth = 0;
+
     @Data
     @NoArgsConstructor(onConstructor_ = @Deprecated)
     @AllArgsConstructor

@@ -40,6 +40,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -76,7 +77,6 @@ public class ShipmentsImpl implements Shipments {
      * Метод поиска отгрузок для создания/изменения актов перевалки в Загрузчике.
      * По умолчанию выбираются неудаленные и подтвержденные в случае разделенной отгрузки.
      */
-    //TODO: использовать критерии поиска для всех параметров
     @Override
     public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         final Field<BigDecimal> loadingVolume = field("loading_volume", BigDecimal.class);
@@ -93,12 +93,21 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(
                     SHIPMENTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
         }
+        if (searchCriteria.getTankerImo() != null) {
+            condition = condition.and(SHIPMENTS.TANKER_ID.in(
+                    select(TANKERS.ID)
+                            .from(TANKERS)
+                            .where(TANKERS.IMO.eq(searchCriteria.getTankerImo()))));
+        }
         if (StringUtils.hasText(searchCriteria.getShippingDocumentNumber())) {
             condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.equalIgnoreCase(
                     searchCriteria.getShippingDocumentNumber().trim()));
         }
         if (searchCriteria.getShipmentConditionId() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
+        }
+        if (searchCriteria.getShipmentDate() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.eq(searchCriteria.getShipmentDate()));
         }
         if (searchCriteria.getShipmentDateSince() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
