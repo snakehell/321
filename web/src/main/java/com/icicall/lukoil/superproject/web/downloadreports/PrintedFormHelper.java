@@ -8,11 +8,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
 import java.text.MessageFormat;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DATE_TIME_PATTERN_FILE_NAME;
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 
 @Component
 @SessionScope
@@ -21,8 +24,12 @@ import java.util.ResourceBundle;
 public class PrintedFormHelper {
     final ResourceBundle printedFormBundle;
 
-    public static DateTimeFormatter getDateTimeFormatter() {
-        return DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss");
+    public static String getFormattedDate() {
+        return getFormattedDate(LocalDateTime.now());
+    }
+
+    public static String getFormattedDate(LocalDateTime localDateTime) {
+        return getDateFormatter(DATE_TIME_PATTERN_FILE_NAME).format(localDateTime);
     }
 
     public String generateFileName(String fileNameTemplateBundleName, String param) {

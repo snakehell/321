@@ -13,11 +13,13 @@ import processor.ExcelProcessor;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -48,13 +50,13 @@ public class TariffsExcelExporter {
     }
 
     private String generateFileName(LocalDate since, LocalDate till) {
-        DateTimeFormatter formatter = DateUtils.getDateFormatter(DateUtils.DatePattern.DEFAULT_WITH_DASHES);
+        DateTimeFormatter formatter = getDateFormatter(DateUtils.DatePattern.DEFAULT_WITH_DASHES);
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE,
                 List.of(
                         formatter.format(since),
                         formatter.format(till),
-                        PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now())
+                        getFormattedDate()
                 ));
     }
 }

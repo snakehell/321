@@ -14,13 +14,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -50,8 +50,7 @@ public class OperationSummaryExcelExporter {
         val monthYearFormatter = getDateFormatter(DateUtils.DatePattern.MONTH_YEAR);
 
         String yearMonth = monthYearFormatter.format(month);
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(yearMonth, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(yearMonth, getFormattedDate()));
     }
 }

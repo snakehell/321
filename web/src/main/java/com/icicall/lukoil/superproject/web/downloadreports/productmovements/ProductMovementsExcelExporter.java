@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -41,7 +42,7 @@ public class ProductMovementsExcelExporter {
     private String generateFileName(ProductMovementsPrintedForm printedForm) {
         String formattedMonth = getDateFormatter(DateUtils.DatePattern.MONTH_YEAR_FULL)
                 .format(printedForm.getMonth().toInstant().atZone(ZoneId.systemDefault()));
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(printedForm.getCreationTime());
+        String currentDate = getFormattedDate(printedForm.getCreationTime());
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(formattedMonth, currentDate));
     }

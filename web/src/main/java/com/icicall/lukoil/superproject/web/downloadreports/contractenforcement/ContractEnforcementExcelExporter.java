@@ -11,13 +11,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToNominativeCase;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -41,8 +41,7 @@ public class ContractEnforcementExcelExporter {
 
     private String generateFileName(YearMonth period) {
         String month = convertToNominativeCase(period, "_");
-        String current = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(month, current));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(month, getFormattedDate()));
     }
 }

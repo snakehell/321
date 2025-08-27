@@ -13,12 +13,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -47,10 +48,9 @@ public class TankerloadsExcelExporter {
     }
 
     private String generateFileName(YearMonth shippingPeriod) {
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
         Locale locale = new Locale("ru");
         String shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod, locale);
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, getFormattedDate()));
     }
 }

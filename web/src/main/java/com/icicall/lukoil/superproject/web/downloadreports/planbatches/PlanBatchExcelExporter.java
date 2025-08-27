@@ -15,12 +15,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -75,8 +76,6 @@ public class PlanBatchExcelExporter {
     }
 
     private String generateFileName(List<YearMonth> shippingPeriod, String fileNameTemplate) {
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
-
         String shippingDate;
         Locale locale = new Locale("ru");
 
@@ -87,6 +86,6 @@ public class PlanBatchExcelExporter {
                     locale);
         }
 
-        return printedFormHelper.generateFileName(fileNameTemplate, List.of(shippingDate, currentDate));
+        return printedFormHelper.generateFileName(fileNameTemplate, List.of(shippingDate, getFormattedDate()));
     }
 }
