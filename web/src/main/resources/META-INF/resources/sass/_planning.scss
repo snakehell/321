@@ -1,4 +1,7 @@
 table.planned-orders {
+
+  border-collapse: collapse;
+
   tbody tr td {
     &.outdated {
       background-color: #ffe0e0;
@@ -11,6 +14,10 @@ table.planned-orders {
     &.nested-table-holder {
       tfoot tr td {
         font-size: 0.9rem;
+      }
+
+      td:first-child {
+        border-left: none;
       }
     }
   }
@@ -39,7 +46,7 @@ table.planned-orders {
     }
   }
 
-  table.table-with-sticky-elements thead.sticky-header th {
+  &.table-with-sticky-elements thead.sticky-header th {
     position: inherit;
   }
 }
