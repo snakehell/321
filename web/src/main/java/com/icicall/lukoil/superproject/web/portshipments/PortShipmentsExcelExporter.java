@@ -11,13 +11,14 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -45,7 +46,6 @@ public class PortShipmentsExcelExporter {
     }
 
     private String generateFileName(YearMonth since, YearMonth till) {
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
         String date;
         Locale locale = new Locale("ru");
 
@@ -55,6 +55,6 @@ public class PortShipmentsExcelExporter {
             date = printedFormHelper.getLocalizedIntervalYearMonth(since, till, locale);
         }
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(date, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(date, getFormattedDate()));
     }
 }

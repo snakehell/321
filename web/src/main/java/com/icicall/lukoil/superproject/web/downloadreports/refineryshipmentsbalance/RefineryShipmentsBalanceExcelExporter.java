@@ -13,13 +13,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITH_DASHES;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -47,7 +47,7 @@ public class RefineryShipmentsBalanceExcelExporter {
         String since = dateDashFormatter.format(searchCriteria.getSinceDate());
         String till = dateDashFormatter.format(searchCriteria.getTillDate());
         String balanceDate = dateDashFormatter.format(searchCriteria.getBalanceDate());
-        String current = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+        String current = getFormattedDate();
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, balanceDate, current));
     }

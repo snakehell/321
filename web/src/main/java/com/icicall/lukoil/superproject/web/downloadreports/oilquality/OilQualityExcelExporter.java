@@ -15,7 +15,6 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -26,6 +25,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateForm
 import static com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityType.ACT;
 import static com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityType.AGENT;
 import static com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.OilQualityType.BILL_OF_LADING;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -86,8 +86,6 @@ public class OilQualityExcelExporter {
         String since = monthYearFormatter.format(sinceDate);
         String till = monthYearFormatter.format(tillDate);
 
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
-
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, getFormattedDate()));
     }
 }

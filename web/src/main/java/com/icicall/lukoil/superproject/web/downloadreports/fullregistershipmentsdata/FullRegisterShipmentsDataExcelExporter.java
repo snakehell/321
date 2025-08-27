@@ -14,12 +14,12 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -58,8 +58,6 @@ public class FullRegisterShipmentsDataExcelExporter {
         String since = monthYearFormatter.format(report.getSinceDate());
         String till = monthYearFormatter.format(report.getTillDate());
 
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
-
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, getFormattedDate()));
     }
 }

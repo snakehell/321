@@ -14,13 +14,13 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.MONTH_YEAR;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -51,8 +51,7 @@ public class PipeOilSuppliesExcelExporter {
         DateTimeFormatter dateDashFormatter = DateUtils.getDateFormatter(MONTH_YEAR);
         String since = dateDashFormatter.format(printedForm.getSince());
         String till = dateDashFormatter.format(printedForm.getTill());
-        String current = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, current));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, getFormattedDate()));
     }
 }

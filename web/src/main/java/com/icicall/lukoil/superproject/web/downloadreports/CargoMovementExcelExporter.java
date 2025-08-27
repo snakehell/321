@@ -18,7 +18,6 @@ import processor.ExcelProcessor;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
@@ -31,6 +30,7 @@ import java.util.function.Function;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedYearMonth;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -88,8 +88,7 @@ public class CargoMovementExcelExporter {
         DateTimeFormatter dateDashFormatter = DateUtils.getDateFormatter(DateUtils.DatePattern.DEFAULT_WITH_DASHES);
         String sinceDate = dateDashFormatter.format(printedForm.getSinceDate());
         String tillDate = dateDashFormatter.format(printedForm.getTillDate());
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
-        List<String> params = List.of(sinceDate, tillDate, currentDate);
+        List<String> params = List.of(sinceDate, tillDate, getFormattedDate());
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, params);
     }
 

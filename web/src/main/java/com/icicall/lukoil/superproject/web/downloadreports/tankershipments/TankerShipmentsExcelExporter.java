@@ -13,7 +13,6 @@ import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -21,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
+import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
@@ -64,8 +64,6 @@ public class TankerShipmentsExcelExporter {
         String since = monthYearFormatter.format(sinceDate);
         String till = monthYearFormatter.format(tillDate);
 
-        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
-
-        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, currentDate));
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(since, till, getFormattedDate()));
     }
 }
