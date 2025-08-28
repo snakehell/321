@@ -33,7 +33,7 @@ public class CounterpartyMergeStrategy implements DtoMergeStrategy<CounterpartyD
         entity.setOkpo(dto.getOkpo());
         entity.setInn(dto.getInn());
         entity.setRailwayCode(dto.getRailwayCode());
-        entity.setActive(isActive(dto.getActive()));
+        entity.setActive(true);
         entity.setHistories(buildHistories(dto.getHistories(), status));
 
         EntityUtils.setFieldValue(CounterpartyDto.Fields.countryCode,
@@ -43,13 +43,6 @@ public class CounterpartyMergeStrategy implements DtoMergeStrategy<CounterpartyD
                 entity::setCountry,
                 status,
                 messagesBundle);
-    }
-
-    /**
-     * Конвертирует признак активности приходящий из SCM для SUPER.
-     */
-    private boolean isActive(Boolean active) {
-        return active == null || active;
     }
 
     private List<CounterpartyHistory> buildHistories(List<CounterpartyHistoryDto> dtos,
