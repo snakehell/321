@@ -374,6 +374,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                     .and(PLAN_BATCHES.DELETED.isFalse()));
         } else if (CORRECTION == currentOperationType) {
             condition = condition.and(lastUnloadedOrderId.isNotNull())
+                    .and(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.isNull())
                     .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()));
         }
 
