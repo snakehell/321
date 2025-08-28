@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.materialtechnicalresources;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,13 +26,6 @@ public class MaterialTechnicalResourceMergeStrategy
         entity.setEnglishName(dto.getEnglishName());
         entity.setMaterialClassCode(dto.getMaterialClassCode());
         entity.setRegulatoryDocument(dto.getDocument());
-        entity.setActive(isActive(dto.getActive()));
-    }
-
-    /**
-     * Конвертирует признак активности приходящий из SCM для SUPER.
-     */
-    private boolean isActive(Boolean active) {
-        return active == null || active;
+        entity.setActive(EntityUtils.isActive(dto.getActive()));
     }
 }

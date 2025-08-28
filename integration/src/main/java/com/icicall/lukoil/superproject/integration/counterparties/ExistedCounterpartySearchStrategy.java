@@ -9,15 +9,29 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
+
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class CounterpartySearchStrategy implements EntitySearchStrategy<CounterpartyDto, Counterparty> {
+public class ExistedCounterpartySearchStrategy implements EntitySearchStrategy<CounterpartyDto, Counterparty> {
     CounterpartyService service;
+    ResourceBundle messagesBundle;
 
     @Override
     public Counterparty findCorrespondingEntity(CounterpartyDto dto, Status.Builder<Counterparty> status) {
-        return service.findByCode(dto.getCode())
-                .orElse(null);
+        Optional<Counterparty> counterparty = service.findByCode(dto.getCode());
+
+        if (counterparty.isEmpty()) {
+            status.addValidationError(CounterpartyDto.Fields.code,
+                    format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getCode()));
+            return null;
+        }
+
+        return counterparty.get();
     }
 }
