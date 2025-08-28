@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.routenodes;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import com.icicall.lukoil.superproject.integration.utils.KnotePrefix;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class RouteNodeMergeStrategy implements DtoMergeStrategy<RouteNodeDto, Ro
         entity.setEnglishName(dto.getEnglishName());
         entity.setKnote(dto.getKnote());
         entity.setRailwayName(dto.getRailwayName());
-        entity.setActive(isActive(dto.getActive()));
+        entity.setActive(EntityUtils.isActive(dto.getActive()));
 
         if (hasText(dto.getKnote())) {
             KnotePrefix.findByKnote(dto.getKnote())
@@ -39,12 +40,5 @@ public class RouteNodeMergeStrategy implements DtoMergeStrategy<RouteNodeDto, Ro
                         }
                     });
         }
-    }
-
-    /**
-     * Конвертирует признак активности приходящий из SCM для SUPER.
-     */
-    private boolean isActive(Boolean active) {
-        return active == null || active;
     }
 }

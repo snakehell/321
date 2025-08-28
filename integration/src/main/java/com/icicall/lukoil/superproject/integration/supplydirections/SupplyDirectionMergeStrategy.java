@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.supplydirections;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,13 +21,6 @@ public class SupplyDirectionMergeStrategy implements DtoMergeStrategy<SupplyDire
         entity.setCode(dto.getCode());
         entity.setName(dto.getName());
         entity.setEnglishName(dto.getEnglishName());
-        entity.setActive(isActive(dto.getActive()));
-    }
-
-    /**
-     * Конвертирует признак активности приходящий из SCM для SUPER.
-     */
-    private boolean isActive(Boolean active) {
-        return active == null || active;
+        entity.setActive(EntityUtils.isActive(dto.getActive()));
     }
 }
