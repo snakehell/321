@@ -55,6 +55,7 @@ public class DocumentUploaderPopupManager {
     final FilesLoadingManager filesLoadingManager;
     final ResourceBundle messagesBundle;
     final User currentUser;
+    final FileUploaderResultPopupManager fileUploaderResultPopupManager;
 
     @Getter
     @Setter
@@ -74,11 +75,13 @@ public class DocumentUploaderPopupManager {
                                         FilesLoadingManager filesLoadingManager,
                                         ResourceBundle messagesBundle,
                                         User currentUser,
-                                        UserService userService) {
+                                        UserService userService,
+                                        FileUploaderResultPopupManager fileUploaderResultPopupManager) {
         this.uploadDocumentImporter = uploadDocumentImporter;
         this.filesLoadingManager = filesLoadingManager;
         this.messagesBundle = messagesBundle;
         this.currentUser = userService.build(currentUser.getId(), true);
+        this.fileUploaderResultPopupManager = fileUploaderResultPopupManager;
 
         availableDataTypes = List.of(TN_ORDERS,
                 TN_TARIFF_SECTIONS,
@@ -133,12 +136,10 @@ public class DocumentUploaderPopupManager {
             }
         }
 
-        String script = "M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();";
-
         filesLoadingManager.update();
         sendNotification = false;
 
-        script += "M.Modal.getInstance(document.getElementById('documentUploaderResultPopup')).open();";
-        Ajax.oncomplete(script);
+        fileUploaderResultPopupManager.showResults(uploadResults);
+        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();");
     }
 }

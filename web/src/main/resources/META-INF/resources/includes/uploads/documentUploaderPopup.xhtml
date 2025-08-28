@@ -5,6 +5,9 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <ui:include src="/includes/uploads/fileUploaderResultPopup.xhtml"/>
+
     <i:popup id="documentUploaderPopup"
              styleClass="document-uploader-popup"
              title="#{applicationBundle['documentUploading']}">
@@ -56,7 +59,7 @@
                            process="@form"
                            render="@form"
                            update="@form
-                                   :documentUploaderResultPopup:uploaderResultsPopupForm:messages
+                                   :fileUploaderResultPopup:messages
                                    :filesLoadingForm:filesLoadingWrapper:componentDiv"
                            partialSubmit="true"/>
         </h:form>
