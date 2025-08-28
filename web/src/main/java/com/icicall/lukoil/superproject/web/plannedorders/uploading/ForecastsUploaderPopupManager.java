@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.ParserUploadConfigu
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParseProcessor;
 import com.icicall.lukoil.superproject.web.plannedorders.ForecastsProcessingManager;
 import com.icicall.lukoil.superproject.web.uploads.FileUploadResult;
+import com.icicall.lukoil.superproject.web.uploads.FileUploaderResultPopupManager;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -60,6 +61,7 @@ public class ForecastsUploaderPopupManager {
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
     final ForecastsProcessingManager forecastsProcessingManager;
     final Collection<UploadConfigurationDto<PlannedOrderUploadDto>> uploadConfigurations = new ArrayList<>();
+    final FileUploaderResultPopupManager fileUploaderResultPopupManager;
 
     @Getter
     @Setter
@@ -135,7 +137,7 @@ public class ForecastsUploaderPopupManager {
         buildFileUploadResult(uploadResults);
         closePopup();
         forecastsProcessingManager.setupAfterUploading();
-        showResultsPopup();
+        fileUploaderResultPopupManager.showResults(fileUploadResult);
     }
 
     private UploadResult<?> validateExternalEncodingMatching(
@@ -214,9 +216,5 @@ public class ForecastsUploaderPopupManager {
 
     private void closePopup() {
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('forecastsUploaderPopup')).close();");
-    }
-
-    private void showResultsPopup() {
-        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('forecastsUploaderResultPopup')).open();");
     }
 }

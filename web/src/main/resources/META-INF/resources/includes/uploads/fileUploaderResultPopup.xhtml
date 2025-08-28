@@ -3,20 +3,20 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
-                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
-    <i:popup id="forecastsUploaderResultPopup"
+    <i:popup id="fileUploaderResultPopup"
              title="#{applicationBundle['uploadResult']}">
         <div jsf:id="messages">
-            <c:set var="uploadResult"
-                   value="#{forecastsUploaderPopupManager.fileUploadResult}"/>
+            <ui:repeat value="#{fileUploaderResultPopupManager.uploadResults}"
+                       var="uploadResult">
+                <h:outputText value="#{uploadResult.fileName}"/><br/>
 
-            <h:outputText value="#{uploadResult.fileName}"/><br/>
-
-            <ui:repeat value="#{uploadResult.processingMessages}"
-                       var="processingMessage">
-                <h:outputText value="#{processingMessage.message}"
-                              styleClass="#{processingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+                <ui:repeat value="#{uploadResult.processingMessages}"
+                           var="processingMessage">
+                    <h:outputText value="#{processingMessage.message}"
+                                  styleClass="#{processingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+                </ui:repeat>
+                <br/>
             </ui:repeat>
         </div>
 

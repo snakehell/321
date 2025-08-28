@@ -3,6 +3,9 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
+    <ui:include src="/includes/uploads/fileUploaderResultPopup.xhtml"/>
+
     <i:popup id="forecastsUploaderPopup"
              styleClass="document-uploader-popup"
              title="#{applicationBundle['documentUploading']}">
@@ -37,7 +40,7 @@
                            process="@form"
                            render="@form"
                            update="@form
-                                   :forecastsUploaderResultPopup:messages
+                                   :fileUploaderResultPopup:messages
                                    :forecastsProcessingForm"
                            partialSubmit="true"/>
         </h:form>
