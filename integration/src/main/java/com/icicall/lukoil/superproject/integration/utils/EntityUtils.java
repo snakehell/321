@@ -76,4 +76,11 @@ public class EntityUtils {
                 ? true
                 : null;
     }
+
+    /**
+     * Конвертирует признак активности приходящий из SCM для SUPER.
+     */
+    public boolean isActive(Boolean active) {
+        return active == null || active;
+    }
 }

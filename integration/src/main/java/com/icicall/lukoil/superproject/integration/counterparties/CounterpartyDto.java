@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.integration.counterparties;
 
+import com.icicall.lukoil.superproject.integration.utils.BlockedValidationGroup;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.groups.Default;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +20,7 @@ public class CounterpartyDto {
     /**
      * Код КССС.
      */
-    @NotBlank(message = "Код КССС контрагента не указан")
+    @NotBlank(groups = {Default.class, BlockedValidationGroup.class}, message = "Код КССС контрагента не указан")
     String code;
 
     /**
