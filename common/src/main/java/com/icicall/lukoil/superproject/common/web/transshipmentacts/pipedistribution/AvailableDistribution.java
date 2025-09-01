@@ -18,4 +18,6 @@ public class AvailableDistribution {
     String number;
     BigDecimal volume;
     BigDecimal actRemains;
+    Boolean previousActsExists;
+    Boolean nextActsExists;
 }
