@@ -472,4 +472,13 @@ public class ShipmentsImpl implements Shipments {
                 .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
                 .build());
     }
+
+    @Override
+    public boolean isTankerChanged(@NonNull UUID shipmentId, Integer tankerId) {
+        return jooq.create()
+                .fetchExists(selectOne()
+                        .from(SHIPMENTS)
+                        .where(SHIPMENTS.ID.eq(shipmentId)
+                                .and(SHIPMENTS.TANKER_ID.isDistinctFrom(tankerId))));
+    }
 }

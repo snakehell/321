@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.shipments.EmptyTankerShipmentCreationEvent;
 import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
 import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
@@ -121,26 +122,25 @@ public class ShipmentService {
     }
 
     @Transactional
-    public RequestResult<Shipment> save(ShipmentDto shipmentDto) {
-        UUID id = shipmentDto.getId();
-        Shipment shipment = mapper.mapToEntity(shipmentDto);
-
+    public RequestResult<ShipmentDto> save(ShipmentDto shipmentDto) {
         if (shipmentDto.getShipmentCondition().getTransportationType() == TransportationType.WATER
-                && hasLinkedTransshipmentActPositions(id)) {
+                && hasLinkedTransshipmentActPositions(shipmentDto.getId())
+                && isTankerChanged(shipmentDto)) {
 
-            if (!Objects.equals(shipment.getTanker(), shipments.get(id).getTanker())) {
-                return RequestResult.buildFailureRequestResult(shipment,
-                        "unableToSaveChangesThereAreRelatedDocuments");
-            }
+            return RequestResult.buildFailureRequestResult(shipmentDto,
+                    "unableToSaveChangesThereAreRelatedDocuments");
         }
 
-        shipments.add(shipment);
-
-        return RequestResult.buildSuccessRequestResult(shipment);
+        shipments.add(mapper.mapToEntity(shipmentDto));
+        return RequestResult.buildSuccessRequestResult(shipmentDto);
     }
 
     public boolean hasLinkedTransshipmentActPositions(@NonNull UUID shipmentId) {
         return shipments.hasLinkedTransshipmentActPositions(shipmentId);
+    }
+
+    private boolean isTankerChanged(ShipmentDto shipmentDto) {
+        return shipments.isTankerChanged(shipmentDto.getId(), extractField(shipmentDto.getTanker(), TankerDto::getId));
     }
 
     @Transactional
