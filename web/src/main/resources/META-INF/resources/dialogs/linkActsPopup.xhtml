@@ -121,6 +121,13 @@
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
+
+                        <p:column headerText="#{applicationBundle['availableForApprovalOnTail']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{item.availableForApprovalTailValue}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
                     </p:dataTable>
                 </div>
 

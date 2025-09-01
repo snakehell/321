@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -25,11 +26,13 @@ public class ActsDistributionInfo {
     BigDecimal unavailableHeadValue;
     BigDecimal availableHeadValue;
     BigDecimal availableTailValue;
+    BigDecimal availableForApprovalTailValue;
     List<AvailableDistribution> distributedHead;
     List<AvailableDistribution> distributedTail;
     List<AvailableDistribution> unavailableHead;
     List<AvailableDistribution> availableHead;
     List<AvailableDistribution> availableTail;
+    List<AvailableDistribution> availableForApprovalTail;
 
     public ActsDistributionInfo(String routeTelegramNumber,
                                 Integer planBatchId,
@@ -42,12 +45,20 @@ public class ActsDistributionInfo {
                                 List<AvailableDistribution> distributedTail,
                                 List<AvailableDistribution> unavailableHead,
                                 List<AvailableDistribution> availableHead,
-                                List<AvailableDistribution> availableTail) {
+                                List<AvailableDistribution> availableTail,
+                                List<AvailableDistribution> availableForApprovalTail) {
         this.selected = false;
         this.disabled = availableHead.isEmpty()
                 || availableTail.isEmpty()
                 || isNeedToDisable(unavailableHead, availableHead)
-                || isNeedToDisable(availableHead, distributedHead);
+                || isNeedToDisable(availableHead, distributedHead)
+                || isNeedToDisable(availableTail, availableForApprovalTail)
+                || isNeedToDisable(availableForApprovalTail, distributedTail)
+                || isNeedToDisable(availableTail, distributedTail)
+                || hasRelatedActs(availableHead, AvailableDistribution::getNextActsExists, 2)
+                || hasRelatedActs(unavailableHead, AvailableDistribution::getNextActsExists)
+                || hasRelatedActs(availableTail, AvailableDistribution::getPreviousActsExists);
+
         this.routeTelegramNumber = routeTelegramNumber;
         this.planBatchId = planBatchId;
         this.producerName = producerName;
@@ -61,12 +72,14 @@ public class ActsDistributionInfo {
         this.unavailableHeadValue = getTotal(unavailableHead);
         this.availableHeadValue = getTotal(availableHead);
         this.availableTailValue = getTotal(availableTail);
+        this.availableForApprovalTailValue = getTotal(availableForApprovalTail);
 
         this.distributedHead = distributedHead;
         this.distributedTail = distributedTail;
         this.unavailableHead = unavailableHead;
         this.availableHead = availableHead;
         this.availableTail = availableTail;
+        this.availableForApprovalTail = availableForApprovalTail;
     }
 
     private BigDecimal getTotal(List<AvailableDistribution> distributions) {
@@ -102,5 +115,28 @@ public class ActsDistributionInfo {
                                         || (ad.getDate().equals(maxDist.getDate())
                                             && ad.getNumber().compareTo(maxDist.getNumber()) < 0)))
                 .orElse(false);
+    }
+
+    private boolean hasRelatedActs(List<AvailableDistribution> distribution,
+                                   Function<AvailableDistribution, Boolean> relatedActExtractor) {
+
+        return hasRelatedActs(distribution, relatedActExtractor, 1);
+    }
+
+    /**
+     * Метод для проверки наличия связанных документов.
+     * @param distribution список актов для проверки
+     * @param relatedActExtractor функция, извлекающая признак связи
+     * @param minCount минимальное количество актов, которые должны иметь связанные документы
+     * @return {@code true} если количество актов со связанными документами >= {@code minCount}, иначе {@code false}
+     */
+    private boolean hasRelatedActs(List<AvailableDistribution> distribution,
+                                   Function<AvailableDistribution, Boolean> relatedActExtractor,
+                                   int minCount) {
+
+        return distribution.stream()
+                .map(relatedActExtractor)
+                .filter(Boolean.TRUE::equals)
+                .count() >= minCount;
     }
 }

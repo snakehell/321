@@ -61,7 +61,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.nullif;
 import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.rowNumber;
 import static org.jooq.impl.DSL.select;
@@ -86,15 +85,29 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
     private static final Field<UUID> UNAVAILABLE_HEAD_ID = field("unavailable_head_id", UUID.class);
     private static final Field<LocalDate> UNAVAILABLE_HEAD_DATE = field("unavailable_head_date", LocalDate.class);
     private static final Field<String> UNAVAILABLE_HEAD_NUMBER = field("unavailable_head_number", String.class);
+    private static final Field<Boolean> UNAVAILABLE_HEAD_NEXT_ACTS_EXISTS
+            = field("unavailable_head_next_acts_exists", Boolean.class);
     private static final Field<BigDecimal> AVAILABLE_HEAD_VALUE = field("available_head_value", BigDecimal.class);
     private static final Field<UUID> AVAILABLE_HEAD_ID = field("available_head_id", UUID.class);
     private static final Field<LocalDate> AVAILABLE_HEAD_DATE = field("available_head_date", LocalDate.class);
     private static final Field<String> AVAILABLE_HEAD_NUMBER = field("available_head_number", String.class);
     private static final Field<BigDecimal> AVAILABLE_HEAD_REMAINS = field("available_head_remains", BigDecimal.class);
+    private static final Field<Boolean> AVAILABLE_HEAD_NEXT_ACTS_EXISTS =
+            field("available_head_next_acts_exists", Boolean.class);
     private static final Field<BigDecimal> AVAILABLE_TAIL_VALUE = field("available_tail_value", BigDecimal.class);
     private static final Field<UUID> AVAILABLE_TAIL_ID = field("available_tail_id", UUID.class);
     private static final Field<LocalDate> AVAILABLE_TAIL_DATE = field("available_tail_date", LocalDate.class);
     private static final Field<String> AVAILABLE_TAIL_NUMBER = field("available_tail_number", String.class);
+    private static final Field<Boolean> AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS
+            = field("AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS", Boolean.class);
+    private static final Field<BigDecimal> AVAILABLE_FOR_APPROVAL_TAIL_VALUE =
+            field("AVAILABLE_FOR_APPROVAL_TAIL_VALUE", BigDecimal.class);
+    private static final Field<UUID> AVAILABLE_FOR_APPROVAL_TAIL_ID
+            = field("AVAILABLE_FOR_APPROVAL_TAIL_ID", UUID.class);
+    private static final Field<LocalDate> AVAILABLE_FOR_APPROVAL_TAIL_DATE =
+            field("AVAILABLE_FOR_APPROVAL_TAIL_DATE", LocalDate.class);
+    private static final Field<String> AVAILABLE_FOR_APPROVAL_TAIL_NUMBER =
+            field("AVAILABLE_FOR_APPROVAL_TAIL_NUMBER", String.class);
     private static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
     private static final Field<BigDecimal> SHIPPED_POSITIONS_VALUE =
             field("shipped_positions_value", BigDecimal.class);
@@ -167,6 +180,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         val unavailableOnHead = buildUnavailableOnHead(headActs);
         val availableHead = buildAvailableOnHead(LOSS_COEFFICIENT, headActs);
         val availableTail = buildAvailableOnTail(tailActs);
+        val availableForApprovalTail = buildAvailableForApprovalOnTail(tailActs);
 
         val query = jooq.create()
                 .with(cteList)
@@ -189,15 +203,22 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         UNAVAILABLE_HEAD_ID,
                         UNAVAILABLE_HEAD_DATE,
                         UNAVAILABLE_HEAD_NUMBER,
+                        UNAVAILABLE_HEAD_NEXT_ACTS_EXISTS,
                         AVAILABLE_HEAD_VALUE,
                         AVAILABLE_HEAD_ID,
                         AVAILABLE_HEAD_DATE,
                         AVAILABLE_HEAD_NUMBER,
                         AVAILABLE_HEAD_REMAINS,
+                        AVAILABLE_HEAD_NEXT_ACTS_EXISTS,
                         AVAILABLE_TAIL_VALUE,
                         AVAILABLE_TAIL_ID,
                         AVAILABLE_TAIL_DATE,
-                        AVAILABLE_TAIL_NUMBER)
+                        AVAILABLE_TAIL_NUMBER,
+                        AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS,
+                        AVAILABLE_FOR_APPROVAL_TAIL_VALUE,
+                        AVAILABLE_FOR_APPROVAL_TAIL_ID,
+                        AVAILABLE_FOR_APPROVAL_TAIL_DATE,
+                        AVAILABLE_FOR_APPROVAL_TAIL_NUMBER)
                 .from(PLAN_BATCHES)
                 .join(SHIPPING_DOCUMENTS)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
@@ -210,6 +231,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .outerApply(unavailableOnHead)
                 .outerApply(availableHead)
                 .outerApply(availableTail)
+                .outerApply(availableForApprovalTail)
                 .where(buildCondition(searchCriteria));
 
         Field<?>[] keys = {
@@ -235,15 +257,22 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 UNAVAILABLE_HEAD_ID,
                 UNAVAILABLE_HEAD_DATE,
                 UNAVAILABLE_HEAD_NUMBER,
+                UNAVAILABLE_HEAD_NEXT_ACTS_EXISTS,
                 AVAILABLE_HEAD_VALUE,
                 AVAILABLE_HEAD_ID,
                 AVAILABLE_HEAD_DATE,
                 AVAILABLE_HEAD_NUMBER,
                 AVAILABLE_HEAD_REMAINS,
+                AVAILABLE_HEAD_NEXT_ACTS_EXISTS,
                 AVAILABLE_TAIL_VALUE,
                 AVAILABLE_TAIL_ID,
                 AVAILABLE_TAIL_DATE,
-                AVAILABLE_TAIL_NUMBER
+                AVAILABLE_TAIL_NUMBER,
+                AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS,
+                AVAILABLE_FOR_APPROVAL_TAIL_VALUE,
+                AVAILABLE_FOR_APPROVAL_TAIL_ID,
+                AVAILABLE_FOR_APPROVAL_TAIL_DATE,
+                AVAILABLE_FOR_APPROVAL_TAIL_NUMBER
         };
 
         return query.fetchGroups(keys, values)
@@ -348,7 +377,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         return select(TRANSSHIPMENT_ACTS.VALUE.as(UNAVAILABLE_HEAD_VALUE),
                 TRANSSHIPMENT_ACTS.ID.as(UNAVAILABLE_HEAD_ID),
                 TRANSSHIPMENT_ACTS.DATE.as(UNAVAILABLE_HEAD_DATE),
-                TRANSSHIPMENT_ACTS.NUMBER.as(UNAVAILABLE_HEAD_NUMBER))
+                TRANSSHIPMENT_ACTS.NUMBER.as(UNAVAILABLE_HEAD_NUMBER),
+                field(isNextActsExists(TRANSSHIPMENT_ACTS.ID)).as(UNAVAILABLE_HEAD_NEXT_ACTS_EXISTS))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(headActs)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(headActs.field(TRANSSHIPMENT_ACTS.ID))
@@ -366,7 +396,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 ACTS.ID.as(AVAILABLE_HEAD_ID),
                 ACTS.DATE.as(AVAILABLE_HEAD_DATE),
                 ACTS.NUMBER.as(AVAILABLE_HEAD_NUMBER),
-                totalActRemains.field(VALUE).as(AVAILABLE_HEAD_REMAINS))
+                totalActRemains.field(VALUE).as(AVAILABLE_HEAD_REMAINS),
+                field(isNextActsExists(ACTS.ID)).as(AVAILABLE_HEAD_NEXT_ACTS_EXISTS))
                 .from(ACTS)
                 .join(headActs)
                     .on(ACTS.ID.eq(headActs.field(TRANSSHIPMENT_ACTS.ID))
@@ -380,18 +411,37 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
     private Select<? extends Record> buildAvailableOnTail(@NonNull CommonTableExpression<? extends Record> tailActs) {
         val positionsWithShipment = buildPositionsWithShipment();
 
-        return select(nullif(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE
-                        .subtract(positionsWithShipment.field(SHIPPED_POSITIONS_VALUE)), BigDecimal.ZERO)
+        return select(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE.subtract(positionsWithShipment.field(SHIPPED_POSITIONS_VALUE))
                         .as(AVAILABLE_TAIL_VALUE),
                 TRANSSHIPMENT_ACTS.ID.as(AVAILABLE_TAIL_ID),
                 TRANSSHIPMENT_ACTS.DATE.as(AVAILABLE_TAIL_DATE),
-                TRANSSHIPMENT_ACTS.NUMBER.as(AVAILABLE_TAIL_NUMBER))
+                TRANSSHIPMENT_ACTS.NUMBER.as(AVAILABLE_TAIL_NUMBER),
+                field(isPreviousActsExists(TRANSSHIPMENT_ACTS.ID)).as(AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(tailActs)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(tailActs.field(TRANSSHIPMENT_ACTS.ID))
                             .and(tailActs.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                             .and(tailActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS).eq(ApprovalStatus.DRAFT.name())))
-                .outerApply(positionsWithShipment);
+                .outerApply(positionsWithShipment)
+                .where(buildAvailableTailActsCondition(positionsWithShipment, false));
+    }
+
+    private Select<? extends Record> buildAvailableForApprovalOnTail(
+            @NonNull CommonTableExpression<? extends Record> tailActs) {
+
+        val positionsWithShipment = buildPositionsWithShipment();
+
+        return select(positionsWithShipment.field(SHIPPED_POSITIONS_VALUE).as(AVAILABLE_FOR_APPROVAL_TAIL_VALUE),
+                TRANSSHIPMENT_ACTS.ID.as(AVAILABLE_FOR_APPROVAL_TAIL_ID),
+                TRANSSHIPMENT_ACTS.DATE.as(AVAILABLE_FOR_APPROVAL_TAIL_DATE),
+                TRANSSHIPMENT_ACTS.NUMBER.as(AVAILABLE_FOR_APPROVAL_TAIL_NUMBER))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(tailActs)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(tailActs.field(TRANSSHIPMENT_ACTS.ID))
+                            .and(tailActs.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                            .and(tailActs.field(TRANSSHIPMENT_ACTS.APPROVAL_STATUS).eq(ApprovalStatus.DRAFT.name())))
+                .outerApply(positionsWithShipment)
+                .where(buildAvailableTailActsCondition(positionsWithShipment, true));
     }
 
     private Select<? extends Record> buildPositionsWithShipment() {
@@ -418,6 +468,23 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
             return ROUTE_TELEGRAM_REMAINS.gt(LINKAGE_ERROR_RATE)
                     .and(totalActRemains.field(VALUE).gt(LINKAGE_ERROR_RATE).or(IS_LAST_ACT.isTrue()));
         }
+    }
+
+    /**
+     * Построение условия для запроса доступных актов на хвосте. <br>
+     * @param positionsWithShipment - распределенные позиции.
+     * @param availableForApproval - если @code{true} - "Доступно к утверждению",
+     *                               иначе @code{false} - "Доступно к распределению".
+     */
+    private Condition buildAvailableTailActsCondition(@NonNull Select<? extends Record> positionsWithShipment,
+                                                      boolean availableForApproval) {
+
+        Field<BigDecimal> difference = TRANSSHIPMENT_ACTS.DOCUMENT_VALUE
+                .subtract(positionsWithShipment.field(SHIPPED_POSITIONS_VALUE));
+
+        return availableForApproval
+                ? difference.eq(BigDecimal.ZERO)
+                : difference.ne(BigDecimal.ZERO);
     }
 
     /**
@@ -466,6 +533,21 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .from(routeTelegramHeadSum)
                 .outerApply(distributedRouteTelegramValue)
                 .where(routeTelegramHeadSum.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID));
+    }
+
+    private Condition isNextActsExists(@NonNull Field<UUID> actId) {
+        return exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(actId)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
+    }
+
+    private Condition isPreviousActsExists(@NonNull Field<UUID> actId) {
+        return exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
     }
 
     private Condition buildCondition(@NonNull ActsDistributionInfoSearchCriteria searchCriteria) {
@@ -520,7 +602,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 distribution.get(DistributionType.DISTRIBUTED_TAIL),
                 distribution.get(DistributionType.UNAVAILABLE_HEAD),
                 distribution.get(DistributionType.AVAILABLE_HEAD),
-                distribution.get(DistributionType.AVAILABLE_TAIL));
+                distribution.get(DistributionType.AVAILABLE_TAIL),
+                distribution.get(DistributionType.AVAILABLE_FOR_APPROVAL_TAIL));
     }
 
     private enum DistributionType {
@@ -535,6 +618,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         row.get(DISTRIBUTED_TAIL_DATE),
                         row.get(DISTRIBUTED_TAIL_NUMBER),
                         row.get(DISTRIBUTED_TAIL_VALUE),
+                        null,
+                        null,
                         null);
             }
         },
@@ -549,6 +634,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         row.get(DISTRIBUTED_HEAD_DATE),
                         row.get(DISTRIBUTED_HEAD_NUMBER),
                         row.get(DISTRIBUTED_HEAD_VALUE),
+                        null,
+                        null,
                         null);
             }
         },
@@ -563,7 +650,9 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         row.get(UNAVAILABLE_HEAD_DATE),
                         row.get(UNAVAILABLE_HEAD_NUMBER),
                         row.get(UNAVAILABLE_HEAD_VALUE),
-                        null);
+                        null,
+                        null,
+                        row.get(UNAVAILABLE_HEAD_NEXT_ACTS_EXISTS));
             }
         },
 
@@ -577,7 +666,9 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         row.get(AVAILABLE_HEAD_DATE),
                         row.get(AVAILABLE_HEAD_NUMBER),
                         row.get(AVAILABLE_HEAD_VALUE),
-                        row.get(AVAILABLE_HEAD_REMAINS));
+                        row.get(AVAILABLE_HEAD_REMAINS),
+                        null,
+                        row.get(AVAILABLE_HEAD_NEXT_ACTS_EXISTS));
             }
         },
 
@@ -591,6 +682,24 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         row.get(AVAILABLE_TAIL_DATE),
                         row.get(AVAILABLE_TAIL_NUMBER),
                         row.get(AVAILABLE_TAIL_VALUE),
+                        null,
+                        row.get(AVAILABLE_TAIL_PREVIOUS_ACTS_EXISTS),
+                        null);
+            }
+        },
+
+        /**
+         * Доступно к утверждению на хвосте.
+         */
+        AVAILABLE_FOR_APPROVAL_TAIL {
+            @Override
+            protected AvailableDistribution convert(Record row) {
+                return DistributionType.buildDistribution(row.get(AVAILABLE_FOR_APPROVAL_TAIL_ID),
+                        row.get(AVAILABLE_FOR_APPROVAL_TAIL_DATE),
+                        row.get(AVAILABLE_FOR_APPROVAL_TAIL_NUMBER),
+                        row.get(AVAILABLE_FOR_APPROVAL_TAIL_VALUE),
+                        null,
+                        null,
                         null);
             }
         };
@@ -601,8 +710,10 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                                                                LocalDate date,
                                                                String number,
                                                                BigDecimal volume,
-                                                               BigDecimal actRemains) {
-            if (actId == null || volume == null) {
+                                                               BigDecimal actRemains,
+                                                               Boolean previousActsExists,
+                                                               Boolean nextActsExists) {
+            if (actId == null) {
                 return null;
             }
 
@@ -612,6 +723,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                     .number(number)
                     .volume(volume)
                     .actRemains(actRemains)
+                    .previousActsExists(previousActsExists)
+                    .nextActsExists(nextActsExists)
                     .build();
         }
     }
