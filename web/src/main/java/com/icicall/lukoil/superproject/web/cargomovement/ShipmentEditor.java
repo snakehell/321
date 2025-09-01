@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -48,7 +47,7 @@ public class ShipmentEditor implements EditorController<ShipmentDto> {
 
     @Override
     public void save() {
-        RequestResult<Shipment> result = service.save(shipment);
+        RequestResult<ShipmentDto> result = service.save(shipment);
 
         if (result.isFailure()) {
             val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())

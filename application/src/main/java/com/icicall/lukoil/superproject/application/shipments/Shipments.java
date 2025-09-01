@@ -35,4 +35,6 @@ public interface Shipments {
     Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids);
 
     Collection<ShipmentDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids);
+
+    boolean isTankerChanged(@NonNull UUID shipmentId, Integer tankerId);
 }
