@@ -24,6 +24,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.PARENT_CLASS;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.applyUserBasedCondition;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -42,6 +43,7 @@ public class CargoTypeRestrictionsViews {
         final String totalNodesWithRestrictions = "total_nodes_with_restrictions";
 
         var availableProductClassesCodes = buildUserCargoTypeRestrictions(username);
+        val configuredCargoType = coalesce(PROJECT_SETTINGS.NAME, getField(totalNodesWithRestrictions, CARGO_TYPE));
 
         return name(totalNodesWithRestrictions)
                 .as(select(MATERIAL_TECHNICAL_RESOURCE_CLASSES.ID.as(ID),
@@ -57,11 +59,17 @@ public class CargoTypeRestrictionsViews {
                                     MATERIAL_TECHNICAL_RESOURCE_CLASSES.NAME,
                                     MATERIAL_TECHNICAL_RESOURCE_CLASSES.CODE,
                                     getField(totalNodesWithRestrictions, CODE),
-                                    getField(totalNodesWithRestrictions, CARGO_TYPE))
+                                    configuredCargoType.as(CARGO_TYPE))
                                 .from(MATERIAL_TECHNICAL_RESOURCE_CLASSES)
                                 .join(getTable(totalNodesWithRestrictions))
                                     .on(MATERIAL_TECHNICAL_RESOURCE_CLASSES.PARENT_CODE.eq(
-                                            getField(totalNodesWithRestrictions, CODE))))
+                                            getField(totalNodesWithRestrictions, CODE)))
+                                .leftJoin(PROJECT_SETTINGS)
+                                    .on(PROJECT_SETTINGS.TYPE.eq(ProjectSetting.Type.CARGO_TYPE.name())
+                                            .and(PROJECT_SETTINGS.VALUE.eq(MATERIAL_TECHNICAL_RESOURCE_CLASSES.CODE)))
+                                .join(USER_RESTRICTION_ELEMENTS).on(USER_RESTRICTION_ELEMENTS.USERNAME.eq(username)
+                                        .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(UserRestrictionType.CARGO_TYPE.name()))
+                                        .and(USER_RESTRICTION_ELEMENTS.VALUE.eq(configuredCargoType))))
                 );
     }
 
