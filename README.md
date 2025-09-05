@@ -31,6 +31,9 @@ git clone --recursive git@gitlab.icicall.com:lukoil/super-group/super.git
 pip3 install --user ansible
 ```
 
+Для управления контейнерами в проекте используется **Docker Compose V2** (плагин для Docker CLI).  
+Рекомендуется использовать версию не ниже `v2.20.2`.
+
 ### Сборка проекта
 
 Перед сборкой необходимо в `~/.m2/settings.xml` добавить
@@ -67,29 +70,29 @@ docker login registry.icicall.com
 
 Для запуска всех модулей, необходимо выполнить команду:
 ```
-docker-compose up --build
+docker compose up --build
 ```
 
 Для запуска модуля web, необходимо выполнить команду:
 ```
-docker-compose up --build web
+docker compose up --build web
 ```
 
 Для запуска модуля интеграции, необходимо выполнить команду:
 ```
-docker-compose up --build integration
+docker compose up --build integration
 ```
 
 Для запуска модуля с конвертером, необходимо выполнить команду:
 ```
-docker-compose up --build mail-uploader
+docker compose up --build mail-uploader
 ```
 
 #### Внимание
 
 Если на момент изменений в инфраструктуре у вас уже были собраны образы и созданы контейнеры компонентов Системы,
 для успешного применения этих изменений может потребоваться их пересоздать. Проще всего это сделать командой
-`docker-compose down`.
+`docker compose down`.
 
 ### Генерация версий для миграций БД
 
@@ -140,7 +143,7 @@ ansible-playbook -i infrastructure/environments/local-test/hosts.yml infrastruct
 
 Для запуска, необходимо выполнить команду:
 ```
-docker-compose up --build -d
+docker compose up --build -d
 ```
 
 ### Выполнение релиза на тестовый/продуктивный ландшафт (при помощи Ansible)
@@ -176,8 +179,8 @@ release-app-to-prod.sh
 
 Ansible-playbook выполняет следующие действия:
 - удаленно подсоединяется к требуемому серверу
-- подготавливает сервер, на котором будет осуществляться релиз (устанавливает `pip`, `docker` и т.д.)
-- инициализирует файлы `docker-compose.yml`, `.env`
+- подготавливает сервер, на котором будет осуществляться релиз (устанавливает `docker` и т.д.)
+- инициализирует файлы `compose.yml`, `.env`
 - запускает docker-контейнеры
 
 Для контроля запуска требуется проверить логи контейнеров (web, integration, mail-uploader) на соответствующем сервере.

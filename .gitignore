@@ -12,3 +12,4 @@ target/
 # Files managed by Ansible
 /.env
 /docker-compose.*yml
+/compose.*yml
