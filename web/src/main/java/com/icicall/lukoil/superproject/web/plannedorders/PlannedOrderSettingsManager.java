@@ -408,24 +408,27 @@ public abstract class PlannedOrderSettingsManager {
     }
 
     public void onLetterDateChange() {
-        resetAuthorityDocument();
+        oldAuthorityDocument = null;
 
-        signatory = AuthoritiesUtils.chooseAppropriatePerson(availableSignatories,
-                PrintedFormAuthority.PLANNED_ORDER_SIGNATORY);
+        if (signatory == null || !availableSignatories.contains(signatory)) {
+            signatory = AuthoritiesUtils.chooseAppropriatePerson(availableSignatories,
+                    PrintedFormAuthority.PLANNED_ORDER_SIGNATORY);
+        }
 
         fillAuthorityDocuments();
-        plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
+
+        val authorityDocument = plannedOrder.getAuthorityDocument();
+        if (authorityDocument == null || !authorityDocuments.contains(authorityDocument)) {
+            plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
+        }
     }
 
     public void onSignatoryChange() {
-        resetAuthorityDocument();
-        fillAuthorityDocuments();
-        plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
-    }
-
-    private void resetAuthorityDocument() {
         plannedOrder.setAuthorityDocument(null);
         oldAuthorityDocument = null;
+
+        fillAuthorityDocuments();
+        plannedOrder.setAuthorityDocument(AuthoritiesUtils.chooseAppropriateAuthorityDocument(authorityDocuments));
     }
 
     public boolean isAuthorityDocumentUnavailable(AuthorityDocumentDto authorityDocument) {
