@@ -53,8 +53,8 @@ public class CargoMovementSortHelper {
                 : compareByField(ChildDocumentsReportDto::getMinDocumentDate, item1, item2);
     }
 
-    public int sortShipmentRequests(ContractDto contract1,
-                                    ContractDto contract2) {
+    public int sortSalesOrders(ContractDto contract1,
+                               ContractDto contract2) {
         return comparing(ContractDto::getFullNumber, nullsFirst(naturalOrder()))
                 .thenComparing(ContractDto::getAdditionalAgreementNumber, nullsFirst(naturalOrder()))
                 .compare(contract1, contract2);
