@@ -170,11 +170,32 @@
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
+                    <i:inputText value="#{transshipmentActPositionEditor.volumeTonGross}"
+                                 label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                                 rendered="#{position.transshipmentAct.actType.billOfLading}"
+                                 disabled="true"
+                                 styleClass="col s12 m3">
+                        <f:converter for="input" converterId="super.amountConverter"/>
+                    </i:inputText>
+
                     <i:selectBooleanCheckbox id="positionRouteChangeIndicator"
                                              value="#{position.routeChangeIndicator}"
                                              label="#{applicationBundle['routeChangeIndicator']}"
                                              disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                             styleClass="col s12 m3">
+                                             styleClass="#{position.transshipmentAct.actType.billOfLading
+                                                                ? 'col s12 m2'
+                                                                : 'col s12 m3'}">
+                    </i:selectBooleanCheckbox>
+
+                    <i:selectBooleanCheckbox value="#{position.primaryPosition}"
+                                             label="#{applicationBundle['primary']}"
+                                             disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                             rendered="#{position.transshipmentAct.actType.billOfLading}"
+                                             styleClass="col s12 m1">
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{transshipmentActPositionEditor.onPrimaryPositionChange()}"
+                                partialSubmit="true"/>
                     </i:selectBooleanCheckbox>
                 </div>
             </div>

@@ -17,7 +17,7 @@ import java.util.UUID;
 public class VolumeWeightRecalculationParamDto implements Serializable, Identifiable<UUID> {
     @Builder.Default
     UUID id = UUID.randomUUID();
-    OilQualityIndicator qualityIndicator;
+    QualityIndicator qualityIndicator;
     String stringValue;
     BigDecimal value;
     UomDto uom;

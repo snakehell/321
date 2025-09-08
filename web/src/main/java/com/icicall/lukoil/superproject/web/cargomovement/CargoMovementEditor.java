@@ -23,7 +23,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -40,6 +40,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
@@ -189,6 +190,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Setter
     BigDecimal massFractionChlorineSaltsMg;
     @Getter
+    @Setter
+    BigDecimal actualHumidity;
+    @Getter
+    @Setter
+    BigDecimal reducedHumidity;
+    @Getter
     List<AdditionalDocumentType> availableAdditionalDocumentTypes;
     @Getter
     List<TankerloadPositionDto> generalTankerloadPositions = new ArrayList<>();
@@ -268,9 +275,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             Faces.validationFailed();
         }
 
-        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon,
-                volumeTonUom, conversionTableNumber, density15, density20, massFractionWater, massFractionSediments,
-                massFractionSulfur, massFractionChlorineSalts, massFractionChlorineSaltsMg);
+        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct,
+                volumeTon, volumeTonUom, volumeTonGross, conversionTableNumber,
+                density15, density20, massFractionWater, massFractionSediments, massFractionSulfur,
+                massFractionChlorineSalts, massFractionChlorineSaltsMg, actualHumidity, reducedHumidity);
 
         var messages = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
@@ -455,9 +463,65 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void countVolumesFromPositions() {
         if (!transshipmentAct.getPositions().isEmpty()) {
             volumeTon = sumActivePositionAmounts();
-            volumeTonGross = sumActivePositionAdditionalAmountsByUom(Uom.TON_GROSS);
             volumeTonGost = sumActivePositionAdditionalAmountsByUom(Uom.TON);
+
+            if (!(transshipmentAct.getActType().isBillOfLading()
+                    && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT)) {
+                volumeTonGross = sumActivePositionAdditionalAmountsByUom(Uom.TON_GROSS);
+            }
         }
+    }
+
+    public void recalculatePositionsTonGross() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && transshipmentAct.getActType().isBillOfLading()) {
+
+            activePositionsStream()
+                    .forEach(position -> {
+                        position.getAdditionalAmounts()
+                                .removeIf(amount -> Objects.equals(amount.getUom().getCode(), Uom.TON_GROSS));
+
+                        Optional.ofNullable(volumeTonGross)
+                                .map(grossVolume -> calculatePositionGrossAmount(position))
+                                .ifPresent(grossVolume -> {
+                                    UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON_GROSS);
+                                    val newAmount = AmountDto.builder()
+                                            .uom(uom)
+                                            .value(grossVolume)
+                                            .build();
+                                    position.getAdditionalAmounts().add(newAmount);
+                                });
+                    });
+        }
+    }
+
+    private BigDecimal calculatePositionGrossAmount(@NonNull TransshipmentActPositionDto position) {
+        return position.isPrimaryPosition()
+                ? calculatePrimaryPositionGrossAmount()
+                : calculateNonPrimaryPositionGrossAmount(position);
+    }
+
+    private BigDecimal calculatePrimaryPositionGrossAmount() {
+        val nonPrimaryPositionsGrossAmount = activePositionsStream()
+                .filter(position -> !position.isPrimaryPosition())
+                .map(this::calculateNonPrimaryPositionGrossAmount)
+                .reduce(BigDecimal::add)
+                .orElse(BigDecimal.ZERO);
+
+        return volumeTonGross.subtract(nonPrimaryPositionsGrossAmount);
+    }
+
+    private BigDecimal calculateNonPrimaryPositionGrossAmount(@NonNull TransshipmentActPositionDto position) {
+        val positionTonValue = extractField(position.getAmount(), AmountDto::getValue);
+
+        if (positionTonValue == null || BigDecimalUtils.isNullOrZero(volumeTon)) {
+            return BigDecimal.ZERO;
+        }
+
+        return positionTonValue
+                .multiply(volumeTonGross)
+                .divide(volumeTon, 100, RoundingMode.HALF_UP)
+                .setScale(3, RoundingMode.DOWN);
     }
 
     private void saveVolumes() {
@@ -492,56 +556,70 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (StringUtils.hasText(conversionTableNumber)) {
             saveRecalculationParam(conversionTableNumber,
                     VolumeWeightRecalculationParamDto::setStringValue,
-                    OilQualityIndicator.CONVERSION_TABLE_NUMBER,
+                    QualityIndicator.CONVERSION_TABLE_NUMBER,
                     null,
                     recalculationParams);
         }
 
         if (density15 != null) {
             saveRecalculationParam(density15,
-                    OilQualityIndicator.DENSITY_15,
+                    QualityIndicator.DENSITY_15,
                     density15Uom,
                     recalculationParams);
         }
 
         if (density20 != null) {
             saveRecalculationParam(density20,
-                    OilQualityIndicator.DENSITY_20,
+                    QualityIndicator.DENSITY_20,
                     density20Uom,
                     recalculationParams);
         }
 
         if (massFractionWater != null) {
             saveRecalculationParam(massFractionWater,
-                    OilQualityIndicator.MASS_FRACTION_WATER,
+                    QualityIndicator.MASS_FRACTION_WATER,
                     null,
                     recalculationParams);
         }
 
         if (massFractionSediments != null) {
             saveRecalculationParam(massFractionSediments,
-                    OilQualityIndicator.MASS_FRACTION_SEDIMENTS,
+                    QualityIndicator.MASS_FRACTION_SEDIMENTS,
                     null,
                     recalculationParams);
         }
 
         if (massFractionSulfur != null) {
             saveRecalculationParam(massFractionSulfur,
-                    OilQualityIndicator.MASS_FRACTION_SULFUR,
+                    QualityIndicator.MASS_FRACTION_SULFUR,
                     null,
                     recalculationParams);
         }
 
         if (massFractionChlorineSalts != null) {
             saveRecalculationParam(massFractionChlorineSalts,
-                    OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS,
+                    QualityIndicator.MASS_FRACTION_CHLORINE_SALTS,
                     null,
                     recalculationParams);
         }
 
         if (massFractionChlorineSaltsMg != null) {
             saveRecalculationParam(massFractionChlorineSaltsMg,
-                    OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG,
+                    QualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG,
+                    null,
+                    recalculationParams);
+        }
+
+        if (actualHumidity != null) {
+            saveRecalculationParam(actualHumidity,
+                    QualityIndicator.ACTUAL_HUMIDITY,
+                    null,
+                    recalculationParams);
+        }
+
+        if (reducedHumidity != null) {
+            saveRecalculationParam(reducedHumidity,
+                    QualityIndicator.REDUCED_HUMIDITY,
                     null,
                     recalculationParams);
         }
@@ -550,7 +628,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void saveRecalculationParam(BigDecimal value,
-                                        OilQualityIndicator indicator,
+                                        QualityIndicator indicator,
                                         UomDto uom,
                                         List<VolumeWeightRecalculationParamDto> recalculationParams) {
         saveRecalculationParam(value, VolumeWeightRecalculationParamDto::setValue, indicator, uom, recalculationParams);
@@ -558,7 +636,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     private <T> void saveRecalculationParam(T value,
                                             BiConsumer<VolumeWeightRecalculationParamDto, T> fieldSetter,
-                                            OilQualityIndicator indicator,
+                                            QualityIndicator indicator,
                                             UomDto uom,
                                             List<VolumeWeightRecalculationParamDto> recalculationParams) {
 
@@ -614,6 +692,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .multiply(UomUtils.getConversionRate(position.getAmount().getUom().getCode(), Uom.TON));
     }
 
+    public BigDecimal getPositionGrossVolume(TransshipmentActPositionDto position) {
+        return findAmount(position.getAdditionalAmounts(), Uom.TON_GROSS, null);
+    }
+
     public BigDecimal getPreviousShoulderDeviation(TransshipmentActPositionDto position) {
         if (position.isDeleted()) {
             return null;
@@ -646,67 +728,75 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumeWeightRecalculationParams() {
-        fillVolumeWeightRecalculationParams(transshipmentAct.getVolumeWeightRecalculationParams(), true);
+        fillVolumeWeightRecalculationOilParams(transshipmentAct.getVolumeWeightRecalculationParams(), true);
+        fillVolumeWeightRecalculationHumidityParams(transshipmentAct.getVolumeWeightRecalculationParams());
     }
 
-    private void fillVolumeWeightRecalculationParams(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                                     boolean updateConversionTableNumber) {
+    private void fillVolumeWeightRecalculationOilParams(List<VolumeWeightRecalculationParamDto> recalculationParams,
+                                                        boolean updateConversionTableNumber) {
         if (updateConversionTableNumber) {
             conversionTableNumber = findRecalculationParamValue(recalculationParams,
-                    OilQualityIndicator.CONVERSION_TABLE_NUMBER,
+                    QualityIndicator.CONVERSION_TABLE_NUMBER,
                     VolumeWeightRecalculationParamDto::getStringValue);
         }
 
         density15 = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.DENSITY_15);
+                QualityIndicator.DENSITY_15);
         density20 = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.DENSITY_20);
+                QualityIndicator.DENSITY_20);
         massFractionWater = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.MASS_FRACTION_WATER);
+                QualityIndicator.MASS_FRACTION_WATER);
         massFractionSediments = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
+                QualityIndicator.MASS_FRACTION_SEDIMENTS);
         massFractionSulfur = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.MASS_FRACTION_SULFUR);
+                QualityIndicator.MASS_FRACTION_SULFUR);
         massFractionChlorineSalts = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
+                QualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
         massFractionChlorineSaltsMg = findRecalculationParamValue(recalculationParams,
-                OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
+                QualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
 
         UomDto uom = uoms.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
-        density15Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_15, uom);
-        density20Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_20, uom);
+        density15Uom = findRecalculationParamUom(recalculationParams, QualityIndicator.DENSITY_15, uom);
+        density20Uom = findRecalculationParamUom(recalculationParams, QualityIndicator.DENSITY_20, uom);
+    }
+
+    private void fillVolumeWeightRecalculationHumidityParams(
+            List<VolumeWeightRecalculationParamDto> recalculationParams) {
+
+        actualHumidity = findRecalculationParamValue(recalculationParams, QualityIndicator.ACTUAL_HUMIDITY);
+        reducedHumidity = findRecalculationParamValue(recalculationParams, QualityIndicator.REDUCED_HUMIDITY);
     }
 
     private BigDecimal findRecalculationParamValue(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                                   OilQualityIndicator oilQualityIndicator) {
+                                                   QualityIndicator qualityIndicator) {
         return findRecalculationParamValue(
                 recalculationParams,
-                oilQualityIndicator,
+                qualityIndicator,
                 VolumeWeightRecalculationParamDto::getValue);
     }
 
     private <T> T findRecalculationParamValue(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                              OilQualityIndicator oilQualityIndicator,
+                                              QualityIndicator qualityIndicator,
                                               Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
-        return findRecalculationParam(recalculationParams, oilQualityIndicator)
+        return findRecalculationParam(recalculationParams, qualityIndicator)
                 .map(fieldExtractor)
                 .orElse(null);
     }
 
     private UomDto findRecalculationParamUom(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                             OilQualityIndicator oilQualityIndicator,
+                                             QualityIndicator qualityIndicator,
                                              UomDto defaultUom) {
-        return findRecalculationParam(recalculationParams, oilQualityIndicator)
+        return findRecalculationParam(recalculationParams, qualityIndicator)
                 .map(VolumeWeightRecalculationParamDto::getUom)
                 .orElse(defaultUom);
     }
 
     private Optional<VolumeWeightRecalculationParamDto> findRecalculationParam(
             List<VolumeWeightRecalculationParamDto> recalculationParams,
-            OilQualityIndicator oilQualityIndicator) {
+            QualityIndicator qualityIndicator) {
 
         return recalculationParams.stream()
-                .filter(param -> Objects.equals(oilQualityIndicator, param.getQualityIndicator()))
+                .filter(param -> Objects.equals(qualityIndicator, param.getQualityIndicator()))
                 .findFirst();
     }
 
@@ -1047,7 +1137,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return;
         }
 
-        fillVolumeWeightRecalculationParams(volumeWeightRecalculationParams, false);
+        fillVolumeWeightRecalculationOilParams(volumeWeightRecalculationParams, false);
 
         onDensity20Change();
 
@@ -1222,6 +1312,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         countVolumesFromPositions();
         updateBarrelsByOilDensityMassConversionTable();
         calculateVolumeInCustomCargoDeclarations();
+        recalculatePositionsTonGross();
     }
 
     private void updateTankerAndTransshipmentPoint() {

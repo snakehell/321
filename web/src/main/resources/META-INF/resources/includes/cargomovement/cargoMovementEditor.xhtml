@@ -31,9 +31,11 @@
                     <ui:include src="cargoMovementGeneralInfoTab.xhtml"/>
                 </p:tab>
 
-                <p:tab id="cargoMovementQualitativeInfoTab"
+                <p:tab id="cargoMovementQualitativeInfoOilTab"
                        title="#{applicationBundle['qualitativeCharacteristics']}"
-                       rendered="#{transshipmentAct.cargoType == CargoType.OIL}"
+                       rendered="#{transshipmentAct.cargoType == CargoType.OIL
+                                    or (transshipmentAct.cargoType == CargoType.OIL_PRODUCT
+                                        and transshipmentAct.actType.billOfLading)}"
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementQualityParamsTab.xhtml"/>
                 </p:tab>

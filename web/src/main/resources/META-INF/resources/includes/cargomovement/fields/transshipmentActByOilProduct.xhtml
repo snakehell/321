@@ -172,6 +172,20 @@
                     update="volumeTonDocument"
                     partialSubmit="true"/>
         </i:inputText>
+
+        <i:inputText id="volumeTonGross"
+                     value="#{cargoMovementEditor.volumeTonGross}"
+                     label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                     rendered="#{transshipmentAct.actType.billOfLading}"
+                     disabled="#{cargoMovementEditor.approved}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" converterId="super.amountConverter"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{cargoMovementEditor.recalculatePositionsTonGross()}"
+                    update="volumeTonGross cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionsTable"
+                    partialSubmit="true"/>
+        </i:inputText>
     </div>
 
     <ui:include src="linkingCustomCargoDeclarationsTable.xhtml"/>
@@ -295,6 +309,14 @@
                         </h:outputText>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                              rendered="#{transshipmentAct.actType.billOfLading}"
+                              styleClass="amount">
+                        <h:outputText value="#{cargoMovementEditor.getPositionGrossVolume(position)}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['previousShoulderDeviation']}, #{applicationBundle['tonnShort']}"
                               styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPreviousShoulderDeviation(position)}">
@@ -315,6 +337,12 @@
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"
                               styleClass="image">
                         <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['primary']}"
+                              rendered="#{transshipmentAct.actType.billOfLading}"
+                              styleClass="image">
+                        <i class="fa fa-check" jsf:rendered="#{position.primaryPosition}"/>
                     </p:column>
 
                     <p:column styleClass="action"
