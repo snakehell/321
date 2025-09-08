@@ -332,26 +332,27 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     protected abstract OrderItemData buildPreviousItem(PlannedOrderItemDto p);
 
-    protected abstract boolean isRequiredAmountType(PlannedOrderItemDto item);
-
     protected String validateEmptyAmountFields() {
         Set<String> emptyFieldNames = new HashSet<>();
 
         chosenPlannedOrder.getPlannedOrderItems()
                 .stream()
                 .filter(i -> i.getAmount() == null && isRequiredAmountType(i))
-                .map(i -> resolveItemTypeBundleKey(i))
+                .map(this::resolveItemTypeBundleKey)
                 .forEach(key -> emptyFieldNames.add(applicationBundle.getString(key)));
 
         if (!emptyFieldNames.isEmpty()) {
-            String errorMessage = messagesBundle.getString("allItemsAmountShouldBeFilled");
-            return format(errorMessage, String.join(", ", emptyFieldNames));
+            return format(getEmptyAmountValidationMessage(), String.join(", ", emptyFieldNames));
         }
 
         return null;
     }
 
+    protected abstract boolean isRequiredAmountType(PlannedOrderItemDto item);
+
     protected abstract String resolveItemTypeBundleKey(PlannedOrderItemDto item);
+
+    protected abstract String getEmptyAmountValidationMessage();
 
     protected abstract void fillItemsData();
 

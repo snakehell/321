@@ -516,16 +516,22 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
 
     @Override
     protected boolean isRequiredAmountType(PlannedOrderItemDto item) {
-        return item.getType() == DELIVERY
-                || item.getType() == START_OF_THE_PERIOD_REMAINS;
+        return !item.getProducer().isThirdParty()
+                && (item.getType() == DELIVERY || item.getType() == START_OF_THE_PERIOD_REMAINS);
     }
 
+    @Override
     protected String resolveItemTypeBundleKey(PlannedOrderItemDto item) {
         return switch (item.getType()) {
             case DELIVERY -> "delivery";
             case START_OF_THE_PERIOD_REMAINS -> "startOfPeriodRemainsOil";
             default -> "";
         };
+    }
+
+    @Override
+    protected String getEmptyAmountValidationMessage() {
+        return messagesBundle.getString("nonThirdPartyItemsAmountShouldBeFilled");
     }
 
     @Override
