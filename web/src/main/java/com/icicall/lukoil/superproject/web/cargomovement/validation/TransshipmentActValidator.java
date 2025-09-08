@@ -14,11 +14,12 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
@@ -50,6 +51,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -79,6 +81,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.CFR;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.UNAVAILABLE;
@@ -86,6 +89,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
+import static com.icicall.lukoil.superproject.web.utils.AmountUtils.findAdditionalAmount;
 import static java.util.stream.Collectors.toList;
 
 @Component
@@ -144,9 +148,24 @@ public class TransshipmentActValidator {
                 return messages;
             }
 
-            if (transshipmentAct.isApproved() && isStampDateBeforeActDate(transshipmentAct)) {
-                messages.add(buildErrorMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
-                return messages;
+            if (transshipmentAct.isApproved()) {
+                if (isStampDateBeforeActDate(transshipmentAct)) {
+                    messages.add(buildErrorMessage("cargoManifestStampDateShouldBeBiggerOrEqualToActDate"));
+                    return messages;
+                }
+
+                if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                    if (holder.getGrossValue() != null && !isPresentAnyPrimaryPosition(activePositions)) {
+                        messages.add(buildErrorMessage("oneOfPositionsMustBePrimary"));
+                        return messages;
+                    }
+
+                    if (!isValidMassesConsideringHumidity(holder.getVolumeWeightRecalculationParams(),
+                            holder.getGrossValue(), holder.getAmount().getValue())) {
+                        messages.add(buildErrorMessage("grossAndNetMassDoNotCorrespondToTheHumidityParameters"));
+                        return messages;
+                    }
+                }
             }
         }
 
@@ -166,7 +185,7 @@ public class TransshipmentActValidator {
             }
 
             if (transshipmentAct.getCargoType() == CargoType.OIL) {
-                if (!isValidQualitativeCharacteristics(holder.getOilQualityIndicators())) {
+                if (!isValidQualitativeOilCharacteristics(holder.getVolumeWeightRecalculationParams())) {
                     messages.add(buildErrorMessage("allFieldsInQualitativeCharacteristicsMustBeFilledOrEmpty"));
                     return messages;
                 }
@@ -323,6 +342,13 @@ public class TransshipmentActValidator {
             }
         }
 
+        if (isSeaShipment(transshipmentAct)
+                && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && !isValidMassesConsideringHumidity(holder.getVolumeWeightRecalculationParams(),
+                        holder.getGrossValue(), holder.getAmount().getValue())) {
+            messages.add(buildInfoMessage("grossAndNetMassDoNotCorrespondToTheHumidityParameters"));
+        }
+
         if (isNecessaryToCheckCertificateOfOriginData(transshipmentAct)) {
             messages.add(buildInfoMessage("necessaryToCheckCertificateOfOriginData",
                     List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate()))));
@@ -348,13 +374,42 @@ public class TransshipmentActValidator {
             }
 
             if (transshipmentAct.getCargoType() == CargoType.OIL) {
-                if (!isValidQualitativeCharacteristics(holder.getOilQualityIndicators())) {
+                if (!isValidQualitativeOilCharacteristics(holder.getVolumeWeightRecalculationParams())) {
                     messages.add(buildInfoMessage("allFieldsInQualitativeCharacteristicsMustBeFilledOrEmpty"));
                 }
             }
         }
 
         return messages;
+    }
+
+    private boolean isValidMassesConsideringHumidity(List<VolumeWeightRecalculationParamDto> qualityIndicators,
+                                                     BigDecimal actGrossValue,
+                                                     BigDecimal actTonValue) {
+        val actualHumidity = getVolumeRecalculationParamValue(qualityIndicators, QualityIndicator.ACTUAL_HUMIDITY);
+        val reducedHumidity = getVolumeRecalculationParamValue(qualityIndicators, QualityIndicator.REDUCED_HUMIDITY);
+
+        if (actGrossValue == null || actualHumidity == null || reducedHumidity == null) {
+            return true;
+        }
+
+        val errorRate = BigDecimal.valueOf(0.001);
+
+        return actGrossValue.multiply(HUNDRED.subtract(actualHumidity))
+                .divide(HUNDRED.subtract(reducedHumidity), 3, RoundingMode.HALF_UP)
+                .subtract(actTonValue)
+                .abs()
+                .compareTo(errorRate) <= 0;
+    }
+
+    private BigDecimal getVolumeRecalculationParamValue(
+            List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams, QualityIndicator indicator) {
+
+        return volumeWeightRecalculationParams.stream()
+                .filter(param -> param.getQualityIndicator() == indicator)
+                .findFirst()
+                .map(VolumeWeightRecalculationParamDto::getValue)
+                .orElse(null);
     }
 
     private boolean isStampDateBeforeActDate(TransshipmentActDto transshipmentAct) {
@@ -623,7 +678,7 @@ public class TransshipmentActValidator {
     private boolean isAllPositionsHaveMassGost(List<TransshipmentActPositionDto> activePositions) {
         return isAllPositionsMatchPredicate(
                 activePositions,
-                ap -> AmountUtils.findAdditionalAmount(ap.getAdditionalAmounts(), KsssCodeConstants.Uom.TON)
+                ap -> findAdditionalAmount(ap.getAdditionalAmounts(), KsssCodeConstants.Uom.TON)
                         .isPresent());
     }
 
@@ -673,12 +728,16 @@ public class TransshipmentActValidator {
     }
 
     /**
-     * Метод позволяет провести валидацию качественных характеристик.
+     * Метод позволяет провести валидацию качественных характеристик по нефти.
      * <br>
      * Условие валидных качественных характеристик: они должны быть либо все заполнены, либо все должны быть пустыми.
      */
-    private boolean isValidQualitativeCharacteristics(List<OilQualityIndicator> oilQualityIndicators) {
-        return oilQualityIndicators.size() == 0 || oilQualityIndicators.size() == OilQualityIndicator.values().length;
+    private boolean isValidQualitativeOilCharacteristics(List<VolumeWeightRecalculationParamDto> qualityIndicators) {
+        val oilIndicatorsCount = qualityIndicators.stream()
+                .filter(param -> param.getQualityIndicator().getCargoType() == CargoType.OIL)
+                .count();
+
+        return oilIndicatorsCount == 0 || oilIndicatorsCount == QualityIndicator.getIndicatorsBy(CargoType.OIL).size();
     }
 
     private String validateTransferring(TransshipmentActDto transshipmentAct) {

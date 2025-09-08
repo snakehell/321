@@ -47,7 +47,7 @@ public class VolumeWeightRecalculationParam {
     @Column(name = "code", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
-    OilQualityIndicator qualityIndicator;
+    QualityIndicator qualityIndicator;
 
     /**
      * Значение параметра (строковое).

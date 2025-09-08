@@ -26,7 +26,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.LinkedCustomCargoDeclarationDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -367,7 +367,7 @@ public class TransshipmentActService {
     private boolean actHasDensity20(TransshipmentActDto transshipmentAct) {
         return transshipmentAct.getVolumeWeightRecalculationParams()
                 .stream()
-                .anyMatch(vol -> vol.getQualityIndicator() == OilQualityIndicator.DENSITY_20);
+                .anyMatch(vol -> vol.getQualityIndicator() == QualityIndicator.DENSITY_20);
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -21,12 +21,12 @@ class DataMapper {
         }
     }
 
-    static String convert(OilQualityIndicator oilQualityIndicator) {
-        if (oilQualityIndicator == null) {
+    static String convert(QualityIndicator qualityIndicator) {
+        if (qualityIndicator == null) {
             return null;
         }
 
-        switch (oilQualityIndicator) {
+        switch (qualityIndicator) {
             case CONVERSION_TABLE_NUMBER:   return "CUSTPARCHAR1";
             case MASS_FRACTION_WATER:       return "H2ORATIO";
             case MASS_FRACTION_SEDIMENTS:   return "BSWCN";

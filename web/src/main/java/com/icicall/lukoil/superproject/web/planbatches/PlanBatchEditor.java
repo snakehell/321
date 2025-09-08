@@ -53,7 +53,7 @@ import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCrit
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -2798,7 +2798,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (actType.getActionType() != ActionType.COMMISSION_ACCEPTANCE) {
             VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
-                    .qualityIndicator(OilQualityIndicator.CONVERSION_TABLE_NUMBER)
+                    .qualityIndicator(QualityIndicator.CONVERSION_TABLE_NUMBER)
                     .stringValue(conversionTableNumber)
                     .build();
 

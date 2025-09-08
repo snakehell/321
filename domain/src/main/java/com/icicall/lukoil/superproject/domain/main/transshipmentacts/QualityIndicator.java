@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
 /**
- * Показатели качества нефти.
+ * Показатели качества нефти/нефтепродуктов.
  */
-public enum OilQualityIndicator {
+public enum QualityIndicator {
     /**
      * Номер таблицы конвертации.
      */
@@ -42,5 +42,15 @@ public enum OilQualityIndicator {
     /**
      * Содержание хлорсод. солей (массовая концентрация), мг/дм³.
      */
-    MASS_FRACTION_CHLORINE_SALTS_MG
+    MASS_FRACTION_CHLORINE_SALTS_MG,
+
+    /**
+     * Фактическая влажность.
+     */
+    ACTUAL_HUMIDITY,
+
+    /**
+     * Приведенная влажность.
+     */
+    REDUCED_HUMIDITY
 }

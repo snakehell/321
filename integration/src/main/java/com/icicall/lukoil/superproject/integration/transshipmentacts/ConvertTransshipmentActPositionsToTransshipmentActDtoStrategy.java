@@ -9,7 +9,7 @@ import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
@@ -296,13 +296,13 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             Optionals.firstNonEmpty(
                     () -> params.stream()
-                                    .filter(p -> p.getQualityIndicator() == OilQualityIndicator.DENSITY_20)
+                                    .filter(p -> p.getQualityIndicator() == QualityIndicator.DENSITY_20)
                                     .findFirst(),
                     () -> params.stream()
-                            .filter(p -> p.getQualityIndicator() == OilQualityIndicator.DENSITY_15)
+                            .filter(p -> p.getQualityIndicator() == QualityIndicator.DENSITY_15)
                             .findFirst())
                     .ifPresent(i -> {
-                        String temperatureValue = i.getQualityIndicator() == OilQualityIndicator.DENSITY_20
+                        String temperatureValue = i.getQualityIndicator() == QualityIndicator.DENSITY_20
                                 ? "20"
                                 : "15";
 

@@ -24,8 +24,8 @@ import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
@@ -52,12 +52,12 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.DENSITY_20;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_SEDIMENTS;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_SULFUR;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator.MASS_FRACTION_WATER;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.DENSITY_20;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_CHLORINE_SALTS;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_SEDIMENTS;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_SULFUR;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_WATER;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -527,7 +527,7 @@ public class PostingDocumentMergeStrategy
     }
 
     private VolumeWeightRecalculationParam getVolumeWeightRecalculationParam(
-            TransshipmentAct entity, @NonNull OilQualityIndicator qualityIndicator) {
+            TransshipmentAct entity, @NonNull QualityIndicator qualityIndicator) {
         return entity.getVolumeWeightRecalculationParams()
                 .stream()
                 .filter(v -> v.getQualityIndicator() == qualityIndicator)
