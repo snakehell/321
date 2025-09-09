@@ -56,6 +56,7 @@ public class ActsDistributionInfo {
                 || isNeedToDisable(availableForApprovalTail, distributedTail)
                 || isNeedToDisable(availableTail, distributedTail)
                 || hasRelatedActs(availableHead, AvailableDistribution::getNextActsExists, 2)
+                || hasRelatedActsOnNonMinimal(availableHead, AvailableDistribution::getNextActsExists)
                 || hasRelatedActs(unavailableHead, AvailableDistribution::getNextActsExists)
                 || hasRelatedActs(availableTail, AvailableDistribution::getPreviousActsExists);
 
@@ -138,5 +139,31 @@ public class ActsDistributionInfo {
                 .map(relatedActExtractor)
                 .filter(Boolean.TRUE::equals)
                 .count() >= minCount;
+    }
+
+    /**
+     * Проверяет, есть ли у не минимальных актов (по дате и номеру) связанные документы.
+     * <p>
+     * Не минимальными считаются все акты, у которых дата или номер отличаются от минимального.
+     * Если хотя бы у одного из таких актов признак связи (например, наличие дочерних или родительских актов)
+     * равен {@code true}, метод возвращает {@code true}.
+     * </p>
+     *
+     * @param distributions список актов для проверки
+     * @param relatedActExtractor функция, извлекающая признак связи
+     * @return {@code true}, если хотя бы у одного не минимального акта есть связанные документы, иначе {@code false}
+     */
+    private boolean hasRelatedActsOnNonMinimal(List<AvailableDistribution> distributions,
+                                               Function<AvailableDistribution, Boolean> relatedActExtractor) {
+
+        return distributions.stream()
+                .min(Comparator.comparing(AvailableDistribution::getDate)
+                        .thenComparing(AvailableDistribution::getNumber))
+                .map(minDist -> distributions.stream()
+                        .filter(dist -> !(dist.getDate().equals(minDist.getDate())
+                                && dist.getNumber().equals(minDist.getNumber())))
+                        .map(relatedActExtractor)
+                        .anyMatch(Boolean.TRUE::equals))
+                .orElse(false);
     }
 }
