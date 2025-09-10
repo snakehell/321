@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.postingdocuments;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActCreator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -37,8 +38,10 @@ public class PostingDocumentSearchStrategy
                     TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                             .actDate(a.date())
                             .number(a.number())
+                            .actionType(ActionType.RECEIPT)
                             .creator(TransshipmentActCreator.INTEGRATION)
                             .cargoType(dto.getCargoType())
+                            .onlyActive(true)
                             .build();
                     Collection<TransshipmentAct> found = transshipmentActs.getActs(searchCriteria);
 
