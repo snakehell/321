@@ -169,6 +169,7 @@
                                           listener="#{plannedOrderSettingsManagerByOilProduct.prepare(plannedOrdersByOilProductManager.editPlannedOrder(), plannedOrdersByOilProductManager.previousPlannedOrder)}"
                                           parentComponent="plannedOrdersByOilProductContainer"
                                           afterAction="#{plannedOrdersByOilProductManager.initiateMainTableAfterEdit()}"
+                                          oncomplete="onPlannedOrderSettingsByOilProductEditorOpen();"
                                           renderAfterAction="plannedOrdersByOilProductForm"
                                           icon="fa fa-cogs"
                                           title="#{applicationBundle['setupPlannedOrder']}"
