@@ -30,6 +30,11 @@
             <c:set var="plannedOrder"
                    value="#{plannedOrderSettingsManagerByOil.plannedOrder}"/>
 
+            <!-- Это необходимо для корректной работы headerRow с expandable=true внутри card. -->
+            <p:remoteCommand name="onPlannedOrderSettingsByOilEditorOpen"
+                             update="settings"
+                             partialSubmit="true"/>
+
             <div class="editor-block">
                 <div class="row">
                     <div class="row">

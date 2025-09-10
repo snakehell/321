@@ -152,6 +152,7 @@
                             <i:cardHandle card="stageSharedUploaderCardForm:stageSharedUploaderCard"
                                           listener="#{transshipmentActStageSharedUploaderManager.showHistory(item.id)}"
                                           renderAfterAction="transshipmentActsProcessingForm"
+                                          oncomplete="onStageSharedUploaderCardOpen();"
                                           parentComponent="transshipmentActsProcessingContainer"
                                           title="#{portalBundle['view']}"
                                           icon="fa fa-info-circle"

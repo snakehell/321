@@ -13,6 +13,12 @@
         <i:card id="stageSharedUploaderCard"
                 title="#{filesLoadingBundle['transshipmentActsDataProcessing']}"
                 styleClass="wide-container stage-shared-uploader-card">
+
+            <!-- Это необходимо для корректной работы headerRow с expandable=true внутри card. -->
+            <p:remoteCommand name="onStageSharedUploaderCardOpen"
+                             update="messages"
+                             partialSubmit="true"/>
+
             <div jsf:id="fileUploadStages"
                  class="transshipment-acts-data-processing row">
                 <i:inputFile value="#{transshipmentActStageSharedUploaderManager.file}"
