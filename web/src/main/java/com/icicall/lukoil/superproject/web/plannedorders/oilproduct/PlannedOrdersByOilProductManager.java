@@ -430,6 +430,7 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                 || item.getType() == ACCEPTANCE_OGL;
     }
 
+    @Override
     protected String resolveItemTypeBundleKey(PlannedOrderItemDto item) {
         return switch (item.getType()) {
             case DELIVERY -> "delivery";
@@ -438,6 +439,11 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
             case ACCEPTANCE_OGL -> "acceptanceOgl";
             default -> "";
         };
+    }
+
+    @Override
+    protected String getEmptyAmountValidationMessage() {
+        return messagesBundle.getString("allItemsAmountShouldBeFilled");
     }
 
     @Override
