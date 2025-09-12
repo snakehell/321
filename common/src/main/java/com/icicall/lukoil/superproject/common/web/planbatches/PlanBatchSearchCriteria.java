@@ -69,4 +69,5 @@ public class PlanBatchSearchCriteria {
     ReadinessStatus readinessStatus;
     boolean emptyTransportationOrder;
     boolean restricted;
+    Collection<Integer> tankerIds;
 }
