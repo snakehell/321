@@ -48,6 +48,7 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -266,6 +267,10 @@ public class PlanBatchesGeneralInfoView {
                     .in(transferStatuses));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
+            condition = condition.and(buildTankersCondition(searchCriteria));
+        }
+
         return condition;
     }
 
@@ -443,5 +448,19 @@ public class PlanBatchesGeneralInfoView {
         return netLeftVolume.signum() < 0
                 ? BigDecimal.ZERO
                 : netLeftVolume;
+    }
+
+    private static Condition buildTankersCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        var query = selectOne()
+                .from(TANKERLOAD_POSITIONS)
+                .join(TANKERLOADS)
+                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                .where(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)
+                        .and(TANKERLOADS.TANKER_ID.in(searchCriteria.getTankerIds())));
+        if (!searchCriteria.isShowDeleted()) {
+            query = query.andNot(TANKERLOAD_POSITIONS.DELETED);
+        }
+
+        return exists(query);
     }
 }

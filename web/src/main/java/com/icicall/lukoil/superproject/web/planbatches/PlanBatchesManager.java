@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -50,6 +51,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNode
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SubsoilTractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
@@ -722,6 +724,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<String> nominationPositionFilter;
         final WorkplaceFilter<Collection<TransferStatus>> paymentAssignmentTransferStatusesFilter;
         final WorkplaceFilter<Collection<TransferStatus>> routeTelegramTransferStatusesFilter;
+        final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
 
         final User currentUser;
         String template;
@@ -756,6 +759,7 @@ public class PlanBatchesManager implements Serializable {
         AvailableCargoTypes availableCargoTypes;
         List<TransferStatus> paymentAssignmentTransferStatuses;
         List<TransferStatus> routeTelegramTransferStatuses;
+        Collection<TankerDto> tankers;
 
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
@@ -771,7 +775,8 @@ public class PlanBatchesManager implements Serializable {
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       SubsoilTractFilterConverter subsoilTractFilterConverter) {
+                       SubsoilTractFilterConverter subsoilTractFilterConverter,
+                       TankersFilterConverter tankersFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
@@ -811,6 +816,7 @@ public class PlanBatchesManager implements Serializable {
                     "paymentAssignmentTransferStatusesFilter", TransferStatus.class);
             routeTelegramTransferStatusesFilter = WorkplaceFilter.ofEnumCollection(
                     "routeTelegramTransferStatusesFilter", TransferStatus.class);
+            tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
             setFiltersValues();
         }
 
@@ -875,6 +881,8 @@ public class PlanBatchesManager implements Serializable {
             routeTelegramTransferStatuses = new ArrayList<>(workplaceSettings
                     .getFilterValue(routeTelegramTransferStatusesFilter)
                     .orElseGet(ArrayList::new));
+            tankers = new ArrayList<>(workplaceSettings.getFilterValue(tankersFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         public void save() {
@@ -909,6 +917,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(paymentAssignmentTransferStatusesFilter,
                     paymentAssignmentTransferStatuses);
             workplaceSettings.setFilterValue(routeTelegramTransferStatusesFilter, routeTelegramTransferStatuses);
+            workplaceSettings.setFilterValue(tankersFilter, tankers);
             workplaceSettings.save();
         }
 
@@ -942,6 +951,7 @@ public class PlanBatchesManager implements Serializable {
             showDeleted = false;
             executive = null;
             nominationPosition = null;
+            tankers = new ArrayList<>();
         }
 
         public PlanBatchSearchCriteria toSearchCriteria() {
@@ -1004,7 +1014,8 @@ public class PlanBatchesManager implements Serializable {
                     .showDeleted(showDeleted)
                     .executive(strip(executive))
                     .paymentAssignmentTransferStatuses(paymentAssignmentTransferStatuses)
-                    .routeTelegramTransferStatuses(routeTelegramTransferStatuses);
+                    .routeTelegramTransferStatuses(routeTelegramTransferStatuses)
+                    .tankerIds(extractIds(tankers));
         }
 
         boolean isCargoTypeFilled() {
