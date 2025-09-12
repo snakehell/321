@@ -15,14 +15,9 @@ import java.util.Date;
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public abstract class TariffPrintedFormMapper {
-    @Mapping(target = "code", source = "code")
     @Mapping(target = "startDate", source = "startDate", qualifiedByName = "extractStartDate")
-    @Mapping(target = "name", source = "name")
-    @Mapping(target = "price", source = "price")
     @Mapping(target = "serviceName", source = "serviceTypeName")
     @Mapping(target = "serviceProvider", source = "serviceProviderName")
-    @Mapping(target = "unit", source = "unit")
-    @Mapping(target = "currency", source = "currency")
     public abstract TariffsPrintedForm toPrintedForm(TariffReportDto dto);
 
     @Named("extractStartDate")
