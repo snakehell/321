@@ -3208,14 +3208,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return Objects.equals(unavailableSalesPlace, salesPlace);
     }
 
-    public boolean isConsigneeChooserDisabled() {
+    public boolean isConsigneeDisabled() {
         return planBatch != null
                 && ((planBatch.getPlanBatchType().isOilProduct()
                         || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION)
                     && planBatchHasLinkedActPositionWithPostStatus);
     }
 
-    public boolean isExportAgentOil() {
+    private boolean isExportAgentOil() {
         return planBatch.getMarket() == EXPORT && planBatch.getPlanBatchType() == AGENT_OIL;
     }
 
@@ -3377,7 +3377,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return null;
     }
 
-    public boolean isCcdChooserDisabled() {
+    public boolean isCcdDisabled() {
         if (planBatch.isCommissionOilPlanBatch()) {
             return planBatch.getSalesContract() == null && planBatch.getPurchaseContract() == null;
         }
