@@ -46,6 +46,8 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -574,6 +576,13 @@ public class TransshipmentActQueriesUtils {
             }
         }
 
+        if (StringUtils.hasText(searchCriteria.getNominationPosition())) {
+            condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION
+                            .equalIgnoreCase(searchCriteria.getNominationPosition()))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                            .or(deleted.eq(true)));
+        }
+
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
             val customsCargoDeclarationTemplate =
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
@@ -635,6 +644,10 @@ public class TransshipmentActQueriesUtils {
                     .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(salesContracts.ID))
                 .leftJoin(purchaseContracts)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(purchaseContracts.ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .leftJoin(TANKERLOADS)
+                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .where(condition));
     }
 

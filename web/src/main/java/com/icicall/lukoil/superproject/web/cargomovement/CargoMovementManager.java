@@ -512,6 +512,7 @@ public class CargoMovementManager implements Serializable {
         final WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
         final WorkplaceFilter<String> planBatchFilter;
         final WorkplaceFilter<String> idFilter;
+        final WorkplaceFilter<String> nominationPositionFilter;
         final WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
         final WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
         final WorkplaceFilter<Boolean> withDeviationsFilter;
@@ -550,6 +551,7 @@ public class CargoMovementManager implements Serializable {
         ApprovalStatus approvalStatus;
         String planBatch;
         String id;
+        String nominationPosition;
         List<ShipmentStatus> shipmentStatuses;
         List<TransshipmentStatus> transshipmentStatuses;
         Boolean withDeviations;
@@ -603,6 +605,7 @@ public class CargoMovementManager implements Serializable {
             approvalStatusFilter = WorkplaceFilter.ofEnum("approvalStatusFilter", ApprovalStatus.class);
             planBatchFilter = WorkplaceFilter.ofString("planBatchFilter");
             idFilter = WorkplaceFilter.ofString("idFilter");
+            nominationPositionFilter = WorkplaceFilter.ofString("nominationPositionFilter");
             shipmentStatusesFilter = WorkplaceFilter.ofEnumCollection("shipmentStatusFilter", ShipmentStatus.class);
             transshipmentStatusesFilter = WorkplaceFilter.ofEnumCollection("transshipmentStatusFilter",
                     TransshipmentStatus.class);
@@ -674,6 +677,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             id = workplaceSettings.getFilterValue(idFilter)
                     .orElse(null);
+            nominationPosition = workplaceSettings.getFilterValue(nominationPositionFilter)
+                    .orElse(null);
             shipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(shipmentStatusesFilter)
                     .orElseGet(ArrayList::new));
             transshipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentStatusesFilter)
@@ -719,6 +724,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(approvalStatusFilter, approvalStatus);
             workplaceSettings.setFilterValue(planBatchFilter, planBatch);
             workplaceSettings.setFilterValue(idFilter, id);
+            workplaceSettings.setFilterValue(nominationPositionFilter, nominationPosition);
             workplaceSettings.setFilterValue(shipmentStatusesFilter, shipmentStatuses);
             workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
             workplaceSettings.setFilterValue(withDeviationsFilter, withDeviations);
@@ -761,6 +767,7 @@ public class CargoMovementManager implements Serializable {
             approvalStatus = null;
             planBatch = null;
             id = null;
+            nominationPosition = null;
             shipmentStatuses = new ArrayList<>();
             transshipmentStatuses = new ArrayList<>();
             withDeviations = null;
@@ -823,6 +830,7 @@ public class CargoMovementManager implements Serializable {
                     .shipmentDocumentNumbers(shipmentDocumentNumbers)
                     .planBatches(planBatches)
                     .ids(ids)
+                    .nominationPosition(strip(nominationPosition))
                     .sinceDate(sinceDate)
                     .salesOrderNumbers(salesOrderNumbers)
                     .tillDate(tillDate)

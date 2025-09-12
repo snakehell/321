@@ -239,9 +239,8 @@ public class PlanBatchesGeneralInfoView {
         }
 
         if (StringUtils.hasText(searchCriteria.getNominationPosition())) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNominationPosition());
-
-            condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION.likeIgnoreCase(pattern));
+            condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION
+                    .equalIgnoreCase(searchCriteria.getNominationPosition()));
         }
 
         if (searchCriteria.getPaymentOrderStatus() != null) {
