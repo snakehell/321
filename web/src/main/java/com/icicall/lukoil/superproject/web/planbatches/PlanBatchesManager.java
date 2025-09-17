@@ -90,6 +90,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
@@ -222,9 +223,9 @@ public class PlanBatchesManager implements Serializable {
 
     private void fillSoldInfo() {
         if (!isCargoTypesFilterContainOilOnly()
-                || (filters.getPlanBatchType() != null
-                    && filters.getPlanBatchType() != PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                    && filters.getPlanBatchType() != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)) {
+                || (!CollectionUtils.isEmpty(filters.getPlanBatchTypes())
+                    && !filters.getPlanBatchTypes().contains(PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION)
+                    && !filters.getPlanBatchTypes().contains(PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION))) {
             soldInfo = new PlanBatchSoldInfo();
         } else {
             soldInfo = planBatchService.getSoldInfo(filters.toSoldInfoSearchCriteria());
@@ -695,7 +696,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<String> templateFilter;
-        final WorkplaceFilter<PlanBatchType> planBatchTypeFilter;
+        final WorkplaceFilter<Collection<PlanBatchType>> planBatchTypesFilter;
         final WorkplaceFilter<CargoTypeClassification> cargoTypeClassificationFilter;
         final WorkplaceFilter<Collection<CargoType>> cargoTypesFilter;
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
@@ -728,7 +729,7 @@ public class PlanBatchesManager implements Serializable {
 
         final User currentUser;
         String template;
-        PlanBatchType planBatchType;
+        List<PlanBatchType> planBatchTypes;
         CargoTypeClassification cargoTypeClassification;
         List<CargoType> cargoTypes;
         MaterialTechnicalResourceNodeDto mtrNode;
@@ -783,7 +784,7 @@ public class PlanBatchesManager implements Serializable {
             this.availableCargoTypes = availableCargoTypes;
 
             templateFilter = WorkplaceFilter.ofString("templateFilter");
-            planBatchTypeFilter = WorkplaceFilter.ofEnum("planBatchTypeFilter", PlanBatchType.class);
+            planBatchTypesFilter = WorkplaceFilter.ofEnumCollection("planBatchTypesFilter", PlanBatchType.class);
             cargoTypeClassificationFilter = WorkplaceFilter.ofEnum("cargoTypeClassificationFilter",
                     CargoTypeClassification.class);
             cargoTypesFilter = WorkplaceFilter.ofEnumCollection("cargoTypesFilter", CargoType.class);
@@ -823,8 +824,8 @@ public class PlanBatchesManager implements Serializable {
         public void setFiltersValues() {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
-            planBatchType = workplaceSettings.getFilterValue(planBatchTypeFilter)
-                    .orElse(null);
+            planBatchTypes = new ArrayList<>(workplaceSettings.getFilterValue(planBatchTypesFilter)
+                    .orElseGet(ArrayList::new));
             cargoTypeClassification = getCargoTypeClassificationValue(availableCargoTypes.getValuesClassifications());
             cargoTypes = getCargoTypeValue(availableCargoTypes.getValuesByClassification(cargoTypeClassification));
             mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
@@ -887,7 +888,7 @@ public class PlanBatchesManager implements Serializable {
 
         public void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
-            workplaceSettings.setFilterValue(planBatchTypeFilter, planBatchType);
+            workplaceSettings.setFilterValue(planBatchTypesFilter, planBatchTypes);
             workplaceSettings.setFilterValue(cargoTypeClassificationFilter, cargoTypeClassification);
             workplaceSettings.setFilterValue(cargoTypesFilter, cargoTypes);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
@@ -924,7 +925,7 @@ public class PlanBatchesManager implements Serializable {
         @Override
         public void clear() {
             template = null;
-            planBatchType = null;
+            planBatchTypes = new ArrayList<>();
             cargoTypeClassification = getDefaultCargoTypeClassification(availableCargoTypes.getValuesClassifications());
             cargoTypes = getDefaultCargoTypes(availableCargoTypes.getValuesByClassification(cargoTypeClassification));
             mtrNode = null;
@@ -961,19 +962,14 @@ public class PlanBatchesManager implements Serializable {
                     .shippingMonthSince(shippingMonthSince)
                     .shippingMonthTill(shippingMonthTill)
                     .nominationPosition(strip(nominationPosition))
-                    .planBatchTypes(planBatchType == null
-                            ? Collections.emptyList()
-                            : List.of(planBatchType));
+                    .planBatchTypes(planBatchTypes);
 
             return builder.build();
         }
 
         public PlanBatchSearchCriteria toSoldInfoSearchCriteria() {
             PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder builder = getSearchCriteriaBuilder()
-                    .planBatchTypes(planBatchType == null
-                            ? List.of(PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
-                                PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
-                            : List.of(planBatchType));
+                    .planBatchTypes(getSoldInfoPlanBatchTypes());
 
             if (shippingPeriodType == ShippingPeriodType.MONTH) {
                 builder.shippingPeriod(shippingPeriod);
@@ -983,6 +979,13 @@ public class PlanBatchesManager implements Serializable {
             }
 
             return builder.build();
+        }
+
+        private List<PlanBatchType> getSoldInfoPlanBatchTypes() {
+            return Stream.of(PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
+                            PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
+                    .filter(type -> planBatchTypes.isEmpty() || planBatchTypes.contains(type))
+                    .toList();
         }
 
         private PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder getSearchCriteriaBuilder() {

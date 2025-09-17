@@ -79,14 +79,16 @@
                                             styleClass="value"/>
                                 </div>
 
-                                <div jsf:id="planBatchTypeSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planBatchTypeSubtotalId')}"
-                                     jsf:rendered="#{not empty planBatchesManager.filters.planBatchType}">
+                                <div jsf:id="planBatchTypesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planBatchTypesSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.planBatchTypes}">
                                     <h:outputText value="#{applicationBundle['planBatchType']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText
-                                            value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.planBatchType)}"
-                                            styleClass="value"/>
+                                            value="#{planBatchesManager.filters.planBatchTypes}"
+                                            styleClass="value">
+                                        <f:converter binding="#{planBatchTypesConverter}"/>
+                                    </h:outputText>
                                 </div>
 
                                 <div jsf:id="cargoTypesSubtotalId" class="col s12 m4
@@ -733,17 +735,16 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="planBatchTypeFilter"
+                            <p:panel id="planBatchTypesFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <i:selectOneMenu value="#{filters.planBatchType}"
-                                                     label="#{applicationBundle['planBatchType']}"
-                                                     styleClass="col s12 m6 xl12">
-                                        <f:selectItem/>
+                                    <i:selectManyMenu value="#{filters.planBatchTypes}"
+                                                      label="#{applicationBundle['planBatchType']}"
+                                                      styleClass="col s12 m6 xl12">
                                         <f:selectItems value="#{PlanBatchType.values()}"
                                                        var="planBatchType"
                                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
-                                    </i:selectOneMenu>
+                                    </i:selectManyMenu>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
