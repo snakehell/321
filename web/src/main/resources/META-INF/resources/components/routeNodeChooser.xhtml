@@ -46,7 +46,7 @@
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['ksssCode']}: #{item.code}, #{applicationBundle['routeCode']}: #{item.knote}
+                        <h:outputText value="#{routeNodeChooserManager.buildDetailsInfo(item)}"/>
                     </div>
                 </f:facet>
 

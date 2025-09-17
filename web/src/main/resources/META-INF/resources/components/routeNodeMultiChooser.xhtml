@@ -1,0 +1,82 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.routenodes.multichooser.RouteNodeMultiChooser">
+        <cc:attribute name="value" type="java.util.List" required="true"/>
+        <cc:attribute name="label" type="java.lang.String"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="pointType" type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"/>
+        <cc:attribute name="onChange" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="addableCounterpartyFilter" type="java.util.UUID"/>
+        <cc:attribute name="shipmentCondition" type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:multichooser id="chooser"
+                            value="#{cc.attrs.value}"
+                            label="#{cc.attrs.label}"
+                            searchAction="#{routeNodeMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                            popupTitle="#{cc.attrs.popupTitle}"
+                            eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
+                            required="#{cc.attrs.required}"
+                            valueFormatter="#{routeNode -> routeNode.name}"
+                            selectedItemFormatter="#{routeNode -> routeNodeMultiChooserManager.getDisplayName(routeNode)}"
+                            availableItemFormatter="#{routeNode -> routeNodeMultiChooserManager.getDisplayName(routeNode)}"
+                            disabled="#{cc.attrs.disabled}"
+                            onChange="#{cc.attrs.onChange}"
+                            styleClass="#{cc.attrs.styleClass}">
+
+                <div class="row">
+                    <div class="input-field col s12 m6">
+                        <p:inputText id="nameOrRouteCode"
+                                     value="#{cc.nameOrKnoteTemplate}"
+                                     placeholder="#{applicationBundle['nameOrRouteCode']}"/>
+                    </div>
+
+                    <div class="input-field col s12 m6">
+                        <p:inputText id="ksssCode"
+                                     value="#{cc.code}"
+                                     placeholder="#{applicationBundle['ksssCode']}"/>
+                    </div>
+
+                    <i:selectOneMenu id="shipmentConditionTypeSelectOneMenu"
+                                     value="#{cc.shipmentCondition}"
+                                     label="#{applicationBundle['shipmentCondition']}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{not empty cc.configuredShipmentCondition}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                                       var="shipmentCondition"
+                                       itemLabel="#{shipmentCondition.name}"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                update="#{cc.clientId}:chooser:cargoTypeSelectOneMenu"
+                                listener="#{cc.clearCargoType()}"
+                                partialSubmit="true"/>
+                    </i:selectOneMenu>
+
+                    <i:selectOneMenu id="cargoTypeSelectOneMenu"
+                                     value="#{cc.cargoType}"
+                                     label="#{applicationBundle['cargoType']}"
+                                     disabled="#{not empty cc.configuredCargoType or not cc.shipmentCondition.pipe}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem/>
+                        <f:selectItems value="#{availableCargoTypes.values}"
+                                       var="cargoType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    </i:selectOneMenu>
+                </div>
+            </i:multichooser>
+        </div>
+    </cc:implementation>
+</ui:composition>
