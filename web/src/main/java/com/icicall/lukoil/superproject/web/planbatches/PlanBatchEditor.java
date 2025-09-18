@@ -175,7 +175,6 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
-import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.PURCHASING_BATCH;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.OVERWRITE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
@@ -3165,14 +3164,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isPurchaseContractDisabled() {
         return planBatch != null
-                && (((planBatch.getPlanBatchType() == PURCHASING_BATCH && planBatchHasLinkedActPositionWithPostStatus)
-                        || planBatchHasPostStatus)
-                    || planBatch.getProducer() == null);
+                && (planBatch.getProducer() == null
+                    || planBatch.getPlanBatchType() == PURCHASING_BATCH
+                            ? planBatchHasLinkedActPositionWithPostStatus
+                            : planBatchHasPostStatus);
     }
 
     public boolean isProducerDisabled() {
         if (planBatch != null
-                && planBatch.getPlanBatchType() != OIL_PRODUCTS
+                && !planBatch.getPlanBatchType().isOilProduct()
                 && !isExportAgentOil()) {
 
             return planBatch.isCommissionOilPlanBatch()
@@ -3185,8 +3185,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isSellerDisabled() {
         return planBatch != null
-                && ((planBatch.getPlanBatchType() == PURCHASING_BATCH && planBatchHasLinkedActPositionWithPostStatus)
-                    || planBatchHasPostStatus);
+                && planBatch.getPlanBatchType() == PURCHASING_BATCH
+                        ? planBatchHasLinkedActPositionWithPostStatus
+                        : planBatchHasPostStatus;
     }
 
     public boolean isSalesDataContractDisabled() {
