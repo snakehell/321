@@ -103,6 +103,10 @@
        font-size: 1rem;
      }
    }
+
+  .ui-datatable-summaryrow td.ui-helper-hidden {
+    display: table-cell;
+  }
 }
 
 .riverload-editor {
