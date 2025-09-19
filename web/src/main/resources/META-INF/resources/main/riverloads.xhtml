@@ -639,10 +639,17 @@
                             </p:cellEditor>
                         </p:column>
 
+                        <!--Сложная логика colspan: Обусловлена динамическим скрытием и перемещением столбцов.
+                            При расчете colspan необходимо учитывать:
+                            1. Видимость целевого столбца ('positionCargoMass')
+                            2. Если столбец видим - colspan уменьшается на 1, так как сам столбец учитывается
+                            3. Если столбец скрыт - используется полный расчет без корректировки
+                            Цель: обеспечить правильное выравнивание ячеек итоговой строки при изменении видимости столбцов.-->
                         <p:summaryRow>
                             <p:column styleClass="group-total"
-                                      colspan="#{columnVisibilityController.calculateColspan('action', 'positionCargoMass') - 1}"
-                                      rendered="#{columnVisibilityController.calculateColspan('action', 'positionCargoMass') > 1}">
+                                      colspan="#{columnVisibilityController.isVisibleColumn('positionCargoMass')
+                                                        ? columnVisibilityController.calculateColspan('action', 'positionCargoMass') - 1
+                                                        : columnVisibilityController.calculateColspan('action', 'positionCargoMass')}">
                                 <h:outputText value="#{applicationBundle['total']}"/>
                             </p:column>
 
@@ -661,8 +668,8 @@
                             </p:column>
 
                             <p:column styleClass="total"
-                                      colspan="#{columnVisibilityController.calculateColspan('plannedNetLoadingMass', null) - 1}"
-                                      rendered="#{columnVisibilityController.calculateColspan('plannedNetLoadingMass', null) > 1}">
+                                      colspan="#{columnVisibilityController.calculateColspan('vettingInspectionStatus', null)}"
+                                      rendered="#{columnVisibilityController.calculateColspan('vettingInspectionStatus', null) > 0}">
                             </p:column>
                         </p:summaryRow>
                     </p:dataTable>
