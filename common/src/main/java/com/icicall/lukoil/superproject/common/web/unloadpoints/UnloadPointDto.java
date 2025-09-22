@@ -18,4 +18,6 @@ public class UnloadPointDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String destination;
+    @Builder.Default
+    boolean active = true;
 }

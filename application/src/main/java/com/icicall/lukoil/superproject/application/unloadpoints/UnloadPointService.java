@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.application.unloadpoints;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointReportDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.AccessLevel;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UnloadPointService {
     UnloadPoints unloadPoints;
+    UnloadPointReportsQuery unloadPointReportsQuery;
     UnloadPointMapper mapper;
 
     public List<UnloadPointDto> getAll(UnloadPointSearchCriteria searchCriteria) {
@@ -48,5 +51,30 @@ public class UnloadPointService {
     public UnloadPointDto ensure(UnloadPointDto unloadPoint) {
         return findByDestination(unloadPoint.getDestination())
                 .orElseGet(() -> mapper.mapToDto(add(unloadPoint)));
+    }
+
+    public List<UnloadPointReportDto> getReports(@NonNull UnloadPointSearchCriteria searchCriteria) {
+        return unloadPointReportsQuery.perform(searchCriteria);
+    }
+
+    @Transactional
+    public RequestResult<UnloadPointDto> save(@NonNull UnloadPointDto unloadPoint) {
+        if (unloadPoints.isDestinationExists(unloadPoint.getId(), unloadPoint.getDestination())) {
+            return RequestResult.buildFailureRequestResult(unloadPoint, "enteredDestinationAlreadyExists");
+        }
+
+        add(unloadPoint);
+
+        return RequestResult.buildSuccessRequestResult(unloadPoint);
+    }
+
+    @Transactional
+    public RequestResult<UnloadPointDto> remove(@NonNull UUID id) {
+        if (unloadPoints.hasLinkedDocuments(id)) {
+            return RequestResult.buildFailureRequestResult("unableToDeleteRecordThereAreRelatedDocuments");
+        }
+        unloadPoints.remove(id);
+
+        return RequestResult.buildSuccessRequestResult();
     }
 }

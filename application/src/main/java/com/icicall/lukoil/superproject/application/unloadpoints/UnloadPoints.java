@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointSearch
 import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.NonNull;
 
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,4 +17,10 @@ public interface UnloadPoints {
     Optional<UnloadPoint> findByDestination(@NonNull String destination);
 
     UnloadPoint get(@NonNull UUID id);
+
+    void remove(@NonNull UUID id);
+
+    boolean isDestinationExists(@NonNull UUID excludedId, @NotBlank String destination);
+
+    boolean hasLinkedDocuments(@NonNull UUID id);
 }
