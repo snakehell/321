@@ -1,0 +1,55 @@
+package com.icicall.lukoil.superproject.web.dictionaries.unloadpoints;
+
+import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.omnifaces.util.Messages;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import javax.faces.view.ViewScoped;
+import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
+
+@ViewScoped
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class UnloadPointsEditor implements EditorController<UnloadPointDto> {
+
+    final UnloadPointService service;
+    final ResourceBundle messagesBundle;
+
+    @Getter
+    UnloadPointDto unloadPoint;
+
+    @Override
+    public void prepare(UnloadPointDto unloadPoint) {
+        this.unloadPoint = unloadPoint;
+    }
+
+    @Override
+    public void save() {
+        RequestResult<UnloadPointDto> result = service.save(unloadPoint);
+
+        if (result.isFailure()) {
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .collect(Collectors.joining(LINE_BREAK));
+            ToastAssistant.showError(messagesBundle.getString(messages));
+            Messages.addGlobalError(messages);
+        }
+    }
+}

@@ -1,0 +1,105 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                template="/templates/layout.xhtml">
+
+    <ui:define name="prContent">
+        <ui:include src="/includes/unloadpoints/unloadPointsEditor.xhtml"/>
+
+        <div id="unloadPointsContainer" class="container">
+            <h:form id="unloadPointsForm">
+                <i:dataComponentWrapper id="unloadPointsWrapper"
+                                        searchAction="#{unloadPointsManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{unloadPointsManager.filters}"/>
+
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{filters.template}"/>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['active']}"
+                                             value="#{filters.onlyActive}">
+                                <f:selectItem itemLabel=""
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['onlyActive']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="unloadPointsTable"/>
+                    <p:dataTable id="unloadPointsTable"
+                                 value="#{unloadPointsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="unloadPointsEditorForm:editor"
+                                                object="#{unloadPointsManager.create()}"
+                                                parentComponent="unloadPointsContainer"
+                                                afterSave="#{unloadPointsManager.update()}"
+                                                renderAfterSave="unloadPointsForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['add']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="unloadPointsEditorForm:editor"
+                                            object="#{unloadPointsManager.get(item.id)}"
+                                            parentComponent="unloadPointsContainer"
+                                            afterSave="#{unloadPointsManager.update}"
+                                            renderAfterSave="unloadPointsForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['unloadingPoint']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{item.destination}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['active']}"
+                                  styleClass="image">
+                            <i class="fa fa-check" jsf:rendered="#{item.active}"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
+                            <p:commandLink action="#{unloadPointsManager.remove(item)}"
+                                           rendered="#{item.canBeDeleted}"
+                                           process="@this"
+                                           update="unloadPointsTable
+                                                   unloadPointsForm:unloadPointsWrapper:info"
+                                           styleClass="btn-flat"
+                                           title="#{portalBundle['delete']}">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

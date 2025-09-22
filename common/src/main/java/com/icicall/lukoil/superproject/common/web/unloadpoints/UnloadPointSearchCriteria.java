@@ -11,4 +11,6 @@ import java.util.UUID;
 public class UnloadPointSearchCriteria {
     String nameTemplate;
     Collection<UUID> ids;
+    @Builder.Default
+    boolean onlyActive = true;
 }

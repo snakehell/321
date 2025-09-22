@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -18,6 +19,7 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "unload_points")
+@Audited
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -36,4 +38,10 @@ public class UnloadPoint {
     @Column(name = "destination", nullable = false, unique = true)
     @NotBlank
     String destination;
+
+    /**
+     * Признак активности записи.
+     */
+    @Column(name = "active", nullable = false)
+    boolean active = true;
 }

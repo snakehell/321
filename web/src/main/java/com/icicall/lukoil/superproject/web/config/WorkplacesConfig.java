@@ -341,6 +341,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Пункты разгрузки".
+     */
+    @Bean
+    public Workplace unloadPointsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.unloadPoints")
+                .path("/dictionaries/unloadPoints.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Параметры баррелизации".
      */
     @Bean
