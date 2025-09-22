@@ -85,13 +85,7 @@ public class PlannedOrderReportDto implements Serializable {
 
     public PlannedOrderItemDto getMobileOil() {
         if (producerRouteNode.isEndOfThePeriodRemainsEqualZero()) {
-            val changeAmount = getRoundedAmount(delivery);
-
-            val amount = changeAmount
-                    .multiply(BigDecimal.valueOf(2))
-                    .divide(BigDecimal.valueOf(periodDaysNumber), 3, RoundingMode.HALF_UP);
-
-            mobileOil.setAmount(amount);
+            mobileOil.setAmount(null);
         }
 
         return mobileOil;
@@ -102,6 +96,10 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BigDecimal getEndOfThePeriodRemains(UnaryOperator<OrderItem> itemExtractor) {
+        if (producerRouteNode.isEndOfThePeriodRemainsEqualZero()) {
+            return BigDecimal.ZERO;
+        }
+
         val dividedPeriodDaysNumber = BigDecimal.valueOf(periodDaysNumber);
 
         OrderItem delivery = itemExtractor.apply(this.delivery);
