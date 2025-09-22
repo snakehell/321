@@ -47,7 +47,9 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['compoundCondition']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundType)};"
+                        <h:outputText value="#{applicationBundle['destinationPoint']}: #{item.destinationPoint.name};"
+                                      rendered="#{not empty item.destinationPoint}"/>
+                        <h:outputText value=" #{applicationBundle['compoundCondition']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundType)};"
                                       rendered="#{not empty item.compoundType}"/>
                         <h:outputText value=" #{applicationBundle['market']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.market)}"
                                       rendered="#{not empty item.market}"/>
