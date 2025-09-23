@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadPrintedForm;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadReportDto;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -78,6 +79,7 @@ public class TankerloadService {
     LoadingInstructionMapper loadingInstructionMapper;
     UnloadPointService unloadPointService;
     TankerloadPrintedFormQuery printedFormQuery;
+    RiverloadsPrintedFormQuery riverloadsPrintedFormQuery;
     IntegrationRequestService integrationRequestService;
     RiverloadTankerAssignmentConflictQuery riverloadTankerAssignmentConflictQuery;
 
@@ -401,6 +403,10 @@ public class TankerloadService {
 
     public List<TankerloadPrintedFormDto> getPrintedForms(@NotNull SearchCriteria searchCriteria) {
         return printedFormQuery.perform(searchCriteria);
+    }
+
+    public List<RiverloadPrintedForm> getPrintedForms(@NotNull RiverloadSearchCriteria searchCriteria) {
+        return riverloadsPrintedFormQuery.perform(searchCriteria);
     }
 
     public Optional<Tankerload> getRequestedEntity(@NonNull UUID integrationRequestId) {

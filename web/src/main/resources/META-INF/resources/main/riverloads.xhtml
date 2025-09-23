@@ -271,6 +271,21 @@
                         <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
                     </f:facet>
 
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{riverloadsManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+                            <button id="hiddenRiverloadsDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{riverloadsManager.downloadReport()}"/>
+                        </i:toolbarItem>
+                    </f:facet>
+
                     <p:columnToggler datasource="riverloadsTable"
                                      trigger="columnToggler:columnTogglerButton">
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
