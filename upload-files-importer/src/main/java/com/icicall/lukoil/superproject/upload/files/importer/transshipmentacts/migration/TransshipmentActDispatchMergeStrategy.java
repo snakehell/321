@@ -218,7 +218,7 @@ public class TransshipmentActDispatchMergeStrategy
                                     shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
                                             .routeTelegramNumber(p.getRouteTelegram().strip())
                                             .routeTelegramPeriod(Year.from(entity.getDate()))
-                                            .onlyActive(true)
+                                            .deleted(false)
                                             .build());
                             if (foundShippingDocument.isPresent()) {
                                 position.setPlanBatch(foundShippingDocument.get().getPlanBatch());

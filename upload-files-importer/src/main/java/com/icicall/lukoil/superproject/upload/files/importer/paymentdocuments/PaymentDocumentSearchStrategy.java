@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUti
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
@@ -25,13 +24,13 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
-@Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentSearchStrategy implements
         EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
     ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
+    boolean deletedEntity;
 
     @Override
     public Optional<PaymentDocumentsData> findCorrespondingEntity(Collection<PaymentAssignmentDocumentDto> dto,
@@ -42,7 +41,8 @@ public class PaymentDocumentSearchStrategy implements
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf);
 
-        Optional<ShippingDocument> found = orderId.flatMap(shippingDocumentService::findByCode);
+        Optional<ShippingDocument> found =
+                orderId.flatMap(code -> shippingDocumentService.findByCode(code, deletedEntity));
 
         if (found.isEmpty()) {
             if (orderId.isEmpty()) {

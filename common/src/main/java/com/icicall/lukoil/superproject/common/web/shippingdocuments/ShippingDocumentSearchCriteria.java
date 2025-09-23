@@ -23,5 +23,5 @@ public class ShippingDocumentSearchCriteria {
      * Признак поиска документа без пометки на удаление.
      * Активность комплекта документов на транспортировку определяется в том числе активностью связанной ПП.
      */
-    Boolean onlyActive;
+    Boolean deleted;
 }

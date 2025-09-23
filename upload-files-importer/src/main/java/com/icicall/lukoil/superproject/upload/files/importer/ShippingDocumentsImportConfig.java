@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderRemovalDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
@@ -15,78 +16,75 @@ import com.icicall.lukoil.superproject.upload.files.importer.impl.Config;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentassignmentremovaldocuments.PaymentAssignmentRemovalDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentassignmentremovaldocuments.PaymentAssignmentRemovalDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentCorrectionDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentCorrectionDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments.ShippingDocumentSearchStrategy;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.ResourceBundle;
 
 @Component
-@Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@Slf4j
-public class UploadDocumentsImportConfig {
-    EntitySearchStrategy<OrderDto, ShippingDocument> shippingDocumentSearchStrategy;
-    DtoMergeStrategy<OrderDto, ShippingDocument> shippingDocumentMergeStrategy;
+public class ShippingDocumentsImportConfig {
+    ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
+    TransportationOrderService transportationOrderService;
+    DtoMergeStrategy<OrderDto, ShippingDocument> shippingDocumentMergeStrategy;
     EntitySearchStrategy<Collection<TariffSectionDto>, Route> routeSearchStrategy;
     DtoMergeStrategy<Collection<TariffSectionDto>, Route> routeMergeStrategy;
     EntitySaveStrategy<Route> routeSaveStrategy;
-    EntitySearchStrategy<Collection<ServiceDto>, OrderServicesData> orderServicesSearchStrategy;
     DtoMergeStrategy<Collection<ServiceDto>, OrderServicesData> orderServiceMergeStrategy;
     EntitySaveStrategy<OrderServicesData> orderServiceSaveStrategy;
-    EntitySearchStrategy<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentSearchStrategy;
     DtoMergeStrategy<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentMergeStrategy;
     EntitySaveStrategy<ServicePaymentsData> servicePaymentSaveStrategy;
-    EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentSearchStrategy;
     DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentMergeStrategy;
     EntitySaveStrategy<PaymentDocumentsData> paymentDocumentSaveStrategy;
-    EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
-            paymentCorrectionDocumentSearchStrategy;
     DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
             paymentCorrectionDocumentMergeStrategy;
     EntitySaveStrategy<PaymentCorrectionDocumentsData> paymentCorrectionDocumentSaveStrategy;
-    EntitySearchStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
-            routeTelegramDocumentSearchStrategy;
     DtoMergeStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
             routeTelegramDocumentMergeStrategy;
     EntitySaveStrategy<RouteTelegramDocumentsData> routeTelegramDocumentSaveStrategy;
-    EntitySearchStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData>
-            routeTelegramCorrectionDocumentSearchStrategy;
     DtoMergeStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData>
             routeTelegramCorrectionDocumentMergeStrategy;
     EntitySaveStrategy<RouteTelegramCorrectionDocumentsData> routeTelegramCorrectionDocumentSaveStrategy;
-    EntitySearchStrategy<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
-            paymentAssignmentRemovalDocumentSearchStrategy;
     DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
             paymentAssignmentRemovalDocumentMergeStrategy;
     EntitySaveStrategy<PaymentAssignmentRemovalDocumentsData> paymentAssignmentRemovalDocumentSaveStrategy;
-    EntitySearchStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData>
-            orderRemovalDocumentSearchStrategy;
     DtoMergeStrategy<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> orderRemovalDocumentMergeStrategy;
     EntitySaveStrategy<OrderRemovalDocumentsData> orderRemovalDocumentSaveStrategy;
 
-    public Config<OrderDto, ShippingDocument> shippingDocumentImportConfiguration() {
+    public Config<OrderDto, ShippingDocument> shippingDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                shippingDocumentSearchStrategy,
+                new ShippingDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        transportationOrderService,
+                        deletedEntity),
                 () -> null,
                 shippingDocumentMergeStrategy,
                 (entity, status) -> shippingDocumentService.save(entity));
     }
 
-    public Config<Collection<TariffSectionDto>, Route> routeSectionImportConfiguration() {
+    public Config<Collection<TariffSectionDto>, Route> routeSectionImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
                 routeSearchStrategy,
                 () -> null,
@@ -94,70 +92,82 @@ public class UploadDocumentsImportConfig {
                 routeSaveStrategy);
     }
 
-    public Config<Collection<ServiceDto>, OrderServicesData> orderServiceImportConfiguration() {
+    public Config<Collection<ServiceDto>, OrderServicesData> orderServiceImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                orderServicesSearchStrategy,
+                new OrderServicesSearchStrategy(filesImporterMessagesBundle, shippingDocumentService, deletedEntity),
                 () -> null,
                 orderServiceMergeStrategy,
                 orderServiceSaveStrategy);
     }
 
-    public Config<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentImportConfiguration() {
+    public Config<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentImportConfiguration(
+            boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                servicePaymentSearchStrategy,
+                new ServicePaymentSearchStrategy(filesImporterMessagesBundle, shippingDocumentService, deletedEntity),
                 () -> null,
                 servicePaymentMergeStrategy,
                 servicePaymentSaveStrategy);
     }
 
-    public Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentImportConfiguration() {
+    public Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentImportConfiguration(
+            boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                paymentDocumentSearchStrategy,
+                new PaymentDocumentSearchStrategy(filesImporterMessagesBundle, shippingDocumentService, deletedEntity),
                 () -> null,
                 paymentDocumentMergeStrategy,
                 paymentDocumentSaveStrategy);
     }
 
     public Config<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData>
-            paymentCorrectionDocumentImportConfiguration() {
+            paymentCorrectionDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                paymentCorrectionDocumentSearchStrategy,
+                new PaymentCorrectionDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        deletedEntity),
                 () -> null,
                 paymentCorrectionDocumentMergeStrategy,
                 paymentCorrectionDocumentSaveStrategy);
     }
 
     public Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData>
-            routeTelegramDocumentImportConfiguration() {
+            routeTelegramDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                routeTelegramDocumentSearchStrategy,
+                new RouteTelegramDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        deletedEntity),
                 () -> null,
                 routeTelegramDocumentMergeStrategy,
                 routeTelegramDocumentSaveStrategy);
     }
 
     public Config<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData>
-            routeTelegramCoerrectionDocumentImportConfiguration() {
+            routeTelegramCoerrectionDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                routeTelegramCorrectionDocumentSearchStrategy,
+                new RouteTelegramCorrectionDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        deletedEntity),
                 () -> null,
                 routeTelegramCorrectionDocumentMergeStrategy,
                 routeTelegramCorrectionDocumentSaveStrategy);
     }
 
     public Config<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData>
-            paymentAssignmentRemovalDocumentImportConfiguration() {
+            paymentAssignmentRemovalDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                paymentAssignmentRemovalDocumentSearchStrategy,
+                new PaymentAssignmentRemovalDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        deletedEntity),
                 () -> null,
                 paymentAssignmentRemovalDocumentMergeStrategy,
                 paymentAssignmentRemovalDocumentSaveStrategy);
     }
 
     public Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData>
-            orderRemovalDocumentImportConfiguration() {
+            orderRemovalDocumentImportConfiguration(boolean deletedEntity) {
         return new Config<>((dto, status) -> {},
-                orderRemovalDocumentSearchStrategy,
+                new OrderRemovalDocumentSearchStrategy(filesImporterMessagesBundle,
+                        shippingDocumentService,
+                        deletedEntity),
                 () -> null,
                 orderRemovalDocumentMergeStrategy,
                 orderRemovalDocumentSaveStrategy);

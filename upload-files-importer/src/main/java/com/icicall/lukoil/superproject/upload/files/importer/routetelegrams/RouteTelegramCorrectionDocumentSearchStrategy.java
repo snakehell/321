@@ -15,7 +15,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
@@ -29,13 +28,13 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
-@Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteTelegramCorrectionDocumentSearchStrategy implements
         EntitySearchStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData> {
     ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
+    boolean deletedEntity;
 
     @Override
     public Optional<RouteTelegramCorrectionDocumentsData> findCorrespondingEntity(
@@ -50,7 +49,7 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
             ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                     .routeTelegramNumber(d.getNumber())
                     .routeTelegramPeriod(Year.from(d.getDate()))
-                    .onlyActive(true)
+                    .deleted(deletedEntity)
                     .build();
             return shippingDocumentService.find(searchCriteria);
         });

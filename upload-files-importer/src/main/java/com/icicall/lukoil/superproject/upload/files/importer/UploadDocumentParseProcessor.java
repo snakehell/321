@@ -69,8 +69,28 @@ public class UploadDocumentParseProcessor {
             byte[] content,
             @NonNull UploadDocumentImportProcessingConfig importProcessingConfig) {
 
+        //TODO: refactor!!!
+        boolean fptFile = Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
+                .flatMap(FileType::get)
+                .filter(f -> f == FileType.FPT)
+                .isPresent();
+
+        if (fptFile) {
+            uploadConfigurations = buildFptUploadConfigurations(uploadDocumentEventDto.getDataType(),
+                    uploadDocumentEventDto.getFileName(),
+                    importProcessingConfig.isDeletedEntity());
+            if (uploadConfigurations.isEmpty()) {
+                String message = filesImporterMessagesBundle.getString("unknownObject")
+                        + " " + stripFilenameExtension(getFilename(uploadDocumentEventDto.getFileName()))
+                        + ".dbf";
+                return UploadResult.<Collection<T>>builder()
+                        .addError(UploadResult.Category.MISSING_ENTITY, message, false)
+                        .withStatus(UploadStatus.PARSING_ERROR)
+                        .build();
+            }
+        }
+
         UploadResult<Collection<T>> result = process(uploadConfigurations,
-                uploadDocumentEventDto.getDataType(),
                 uploadDocumentEventDto.getFileName(),
                 content);
 
@@ -86,7 +106,6 @@ public class UploadDocumentParseProcessor {
 
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> process(
             @NonNull Collection<UploadConfigurationDto<T>> uploadConfigurations,
-            @NonNull DataType dataType,
             @NonNull String fileName,
             byte[] content) {
         UploadResult.Builder<Collection<T>> parsingResultBuilder = UploadResult.builder();
@@ -113,22 +132,8 @@ public class UploadDocumentParseProcessor {
             return parsingResultBuilder.build();
         }
 
-        Parser parser = foundParser.get();
-
-        //TODO: refactor!!!
-        if (parser.processedFileType() == FileType.FPT) {
-            uploadConfigurations = buildFptUploadConfigurations(dataType, fileName);
-            if (uploadConfigurations.isEmpty()) {
-                String message = filesImporterMessagesBundle.getString("unknownObject")
-                        + " " + stripFilenameExtension(getFilename(fileName))
-                        + ".dbf";
-                return parsingResultBuilder.addError(UploadResult.Category.MISSING_ENTITY, message, false)
-                        .withStatus(UploadStatus.PARSING_ERROR)
-                        .build();
-            }
-        }
-
-        Result<T> parsingResult = parser.parse(content, uploadConfigurations);
+        Result<T> parsingResult = foundParser.get()
+                .parse(content, uploadConfigurations);
 
         parsingResultBuilder.addUploadConfiguration(
                 buildUploadConfigurationDto(parsingResult.getUploadConfiguration()));
@@ -160,12 +165,12 @@ public class UploadDocumentParseProcessor {
     }
 
     private <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
-            @NonNull DataType dataType, @NonNull String fileName) {
+            @NonNull DataType dataType, @NonNull String fileName, boolean deletedEntity) {
         Optional<ShippingDocument> found = Arrays.stream(fileName.split("_"))
                 .findFirst()
                 .map(n -> ShippingDocumentSearchCriteria.builder()
                         .paymentAssignmentNumber(n)
-                        .onlyActive(true)
+                        .deleted(deletedEntity)
                         .build())
                 .flatMap(shippingDocumentService::find);
 

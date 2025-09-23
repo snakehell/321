@@ -67,9 +67,13 @@ public class DocumentUploaderPopupManager {
     @Setter
     boolean sendNotification;
     @Getter
+    @Setter
+    boolean deletedPlanBatches;
+    @Getter
     List<FileUploadResult> uploadResults;
     @Getter
     final List<DataType> availableDataTypes;
+    final List<DataType> allowDeletedPlanBatches;
 
     public DocumentUploaderPopupManager(UploadDocumentImporter uploadDocumentImporter,
                                         FilesLoadingManager filesLoadingManager,
@@ -96,6 +100,17 @@ public class DocumentUploaderPopupManager {
                 TN_TARIFF_CATALOG,
                 TN_ROUTE_TELEGRAM_RECEIPTS,
                 TN_ROUTE_TELEGRAM_RECONCILIATION);
+
+        allowDeletedPlanBatches = List.of(TN_ORDERS,
+                TN_TARIFF_SECTIONS,
+                TN_SERVICE,
+                TN_SERVICE_PAYMENTS,
+                TN_PAYMENT_DOCUMENT,
+                TN_DP_PAY,
+                TN_MPDOC,
+                TN_DOP_MP,
+                TN_REMOV_ZP,
+                TN_REMOV);
     }
 
     public void upload() {
@@ -129,7 +144,8 @@ public class DocumentUploaderPopupManager {
                 List<UploadResult.Message> processingMessages = new ArrayList<>(
                         uploadDocumentImporter.importData(event,
                                 file.getInputStream().readAllBytes(),
-                                UploadDocumentImportProcessingConfig.build(sendNotification)));
+                                UploadDocumentImportProcessingConfig.build(sendNotification,
+                                        isDeletedPlanBatchesAllowed() && deletedPlanBatches)));
                 uploadResults.add(new FileUploadResult(file.getFileName(), processingMessages));
             } catch (IOException ex) {
                 ToastAssistant.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());
@@ -141,5 +157,9 @@ public class DocumentUploaderPopupManager {
 
         fileUploaderResultPopupManager.showResults(uploadResults);
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();");
+    }
+
+    public boolean isDeletedPlanBatchesAllowed() {
+        return dataType != null && allowDeletedPlanBatches.contains(dataType);
     }
 }

@@ -2,6 +2,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -17,22 +18,32 @@
             При таком рендере в Firefox "ломается" компонент i:popup: после его закрытия не возвращается скролл-->
         <h:form id="documentUploaderPopupForm"
                 enctype="multipart/form-data">
-            <div>
+            <div jsf:id="documentUploaderSettings" class="row">
                 <i:selectOneMenu id="dataTypeFilter"
                                  value="#{documentUploaderPopupManager.dataType}"
                                  required="true"
+                                 hideNoSelectionOption="true"
                                  label="#{applicationBundle['dataType']}"
                                  styleClass="col s12 m6 xl12">
-                    <f:selectItem/>
+                    <f:selectItem noSelectionOption="true"/>
                     <f:selectItems value="#{documentUploaderPopupManager.availableDataTypes}"
                                    var="dataType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="documentUploaderPopup:documentUploaderPopupForm:documentUploaderSettings"
+                            partialSubmit="true"/>
                 </i:selectOneMenu>
 
                 <i:selectBooleanCheckbox value="#{documentUploaderPopupManager.sendNotification}"
                                          rendered="#{accessLevels.canDo()}"
                                          label="#{applicationBundle['sendNotification']}"
-                                         styleClass="col s12 m6"/>
+                                         styleClass="col s12 m4"/>
+
+                <i:selectBooleanCheckbox value="#{documentUploaderPopupManager.deletedPlanBatches}"
+                                         rendered="#{documentUploaderPopupManager.deletedPlanBatchesAllowed}"
+                                         label="#{applicationBundle['deletedPlanBatches']}"
+                                         styleClass="col s12 m4"/>
             </div>
 
             <div class="file-field input-field">

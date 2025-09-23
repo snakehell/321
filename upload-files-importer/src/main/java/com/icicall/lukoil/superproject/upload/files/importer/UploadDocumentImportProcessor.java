@@ -57,7 +57,7 @@ import static com.icicall.lukoil.superproject.common.uploads.UploadStatus.SYS_ER
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentImportProcessor {
     ResourceBundle filesImporterMessagesBundle;
-    UploadDocumentsImportConfig importConfigFactory;
+    ShippingDocumentsImportConfig shippingDocumentsImportConfigFactory;
     UploadDocumentStagedImporter importer;
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
     RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
@@ -73,7 +73,9 @@ public class UploadDocumentImportProcessor {
         DataType dataType = uploadDocumentEvent.getDataType();
 
         if (dataType == DataType.TN_ORDERS) {
-            Config<OrderDto, ShippingDocument> config = importConfigFactory.shippingDocumentImportConfiguration();
+            Config<OrderDto, ShippingDocument> config =
+                    shippingDocumentsImportConfigFactory.shippingDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             data.forEach(d -> {
                 UploadResult<ShippingDocument> status = importer.importData((OrderDto) d, config);
@@ -93,7 +95,9 @@ public class UploadDocumentImportProcessor {
                 eventPublisher.publishEvent(importCompleteEvent);
             });
         } else if (dataType == DataType.TN_TARIFF_SECTIONS) {
-            Config<Collection<TariffSectionDto>, Route> config = importConfigFactory.routeSectionImportConfiguration();
+            Config<Collection<TariffSectionDto>, Route> config =
+                    shippingDocumentsImportConfigFactory.routeSectionImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<Route> status = importer.importData((Collection<TariffSectionDto>) data, config);
             uploadResults.add(status);
@@ -101,7 +105,8 @@ public class UploadDocumentImportProcessor {
             ProcessingStatusUtils.fillProcessingStatus(data, status);
         } else if (dataType == DataType.TN_SERVICE) {
             Config<Collection<ServiceDto>, OrderServicesData> config =
-                    importConfigFactory.orderServiceImportConfiguration();
+                    shippingDocumentsImportConfigFactory.orderServiceImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<OrderServicesData> status = importer.importData((Collection<ServiceDto>) data, config);
             uploadResults.add(status);
@@ -119,7 +124,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_SERVICE_PAYMENTS) {
             Config<Collection<ServicePaymentDto>, ServicePaymentsData> config =
-                    importConfigFactory.servicePaymentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.servicePaymentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<ServicePaymentsData> status =
                     importer.importData((Collection<ServicePaymentDto>) data, config);
@@ -138,7 +144,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
             Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
-                    importConfigFactory.paymentDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.paymentDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<PaymentDocumentsData> status =
                     importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
@@ -161,7 +168,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_DP_PAY) {
             Config<Collection<PaymentAssignmentDocumentDto>, PaymentCorrectionDocumentsData> config =
-                    importConfigFactory.paymentCorrectionDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.paymentCorrectionDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<PaymentCorrectionDocumentsData> status =
                     importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
@@ -184,7 +192,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_MPDOC) {
             Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> config =
-                    importConfigFactory.routeTelegramDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.routeTelegramDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<RouteTelegramDocumentsData> status =
                     importer.importData((Collection<RouteTelegramDocumentDto>) data, config);
@@ -207,7 +216,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_DOP_MP) {
             Config<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData> config =
-                    importConfigFactory.routeTelegramCoerrectionDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.routeTelegramCoerrectionDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<RouteTelegramCorrectionDocumentsData> status =
                     importer.importData((Collection<RouteTelegramCorrectionDocumentDto>) data, config);
@@ -230,7 +240,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_REMOV_ZP) {
             Config<Collection<OrderRemovalDocumentDto>, PaymentAssignmentRemovalDocumentsData> config =
-                    importConfigFactory.paymentAssignmentRemovalDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.paymentAssignmentRemovalDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<PaymentAssignmentRemovalDocumentsData> status =
                     importer.importData((Collection<OrderRemovalDocumentDto>) data, config);
@@ -255,7 +266,8 @@ public class UploadDocumentImportProcessor {
             eventPublisher.publishEvent(importCompleteEvent);
         } else if (dataType == DataType.TN_REMOV) {
             Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> config =
-                    importConfigFactory.orderRemovalDocumentImportConfiguration();
+                    shippingDocumentsImportConfigFactory.orderRemovalDocumentImportConfiguration(
+                            importProcessingConfig.isDeletedEntity());
 
             UploadResult<OrderRemovalDocumentsData> status =
                     importer.importData((Collection<OrderRemovalDocumentDto>) data, config);

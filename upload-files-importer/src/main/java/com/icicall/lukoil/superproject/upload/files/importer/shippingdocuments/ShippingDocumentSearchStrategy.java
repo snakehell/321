@@ -13,7 +13,6 @@ import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUti
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.util.Optional;
@@ -22,13 +21,13 @@ import java.util.ResourceBundle;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
-@Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<OrderDto, ShippingDocument> {
     ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
     TransportationOrderService transportationOrderService;
+    boolean deletedEntity;
 
     @Override
     public Optional<ShippingDocument> findCorrespondingEntity(OrderDto dto,
@@ -36,7 +35,7 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
         Optional<ShippingDocument> found = Optional.of(dto.getOrderId())
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf)
-                .flatMap(shippingDocumentService::findByCode);
+                .flatMap(code -> shippingDocumentService.findByCode(code, deletedEntity));
 
         if (found.isPresent()) {
             return found;
@@ -54,16 +53,29 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
 
         TransportationOrder transportationOrder = foundTransportationOrder.get();
 
-        if (transportationOrder.getPlanBatch().isDeleted()) {
-            status.addError(Category.ENTITY_MISMATCH_STATE,
+        if (transportationOrder.getPlanBatch().isDeleted() != deletedEntity) {
+            Category category;
+            String message;
+
+            if (transportationOrder.getPlanBatch().isDeleted()) {
+                category = Category.ENTITY_MISMATCH_STATE;
+                message = format(filesImporterMessagesBundle.getString("planBatchMarkAsDeleted"), dto.getOrderNumber());
+            } else {
+                category = Category.MISSING_ENTITY;
+                message = format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOrderNumber());
+            }
+            status.addError(category,
                     OrderDto.Fields.orderNumber,
                     dto.getOrderNumber(),
-                    format(filesImporterMessagesBundle.getString("planBatchMarkAsDeleted"), dto.getOrderNumber()),
+                    message,
                     false);
             return Optional.empty();
         }
 
-        return Optional.of(getShippingDocument(transportationOrder));
+        ShippingDocument shippingDocument = getShippingDocument(transportationOrder);
+        shippingDocument.setDeleted(deletedEntity);
+
+        return Optional.of(shippingDocument);
     }
 
     private Optional<TransportationOrder> findTransportationOrder(String transportationOrderNumber) {

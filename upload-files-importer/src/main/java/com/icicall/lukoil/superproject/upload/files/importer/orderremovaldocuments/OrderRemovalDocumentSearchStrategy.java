@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.upload.files.importer.impl.EntitySearchSt
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -23,7 +22,6 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
-@Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OrderRemovalDocumentSearchStrategy implements
@@ -32,6 +30,7 @@ public class OrderRemovalDocumentSearchStrategy implements
 
     ResourceBundle filesImporterMessagesBundle;
     ShippingDocumentService shippingDocumentService;
+    boolean deletedEntity;
 
     @Override
     public Optional<OrderRemovalDocumentsData> findCorrespondingEntity(Collection<OrderRemovalDocumentDto> dto,
@@ -44,7 +43,7 @@ public class OrderRemovalDocumentSearchStrategy implements
         Optional<ShippingDocument> found = orderNumber.flatMap(s -> {
             ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                     .transportationOrderNumber(s)
-                    .onlyActive(true)
+                    .deleted(deletedEntity)
                     .build();
             return shippingDocumentService.find(searchCriteria);
         });

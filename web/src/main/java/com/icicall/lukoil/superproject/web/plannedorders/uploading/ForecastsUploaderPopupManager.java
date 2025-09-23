@@ -115,7 +115,6 @@ public class ForecastsUploaderPopupManager {
         try {
             UploadResult<Collection<PlannedOrderUploadDto>> parsingResult = uploadDocumentParseProcessor.process(
                     uploadConfigurations,
-                    context.getDataType(),
                     file.getFileName(),
                     file.getInputStream().readAllBytes());
             uploadResults.add(parsingResult);

@@ -11,11 +11,8 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
-import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
-import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -65,9 +62,7 @@ public class FilesLoadingManager {
     final DateTimeFormatter dateTimeFormatter;
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
-    final UploadDocumentImporter uploadDocumentImporter;
     final ResourceBundle enumsBundle;
-    final ResourceBundle portalBundle;
     final DataTableContextSorter dataTableContextSorter;
 
     @Getter
@@ -79,16 +74,12 @@ public class FilesLoadingManager {
 
     public FilesLoadingManager(UploadDocumentEventService uploadDocumentEventService,
                                UploadDocumentService uploadDocumentService,
-                               UploadDocumentImporter uploadDocumentImporter,
                                ResourceBundle enumsBundle,
-                               ResourceBundle portalBundle,
                                DataTableContextSorter dataTableContextSorter,
                                Filters filters) {
         this.uploadDocumentEventService = uploadDocumentEventService;
         this.uploadDocumentService = uploadDocumentService;
-        this.uploadDocumentImporter = uploadDocumentImporter;
         this.enumsBundle = enumsBundle;
-        this.portalBundle = portalBundle;
         this.dataTableContextSorter = dataTableContextSorter;
         this.filters = filters;
 
@@ -170,26 +161,6 @@ public class FilesLoadingManager {
         }
 
         return joiner.toString();
-    }
-
-    //TODO: setup data types as wp settings
-    public boolean isReimportAvailable(UploadDocumentEventDto dto) {
-        return dto != null
-                && dto.getStatus() == UploadStatus.PROCESSING_ERROR
-                && !dto.isSuspended()
-                && dto.getDataType() != TRANSSHIPMENT_ACT_UPLOADS
-                && dto.getDataType() != MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
-    }
-
-    public void reimport(UploadDocumentEventDto dto) {
-        if (dto != null) {
-            UploadDocumentEventDto actual = uploadDocumentEventService.get(dto.getId());
-            if (isReimportAvailable(actual)) {
-                uploadDocumentImporter.reimportData(dto, UploadDocumentImportProcessingConfig.importQuietly());
-            } else {
-                ToastAssistant.showInfo(portalBundle.getString("operationFailedError"));
-            }
-        }
     }
 
     public void onDataTypeChange() {

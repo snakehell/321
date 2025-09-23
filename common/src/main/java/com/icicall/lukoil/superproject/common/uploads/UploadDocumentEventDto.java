@@ -41,6 +41,7 @@ public class UploadDocumentEventDto {
     String processedUsername;
     LocalDateTime processedTimestamp;
     UUID uploadDocumentHeaderId;
+    @Builder.Default
     boolean suspended = false;
 
     public String getProcessedInfo() {

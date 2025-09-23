@@ -189,18 +189,6 @@
                                     </i:popupHandle>
                                 </li>
 
-                                <li jsf:rendered="#{filesLoadingManager.isReimportAvailable(item)}">
-                                    <p:commandLink action="#{filesLoadingManager.reimport(item)}"
-                                                   value="#{applicationBundle['reimport']}"
-                                                   process="@this"
-                                                   partialSubmit="true"
-                                                   oncomplete="updateFilesLoading();">
-                                        <p:confirm header="#{applicationBundle['confirmation']}"
-                                                   message="#{applicationBundle['confirmReimport']}"/>
-                                        <i class="fa fa-repeat"/>
-                                    </p:commandLink>
-                                </li>
-
                                 <li>
                                     <i:popupHandle popup=":infoPopupForm:infoPopup"
                                                    listener="#{infoPopupManager.prepare(
