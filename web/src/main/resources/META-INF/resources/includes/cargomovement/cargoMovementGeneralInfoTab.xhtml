@@ -99,12 +99,14 @@
                                      transshipmentActByOilProduct:positionsTable"
                              partialSubmit="true"/>
 
-            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+            <super:routeNodeChooser id="destinationPoint"
+                                    label="#{applicationBundle['destinationPoint']}"
                                     value="#{transshipmentAct.destinationPoint}"
                                     pointType="#{RouteNodePointType.DESTINATION_POINT}"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
                                     disabled="#{cargoMovementEditor.approved}"
+                                    required="#{cargoMovementEditor.destinationPointRequired}"
                                     styleClass="col s12 m6"/>
 
             <super:contractChooser label="#{applicationBundle['salesOrder']}"
@@ -152,7 +154,8 @@
                         process="@this"
                         listener="#{cargoMovementEditor.onApprovalStatusChange()}"
                         update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGost
-                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition"
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:destinationPoint"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
