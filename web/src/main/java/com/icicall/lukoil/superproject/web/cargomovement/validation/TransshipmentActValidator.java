@@ -201,6 +201,12 @@ public class TransshipmentActValidator {
             }
 
             if (transshipmentAct.isApproved()) {
+                if (isDestinationPointMissing(transshipmentAct)) {
+                    messages.add(buildErrorMessage(
+                            "fieldNotFilledIn", List.of(applicationBundle.getString("destinationPoint"))));
+                    return messages;
+                }
+
                 String transferringValidationResult = validateTransferring(transshipmentAct);
                 if (!StringUtils.isBlank(transferringValidationResult)) {
                     messages.add(buildErrorMessage("previousDocumentsHaveNotBeenExported",
@@ -302,6 +308,11 @@ public class TransshipmentActValidator {
             }
 
             if (!transshipmentAct.isApproved()) {
+                if (isDestinationPointMissing(transshipmentAct)) {
+                    messages.add(buildInfoMessage(
+                            "fieldNotFilledIn", List.of(applicationBundle.getString("destinationPoint"))));
+                }
+
                 if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
                         && isAmountValueNotEqualDocumentValue(
                                 transshipmentAct.getDocumentValue(), holder.getAmount())) {
@@ -1162,6 +1173,13 @@ public class TransshipmentActValidator {
 
         return activePositions.stream()
                 .anyMatch(pos -> pos.getPreviousTransshipmentAct() != null);
+    }
+
+    private boolean isDestinationPointMissing(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getActType().isDispatch()
+                && !transshipmentAct.getActType().isOutside()
+                && !transshipmentAct.getShipmentCondition().isPipe()
+                && transshipmentAct.getDestinationPoint() == null;
     }
 
     @EqualsAndHashCode

@@ -1442,4 +1442,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         return openedPositionWithEmptyPlanBatch
                 || activePositionsStream().anyMatch(p -> p.getPlanBatch() == null);
     }
+
+    public boolean isDestinationPointRequired() {
+        return transshipmentAct != null
+                && transshipmentAct.getActType().isDispatch()
+                && !transshipmentAct.getActType().isOutside()
+                && !transshipmentAct.getShipmentCondition().isPipe()
+                && transshipmentAct.isApproved();
+    }
 }
