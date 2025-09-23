@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadGroupItem;
+import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadPrintedForm;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadReportDto;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.riverloads.VettingInspectionStatus;
@@ -26,6 +27,7 @@ import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.riverloads.RiverloadsExcelExporter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
@@ -36,18 +38,22 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Ajax;
 import org.primefaces.event.RowEditEvent;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
@@ -73,12 +79,14 @@ public class RiverloadsManager implements Serializable {
     final Filters filters;
     @Getter
     final ShipmentConditionDto shipmentCondition;
+    final RiverloadsExcelExporter excelExporter;
 
     RiverloadReportDto editorItemCache = new RiverloadReportDto();
     @Getter
     RiverloadSummaryInfo totalInfo = new RiverloadSummaryInfo();
     @Getter
     List<RiverloadReportDto> items = new ArrayList<>();
+    List<RiverloadPrintedForm> printedForms;
 
     public RiverloadsManager(TankerloadService tankerloadService,
                              TankerService tankerService,
@@ -86,7 +94,8 @@ public class RiverloadsManager implements Serializable {
                              ResourceBundle messagesBundle,
                              LocaleController localeController,
                              Filters filters,
-                             ShipmentConditions shipmentConditions) {
+                             ShipmentConditions shipmentConditions,
+                             RiverloadsExcelExporter excelExporter) {
 
         this.tankerloadService = tankerloadService;
         this.tankerService = tankerService;
@@ -95,6 +104,7 @@ public class RiverloadsManager implements Serializable {
         this.localeController = localeController;
         this.filters = filters;
         this.shipmentCondition = shipmentConditions.getByCode(RIVER);
+        this.excelExporter = excelExporter;
     }
 
     @PostConstruct
@@ -215,6 +225,38 @@ public class RiverloadsManager implements Serializable {
         }
 
         return FormatUtils.getLocalizedPeriod(filters.getSince(), filters.getTill(), locale);
+    }
+
+    public void prepareReport() {
+        printedForms = tankerloadService.getPrintedForms(filters.toSearchCriteria(shipmentCondition.getId()));
+
+        if (CollectionUtils.isEmpty(printedForms)) {
+            String message = messagesBundle.getString("resultsNotFound");
+            ToastAssistant.showError(message);
+            return;
+        }
+
+        clickHiddenDownloadButton();
+    }
+
+    private void clickHiddenDownloadButton() {
+        String query = "document.getElementById('hiddenRiverloadsDownloadButton').click()";
+        Ajax.oncomplete(query);
+    }
+
+    public void downloadReport() throws IOException {
+        if (!CollectionUtils.isEmpty(printedForms)) {
+            List<YearMonth> shippingDates;
+
+            if (filters.getPeriodType() == ShippingPeriodType.MONTH) {
+                shippingDates = List.of(filters.getMonth());
+            } else {
+                shippingDates = List.of(filters.getSince(), filters.getTill());
+            }
+
+            excelExporter.downloadReport(printedForms, shippingDates);
+        }
+        printedForms = Collections.emptyList();
     }
 
     @Getter

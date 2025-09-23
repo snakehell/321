@@ -32,7 +32,6 @@ public class RiverloadReportDto implements Serializable, Identifiable<UUID> {
     TankerDto tanker;
     VettingInspectionStatus vettingInspectionStatus;
     boolean deleted;
-    BigDecimal netVolume;
     TankerloadCommentDto comment;
     @Builder.Default
     List<TankerloadPositionDto> positions = new ArrayList<>();
