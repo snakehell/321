@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.downloadreports.excelutils.CopyStyleCommand;
 import com.icicall.lukoil.superproject.web.downloadreports.excelutils.MergeCellsAndFixStyleCommand;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
-import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -59,7 +58,7 @@ public class RiverloadsExcelExporter {
         Locale locale = new Locale("ru");
 
         if (shippingPeriod.size() < 2) {
-            shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod.get(0), locale);
+            shippingDate = printedFormHelper.getLocalizedYearMonth(shippingPeriod.get(0), locale);
         } else {
             shippingDate = printedFormHelper.getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1),
                     locale);
