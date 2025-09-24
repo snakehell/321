@@ -251,6 +251,7 @@ public class PostingDocumentMergeStrategy
                 .map(RouteNode::getId)
                 .toList();
         boolean water = transshipmentAct.getShipmentCondition().getTransportationType() == TransportationType.WATER;
+        boolean oil = transshipmentAct.getCargoType() == CargoType.OIL;
 
         for (PostingDocumentDto.Acceptance acceptance : acceptances) {
             BigDecimal availableAmount = acceptance.getAcceptanceMass();
@@ -318,14 +319,14 @@ public class PostingDocumentMergeStrategy
                                 transshipmentActPosition.getShipment(),
                                 null,
                                 previousAct,
-                                transshipmentAct.getCargoType() == CargoType.OIL && positions.isEmpty(),
+                                oil && positions.isEmpty(),
                                 null,
                                 dto.getPostingDocument().getPostingDocumentId().toString(),
                                 positionAmount,
                                 uom,
-                                positionAmount,
-                                positionAmount,
-                                acceptance.getPostingDocument().getVolume(),
+                                oil ? positionAmount : null,
+                                oil ? positionAmount : null,
+                                oil ? acceptance.getPostingDocument().getVolume() : null,
                                 uomCache);
 
                         positions.add(position);
@@ -364,14 +365,14 @@ public class PostingDocumentMergeStrategy
                             shipment,
                             null,
                             null,
-                            transshipmentAct.getCargoType() == CargoType.OIL && positions.isEmpty(),
+                            oil && positions.isEmpty(),
                             null,
                             dto.getPostingDocument().getPostingDocumentId().toString(),
                             positionAmount,
                             uom,
-                            positionAmount,
-                            positionAmount,
-                            acceptance.getPostingDocument().getVolume(),
+                            oil ? positionAmount : null,
+                            oil ? positionAmount : null,
+                            oil ? acceptance.getPostingDocument().getVolume() : null,
                             uomCache);
                     positions.add(position);
                     availableAmount = availableAmount.subtract(positionAmount);
