@@ -355,7 +355,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                                     dto.getLoadingAct().getExpenseInvoiceId().toString(),
                                     oil ? null : positionAmount,
                                     uom,
-                                    oil ? null : positionAmount,
+                                    null,
                                     oil ? positionAmount : null,
                                     oil ? expense.getVolumeOperation() : null,
                                     uomCache);
