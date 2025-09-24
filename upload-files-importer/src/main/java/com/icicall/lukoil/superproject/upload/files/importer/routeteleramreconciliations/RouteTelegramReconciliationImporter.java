@@ -144,7 +144,7 @@ public class RouteTelegramReconciliationImporter {
                 .routeTelegramDate(routeTelegramTotal.getRouteTelegramData().getDate())
                 .routeTelegramNumber(routeTelegramTotal.getRouteTelegramData().getNumber())
                 .routeTelegramPeriod(routeTelegramTotal.getRouteTelegramData().getShippingYear())
-                .onlyActive(true)
+                .deleted(false)
                 .build();
 
         Optional<ShippingDocument> found = shippingDocumentService.find(searchCriteria);

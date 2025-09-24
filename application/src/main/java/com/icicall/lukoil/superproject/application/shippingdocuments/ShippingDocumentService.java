@@ -34,10 +34,10 @@ public class ShippingDocumentService {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
 
-    public Optional<ShippingDocument> findByCode(String code) {
+    public Optional<ShippingDocument> findByCode(String code, boolean deleted) {
         ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                 .code(code)
-                .onlyActive(true)
+                .deleted(deleted)
                 .build();
         return shippingDocuments.find(searchCriteria);
     }

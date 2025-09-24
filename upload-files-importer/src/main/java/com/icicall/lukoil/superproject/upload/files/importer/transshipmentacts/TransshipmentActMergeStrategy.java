@@ -99,7 +99,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                 ShippingDocumentSearchCriteria.builder()
                         .routeTelegramNumber(dto.getRouteTelegram().strip())
                         .routeTelegramPeriod(Year.from(actDate))
-                        .onlyActive(true)
+                        .deleted(false)
                         .build());
 
         if (foundShippingDocument.isEmpty()) {
