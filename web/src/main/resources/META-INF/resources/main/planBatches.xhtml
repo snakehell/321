@@ -1136,6 +1136,7 @@
                                 <i:popupHandle popup=":planBatchExcelExporterPopup"
                                                listener="#{planBatchCustomizableExcelExporterManager.prepare(planBatchesManager.filters)}"
                                                render=":planBatchExcelExporterPopup:content"
+                                               execute="planBatchesForm:planBatchesWrapper:filtersBoard"
                                                label="#{applicationBundle['setupExportToExcel']}"/>
                             </li>
                         </i:dropdown>

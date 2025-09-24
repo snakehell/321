@@ -51,6 +51,11 @@ public class CargoMovementPrintedForm {
         return reportDataType != ReportDataType.SHIPMENT;
     }
 
+    @SuppressWarnings("unused")
+    public boolean isReceiptTransshipment() {
+        return reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT;
+    }
+
     public boolean isOilProduct() {
         return cargoType == CargoType.OIL_PRODUCT;
     }

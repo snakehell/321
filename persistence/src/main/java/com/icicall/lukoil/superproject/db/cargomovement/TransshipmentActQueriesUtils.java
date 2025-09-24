@@ -1,19 +1,30 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.NominationPositionsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -24,9 +35,10 @@ import org.jooq.Table;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -38,24 +50,33 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
+import static com.icicall.lukoil.superproject.db.SeparatePattern.REPORT_NEXT_LINE_SEMICOLON;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHORTAGE_ALLOCATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
@@ -69,14 +90,32 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.POSTED;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SUCCESS;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.UNKNOWN;
+import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.boolAnd;
+import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.jsonbObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
+import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
@@ -84,8 +123,37 @@ import static org.jooq.impl.DSL.when;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TransshipmentActQueriesUtils {
+    private static final TransshipmentActPositions MAIN_ACT_POSITIONS
+            = TRANSSHIPMENT_ACT_POSITIONS.as("main_act_positions");
     static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
     static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
+    private static final Field<String> ENTITY_ID = field("ENTITY_ID", String.class);
+    private static final Field<UUID> POSITION_ID = field("POSITION_ID", UUID.class);
+    static final Field<String> POSITION_INTEGRATION_STATUS = field("POSITION_INTEGRATION_STATUS", String.class);
+    static final Field<String> POSITION_INTEGRATION_MESSAGE = field("POSITION_INTEGRATION_MESSAGE", String.class);
+    static final Field<String> ACT_INTEGRATION_STATUS = field("ACT_INTEGRATION_STATUS", String.class);
+    static final Field<Integer> PRODUCERS_COUNT = field("producer_count", Integer.class);
+    static final Field<String> PRODUCERS = field("producers", String.class);
+    static final Field<Integer> DEPARTURE_POINTS_COUNT = field("departure_points_count", Integer.class);
+    static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
+    static final Field<String> MIN_ROUTE_TELEGRAM_NUMBER = field("min_route_telegram_number", String.class);
+    static final Field<String> MAX_ROUTE_TELEGRAM_NUMBER = field("max_route_telegram_number", String.class);
+    static final Field<String> MARKETS = field("markets", String.class);
+    static final Field<String> CUSTOMS_CARGO_DECLARATIONS = field("customs_cargo_declarations", String.class);
+    static final Field<String> SHIPMENTS_CONTRACT = field("shipments_contract", String.class);
+    static final Field<String> SALES_CONTRACTS = field("sales_contracts", String.class);
+    static final Field<String> PURCHASE_CONTRACTS = field("purchase_contracts", String.class);
+    static final Field<JSONB[]> LINKED_PLAN_BATCHES = field("linked_plan_batches", JSONB[].class);
+    static final Field<JSONB[]> ROUTE_TELEGRAMS = field("route_telegrams", JSONB[].class);
+
+    static final Field<UUID> TANKERLOAD_ID = field("TANKERLOAD_ID", UUID.class);
+    static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_SINCE =
+            field("TANKERLOAD_SHIPPING_DATE_SINCE", LocalDate.class);
+    static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_TILL =
+            field("TANKERLOAD_SHIPPING_DATE_TILL", LocalDate.class);
+    static final Field<String> TANKERLOAD_LOADING_ORDER_POSITION =
+            field("TANKERLOAD_LOADING_ORDER_POSITION", String.class);
+    static final Field<JSONB[]> TANKERLOADS_DATA = field("tankerloads_data", JSONB[].class);
 
     static Select<? extends Record> buildDeletionInfo() {
         return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
@@ -95,7 +163,7 @@ public class TransshipmentActQueriesUtils {
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID, TRANSSHIPMENT_ACT_POSITIONS.DELETED);
     }
 
-    static Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
+    static Select<? extends Record> buildDeletionInfo(@NonNull Field<UUID> actId) {
         return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
@@ -207,35 +275,43 @@ public class TransshipmentActQueriesUtils {
      *   <b>B:</b> "Масса нетто, т" позиции.
      * </li>
      */
-    static Select<? extends Record> buildPreviousShoulderDeviation() {
+
+    static Select<? extends Record> buildPreviousShoulderDeviationForPosition(Field<UUID> positionId) {
+        return buildPreviousShoulderDeviation(MAIN_ACT_POSITIONS.ID.eq(positionId));
+    }
+
+    static Select<? extends Record> buildPreviousShoulderDeviation(Field<UUID> actId) {
+        return buildPreviousShoulderDeviation(MAIN_ACT_POSITIONS.ACT_ID.eq(actId));
+    }
+
+    private static Select<? extends Record> buildPreviousShoulderDeviation(@NonNull Condition condition) {
         val prevActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("prev_act_positions");
 
-        Field<BigDecimal> previousShoulderValue = when(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull(),
+        Field<BigDecimal> previousShoulderValue = when(MAIN_ACT_POSITIONS.PREVIOUS_ACT_ID.isNotNull(),
                 select(sum(prevActPositions.VALUE))
                         .from(prevActPositions)
                         .where(prevActPositions.DELETED.isFalse()
-                                .and(prevActPositions.ACT_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
+                                .and(prevActPositions.ACT_ID.eq(MAIN_ACT_POSITIONS.PREVIOUS_ACT_ID))
                                 .and(prevActPositions.SHIPMENT_ID
-                                        .isNotDistinctFrom(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                                        .isNotDistinctFrom(MAIN_ACT_POSITIONS.SHIPMENT_ID))
                                 .and(prevActPositions.INVENTORY_POSITION_ID
-                                        .isNotDistinctFrom(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID))))
-                .when(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull(),
+                                        .isNotDistinctFrom(MAIN_ACT_POSITIONS.INVENTORY_POSITION_ID))))
+                .when(MAIN_ACT_POSITIONS.SHIPMENT_ID.isNotNull(),
                         SHIPMENTS.WEIGHT)
-                .when(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNotNull(),
+                .when(MAIN_ACT_POSITIONS.INVENTORY_POSITION_ID.isNotNull(),
                         INVENTORY_POSITIONS.QUANTITY)
-                .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+                .otherwise(MAIN_ACT_POSITIONS.VALUE);
 
         return select(when(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())),
-                        sum(previousShoulderValue.subtract(TRANSSHIPMENT_ACT_POSITIONS.VALUE)))
+                        sum(previousShoulderValue.subtract(MAIN_ACT_POSITIONS.VALUE)))
                 .otherwise(BigDecimal.ZERO).as(VALUE))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .from(MAIN_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                    .on(MAIN_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(INVENTORY_POSITIONS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+                    .on(MAIN_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .where(condition.and(MAIN_ACT_POSITIONS.DELETED.isFalse()));
     }
 
     static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
@@ -688,5 +764,236 @@ public class TransshipmentActQueriesUtils {
                         .and(SHIPMENTS.CONTRACT_NUMBER.eq(contractNumber)))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
                             .or(deleted.eq(true))));
+    }
+
+    //TODO: make as common query
+    static Select<? extends Record> buildIntegrationRequestStatuses(Field<UUID> actId, Field<UUID> positionId) {
+        val positionIntegrationStatuses = select(
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.as(ENTITY_ID),
+                INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.as(INTEGRATION_VERSION),
+                TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.as(POSITION_ID),
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.STATUS.as(POSITION_INTEGRATION_STATUS),
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.MESSAGE.as(POSITION_INTEGRATION_MESSAGE))
+                .distinctOn(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
+                        TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID)
+                .from(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES)
+                .join(INTEGRATION_REQUESTS).on(INTEGRATION_REQUESTS.ID
+                        .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
+                .join(INTEGRATION_REQUEST_ENTITIES)
+                    .on(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(INTEGRATION_REQUESTS.ID))
+                .join(TRANSSHIPMENT_ACT_POSITION_CODES)
+                    .on(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.eq(positionId)
+                        .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(EntityCodeType.OUTBOUND.name()))
+                        .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE
+                                .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID)
+                                .or(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.isNull())))
+                .where(INTEGRATION_REQUESTS.DATA_FLOW.eq(DataFlow.ACTS.name())
+                        .and(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.eq(actId.cast(String.class))))
+                .orderBy(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
+                        TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID,
+                        INTEGRATION_REQUESTS.TIMESTAMP.desc(),
+                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.TIMESTAMP.desc(),
+                        INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.desc(),
+                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.asc().nullsLast());
+
+        val errors = List.of(ERROR.name(), NOT_VALID_TO_TRANSFER.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
+        val sent = List.of(POSTED.name(), SENT.name());
+        val success = List.of(SKIPPED_TRANSFER.name(), SUCCESS.name());
+
+        val integrationEntityGroup = name("integration_entity_group")
+                .as(partitionBy(positionIntegrationStatuses.field(ENTITY_ID)));
+
+        return select(positionIntegrationStatuses.field(ENTITY_ID).as(ENTITY_ID),
+                positionIntegrationStatuses.field(INTEGRATION_VERSION).as(INTEGRATION_VERSION),
+                positionIntegrationStatuses.field(POSITION_ID).as(POSITION_ID),
+                positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).as(POSITION_INTEGRATION_STATUS),
+                positionIntegrationStatuses.field(POSITION_INTEGRATION_MESSAGE).as(POSITION_INTEGRATION_MESSAGE),
+                when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(errors))
+                                .over(integrationEntityGroup),
+                        inline(TransferStatus.ERROR.name()))
+                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(sent))
+                                        .over(integrationEntityGroup),
+                                inline(TransferStatus.SENT.name()))
+                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(success))
+                                        .over(integrationEntityGroup),
+                                inline(TransferStatus.SUCCESS.name()))
+                        .as(ACT_INTEGRATION_STATUS))
+                .from(positionIntegrationStatuses)
+                .window(integrationEntityGroup);
+    }
+
+    static Select<? extends Record> buildPositionsInfo() {
+        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
+        val salesContracts = CONTRACTS.as("sales_contracts");
+        val purchaseContracts = CONTRACTS.as("purchase_contracts");
+        val positionDeparturePointId = coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                SHIPMENTS.DEPARTURE_STATION_ID,
+                PLAN_BATCHES.DEPARTURE_POINT_ID,
+                INVENTORIES.TRANSSHIPMENT_POINT_ID);
+
+        return select(countDistinct(COUNTERPARTIES.ID).as(PRODUCERS_COUNT),
+                groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
+                countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
+                groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
+                groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
+                min(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
+                max(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MAX_ROUTE_TELEGRAM_NUMBER),
+                groupConcatDistinct(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
+                        .orderBy(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
+                        .separator("; ")
+                        .as(PB_ROUTE_TELEGRAM_NUMBERS),
+                groupConcatDistinct(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION)
+                        .separator("; ")
+                        .as(CUSTOMS_CARGO_DECLARATIONS),
+                groupConcatDistinct(SHIPMENTS.CONTRACT_NUMBER).separator(", ").as(SHIPMENTS_CONTRACT),
+                groupConcatDistinct(getContractNumberField(salesContracts))
+                        .orderBy(getContractNumberField(salesContracts))
+                        .separator(REPORT_NEXT_LINE_SEMICOLON.getPattern())
+                        .as(SALES_CONTRACTS),
+                groupConcatDistinct(getContractNumberField(purchaseContracts))
+                        .orderBy(getContractNumberField(purchaseContracts))
+                        .separator(REPORT_NEXT_LINE_SEMICOLON.getPattern())
+                        .as(PURCHASE_CONTRACTS),
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(PlanBatchInfo.Fields.id)
+                                        .value(PLAN_BATCHES.ID),
+                                key(PlanBatchInfo.Fields.planBatchDate)
+                                        .value(PLAN_BATCHES.SHIPPING_PERIOD.cast(String.class)),
+                                key(PlanBatchInfo.Fields.routeTelegramNumber)
+                                        .value(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER),
+                                key(PlanBatchInfo.Fields.routeTelegramDate)
+                                        .value(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE.cast(String.class))
+                        )
+                ).as(LINKED_PLAN_BATCHES))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .leftJoin(INVENTORIES)
+                    .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                .leftJoin(COUNTERPARTIES)
+                    .on(coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
+                            .eq(COUNTERPARTIES.ID))
+                .leftJoin(previousAct)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
+                .leftJoin(ROUTE_NODES)
+                    .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
+                .leftJoin(salesContracts)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(salesContracts.ID))
+                .leftJoin(purchaseContracts)
+                    .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(purchaseContracts.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+    }
+
+    static MassComparisonStatus resolveMassComparisonStatus(BigDecimal volume,
+                                                            BigDecimal documentValue) {
+
+        if (documentValue == null) {
+            return MassComparisonStatus.NOT_COMPARED;
+        }
+
+        return documentValue.compareTo(volume) == 0
+                ? MassComparisonStatus.MATCHES
+                : MassComparisonStatus.MISMATCHES;
+    }
+
+    static Select<? extends Record> buildActTankerloads(ReportDataType reportDataType) {
+        if (reportDataType == ReportDataType.TRANSSHIPMENT) {
+            val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID,
+                    getTankerloadDateForTankerName(TANKERLOADS));
+
+            return select(arrayAggDistinct(
+                    jsonbObject(key(TankerloadData.Fields.id).value(TANKERLOADS.ID),
+                            key(TankerloadData.Fields.shippingDateSince)
+                                    .value(TANKERLOADS.SHIPPING_DATE_SINCE.cast(String.class)),
+                            key(TankerloadData.Fields.shippingDateTill)
+                                    .value(TANKERLOADS.SHIPPING_DATE_TILL.cast(String.class)),
+                            key(TankerloadData.Fields.loadingOrderPosition)
+                                    .value(TANKERLOADS.LOADING_ORDER_POSITION),
+                            key(TankerloadData.Fields.tankerName)
+                                    .value(tankerName.field(TANKER_NAME_ENGLISH))))
+                    .as(TANKERLOADS_DATA))
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(TANKERLOAD_POSITIONS)
+                        .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                    .join(TANKERLOADS)
+                        .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                    .outerApply(tankerName)
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                            .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
+        } else {
+            return select(inline(null, TANKERLOADS_DATA).as(TANKERLOADS_DATA));
+        }
+    }
+
+    static NominationPositionsReportDto buildNominationPositions(Record row) {
+        TankerloadInfo[] tankerloadsData = row.get(TANKERLOADS_DATA, TankerloadInfo[].class);
+
+        if (tankerloadsData != null && tankerloadsData.length > 0) {
+            val tankerloads = Arrays.stream(tankerloadsData)
+                    .map(t -> new TankerloadData(t.getId(), t.getShippingDateSince(),
+                            t.getShippingDateTill(),
+                            t.getLoadingOrderPosition(),
+                            t.getTankerName()))
+                    .collect(Collectors.toList());
+
+            return NominationPositionsReportDto.of(tankerloads);
+        }
+
+        return NominationPositionsReportDto.of(List.of());
+    }
+
+    static TankerloadData buildTankerloadData(Record row) {
+        UUID tankerloadId = row.get(TANKERLOAD_ID);
+
+        if (tankerloadId == null) {
+            return null;
+        }
+
+        return new TankerloadData(tankerloadId,
+                row.get(TANKERLOAD_SHIPPING_DATE_SINCE),
+                row.get(TANKERLOAD_SHIPPING_DATE_TILL),
+                row.get(TANKERLOAD_LOADING_ORDER_POSITION));
+    }
+
+    @Value
+    private static class TankerloadInfo {
+        UUID id;
+        String shippingDateSince;
+        String shippingDateTill;
+        String loadingOrderPosition;
+        String tankerName;
+
+        LocalDate getShippingDateSince() {
+            return DateUtils.parse(shippingDateSince);
+        }
+
+        LocalDate getShippingDateTill() {
+            return DateUtils.parse(shippingDateTill);
+        }
+    }
+
+    @Value
+    @FieldNameConstants
+    static class PlanBatchInfo {
+        Integer id;
+        String planBatchDate;
+        String routeTelegramNumber;
+        String routeTelegramDate;
+
+        public LocalDate getPlanBatchDate() {
+            return DateUtils.parse(planBatchDate);
+        }
+
+        public LocalDate getRouteTelegramDate() {
+            return DateUtils.parse(routeTelegramDate);
+        }
     }
 }

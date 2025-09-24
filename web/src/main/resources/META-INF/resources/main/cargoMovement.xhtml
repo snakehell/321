@@ -18,6 +18,7 @@
         <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
         <ui:include src="/dialogs/linkActsPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
+        <ui:include src="/includes/cargomovement/cargoMovementExcelExporterPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
                            var="TransferStatus"/>
@@ -35,6 +36,8 @@
                            var="ShipmentStatus"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
                            var="RouteNodePointType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExcelExportType"
+                           var="ExcelExportType"/>
 
         <div id="cargoMovementContainer" class="extra-wide-container">
             <h:form id="cargoMovementForm">
@@ -1066,18 +1069,34 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem>
-                            <p:commandLink id="prepareDownloadButton"
-                                           action="#{cargoMovementManager.prepareReport()}"
-                                           title="#{portalBundle['exportToExcel']}"
-                                           styleClass="btn-flat waves-effect">
-                                <i class="fa fa-file-excel-o"/>
-                            </p:commandLink>
-                            <button id="hiddenCargoMovementDownloadButton"
-                                    style="display: none"
-                                    jsf:immediate="true"
-                                    jsf:action="#{cargoMovementManager.downloadReport()}"/>
-                        </i:toolbarItem>
+                        <i:dropdown id="excelDropdownMenu"
+                                    icon="fa fa-file-excel-o"
+                                    title="#{portalBundle['exportToExcel']}"
+                                    constrainWidth="false"
+                                    styleClass="toolbar-item"
+                                    handleStyleClass="btn-flat waves-effect">
+                            <li jsf:rendered="false">
+                                <p:commandLink id="prepareDownloadButton"
+                                               action="#{cargoMovementManager.prepareReport()}"
+                                               value="#{applicationBundle['unloadExtendedPositionRegistry']}"/>
+                            </li>
+
+                            <li>
+                                <i:popupHandle popup=":cargoMovementExcelExporterPopup"
+                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(cargoMovementManager.filters, ExcelExportType.DOCUMENTS)}"
+                                               render=":cargoMovementExcelExporterPopup:content"
+                                               execute="cargoMovementForm:cargoMovementWrapper:filtersBoard"
+                                               label="#{applicationBundle['setupDocumentExport']}"/>
+                            </li>
+
+                            <li jsf:rendered="#{cargoMovementManager.filters.reportDataType != ReportDataType.SHIPMENT}">
+                                <i:popupHandle popup=":cargoMovementExcelExporterPopup"
+                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(cargoMovementManager.filters, ExcelExportType.POSITIONS)}"
+                                               render=":cargoMovementExcelExporterPopup:content"
+                                               execute="cargoMovementForm:cargoMovementWrapper:filtersBoard"
+                                               label="#{applicationBundle['setupPositionExport']}"/>
+                            </li>
+                        </i:dropdown>
                     </f:facet>
 
                     <p:columnToggler datasource="cargoMovementTable"
@@ -1104,6 +1123,12 @@
                                      update="cargoMovementTable:allSelectedCheckbox
                                              cargoMovementForm:cargoMovementWrapper:info"
                                      partialSubmit="true"/>
+
+                    <p:commandLink id="hiddenCargoMovementDownloadButton"
+                                   style="display: none"
+                                   immediate="true"
+                                   ajax="false"
+                                   action="#{cargoMovementManager.downloadReport()}"/>
 
                     <i:stickyTableHeader for="cargoMovementTable"/>
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto"-->

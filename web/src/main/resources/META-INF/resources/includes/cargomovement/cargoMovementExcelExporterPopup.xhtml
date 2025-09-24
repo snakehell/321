@@ -1,0 +1,51 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:portal="http://icicall.com/portal/ui">
+
+    <i:popup id="cargoMovementExcelExporterPopup"
+             styleClass="selection-popup"
+             title="#{portalBundle['chooseExportCriteria']}">
+        <h:form id="excelExporterPopupForm">
+            <portal:excelExporterConfiguration controller="#{cargoMovementCustomizableExcelExporterManager}"
+                                               componentId="cargoMovementExcelExporterConfiguration"
+                                               downloadButtonId="hiddenExcelExporterCargoMovementDownloadButton"
+                                               stringConverterId="super.strippedStringConverter"/>
+            <p:dataTable id="columnsTable"
+                         value="#{cargoMovementCustomizableExcelExporterManager.excludedColumns}"
+                         var="columnWrapper"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+                <p:column id="action"
+                          styleClass="action">
+                    <f:facet name="header">
+                        <i:selectBooleanCheckbox id="allColumnsSelectedCheckbox"
+                                                 value="#{cargoMovementCustomizableExcelExporterManager.allSelected}">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update="cargoMovementExcelExporterPopup:excelExporterPopupForm:columnsTable"
+                                    listener="#{cargoMovementCustomizableExcelExporterManager.onAllColumnsSelected()}"
+                                    partialSubmit="true"/>
+                        </i:selectBooleanCheckbox>
+                    </f:facet>
+
+                    <i:selectBooleanCheckbox id="columnSelectedCheckbox"
+                                             value="#{columnWrapper.selected}">
+                        <p:ajax event="change"
+                                process="@this"
+                                update="cargoMovementExcelExporterPopup:excelExporterPopupForm:columnsTable"
+                                listener="#{cargoMovementCustomizableExcelExporterManager.onItemSelected()}"
+                                partialSubmit="true"/>
+                    </i:selectBooleanCheckbox>
+                </p:column>
+
+                <p:column headerText="#{portalBundle['columnName']}">
+                    <i:outputText value="#{excelExporterConfigurationBundle[columnWrapper.column.columnName]}"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </i:popup>
+</ui:composition>
