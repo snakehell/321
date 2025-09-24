@@ -37,7 +37,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNode
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
-import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.cargomovement.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -196,8 +196,6 @@ public class CargoMovementManager implements Serializable {
         if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
             filters.setOilType(null);
             filters.setTankers(new ArrayList<>());
-            filters.setRouteTelegram(null);
-            filters.setOperationPoint(null);
             filters.setTransshipmentStatuses(null);
             filters.setSalesContractNumber(null);
             filters.setPurchaseContractNumber(null);
@@ -410,7 +408,8 @@ public class CargoMovementManager implements Serializable {
     }
 
     private void clickHiddenDownloadButton() {
-        String query = "document.getElementById('hiddenCargoMovementDownloadButton').click()";
+        String query = "document.getElementById('cargoMovementForm:cargoMovementWrapper:"
+                + "hiddenCargoMovementDownloadButton').click()";
         Ajax.oncomplete(query);
     }
 
@@ -784,7 +783,7 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>());
         }
 
-        String validateFilters() {
+        public String validateFilters() {
             if (cargoType == null) {
                 return "needChooseCargoType";
             }

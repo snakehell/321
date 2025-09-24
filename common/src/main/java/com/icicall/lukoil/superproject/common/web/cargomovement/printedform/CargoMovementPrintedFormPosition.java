@@ -1,16 +1,20 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.PlanBatchInfoDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ShippingDocumentInfoDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import lombok.Builder;
-import lombok.Setter;
 import lombok.Value;
-import lombok.experimental.NonFinal;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -23,21 +27,19 @@ import java.util.UUID;
 public class CargoMovementPrintedFormPosition {
 
     /**
-     * Id.
+     * Id документа.
      */
     UUID cargoMovementId;
 
     /**
-     * Тип груза (enum).
+     * Id позиции.
      */
-    CargoType cargoType;
+    UUID positionId;
 
     /**
      * Тип груза.
      */
-    @NonFinal
-    @Setter
-    String cargoTypeRu;
+    CargoType cargoType;
 
     /**
      * Статус передачи в ИСУ ЛУКОЙЛ.
@@ -45,11 +47,19 @@ public class CargoMovementPrintedFormPosition {
     TransferStatus transferStatus;
 
     /**
-     * Статус передачи в ИСУ ЛУКОЙЛ.
+     * Статус передачи доп.  док-тов в ИСУ ЛУКОЙЛ.
      */
-    @NonFinal
-    @Setter
-    String transferStatusToLukoil;
+    TransferStatus additionalDocumentsTransferStatus;
+
+    /**
+     * Статус передачи трансп. событий.
+     */
+    TransferStatus transportEventDatesStatus;
+
+    /**
+     * Статус прогрузки.
+     */
+    MassComparisonStatus massComparisonStatus;
 
     /**
      * Текст последнего ответа от ИСУ ЛУКОЙЛ.
@@ -80,6 +90,11 @@ public class CargoMovementPrintedFormPosition {
      * Дата прибытия.
      */
     Date arrivalDate;
+
+    /**
+     * Дата поставки.
+     */
+    Date deliveryDate;
 
     /**
      * Условие отгрузки.
@@ -132,6 +147,21 @@ public class CargoMovementPrintedFormPosition {
     boolean deleted;
 
     /**
+     * Статус подтверждения.
+     */
+    boolean confirmed;
+
+    /**
+     * Индикатор переадресации.
+     */
+    boolean routeChangeIndicator;
+
+    /**
+     * Основной.
+     */
+    boolean primaryPosition;
+
+    /**
      * Номер документа предыдущего плеча.
      */
     String previousActNumber;
@@ -155,13 +185,6 @@ public class CargoMovementPrintedFormPosition {
      * Единица измерения.
      */
     String uomCode;
-
-    /**
-     * Система измерения.
-     */
-    @NonFinal
-    @Setter
-    String measurementSystem;
 
     /**
      * Масса брутто, т.
@@ -204,11 +227,9 @@ public class CargoMovementPrintedFormPosition {
     LocalDate planBatchDate;
 
     /**
-     * Месяц поставки плановой партии.
+     * Перечисление Номер плановой партии (Месяц поставки плановой партии) в порядке возрастания номера ПП.
      */
-    @NonFinal
-    @Setter
-    String planBatchShippingPeriod;
+    List<PlanBatchInfoDto> planBatches;
 
     /**
      * Номер маршрутного поручения (МП).
@@ -266,6 +287,11 @@ public class CargoMovementPrintedFormPosition {
     String purchaseContractNumber;
 
     /**
+     * Сбытовой заказ.
+     */
+    String salesOrder;
+
+    /**
      * Список с информацией о соответствующих лицензионных участках.
      */
     List<SubsoilTractVolumeWithLicenceInfo> subsoilTracts;
@@ -274,4 +300,195 @@ public class CargoMovementPrintedFormPosition {
      * Дата (дата создания) маршрутного поручения (МП).
      */
     Date routeTelegramDate;
+
+    /**
+     * Перечисление Номер МП от Дата МП в порядке возрастания номера связанной ПП.
+     */
+    List<ShippingDocumentInfoDto> routeTelegrams;
+
+    /**
+     * Производитель.
+     */
+    String producer;
+
+    /**
+     * Поле отображает: <br/>
+     * 1) Отклонение при сливе для отгрузки с НПЗ и отгрузки с узла. <br/>
+     * 2) Остаток для приема на узле. <br/>
+     * Расчет по формуле: Масса, т - сумма Масс позиций следующего плеча.
+     */
+    BigDecimal drainDeviation;
+    /**
+     * Поле отображает процент отклонения при сливе: <br/>
+     * Заполняется для режимов отчета отгрузка с НПЗ и отгрузка с узла. <br/>
+     * Расчет по формуле: 100% * (Отклонение при сливе / Масса нетто документа)
+     */
+    BigDecimal drainDeviationPercent;
+
+    /**
+     * Поле отображает отклонение от предыдущего плеча. <br/>
+     * Заполняется в режиме отчета "Прием на узле".
+     */
+    BigDecimal previousShoulderDeviation;
+
+    /**
+     * Дочерние документы.
+     */
+    @Builder.Default
+    List<ChildDocumentDto> childDocuments = new ArrayList<>();
+
+    /**
+     * Пункт прибытия.
+     */
+    String arrivalPoint;
+
+    /**
+     * Пункт окончания экспедирования.
+     */
+    String forwardingTerminationPoint;
+
+    /**
+     * Дата окончания экспедирования.
+     */
+    Date forwardingTerminationDate;
+
+    /**
+     * Внешний код.
+     */
+    String code;
+
+    /**
+     * Система-отправитель.
+     */
+    String systemSender;
+
+    /**
+     * Код квитанции ИСУ ЛУКОЙЛ.
+     */
+    String ticketCode;
+
+    /**
+     * Рынок.
+     */
+    String salesMarket;
+
+    /**
+     * Разнарядка на отгрузку.
+     */
+    String shipmentOrder;
+
+    /**
+     * Заявка на отгрузку.
+     */
+    String shipmentRequest;
+
+    /**
+     * Номер позиции.
+     */
+    String shipmentOrderPosition;
+
+    /**
+     * Код позиции заявки на отгрузку.
+     */
+    String shipmentRequestPosition;
+
+    /**
+     * Дата отгрузки.
+     */
+    Date shippingDate;
+
+    /**
+     * Масса чистая, т.
+     */
+    BigDecimal netWeight;
+
+    /**
+     * Количество, шт.
+     */
+    BigDecimal quantity;
+
+    /**
+     * Грузополучатель.
+     */
+    String consignee;
+
+    /**
+     * Грузоотправитель.
+     */
+    String shipper;
+
+    /**
+     * Экспедитор.
+     */
+    String forwarder;
+
+    /**
+     * Владелец ресурса.
+     */
+    String resourceOwner;
+
+    /**
+     * Плательщик.
+     */
+    String payer;
+
+    /**
+     * Паспорт качества.
+     */
+    String certificateOfQuality;
+
+    /**
+     * Номер разнарядки (месячной).
+     */
+    String orderNumberLukoil;
+
+    /**
+     * Код позиции разнарядки (месячной).
+     */
+    String orderPositionLukoil;
+
+    /**
+     * Станция перехода границы.
+     */
+    String borderCrossingStation;
+
+    /**
+     * Код категории движения средств.
+     */
+    String moveCategory;
+
+    /**
+     * Поручение на погрузку.
+     */
+    String loadingOrdersInfo;
+
+    /**
+     * Дата штампа CM.
+     */
+    String stampDatesInfo;
+
+    /**
+     * Позиция номинации.
+     */
+    String nominationPositionsInfo;
+
+    /**
+     * Номер контейнера.
+     */
+    String containerNumber;
+
+    /**
+     * Сорт нефти.
+     */
+    String oilType;
+
+    /**
+     * Район сбыта.
+     */
+    String salesPlace;
+
+    /**
+     * Данные излишка.
+     */
+    InventoryPositionDataDto surplus;
 }

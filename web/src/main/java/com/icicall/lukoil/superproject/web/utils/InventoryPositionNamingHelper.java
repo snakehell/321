@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.text.MessageFormat;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 @Component
@@ -24,7 +25,9 @@ public class InventoryPositionNamingHelper {
     ResourceBundle applicationBundle;
 
     public String getFormattedData(InventoryPositionDataDto data) {
-        return getFormattedData(data.getInventoryNumber(), data.getPositionNumber(), data.getInventoryDate());
+        return Optional.ofNullable(data)
+                .map(d -> getFormattedData(d.getInventoryNumber(), d.getPositionNumber(), d.getInventoryDate()))
+                .orElse(null);
     }
 
     public String getFormattedData(InventoryPositionDto position) {

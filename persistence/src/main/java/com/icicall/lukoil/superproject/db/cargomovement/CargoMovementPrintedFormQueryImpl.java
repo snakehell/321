@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementPrintedFormQuery;
-import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
@@ -12,7 +11,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.Carg
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
@@ -20,7 +18,6 @@ import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -30,13 +27,11 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.JSON;
 import org.jooq.Record;
-import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,8 +40,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
-import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
-import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -56,17 +49,24 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.ACT_INTEGRATION_STATUS;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.POSITION_INTEGRATION_MESSAGE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.POSITION_INTEGRATION_STATUS;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOAD_ID;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOAD_LOADING_ORDER_POSITION;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOAD_SHIPPING_DATE_SINCE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOAD_SHIPPING_DATE_TILL;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildIntegrationRequestStatuses;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTankerloadData;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
@@ -76,6 +76,7 @@ import static com.icicall.lukoil.superproject.db.subsoiltracts.SubsoilTractsView
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -100,22 +101,10 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_EN
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.POSTED;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SUCCESS;
-import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.UNKNOWN;
-import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.name;
-import static org.jooq.impl.DSL.partitionBy;
-import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -151,20 +140,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final Field<Integer> PLAN_BATCH_NUMBER = field("PLAN_BATCH_NUMBER", Integer.class);
     private static final Field<LocalDate> PLAN_BATCH_DATE = field("PLAN_BATCH_DATE", LocalDate.class);
     private static final Field<String> CONVERSION_TABLE_NUMBER = field("CONVERSION_TABLE_NUMBER", String.class);
-    private static final Field<String> ENTITY_ID = field("ENTITY_ID", String.class);
-    private static final Field<UUID> POSITION_ID = field("POSITION_ID", UUID.class);
-    private static final Field<LocalDateTime> INTEGRATION_VERSION = field("INTEGRATION_VERSION", LocalDateTime.class);
-    private static final Field<String> ACT_INTEGRATION_STATUS = field("ACT_INTEGRATION_STATUS", String.class);
-    private static final Field<String> POSITION_INTEGRATION_STATUS = field("POSITION_INTEGRATION_STATUS", String.class);
-    private static final Field<String> POSITION_INTEGRATION_MESSAGE =
-            field("POSITION_INTEGRATION_MESSAGE", String.class);
-    private static final Field<UUID> TANKERLOAD_ID = field("TANKERLOAD_ID", UUID.class);
-    private static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_SINCE =
-            field("TANKERLOAD_SHIPPING_DATE_SINCE", LocalDate.class);
-    private static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_TILL =
-            field("TANKERLOAD_SHIPPING_DATE_TILL", LocalDate.class);
-    private static final Field<String> TANKERLOAD_LOADING_ORDER_POSITION =
-            field("TANKERLOAD_LOADING_ORDER_POSITION", String.class);
     private static final Field<String> SALES_CONTRACT_NUMBER = field("sales_contract_numbers", String.class);
     private static final Field<String> PURCHASE_CONTRACT_NUMBER = field("purchase_contract_numbers", String.class);
     private static final Field<LocalDate> ARRIVAL_DATE = field("arrival_date", LocalDate.class);
@@ -519,74 +494,5 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .subsoilTracts(subsoilTractsInfo)
                 .routeTelegramDate(DateUtils.convertToDate(row.get(ROUTE_TELEGRAM_DATE)))
                 .build();
-    }
-
-    //TODO: make as common query
-    private Select<? extends Record> buildIntegrationRequestStatuses(Field<UUID> actId, Field<UUID> positionId) {
-        val positionIntegrationStatuses = select(
-                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.as(ENTITY_ID),
-                    INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.as(INTEGRATION_VERSION),
-                    TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.as(POSITION_ID),
-                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.STATUS.as(POSITION_INTEGRATION_STATUS),
-                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.MESSAGE.as(POSITION_INTEGRATION_MESSAGE))
-                .distinctOn(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
-                        TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID)
-                .from(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES)
-                .join(INTEGRATION_REQUESTS).on(INTEGRATION_REQUESTS.ID
-                        .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
-                .join(INTEGRATION_REQUEST_ENTITIES)
-                    .on(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(INTEGRATION_REQUESTS.ID))
-                .join(TRANSSHIPMENT_ACT_POSITION_CODES)
-                    .on(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.eq(positionId)
-                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(EntityCodeType.OUTBOUND.name()))
-                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE
-                                    .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID)
-                                    .or(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.isNull())))
-                .where(INTEGRATION_REQUESTS.DATA_FLOW.eq(DataFlow.ACTS.name())
-                        .and(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.eq(actId.cast(String.class))))
-                .orderBy(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
-                        TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID,
-                        INTEGRATION_REQUESTS.TIMESTAMP.desc(),
-                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.TIMESTAMP.desc(),
-                        INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.desc(),
-                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.asc().nullsLast());
-
-        val errors = List.of(ERROR.name(), NOT_VALID_TO_TRANSFER.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
-        val sent = List.of(POSTED.name(), SENT.name());
-        val success = List.of(SKIPPED_TRANSFER.name(), SUCCESS.name());
-
-        val integrationEntityGroup = name("integration_entity_group")
-                .as(partitionBy(positionIntegrationStatuses.field(ENTITY_ID)));
-
-        return select(positionIntegrationStatuses.field(ENTITY_ID).as(ENTITY_ID),
-                positionIntegrationStatuses.field(INTEGRATION_VERSION).as(INTEGRATION_VERSION),
-                positionIntegrationStatuses.field(POSITION_ID).as(POSITION_ID),
-                positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).as(POSITION_INTEGRATION_STATUS),
-                positionIntegrationStatuses.field(POSITION_INTEGRATION_MESSAGE).as(POSITION_INTEGRATION_MESSAGE),
-                when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(errors))
-                                .over(integrationEntityGroup),
-                        inline(TransferStatus.ERROR.name()))
-                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(sent))
-                                        .over(integrationEntityGroup),
-                                inline(TransferStatus.SENT.name()))
-                        .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(success))
-                                        .over(integrationEntityGroup),
-                                inline(TransferStatus.SUCCESS.name()))
-                        .as(ACT_INTEGRATION_STATUS))
-                .from(positionIntegrationStatuses)
-                .window(integrationEntityGroup);
-    }
-
-    private TankerloadData buildTankerloadData(Record row) {
-        UUID tankerloadId = row.get(TANKERLOAD_ID);
-
-        if (tankerloadId == null) {
-            return null;
-        }
-
-        return new TankerloadData(tankerloadId,
-                row.get(TANKERLOAD_SHIPPING_DATE_SINCE),
-                row.get(TANKERLOAD_SHIPPING_DATE_TILL),
-                row.get(TANKERLOAD_LOADING_ORDER_POSITION));
     }
 }

@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.transshipmentactpositions.Transshi
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExcelExportType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
@@ -54,6 +55,7 @@ public class CargoMovementService {
     TransshipmentActsReportQuery transshipmentActsReportQuery;
     ShipmentActsReportQuery shipmentActsReportQuery;
     CargoMovementPrintedFormQuery cargoMovementPrintedFormQuery;
+    CargoMovementCustomizablePrintedFormQuery cargoMovementCustomizablePrintedFormQuery;
     ShipmentService shipmentService;
     TransshipmentActService transshipmentActService;
     UomService uomService;
@@ -61,6 +63,12 @@ public class CargoMovementService {
 
     public CargoMovementPrintedForm getPrintedForms(@NotNull CargoMovementSearchCriteria searchCriteria) {
         return cargoMovementPrintedFormQuery.perform(searchCriteria);
+    }
+
+    public CargoMovementPrintedForm getCustomizablePrintedForm(@NonNull CargoMovementSearchCriteria searchCriteria,
+                                                               @NonNull CargoMovementExcelExportType exportType) {
+
+        return cargoMovementCustomizablePrintedFormQuery.perform(searchCriteria, exportType);
     }
 
     public List<CargoMovementReportDto> getReports(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
