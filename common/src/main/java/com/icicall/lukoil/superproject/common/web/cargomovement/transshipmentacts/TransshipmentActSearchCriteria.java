@@ -8,7 +8,9 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -37,7 +39,7 @@ public class TransshipmentActSearchCriteria {
     Collection<UUID> positionIds;
     UUID excludedTransshipmentActId;
     LocalDate actDate;
-    UUID transshipmentPointId;
+    Collection<UUID> transshipmentPointIds;
     List<ActionType> actionTypes;
     /**
      * Фильтр по отгрузке.
@@ -65,4 +67,28 @@ public class TransshipmentActSearchCriteria {
     Boolean emptyTanker;
     boolean restricted;
     TransshipmentActCreator creator;
+    BigDecimal actAmount;
+
+    public static class TransshipmentActSearchCriteriaBuilder {
+
+        public TransshipmentActSearchCriteriaBuilder transshipmentPointId(UUID transshipmentPointId) {
+            if (transshipmentPointId != null) {
+                if (this.transshipmentPointIds == null) {
+                    this.transshipmentPointIds = new ArrayList<>();
+                }
+                this.transshipmentPointIds.add(transshipmentPointId);
+            }
+            return this;
+        }
+
+        public TransshipmentActSearchCriteriaBuilder transshipmentPointIds(Collection<UUID> transshipmentPointIds) {
+            if (transshipmentPointIds != null && !transshipmentPointIds.isEmpty()) {
+                if (this.transshipmentPointIds == null) {
+                    this.transshipmentPointIds = new ArrayList<>();
+                }
+                this.transshipmentPointIds.addAll(transshipmentPointIds);
+            }
+            return this;
+        }
+    }
 }

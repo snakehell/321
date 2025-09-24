@@ -223,9 +223,7 @@ public class TransshipmentActService {
 
     RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto,
                                             ExecutionContext executionContext) {
-        val userCompanyId = executionContext.getUserCompanyId();
-
-        String validationMessage = validate(transshipmentActDto, userCompanyId);
+        String validationMessage = validate(transshipmentActDto, executionContext);
 
         if (!StringUtils.isBlank(validationMessage)) {
             return RequestResult.buildFailureRequestResult(transshipmentActDto, validationMessage);
@@ -328,8 +326,12 @@ public class TransshipmentActService {
                 && act.getActType().isBillOfLading();
     }
 
-    private String validate(TransshipmentActDto transshipmentAct, String userCompanyId) {
-        if (!inspectorPermissionsService.isActMatchForPermissions(transshipmentAct, userCompanyId)) {
+    private String validate(TransshipmentActDto transshipmentAct, ExecutionContext executionContext) {
+        //TODO: refactor
+        val userCompanyId = executionContext.getUserCompanyId();
+
+        if (!StringUtils.isBlank(userCompanyId)
+                && !inspectorPermissionsService.isActMatchForPermissions(transshipmentAct, userCompanyId)) {
             return "thereAreNoSuitablePermissionsToCreateThisAct";
         }
 

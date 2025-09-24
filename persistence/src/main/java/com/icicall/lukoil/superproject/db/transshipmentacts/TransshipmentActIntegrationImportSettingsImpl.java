@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActIntegrationImportSettings;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationImportSetting;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.TransshipmentActIntegrationImportSetting;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

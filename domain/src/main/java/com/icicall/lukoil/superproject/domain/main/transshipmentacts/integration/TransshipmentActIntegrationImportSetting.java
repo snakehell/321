@@ -1,8 +1,9 @@
-package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
+package com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration;
 
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.transporthubs.TransportHub;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -44,19 +45,12 @@ public class TransshipmentActIntegrationImportSetting {
     ActionType actionType;
 
     /**
-     * Фильтр по Кодам типа перемещения (значения разделены ";").
+     * Фильтр по Кодам типа перемещения (см. {@link CargoMovementTypeKeysFilter}.
      */
     @javax.persistence.Id
     @Column(name = "cargo_movement_type_keys_filter", nullable = false)
-    @NotBlank
-    String cargoMovementTypeKeysFilter;
-
-    /**
-     * Фильтр по обязательности заполнения поля Номер документа приема.
-     */
-    @javax.persistence.Id
-    @Column(name = "acceptance_transport_number_required_filter", nullable = false)
-    boolean acceptanceTransportNumberRequiredFilter;
+    @NotNull
+    String serializedCargoMovementTypeKeysFilter;
 
     /**
      * Фильтр по Кодам КССС подразделения (значения разделены ";").
@@ -123,8 +117,7 @@ public class TransshipmentActIntegrationImportSetting {
     @AllArgsConstructor
     public static class Id implements Serializable {
         ActionType actionType;
-        String cargoMovementTypeKeysFilter;
-        boolean acceptanceTransportNumberRequiredFilter;
+        String serializedCargoMovementTypeKeysFilter;
         String subdivisionCodesFilter;
         String exporterCodesFilter;
         String transportTypeCodeFilter;

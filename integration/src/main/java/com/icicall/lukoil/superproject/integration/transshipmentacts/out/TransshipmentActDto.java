@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.out;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

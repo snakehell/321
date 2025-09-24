@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.out;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
