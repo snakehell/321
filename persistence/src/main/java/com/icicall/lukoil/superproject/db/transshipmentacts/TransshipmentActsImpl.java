@@ -193,9 +193,9 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.lt(searchCriteria.getDateBefore()));
         }
 
-        if (searchCriteria.getTransshipmentPointId() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getTransshipmentPointIds())) {
             condition = condition.and(
-                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
+                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.in(searchCriteria.getTransshipmentPointIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getActionTypes())) {
@@ -251,6 +251,10 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (searchCriteria.getCreator() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.CREATOR.eq(searchCriteria.getCreator().name()));
+        }
+
+        if (searchCriteria.getActAmount() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.VALUE.eq(searchCriteria.getActAmount()));
         }
 
         return condition;

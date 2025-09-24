@@ -3,6 +3,8 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 import com.icicall.lukoil.superproject.application.planbatches.ObjectChangesTracker;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocument;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -22,7 +25,13 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 public class TransshipmentActAdditionalDocumentsChangesTracker implements ObjectChangesTracker {
 
     public ComparedObjectBuilder get(TransshipmentActDto transshipmentAct) {
-        return () -> new TransshipmentActFieldValuesHolder(transshipmentAct);
+        TransshipmentActFieldValuesHolder holder =  new TransshipmentActFieldValuesHolder(transshipmentAct);
+        return () -> holder;
+    }
+
+    public ComparedObjectBuilder get(TransshipmentAct transshipmentAct) {
+        TransshipmentActFieldValuesHolder holder =  new TransshipmentActFieldValuesHolder(transshipmentAct);
+        return () -> holder;
     }
 
     /**
@@ -38,17 +47,41 @@ public class TransshipmentActAdditionalDocumentsChangesTracker implements Object
         TransshipmentActFieldValuesHolder(TransshipmentActDto transshipmentAct) {
             if (transshipmentAct != null) {
                 this.entityId = extractField(transshipmentAct.getId(), Object::toString);
-                this.additionalDocuments = extractAdditionalDocuments(transshipmentAct.getAdditionalDocuments());
+                this.additionalDocuments = extractAdditionalDocuments(transshipmentAct.getAdditionalDocuments(),
+                        this::stringifyDocument);
             }
         }
 
-        private String extractAdditionalDocuments(Collection<AdditionalDocumentDto> additionalDocuments) {
+        TransshipmentActFieldValuesHolder(TransshipmentAct transshipmentAct) {
+            if (transshipmentAct != null) {
+                this.entityId = extractField(transshipmentAct.getId(), Object::toString);
+                this.additionalDocuments = extractAdditionalDocuments(transshipmentAct.getAdditionalDocuments(),
+                        this::stringifyDocument);
+            }
+        }
+
+        private <T> String extractAdditionalDocuments(Collection<T> additionalDocuments,
+                                                      Function<T, String> mapper) {
             return additionalDocuments.stream()
-                    .map(this::stringifyDocument)
+                    .map(mapper)
                     .collect(Collectors.joining(";"));
         }
 
         private String stringifyDocument(AdditionalDocumentDto document) {
+            if (document == null) {
+                return "";
+            }
+
+            return String.join(",",
+                    Objects.toString(document.getId(), ""),
+                    Objects.toString(document.getType(), ""),
+                    Objects.toString(document.getNumber(), ""),
+                    Objects.toString(document.getDate(), ""),
+                    Objects.toString(document.getStampDate(), ""),
+                    Objects.toString(document.getOriginalsNumber(), ""));
+        }
+
+        private String stringifyDocument(AdditionalDocument document) {
             if (document == null) {
                 return "";
             }

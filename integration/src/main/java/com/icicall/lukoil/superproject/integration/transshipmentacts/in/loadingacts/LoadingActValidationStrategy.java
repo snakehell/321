@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.postingdocuments;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.in.loadingacts;
 
 import com.icicall.ideal.integrator.importer.api.DtoValidationStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
@@ -13,22 +13,28 @@ import java.util.ResourceBundle;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PostingDocumentValidationStrategy implements DtoValidationStrategy<PostingDocumentDtoWrapper> {
-    DtoValidationStrategy<PostingDocumentDto> jsr303Validator;
+public class LoadingActValidationStrategy implements DtoValidationStrategy<LoadingActDtoWrapper> {
+    DtoValidationStrategy<LoadingActDto> jsr303Validator;
     ResourceBundle messagesBundle;
 
-    public PostingDocumentValidationStrategy(Validator validator, ResourceBundle messagesBundle) {
+    public LoadingActValidationStrategy(Validator validator, ResourceBundle messagesBundle) {
         this.jsr303Validator = DtoValidation.jsr303(validator);
         this.messagesBundle = messagesBundle;
     }
 
     @Override
-    public void validate(PostingDocumentDtoWrapper dto, Status.Builder status) {
+    public void validate(LoadingActDtoWrapper dto, Status.Builder status) {
         if (!dto.hasImportSetting()) {
             status.addInfo(messagesBundle.getString("unknownTransshipmentActIntegrationImportSettings"));
             StatusUtils.addImportSkippedMessage(status);
         } else {
-            jsr303Validator.validate(dto.getPostingDocument(), status);
+            jsr303Validator.validate(dto.getLoadingAct(), status);
+
+            if (!status.hasErrors()) {
+                //TODO: refactor
+                dto.getSkippedPositions()
+                        .forEach(p -> status.addInfo("Skipped import position: " + p.toString()));
+            }
         }
     }
 }

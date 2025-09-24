@@ -1,7 +1,10 @@
-package com.icicall.lukoil.superproject.integration.postingdocuments;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.in.postingdocuments;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.in.AcceptanceData;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityIndicators;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityPassport;
 import lombok.Setter;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
@@ -19,7 +22,7 @@ import java.util.UUID;
 
 @Value
 @FieldNameConstants
-public class PostingDocumentDto {
+public class PostingDocumentDto implements AcceptanceData<PostingDocumentDto.Acceptance> {
 
     /**
      * КССС код подразделения из справочника КССС Контрагенты.
@@ -100,58 +103,8 @@ public class PostingDocumentDto {
 
     @Value
     @FieldNameConstants
-    public static class QualityPassport {
-        /**
-         * Номер паспорта качества.
-         */
-        @NotBlank(message = "Номер паспорта качества не указан")
-        String qualityPassportNumber;
-
-        /**
-         * Дата паспорта качества.
-         */
-        @NotNull(message = "Дата паспорта качества не указана")
-        LocalDate qualityPassportDate;
-    }
-
-    @Value
-    @FieldNameConstants
-    public static class QualityIndicators {
-        /**
-         * Плотность при 20 °C.
-         */
-        BigDecimal density20;
-
-        /**
-         * Содержание воды (массовая доля), %.
-         */
-        BigDecimal massFractionWater;
-
-        /**
-         * Содержание серы (массовая доля), %.
-         */
-        BigDecimal massFractionSulfur;
-
-        /**
-         * Содержание механических примесей (массовая доля), %.
-         */
-        BigDecimal massFractionSediments;
-
-        /**
-         * Содержание хлорсод. солей (массовая доля), %.
-         */
-        BigDecimal massFractionChlorineSalts;
-
-        /**
-         * Содержание хлорсод. солей (массовая концентрация), мг/дм³.
-         */
-        BigDecimal massFractionChlorineSaltsMg;
-    }
-
-    @Value
-    @FieldNameConstants
     @JsonIgnoreProperties(value = "postingDocument", ignoreUnknown = true)
-    public static class Acceptance {
+    public static class Acceptance implements AcceptanceData.PositionData {
         /**
          * Номер документа приема (акта приема, инвентаризации, смешения, производства и т.д.).
          */

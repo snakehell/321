@@ -31,6 +31,7 @@ public class RabbitConfig {
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
     private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
     private static final String CONTRACTS_EXCHANGE = "contracts_exchange";
+    private static final String LOADING_ACTS_EXCHANGE = "loading_acts_exchange";
 
     public static final String ARRIVALS_INFO_QUEUE = "super.integration_arrivals_info_queue";
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
@@ -66,6 +67,7 @@ public class RabbitConfig {
     public static final String RECONCILIATION_QUEUE = "super.integration_reconciliation_queue";
     public static final String TRANSPORT_EVENT_DATES_QUEUE = "super.integration_transport_event_dates_queue";
     public static final String POSTING_DOCUMENTS_QUEUE = "super.integration_posting_documents_queue";
+    public static final String LOADING_ACTS_QUEUE = "super.integration_loading_acts_queue";
 
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
@@ -203,19 +205,33 @@ public class RabbitConfig {
     }
 
     @Bean
-    public Queue arrivalInfoQueue() {
-        return new Queue(ARRIVALS_INFO_QUEUE);
+    public Binding contractsBinding(Queue contractsQueue, FanoutExchange contractsExchange) {
+        return BindingBuilder.bind(contractsQueue).to(contractsExchange);
     }
 
     @Bean
-    public Binding contractsBinding(Queue contractsQueue,
-                                    FanoutExchange contractsExchange) {
-        return BindingBuilder.bind(contractsQueue).to(contractsExchange);
+    public FanoutExchange loadingActsExchange() {
+        return new FanoutExchange(LOADING_ACTS_EXCHANGE);
+    }
+
+    @Bean
+    public Queue loadingActsQueue() {
+        return new Queue(LOADING_ACTS_QUEUE);
+    }
+
+    @Bean
+    public Binding loadingActsBinding(Queue loadingActsQueue, FanoutExchange loadingActsExchange) {
+        return BindingBuilder.bind(loadingActsQueue).to(loadingActsExchange);
     }
 
     @Bean
     public Queue contractProcessingStatusesQueue() {
         return new Queue(CONTRACT_PROCESSING_STATUSES_QUEUE);
+    }
+
+    @Bean
+    public Queue arrivalInfoQueue() {
+        return new Queue(ARRIVALS_INFO_QUEUE);
     }
 
     @Bean

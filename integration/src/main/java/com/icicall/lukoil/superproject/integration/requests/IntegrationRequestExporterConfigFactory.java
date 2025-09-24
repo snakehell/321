@@ -55,7 +55,7 @@ import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTanker
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.tariffsections.ConvertRouteToTariffSectionDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionDto;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.out.TransshipmentActDto;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;

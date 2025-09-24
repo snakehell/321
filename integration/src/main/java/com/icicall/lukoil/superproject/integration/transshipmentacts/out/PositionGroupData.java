@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.out;
 
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;

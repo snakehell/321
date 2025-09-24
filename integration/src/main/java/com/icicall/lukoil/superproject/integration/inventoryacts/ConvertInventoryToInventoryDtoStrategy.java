@@ -12,7 +12,7 @@ import com.icicall.lukoil.superproject.domain.main.inventories.ShortageAllocatio
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.PositionGroupData;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.out.PositionGroupData;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

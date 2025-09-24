@@ -11,7 +11,7 @@ import com.icicall.lukoil.superproject.domain.main.reconciliations.Reconciliatio
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.out.TransshipmentActDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;

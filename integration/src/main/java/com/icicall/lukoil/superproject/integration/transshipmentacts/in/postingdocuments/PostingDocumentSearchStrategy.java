@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.postingdocuments;
+package com.icicall.lukoil.superproject.integration.transshipmentacts.in.postingdocuments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActCreator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.in.TransshipmentActsWrapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -30,7 +31,7 @@ public class PostingDocumentSearchStrategy
     @Override
     public TransshipmentActsWrapper findCorrespondingEntity(PostingDocumentDtoWrapper dto,
                                                             Status.Builder<TransshipmentActsWrapper> status) {
-        TransshipmentActsWrapper entity = new TransshipmentActsWrapper();
+        TransshipmentActsWrapper entity = new TransshipmentActsWrapper(dto.isDeleted());
 
         dto.getActs()
                 .keySet()
@@ -40,7 +41,7 @@ public class PostingDocumentSearchStrategy
                             .number(a.number())
                             .actionType(ActionType.RECEIPT)
                             .creator(TransshipmentActCreator.INTEGRATION)
-                            .cargoType(dto.getCargoType())
+                            .cargoType(a.getCargoType())
                             .onlyActive(true)
                             .build();
                     Collection<TransshipmentAct> found = transshipmentActs.getActs(searchCriteria);
