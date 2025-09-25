@@ -1179,7 +1179,8 @@ public class TransshipmentActValidator {
         return transshipmentAct.getActType().isDispatch()
                 && !transshipmentAct.getActType().isOutside()
                 && !transshipmentAct.getShipmentCondition().isPipe()
-                && transshipmentAct.getDestinationPoint() == null;
+                && transshipmentAct.getDestinationPoint() == null
+                && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT;
     }
 
     @EqualsAndHashCode
