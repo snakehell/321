@@ -1448,6 +1448,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 && transshipmentAct.getActType().isDispatch()
                 && !transshipmentAct.getActType().isOutside()
                 && !transshipmentAct.getShipmentCondition().isPipe()
-                && transshipmentAct.isApproved();
+                && transshipmentAct.isApproved()
+                && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT;
     }
 }
