@@ -61,6 +61,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     BigDecimal grossVolume;
     BigDecimal gostVolume;
     BigDecimal barrelVolume;
+    String externalCode;
     /**
      * Поле отображает: <br/>
      * 1) Отклонение при сливе для отгрузки с НПЗ и отгрузки с узла. <br/>
