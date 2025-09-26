@@ -119,7 +119,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         SHIPMENTS.DELETED,
                         SHIPMENTS.ARRIVAL_DATE,
                         coalesce(transportEventDatesTransferStatus.field(STATUS),
-                                inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS))
+                                inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
+                        SHIPMENTS.CODE)
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -180,6 +181,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .deleted(r.get(SHIPMENTS.DELETED))
                             .transportEventDatesStatus(
                                     r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
+                            .externalCode(r.get(SHIPMENTS.CODE))
                             .build();
                 });
     }

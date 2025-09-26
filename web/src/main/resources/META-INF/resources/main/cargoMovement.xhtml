@@ -1672,6 +1672,16 @@
                             <i class="#{item.massComparisonStatus.iconStyle}"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.massComparisonStatus)}"/>
                         </p:column>
+
+                        <p:column id="externalCode"
+                                  displayPriority="#{columnOrderController.getColumnNumber('externalCode')}"
+                                  headerText="#{applicationBundle['externalCode']}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType eq ReportDataType.SHIPMENT}"
+                                  style="#{columnWidthController.getWidthStyle('externalCode')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.externalCode}">
+                            <h:outputText value="#{item.externalCode}"/>
+                        </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>
