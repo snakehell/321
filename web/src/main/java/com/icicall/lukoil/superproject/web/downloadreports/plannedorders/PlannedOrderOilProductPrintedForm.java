@@ -135,8 +135,8 @@ public class PlannedOrderOilProductPrintedForm implements PlannedOrderPrintedFor
     @Override
     public int getTotalColumnsCount() {
         final int defaultColumnsCount = correction
-                ? 11
-                : 7;
+                ? 10
+                : 6;
         return defaultColumnsCount;
     }
 

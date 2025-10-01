@@ -23,8 +23,7 @@ public abstract class PlannedOrderPrintedFormMapper {
         return FullNameFormatUtils.formatStartingWithInitials(
                 signatory.getName(),
                 signatory.getMiddleName(),
-                signatory.getLastName()
-        );
+                signatory.getLastName()).toUpperCase();
     }
 
     @Named(MethodNames.EXTRACT_EXECUTORS)
