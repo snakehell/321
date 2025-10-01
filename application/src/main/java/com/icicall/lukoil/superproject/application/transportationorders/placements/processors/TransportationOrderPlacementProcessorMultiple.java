@@ -5,11 +5,8 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -35,7 +32,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -49,7 +45,6 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationDocumentNumberBuilder.TransportationDocumentType.TRANSPORTATION_ORDER;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.placements.TransportationDocumentNumberBuilder.buildFullNumber;
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -179,28 +174,7 @@ public final class TransportationOrderPlacementProcessorMultiple extends Transpo
         @Override
         protected Set<String> getCodes(TransportationOrderPlacementContext placementContext,
                                        ExternalEncodingDictionaryDocumentType type) {
-            Set<String> codes = new HashSet<>();
-
-            var planBatches = placementContext.getPlanBatches();
-
-            if (type == ExternalEncodingDictionaryDocumentType.PRODUCT) {
-                codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getMaterial,
-                        MaterialTechnicalResourceNodeDto::getCode, HashSet::new));
-            } else if (type == ExternalEncodingDictionaryDocumentType.ROUTE_NODE) {
-                codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDestinationPoint,
-                        RouteNodeDto::getCode, HashSet::new));
-
-                codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getDeparturePoint,
-                        RouteNodeDto::getCode, HashSet::new));
-            } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
-                codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getConsignee,
-                        CounterpartyDto::getCode, HashSet::new));
-
-                codes.addAll(extractElementFieldsToCollection(planBatches, PlanBatchDto::getSubConsignee,
-                        CounterpartyDto::getCode, HashSet::new));
-            }
-
-            return codes;
+            return transportationOrderService.extractDictionaryCodes(placementContext.getPlanBatches(), type);
         }
     }
 

@@ -201,11 +201,23 @@ public class TransportationOrder {
     Counterparty consignee;
 
     /**
+     * Наименование Грузополучателя на дату заказа.
+     */
+    @Column(name = "consignee_name")
+    String consigneeName;
+
+    /**
      * Субгрузополучатель (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
     @JoinColumn(name = "sub_consignee_id")
     Counterparty subConsignee;
+
+    /**
+     * Наименование Субгрузополучателя на дату заказа.
+     */
+    @Column(name = "sub_consignee_name")
+    String subConsigneeName;
 
     /**
      * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).

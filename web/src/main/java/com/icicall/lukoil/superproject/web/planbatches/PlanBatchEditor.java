@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
+import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
@@ -37,6 +38,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
@@ -65,6 +67,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
@@ -148,6 +151,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -171,6 +175,8 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.common.web.counterparties.Role.SUB_CONSIGNEE;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.EXPORT;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.INTERNAL;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging.TN;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.COUNTERPARTY;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
@@ -234,6 +240,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final CargoFlowService cargoFlowService;
     final LocaleController localeController;
     final PlannedOrderService plannedOrderService;
+    final ExternalEncodingDictionaryService externalEncodingDictionaryService;
 
     @Getter
     @Qualifier("refineryConfirmationSignatories")
@@ -241,6 +248,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     @Qualifier("transportationOrderSignatories")
     final List<ResponsiblePersonDto> transportationOrderSignatories;
+
+    /**
+     * Вспомогательный класс для получения значения из соответствий кодировок справочников.
+     */
+    ExternalDescriptionsMatchingHelper externalDescriptionsMatchingHelper;
 
     @Getter
     PlanBatchDto planBatch;
@@ -470,6 +482,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (isTransportationOrderTab()) {
             saveVolumeTon();
+            updateExternalDescriptionsMatchingHelper();
             updateSelectedTransportationOrder();
         }
 
@@ -477,6 +490,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         resolveExecutiveName();
 
         previousTabIndex = activeTabIndex;
+    }
+
+    private void updateExternalDescriptionsMatchingHelper() {
+        Map<ExternalEncodingDictionaryDocumentType, Set<String>> codesByType = Map.of(COUNTERPARTY,
+                transportationOrderService.extractDictionaryCodes(List.of(planBatch), COUNTERPARTY));
+
+        externalDescriptionsMatchingHelper = new ExternalDescriptionsMatchingHelper(
+                externalEncodingDictionaryService.buildExternalDescriptions(codesByType, TN));
     }
 
     private void validateRequiredFields() {
@@ -1099,6 +1120,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
+        updateExternalDescriptionsMatchingHelper();
         updateSelectedTransportationOrder();
     }
 
@@ -1121,6 +1143,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             if (modifyDeterminer.isModified(planBatch,
                     lastSavedTransportationOrder,
                     positions,
+                    externalDescriptionsMatchingHelper,
                     shippingDocument != null && shippingDocument.isRouteTelegramExists())) {
                 var placementContext = placementContextBuilder
                         .transportationOrderLastVersion(lastSavedTransportationOrder)
@@ -1649,6 +1672,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             if (modifyDeterminer.isModified(planBatch,
                     lastTransportationOrder,
                     positions,
+                    externalDescriptionsMatchingHelper,
                     shippingDocument != null && shippingDocument.isRouteTelegramExists())) {
                 planBatch.setTransportationOrder(null);
             } else {
@@ -2364,6 +2388,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         val placementResult = transportationOrderPlacementService.placeOrder(placementContextBuilder.build());
         transportationOrderUploadDocument = placementResult.getTransportationOrderUploadDocument();
 
+        externalDescriptionsMatchingHelper = new ExternalDescriptionsMatchingHelper(placementResult.getMatches());
         transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), List.of(planBatch));
 
         clickHiddenDownloadButton();
@@ -2400,6 +2425,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         val placementResult = transportationOrderPlacementService.buildDraft(placementContext);
         transportationOrderUploadDocument = placementResult.getTransportationOrderUploadDocument();
 
+        externalDescriptionsMatchingHelper = new ExternalDescriptionsMatchingHelper(placementResult.getMatches());
         transportationOrderHelper.displayMatchesWarningMessages(placementResult.getMatches(), List.of(planBatch));
 
         clickHiddenDownloadButton();
@@ -2602,6 +2628,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || (modifyDeterminer.isModified(planBatch,
                             lastOrderExceptPreview,
                             positions,
+                            externalDescriptionsMatchingHelper,
                             shippingDocument != null && shippingDocument.isRouteTelegramExists())
                         && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
     }

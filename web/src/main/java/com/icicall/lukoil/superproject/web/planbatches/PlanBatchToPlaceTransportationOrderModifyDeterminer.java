@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -24,8 +25,10 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
+import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.COUNTERPARTY;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.function.Function.identity;
 
@@ -38,22 +41,38 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
     public boolean isModified(PlanBatchDto planBatch,
                               TransportationOrderDto lastOrder,
                               List<TankerloadPositionDto> tankerloadPositions,
+                              ExternalDescriptionsMatchingHelper matchingHelper,
                               boolean routeTelegramExists) {
         if (planBatch == null || lastOrder == null) {
             return false;
         }
 
-        return !buildDeterminerDto(planBatch, tankerloadPositions, lastOrder.getCreationDate(), routeTelegramExists)
+        return !buildDeterminerDto(planBatch,
+                    tankerloadPositions,
+                    lastOrder.getCreationDate(),
+                    matchingHelper,
+                    routeTelegramExists)
                 .equals(buildDeterminerDto(lastOrder, planBatch.getCargoType(), routeTelegramExists));
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch,
                                                            List<TankerloadPositionDto> tankerloadPositions,
                                                            LocalDate transportationOrderDate,
+                                                           ExternalDescriptionsMatchingHelper matchingHelper,
                                                            boolean routeTelegramExists) {
         CargoType cargoType = planBatch.getCargoType();
 
         TankerloadDto tankerload = getTankerloadByInitialPosition(tankerloadPositions);
+
+        Supplier<String> consigneeNameSupplier =
+                () -> matchingHelper.getDescription(planBatch.getConsignee(), CounterpartyDto::getCode, COUNTERPARTY)
+                        .orElseGet(() -> extractField(planBatch.getConsignee(),
+                                c -> c.getDisplayName(false, transportationOrderDate)));
+
+        Supplier<String> subConsigneeNameSupplier =
+                () -> matchingHelper.getDescription(planBatch.getSubConsignee(), CounterpartyDto::getCode, COUNTERPARTY)
+                        .orElseGet(() -> extractField(planBatch.getSubConsignee(),
+                                c -> c.getDisplayName(false, transportationOrderDate)));
 
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
@@ -65,8 +84,12 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 routeTelegramExists
                         ? ""
                         : extractField(planBatch.getProducer(), c -> c.getDisplayName(false, transportationOrderDate)),
-                extractField(planBatch.getConsignee(), CounterpartyDto::getName),
-                extractField(planBatch.getSubConsignee(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : consigneeNameSupplier.get(),
+                routeTelegramExists
+                        ? ""
+                        : subConsigneeNameSupplier.get(),
                 routeTelegramExists
                         ? ""
                         : getComparedValueByCargoType(planBatch.getConsignor(),
@@ -93,15 +116,12 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 planBatch.getNote(),
                 extractField(planBatch.getCompoundType(), Enum::name),
                 planBatch.getExportScheduleChangeDate(),
-                planBatch.getExportScheduleChangeNumber()
-        );
+                planBatch.getExportScheduleChangeNumber());
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder,
                                                            CargoType cargoType,
                                                            boolean routeTelegramExists) {
-        LocalDate transportationOrderDate = lastOrder.getCreationDate();
-
         return new OrderFieldsModifyDeterminer(
                 lastOrder.getMarket(),
                 lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
@@ -112,8 +132,12 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 routeTelegramExists
                         ? ""
                         : lastOrder.getProducerName(),
-                extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
-                extractField(lastOrder.getSubConsignee(), CounterpartyDto::getName),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getConsigneeName(),
+                routeTelegramExists
+                        ? ""
+                        : lastOrder.getSubConsigneeName(),
                 routeTelegramExists
                         ? ""
                         : getComparedValueByCargoType(lastOrder.getConsignorName(), identity(), cargoType, OIL),
@@ -134,8 +158,7 @@ public class PlanBatchToPlaceTransportationOrderModifyDeterminer {
                 lastOrder.getNotes(),
                 extractField(lastOrder.getCompoundType(), Enum::name),
                 lastOrder.getExportScheduleChangeDate(),
-                lastOrder.getExportScheduleChangeNumber()
-        );
+                lastOrder.getExportScheduleChangeNumber());
     }
 
     private TankerloadDto getTankerloadByInitialPosition(List<TankerloadPositionDto> tankerloadPositions) {

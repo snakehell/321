@@ -55,8 +55,8 @@ public class ObjectUtils {
                 .collect(Collectors.toCollection(collectionSupplier));
     }
 
-    private static <E, R> Stream<R> extractElementFieldsToStream(@NonNull Collection<E> elements,
-                                                                 @NonNull Function<E, R> extract) {
+    public static <E, R> Stream<R> extractElementFieldsToStream(@NonNull Collection<E> elements,
+                                                                @NonNull Function<E, R> extract) {
         return elements.stream()
                 .map(extract)
                 .filter(Objects::nonNull);

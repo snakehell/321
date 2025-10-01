@@ -1,0 +1,3 @@
+drop index if exists to_integration_request_statuses_entity_id_index;
+drop index if exists to_integration_request_statuses_integration_request_id_index;
+drop index if exists transshipment_acts_shipment_condition_id_index;

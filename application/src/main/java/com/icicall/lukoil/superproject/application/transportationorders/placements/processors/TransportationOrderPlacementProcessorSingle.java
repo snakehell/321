@@ -7,11 +7,9 @@ import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -32,7 +30,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.IsoFields;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -44,7 +41,6 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DATE_TIME_PATTERN_FILE_NAME;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DAY_MONTH_WORD_YEAR;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 /**
  * Реализация процессора для единичного Заказа.
@@ -362,39 +358,7 @@ public final class TransportationOrderPlacementProcessorSingle extends Transport
         @Override
         protected Set<String> getCodes(TransportationOrderPlacementContext placementContext,
                                        ExternalEncodingDictionaryDocumentType type) {
-            Set<String> codes = new HashSet<>();
-
-            var planBatch = placementContext.getPlanBatch();
-
-            if (type == ExternalEncodingDictionaryDocumentType.PRODUCT) {
-                codes.add(planBatch.getMaterial().getCode());
-            } else if (type == ExternalEncodingDictionaryDocumentType.ROUTE_NODE) {
-                var destinationPointCode = extractField(planBatch.getDestinationPoint(), RouteNodeDto::getCode);
-
-                if (destinationPointCode != null) {
-                    codes.add(destinationPointCode);
-                }
-
-                var departurePointCode = extractField(planBatch.getDeparturePoint(), RouteNodeDto::getCode);
-
-                if (departurePointCode != null) {
-                    codes.add(departurePointCode);
-                }
-            } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
-                var consigneeCode = extractField(planBatch.getConsignee(), CounterpartyDto::getCode);
-
-                if (consigneeCode != null) {
-                    codes.add(consigneeCode);
-                }
-
-                var subConsigneeCode = extractField(planBatch.getSubConsignee(), CounterpartyDto::getCode);
-
-                if (subConsigneeCode != null) {
-                    codes.add(subConsigneeCode);
-                }
-            }
-
-            return codes;
+            return transportationOrderService.extractDictionaryCodes(List.of(placementContext.getPlanBatch()), type);
         }
     }
 
