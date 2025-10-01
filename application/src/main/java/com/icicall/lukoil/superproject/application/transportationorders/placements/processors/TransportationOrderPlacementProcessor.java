@@ -61,10 +61,12 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
@@ -132,6 +134,7 @@ public abstract class TransportationOrderPlacementProcessor {
     public final TransportationOrderPlacementResult buildPreview(
             @NonNull TransportationOrderPlacementContext placementContext) {
         validate(placementContext);
+        buildExternalDescriptions(placementContext);
         buildTransportationOrder(placementContext);
 
         return buildPlacementResult(placementContext);
@@ -261,7 +264,8 @@ public abstract class TransportationOrderPlacementProcessor {
         protected final Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
                 buildExternalDescriptions(TransportationOrderPlacementContext placementContext) {
             Map<ExternalEncodingDictionaryDocumentType,
-                    Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
+                    Map<String, List<ExternalEncodingDictionaryDto>>> result =
+                    new EnumMap<>(ExternalEncodingDictionaryDocumentType.class);
 
             var planBatch = getPlanBatch(placementContext);
 
@@ -356,6 +360,19 @@ public abstract class TransportationOrderPlacementProcessor {
             );
 
             val creationDate = LocalDate.now();
+            val matchingHelper = placementContext.getExternalDescriptionsMatchingHelper();
+
+            val consigneeName = matchingHelper.getDescription(planBatch.getConsignee(),
+                            CounterpartyDto::getCode,
+                            ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
+                    .orElseGet(() -> extractField(planBatch.getConsignee(),
+                            c -> c.getDisplayName(false, creationDate)));
+
+            val subConsigneeName = matchingHelper.getDescription(planBatch.getSubConsignee(),
+                            CounterpartyDto::getCode,
+                            ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
+                    .orElseGet(() -> extractField(planBatch.getSubConsignee(),
+                            c -> c.getDisplayName(false, creationDate)));
 
             TransportationOrderDto.TransportationOrderDtoBuilder builder = TransportationOrderDto.builder()
                     .id(UUID.randomUUID())
@@ -373,7 +390,9 @@ public abstract class TransportationOrderPlacementProcessor {
                     .salesPlace(planBatch.getSalesPlace())
                     .destinationCountry(planBatch.getDestinationCountry())
                     .consignee(planBatch.getConsignee())
+                    .consigneeName(consigneeName)
                     .subConsignee(planBatch.getSubConsignee())
+                    .subConsigneeName(subConsigneeName)
                     .tariffPayer(planBatch.getTransportationTariffPayer())
                     .tariffPayerName(extractField(planBatch.getTransportationTariffPayer(),
                             c -> c.getDisplayName(false, creationDate)))
@@ -647,9 +666,8 @@ public abstract class TransportationOrderPlacementProcessor {
                     .departurePoint(setDeparturePoint(transportationOrder, matchingHelper))
                     .destinationPoint(setDestinationPoint(transportationOrder, matchingHelper))
                     .destinationCountry(
-                            extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, "")
-                    )
-                    .consignee(setConsignee(transportationOrder, matchingHelper, consigneeNamingHelper))
+                            extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
+                    .consignee(setConsignee(transportationOrder, consigneeNamingHelper))
                     .tariffPayer(transportationOrder.getTariffPayerName())
                     .headLossCalculated(transportationOrder.isHeadLossCalculated())
                     .market(market)
@@ -719,25 +737,10 @@ public abstract class TransportationOrderPlacementProcessor {
                             : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, ""));
         }
 
-        private String setConsignee(TransportationOrderDto transportationOrder,
-                                    ExternalDescriptionsMatchingHelper matchingHelper,
-                                    ConsigneeNaming consigneeNamingHelper) {
-            String consignee = matchingHelper.getDescription(
-                    transportationOrder,
-                    t -> extractField(transportationOrder.getConsignee(), CounterpartyDto::getCode),
-                    ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                    .orElseGet(() -> extractField(transportationOrder.getConsignee(),
-                            c -> c.getDisplayName(false, transportationOrder.getCreationDate()),
-                            ""));
-
-            String subConsignee = matchingHelper.getDescription(
-                    transportationOrder,
-                    t -> extractField(transportationOrder.getSubConsignee(), CounterpartyDto::getCode),
-                    ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
-                    .orElseGet(() -> extractField(transportationOrder.getSubConsignee(),
-                            c -> c.getDisplayName(false, transportationOrder.getCreationDate())));
-
-            return consigneeNamingHelper.getConsigneeFullName(subConsignee, consignee);
+        private String setConsignee(TransportationOrderDto transportationOrder, ConsigneeNaming consigneeNamingHelper) {
+            return consigneeNamingHelper.getConsigneeFullName(
+                    transportationOrder.getSubConsigneeName(),
+                    Objects.requireNonNullElse(transportationOrder.getConsigneeName(), ""));
         }
     }
 

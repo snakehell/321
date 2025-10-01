@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PrintedFormAuthorityConverter;
 import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
+import com.icicall.lukoil.superproject.db.routines.GetCounterpartyData;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import lombok.AccessLevel;
@@ -45,6 +46,7 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CORRECTION;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CREATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITIES;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITY_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITY_DOCUMENTS_COUNTERPARTIES;
@@ -81,12 +83,17 @@ import static org.jooq.impl.DSL.field;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementQueryImpl implements TransportationOrderPlacementQuery {
-    private static final Counterparties CONSIGNOR = COUNTERPARTIES.as("consignor");
-    private static final Counterparties TARIFF_PAYER = COUNTERPARTIES.as("tariff_payer");
-    private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
+    private static final GetCounterpartyData CONSIGNOR =
+            getCounterpartyData(PLAN_BATCHES.CONSIGNOR_ID, PLAN_BATCHES.CREATION_DATE).as("consignor");
+    private static final GetCounterpartyData TARIFF_PAYER =
+            getCounterpartyData(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID, PLAN_BATCHES.CREATION_DATE)
+                    .as("tariff_payer");
+    private static final GetCounterpartyData PRODUCER =
+            getCounterpartyData(PLAN_BATCHES.PRODUCER_ID, PLAN_BATCHES.CREATION_DATE).as("producer");
     private static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
-    private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
+    private static final GetCounterpartyData CONSIGNEE =
+            getCounterpartyData(PLAN_BATCHES.CONSIGNEE_ID, PLAN_BATCHES.CREATION_DATE).as("consignee");
     private static final Counterparties AD_COUNTERPARTIES = COUNTERPARTIES.as("ad_counterparties");
 
     private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
@@ -118,7 +125,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         OIL_TYPES.NAME,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         PLAN_BATCHES.QUANTITY_NET,
-                        PRODUCER.ID,
+                        PLAN_BATCHES.PRODUCER_ID,
                         PRODUCER.NAME,
                         PRODUCER.CODE,
                         DEPARTURE_POINT.NAME,
@@ -166,13 +173,9 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses).on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE
                         .eq(availableMtrClasses.field(CODE)))
-                .leftJoin(PRODUCER).on(PRODUCER.ID.eq(PLAN_BATCHES.PRODUCER_ID))
                 .leftJoin(DEPARTURE_POINT).on(DEPARTURE_POINT.ID.eq(PLAN_BATCHES.DEPARTURE_POINT_ID))
                 .leftJoin(DESTINATION_POINT).on(DESTINATION_POINT.ID.eq(PLAN_BATCHES.DESTINATION_POINT_ID))
-                .leftJoin(CONSIGNEE).on(CONSIGNEE.ID.eq(PLAN_BATCHES.CONSIGNEE_ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
-                .join(CONSIGNOR).on(CONSIGNOR.ID.eq(PLAN_BATCHES.CONSIGNOR_ID))
-                .leftJoin(TARIFF_PAYER).on(TARIFF_PAYER.ID.eq(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(AUTHORITY_DOCUMENTS)
                     .on(AUTHORITY_DOCUMENTS.ID.eq(PLAN_BATCHES.TRANSPORTATION_ORDER_AUTHORITY_DOCUMENT_ID))
@@ -184,7 +187,11 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                     .on(AUTHORITY_DOCUMENTS_COUNTERPARTIES.AUTHORITY_DOCUMENT_ID.eq(AUTHORITY_DOCUMENTS.ID))
                 .leftJoin(AD_COUNTERPARTIES)
                     .on(AD_COUNTERPARTIES.ID.eq(AUTHORITY_DOCUMENTS_COUNTERPARTIES.COUNTERPARTY_ID))
+                .crossApply(CONSIGNOR)
                 .outerApply(lastUnloadedOrdersTable)
+                .outerApply(PRODUCER)
+                .outerApply(CONSIGNEE)
+                .outerApply(TARIFF_PAYER)
                 .where(buildCondition(searchCriteria, lastUnloadedOrdersTable));
 
         Field<?>[] keys = {
@@ -195,7 +202,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 OIL_TYPES.NAME,
                 MATERIAL_TECHNICAL_RESOURCES.NAME,
                 PLAN_BATCHES.QUANTITY_NET,
-                PRODUCER.ID,
+                PLAN_BATCHES.PRODUCER_ID,
                 PRODUCER.NAME,
                 PRODUCER.CODE,
                 DEPARTURE_POINT.NAME,
@@ -266,6 +273,11 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         CargoType cargoType = key.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = key.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
         ReadinessStatus readinessStatus = key.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter);
+        CounterpartyDto producer = CounterpartyDto.builder()
+                .id(key.get(PLAN_BATCHES.PRODUCER_ID))
+                .code(key.get(PRODUCER.CODE))
+                .name(key.get(PRODUCER.NAME))
+                .build();
 
         TransportationOrderDto lastUnloadedOrder = buildLastUnloadedTransportationOrderFromRecord(key, lastUnloadOrders,
                 transportationOrderTypeConverter);
@@ -279,7 +291,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .readinessStatus(readinessStatus)
                 .volume(key.get(PLAN_BATCHES.QUANTITY_NET))
                 .cargoName(buildCargoName(key, cargoType))
-                .producer(buildCounterparty(PRODUCER, key))
+                .producer(producer)
                 .departurePoint(key.get(DEPARTURE_POINT.NAME))
                 .destinationPoint(key.get(DESTINATION_POINT.NAME))
                 .consignee(key.get(CONSIGNEE.NAME))

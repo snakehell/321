@@ -8,9 +8,13 @@ import com.icicall.lukoil.superproject.application.responsiblepersons.authoritie
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
@@ -32,16 +36,23 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY;
 import static com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToStream;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -287,5 +298,28 @@ public class TransportationOrderService {
                                 .documentType(DocumentType.POWER_OF_ATTORNEY)
                                 .build())
                 .contains(authorityDocument);
+    }
+
+    public Set<String> extractDictionaryCodes(@NonNull Collection<PlanBatchDto> planBatches,
+                                              @NonNull ExternalEncodingDictionaryDocumentType type) {
+        return switch (type) {
+            case PRODUCT -> extractElementFieldsToCollection(planBatches,
+                    PlanBatchDto::getMaterial,
+                    MaterialTechnicalResourceNodeDto::getCode,
+                    HashSet::new);
+            case ROUTE_NODE ->
+                    Stream.concat(extractElementFieldsToStream(planBatches, PlanBatchDto::getDestinationPoint),
+                                    extractElementFieldsToStream(planBatches, PlanBatchDto::getDeparturePoint))
+                            .map(RouteNodeDto::getCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toSet());
+            case COUNTERPARTY ->
+                    Stream.concat(extractElementFieldsToStream(planBatches, PlanBatchDto::getConsignee),
+                                    extractElementFieldsToStream(planBatches, PlanBatchDto::getSubConsignee))
+                            .map(CounterpartyDto::getCode)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toSet());
+            default -> Set.of();
+        };
     }
 }

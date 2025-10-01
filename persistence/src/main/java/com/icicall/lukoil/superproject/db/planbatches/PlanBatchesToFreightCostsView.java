@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
-import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 
 public class PlanBatchesToFreightCostsView {
 
@@ -38,7 +38,7 @@ public class PlanBatchesToFreightCostsView {
                 planBatches,
                 shippingDocuments);
 
-        return select()
+        return selectOne()
                 .from(planBatches)
                 .join(shippingDocuments).on(planBatches.SHIPPING_DOCUMENT_ID.eq(shippingDocuments.ID))
                 .where(condition);

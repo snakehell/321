@@ -44,7 +44,8 @@ public class TransportationOrderDiffersFromPlanBatchQueryImpl implements Transpo
                 .leftJoin(TANKERLOADS)
                     .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .where(PLAN_BATCHES.ID.eq(planBatchId)
-                        .and(not(buildEqualCondition(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                        .and(not(buildEqualCondition(PLAN_BATCHES,
+                                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                                 SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE))))
                 .limit(1);
         return jooq.create().fetchExists(query);

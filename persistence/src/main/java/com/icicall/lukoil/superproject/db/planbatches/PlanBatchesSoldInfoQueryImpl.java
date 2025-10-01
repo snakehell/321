@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +40,6 @@ import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATU
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
-import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
@@ -61,7 +61,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -245,20 +245,19 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
     }
 
     private Select<? extends Record> buildActs(@NonNull PlanBatchSearchCriteria searchCriteria) {
-        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
-
         return select(TRANSSHIPMENT_ACTS.ID,
                 TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
                 .from(TRANSSHIPMENT_ACTS)
-                .join(shipmentConditionsRestriction)
-                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
-                            .eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
                 .where(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL.name())
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
                         .and(buildDateCondition(searchCriteria))
+                        .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                                TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
+                                UUID.class,
+                                UserRestrictionType.SHIPMENT_CONDITION))
                         .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID))));
     }
 }

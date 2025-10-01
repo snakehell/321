@@ -24,9 +24,9 @@ public abstract class RefineryConfirmationPrintedFormMapper {
     @Mapping(target = "confirmationNumber", source = "order",
              qualifiedByName = CONVERT_TO_CONFIRMATION_NUMBER)
     @Mapping(target = "creationDate", source = "creationDate")
-    @Mapping(target = "consignee", source = "consignee.name")
-    @Mapping(target = "subConsignee", source = "subConsignee.name")
-    @Mapping(target = "producer", source = "producer.name")
+    @Mapping(target = "consignee", source = "consigneeName")
+    @Mapping(target = "subConsignee", source = "subConsigneeName")
+    @Mapping(target = "producer", source = "producerName")
     @Mapping(target = "shippingMonth",
             expression = "java(com.icicall.lukoil.superproject.common.utils.DateUtils.convertToPrepositionalCase("
                     + "order.getShippingPeriod()))")
