@@ -139,6 +139,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
         final int defaultRowsCount = 35;
 
         int additionalTableRowsCount = producers.stream()
+                .filter(p -> !p.isThirdParty())
                 .mapToInt(p -> 1 + p.getRouteNodes().size())
                 .sum();
 
@@ -150,7 +151,7 @@ public class PlannedOrderOilPrintedForm implements PlannedOrderPrintedForm {
 
     @Override
     public int getTotalColumnsCount() {
-        final int defaultColumnsCount = 5;
+        final int defaultColumnsCount = 4;
         return shiftAmountSizedList.size() + defaultColumnsCount;
     }
 
