@@ -15,22 +15,12 @@
             При таком рендере в Firefox "ломается" компонент i:popup: после его закрытия не возвращается скролл-->
         <h:form id="forecastsUploaderPopupForm"
                 enctype="multipart/form-data">
-            <div class="file-field input-field">
-                <div class="btn-outlined-neutral">
-                    <h:outputText value="#{applicationBundle['chooseFile']}"/>
-                    <p:fileUpload id="file"
-                                  value="#{forecastsUploaderPopupManager.file}"
-                                  validator="#{simpleExcelUploadValidator.validate}"
-                                  accept=".xls,.xlsx"
-                                  mode="simple"/>
-                </div>
 
-                <div class="file-path-wrapper">
-                    <h:inputText styleClass="file-path validate"/>
-                    <h:message id="messageForFile"
-                               for="file"
-                               styleClass="uploader-error-message"/>
-                </div>
+            <div class="row">
+                <i:inputFile value="#{forecastsUploaderPopupManager.file}"
+                             maxSize="#{forecastsUploaderPopupManager.maxFileSize}"
+                             required="true"
+                             accept=".xls,.xlsx"/>
             </div>
 
             <p:commandLink action="#{forecastsUploaderPopupManager.upload()}"
