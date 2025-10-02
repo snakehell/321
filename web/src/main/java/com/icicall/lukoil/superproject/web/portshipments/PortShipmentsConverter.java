@@ -9,15 +9,20 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -49,22 +54,19 @@ abstract class PortShipmentsConverter<T> {
                 .collect(Collectors.joining(separator));
     }
 
-    protected String resolveDestination(PortShipmentDto portShipment,
-                                        boolean hasLoadingInstructions) {
-
-        return hasLoadingInstructions
-                ? getDestination(portShipment)
-                : portShipment.getTankerloadDestination();
-    }
-
-    private String getDestination(PortShipmentDto portShipment) {
+    protected String getDestination(PortShipmentDto portShipment) {
         return portShipment.getInstructions()
                 .stream()
                 .map(PortShipmentDto.InstructionData::getDestinations)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
+                .flatMap(destinations -> Optional.ofNullable(destinations)
+                        .filter(list -> !list.isEmpty())
+                        .map(List::stream)
+                        .orElseGet(() -> Stream.ofNullable(portShipment.getTankerloadDestination())))
+                .filter(StringUtils::hasText)
                 .distinct()
-                .collect(Collectors.joining(", "));
+                .collect(Collectors.collectingAndThen(
+                        Collectors.joining(COMMA),
+                        d -> d.isBlank() ? portShipment.getTankerloadDestination() : d));
     }
 
     protected BigDecimal calculateTotalVolume(List<PortShipmentDto.ActData> acts,
