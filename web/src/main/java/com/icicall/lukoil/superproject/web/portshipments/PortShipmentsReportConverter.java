@@ -82,7 +82,7 @@ public class PortShipmentsReportConverter extends PortShipmentsConverter<PortShi
                         PortShipmentDto.ActData.VolumeHolder::getNetVolume))
                 .summaryFactBbl(getSummaryFactValue(volumeHolderMap,
                         PortShipmentDto.ActData.VolumeHolder::getBarrelVolume))
-                .destination(resolveDestination(portShipment, hasLoadingInstructions))
+                .destination(getDestination(portShipment))
                 .hasLoadingInstructions(hasLoadingInstructions)
                 .status(portShipment.getStatus())
                 .grade(getOilType(portShipment))

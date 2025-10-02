@@ -54,7 +54,6 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
-import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -72,6 +71,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.MAX_ACT_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoinWithRestrictions;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.addUnloadPointsCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getLastDayOfMonthForYearMonth;
@@ -163,7 +163,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .outerApply(instructionsData)
                 .where(buildCondition(searchCriteria,
                         actualLoadingData.field(LOADING_DATE),
-                        actualLoadingData.field(MAX_ACT_DATE)))
+                        actualLoadingData.field(MAX_ACT_DATE),
+                        TANKERLOADS.ID))
                 .orderBy(ROUTE_NODES.ENGLISH_NAME,
                         ROUTE_NODES.NAME,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
@@ -179,7 +180,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
 
     private Condition buildCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
                                      @NonNull Field<LocalDate> loadingDate,
-                                     @NonNull Field<LocalDate> maxActDate) {
+                                     @NonNull Field<LocalDate> maxActDate,
+                                     @NonNull Field<UUID> tankerloadId) {
 
         Condition condition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
                 .and(TANKERLOADS.DELETED.isFalse())
@@ -209,7 +211,7 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getUnloadPointIds())) {
-            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds()));
+            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds(), tankerloadId));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
@@ -286,15 +288,6 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         }
 
         return exists(positionsSubquery.where(condition));
-    }
-
-    private Condition addUnloadPointsCondition(Collection<UUID> unloadPointIds) {
-        return exists(selectOne()
-                .from(LOADING_INSTRUCTIONS)
-                .join(LOADING_INSTRUCTION_UNLOAD_POINTS)
-                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
-                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.in(unloadPointIds))));
     }
 
     private Select<? extends Record> buildTankerloadPositionsStatusInfo() {

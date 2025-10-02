@@ -6,15 +6,16 @@ import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA_LINE_SEPARATOR;
@@ -72,13 +73,18 @@ public class TankerloadPrintedFormConverter {
     }
 
     private String buildUnloadPoint(TankerloadPrintedFormDto item) {
-        return item.getInstructions()
-                .stream()
-                .map(TankerloadPrintedFormDto.InstructionData::getUnloadPoints)
-                .filter(Objects::nonNull)
-                .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.joining(COMMA));
+        return Optional.of(item.getInstructions()
+                        .stream()
+                        .map(TankerloadPrintedFormDto.InstructionData::getUnloadPoints)
+                        .flatMap(unloadPoints -> Optional.ofNullable(unloadPoints)
+                                .filter(list -> !list.isEmpty())
+                                .map(List::stream)
+                                .orElseGet(() -> Stream.ofNullable(item.getUnloadPoint())))
+                        .filter(StringUtils::hasText)
+                        .distinct()
+                        .collect(Collectors.joining(COMMA)))
+                .filter(StringUtils::hasText)
+                .orElseGet(item::getUnloadPoint);
     }
 
     private String buildLoadingInstructionCustomerNames(TankerloadPrintedFormDto item) {

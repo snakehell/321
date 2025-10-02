@@ -94,7 +94,7 @@ public class PortShipmentsPrintedFormConverter extends PortShipmentsConverter<Po
                 .tankerName(portShipment.getTankerName())
                 .plannedVolume(portShipment.getPlannedVolume())
                 .actSummaries(actSummaries)
-                .unloadPoint(resolveDestination(portShipment, hasLoadingInstructions))
+                .unloadPoint(getDestination(portShipment))
                 .hasLoadingInstructions(hasLoadingInstructions)
                 .status(portShipment.getStatus())
                 .grade(getOilType(portShipment))

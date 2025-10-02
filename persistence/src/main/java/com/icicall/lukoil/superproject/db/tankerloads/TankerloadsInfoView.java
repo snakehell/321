@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.db.tables.Tankerloads;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
@@ -33,6 +34,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static org.jooq.impl.DSL.arrayAgg;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -48,7 +50,9 @@ public class TankerloadsInfoView {
     static final Field<String> CARGO_NAME = field("cargo_name", String.class);
 
     static Condition buildCondition(SearchCriteria searchCriteria,
-                                    Select<? extends Record> actualLoadingData) {
+                                    Select<? extends Record> actualLoadingData,
+                                    Field<UUID> tankerloadId) {
+
         Condition condition = noCondition();
 
         ShippingPeriodType periodType = searchCriteria.getPeriodType();
@@ -106,7 +110,7 @@ public class TankerloadsInfoView {
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getUnloadPointIds())) {
-            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds()));
+            condition = condition.and(addUnloadPointsCondition(searchCriteria.getUnloadPointIds(), tankerloadId));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTankerIds())) {
@@ -165,13 +169,18 @@ public class TankerloadsInfoView {
         return exists(positionsSubquery.where(condition));
     }
 
-    private static Condition addUnloadPointsCondition(Collection<UUID> unloadPointIds) {
+    public static Condition addUnloadPointsCondition(Collection<UUID> unloadPointIds, Field<UUID> tankerloadId) {
+        val tankerloads = TANKERLOADS.as("tankerloads_exists");
+
         return exists(selectOne()
-                .from(LOADING_INSTRUCTIONS)
-                .join(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                .from(tankerloads)
+                .leftJoin(LOADING_INSTRUCTIONS)
+                    .on(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(tankerloads.ID))
+                .leftJoin(LOADING_INSTRUCTION_UNLOAD_POINTS)
                     .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
-                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                    .and(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.in(unloadPointIds))));
+                .where(tankerloads.ID.eq(tankerloadId)
+                        .and(coalesce(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID, tankerloads.UNLOAD_POINT_ID)
+                                .in(unloadPointIds))));
     }
 
     public static Select<? extends Record> buildDestinations(Field<String> destinationsField,

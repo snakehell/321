@@ -36,6 +36,7 @@ public class TankerloadPrintedFormDto {
     List<DocumentInfo> transshipmentActs;
     List<PlanBatchData> planBatches;
     List<InstructionData> instructions;
+    String unloadPoint;
 
     @Value
     @Builder

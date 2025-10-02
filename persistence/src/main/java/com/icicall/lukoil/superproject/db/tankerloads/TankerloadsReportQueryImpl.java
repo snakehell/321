@@ -52,6 +52,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -101,7 +102,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
                         LOADING_INSTRUCTIONS.NUMBER,
-                        unloadPoints.field(DESTINATION),
+                        coalesce(unloadPoints.field(DESTINATION), UNLOAD_POINTS.DESTINATION).as(DESTINATION),
                         volume.field(LOADING_INSTRUCTION_VOLUME),
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE,
@@ -124,13 +125,15 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                     .on(LOADING_INSTRUCTIONS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(surveyors)
                     .on(TANKERLOADS.SURVEYOR_ID.eq(surveyors.ID))
+                .leftJoin(UNLOAD_POINTS)
+                    .on(UNLOAD_POINTS.ID.eq(TANKERLOADS.UNLOAD_POINT_ID))
                 .outerApply(volume)
                 .outerApply(cargoNames)
                 .outerApply(actualLoadingData)
                 .outerApply(tankerName)
                 .outerApply(unloadPoints)
                 .outerApply(contracts)
-                .where(buildCondition(searchCriteria, actualLoadingData))
+                .where(buildCondition(searchCriteria, actualLoadingData, TANKERLOADS.ID))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
                             .name(r.get(tankerName.field(TANKER_NAME_RU)))
@@ -161,7 +164,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .shippedGross(r.get(actualLoadingData.field(MASS_GROSS)))
                             .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
                             .loadingInstructionId(r.get(LOADING_INSTRUCTIONS.ID))
-                            .loadingInstructionDestination(r.get(unloadPoints.field(DESTINATION)))
+                            .destination(r.get(DESTINATION))
                             .loadingInstructionCreationDate(r.get(LOADING_INSTRUCTIONS.CREATION_DATE))
                             .charterPartyDate(r.get(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE))
                             .contracts(r.get(contractNumbersField))

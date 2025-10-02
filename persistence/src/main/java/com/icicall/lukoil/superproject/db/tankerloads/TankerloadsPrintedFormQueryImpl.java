@@ -47,6 +47,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
@@ -110,7 +111,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     transshipmentActsDataField,
                     planBatchesDataField,
                     instructionsDataField,
-                    cargoNames.field(CARGO_NAME))
+                    cargoNames.field(CARGO_NAME),
+                    UNLOAD_POINTS.DESTINATION)
             .from(TANKERLOADS)
             .join(availableCargoTypes)
                 .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -120,13 +122,15 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
             .leftJoin(COUNTERPARTIES)
                 .on(TANKERLOADS.SURVEYOR_ID.eq(COUNTERPARTIES.ID))
+            .leftJoin(UNLOAD_POINTS)
+                .on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
             .outerApply(actualLoadingData)
             .outerApply(tankerName)
             .outerApply(transshipmentActsData)
             .outerApply(planBatchesData)
             .outerApply(instructionsData)
             .outerApply(cargoNames)
-            .where(buildCondition(searchCriteria, actualLoadingData))
+            .where(buildCondition(searchCriteria, actualLoadingData, TANKERLOADS.ID))
             .fetch(r -> {
                 TankerDto tanker = TankerDto.builder()
                         .englishName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
@@ -162,6 +166,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .planBatches(buildPlanBatches(r, planBatchesDataField))
                     .instructions(buildInstructions(r, instructionsDataField))
                     .cargo(r.get(cargoNames.field(CARGO_NAME)))
+                    .unloadPoint(r.get(UNLOAD_POINTS.DESTINATION))
                     .build();
             });
     }
