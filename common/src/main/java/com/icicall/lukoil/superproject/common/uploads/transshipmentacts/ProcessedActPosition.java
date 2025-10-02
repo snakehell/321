@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @Value
 @Builder
 @EqualsAndHashCode
-public class ProcessedActPosition {
+public class ProcessedActPosition implements DocumentInfo {
     UUID id;
     ShipmentDto shipment;
     String containerNumber;
@@ -27,4 +28,14 @@ public class ProcessedActPosition {
     String previousActNumber;
     LocalDate previousActDate;
     ProcessedAct act;
+
+    @Override
+    public String getNumber() {
+        return getPreviousActNumber();
+    }
+
+    @Override
+    public LocalDate getDate() {
+        return getPreviousActDate();
+    }
 }

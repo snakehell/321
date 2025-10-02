@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.PlanBatchInfoDto;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -32,7 +32,7 @@ public class PlanBatchNamingHelper {
 
     ResourceBundle applicationBundle;
 
-    public String getName(Collection<PlanBatchInfoDto> planBatches) {
+    public String getName(Collection<DocumentInfo> planBatches) {
         if (CollectionUtils.isEmpty(planBatches)) {
             return null;
         }
@@ -42,9 +42,9 @@ public class PlanBatchNamingHelper {
                 .collect(Collectors.joining("; "));
     }
 
-    private String getName(PlanBatchInfoDto planBatchInfo) {
+    private String getName(DocumentInfo planBatchInfo) {
         return MessageFormat.format(applicationBundle.getString("planBatchNumberFormat"),
-                String.valueOf(planBatchInfo.getId()),
+                String.valueOf(planBatchInfo.getNumber()),
                 getFormattedDate(planBatchInfo.getDate()));
     }
 

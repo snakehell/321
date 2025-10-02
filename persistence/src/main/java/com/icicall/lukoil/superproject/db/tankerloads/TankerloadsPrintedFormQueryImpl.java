@@ -1,9 +1,10 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
@@ -232,7 +233,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
     }
 
-    private List<TransshipmentActContent> buildTransshipmentActs(
+    private List<DocumentInfo> buildTransshipmentActs(
             Record r,
             Field<JSONB[]> transshipmentActsDataField) {
 
@@ -240,17 +241,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
 
         if (transshipmentActsArray != null && transshipmentActsArray.length > 0) {
             return Arrays.stream(transshipmentActsArray)
-                    .map(t -> new TransshipmentActContent() {
-                        @Override
-                        public String getNumber() {
-                            return t.getNumber();
-                        }
-
-                        @Override
-                        public LocalDate getDate() {
-                            return t.getDate();
-                        }
-                    })
+                    .map(t -> new DocumentInfoImpl(t.getNumber(), t.getDate()))
                     .collect(Collectors.toList());
         }
 

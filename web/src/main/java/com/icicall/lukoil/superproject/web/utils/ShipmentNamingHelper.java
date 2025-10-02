@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.ShipmentContent;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
@@ -20,6 +20,7 @@ import java.util.ResourceBundle;
 public class ShipmentNamingHelper {
 
     ResourceBundle applicationBundle;
+    DocumentInfoNamingHelper documentInfoNamingHelper;
 
     public String getShipmentName(ShipmentDto shipment) {
         if (shipment == null) {
@@ -36,16 +37,8 @@ public class ShipmentNamingHelper {
                     number, date, vehicleNumber);
     }
 
-    public String getShipmentShortName(ShipmentContent shipmentContent) {
-        if (shipmentContent == null) {
-            return "";
-        }
-
-        String number = shipmentContent.getNumber();
-        String date = DateUtils.getDateFormatter().format(shipmentContent.getDate());
-
-        return StringUtils.isBlank(number)
-                ? MessageFormat.format(applicationBundle.getString("fromDateFormat"), date)
-                : MessageFormat.format(applicationBundle.getString("numberFromDateFormat"), number, date);
+    public String getShipmentShortName(DocumentInfo documentInfo) {
+        return documentInfoNamingHelper.getName(documentInfo,
+                () -> MessageFormat.format(applicationBundle.getString("fromDateFormat"), documentInfo.getDate()));
     }
 }

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.supplychains;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -42,7 +43,7 @@ public class SupplyChainReportDto {
     String loadingOrdersInfo;
     String stampDatesInfo;
     String routeTelegramNumber;
-    PreviousDocumentDto previousDocument;
+    DocumentInfo previousDocument;
     UUID salesOrderId;
     UUID salesOrderPositionsId;
     Integer tankerId;

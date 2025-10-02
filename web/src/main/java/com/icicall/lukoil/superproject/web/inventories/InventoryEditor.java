@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -39,6 +40,7 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     final ResourceBundle messagesBundle;
     final ResourceBundle validationBundle;
     final InventoryPositionEditor positionEditor;
+    final DocumentInfoNamingHelper documentInfoNamingHelper;
 
     /**
      * Поле хранит статус на момент открытия редактора.
@@ -59,7 +61,9 @@ public class InventoryEditor implements EditorController<InventoryDto> {
 
     @Override
     public void save() {
-        InventoryValidatorHolder validatorHolder = new InventoryValidatorHolder(inventory, validationBundle);
+        InventoryValidatorHolder validatorHolder = new InventoryValidatorHolder(inventory,
+                validationBundle,
+                documentInfoNamingHelper::getName);
         RequestStatus result = inventoryService.save(validatorHolder);
 
         if (result.isFailure()) {

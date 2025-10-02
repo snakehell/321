@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.shipments;
 
 import com.icicall.lukoil.superproject.application.shipments.Shipments;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -274,8 +275,7 @@ public class ShipmentsImpl implements Shipments {
                 .select(SHIPMENTS.ID, SHIPMENTS.WAYBILL_NUMBER, SHIPMENTS.SHIPMENT_DATE)
                 .from(SHIPMENTS)
                 .where(buildCondition(searchCriteria))
-                .fetch(r -> new DocumentInfo(r.get(SHIPMENTS.ID), r.get(SHIPMENTS.WAYBILL_NUMBER),
-                        r.get(SHIPMENTS.SHIPMENT_DATE)));
+                .fetch(r -> new DocumentInfoImpl(r.get(SHIPMENTS.WAYBILL_NUMBER), r.get(SHIPMENTS.SHIPMENT_DATE)));
     }
 
     private Condition buildCondition(ShipmentSearchCriteria searchCriteria) {

@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.db.supplychains;
 
 import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsReportQuery;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -11,7 +13,6 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupOperation;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainOperation;
-import com.icicall.lukoil.superproject.common.web.supplychains.PreviousDocumentDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -637,11 +638,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
 
         LocalDate previousDocumentDate = record.get(PREV_DATE);
 
-        PreviousDocumentDto previousDocument = previousDocumentDate != null
-                ? PreviousDocumentDto.builder()
-                    .number(record.get(PREV_NUMBER))
-                    .date(previousDocumentDate)
-                    .build()
+        DocumentInfo previousDocument = previousDocumentDate != null
+                ? new DocumentInfoImpl(record.get(PREV_NUMBER), previousDocumentDate)
                 : null;
 
         return SupplyChainReportDto.builder()

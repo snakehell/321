@@ -1,10 +1,9 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.PlanBatchInfoDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ShippingDocumentInfoDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
@@ -229,7 +228,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Перечисление Номер плановой партии (Месяц поставки плановой партии) в порядке возрастания номера ПП.
      */
-    List<PlanBatchInfoDto> planBatches;
+    List<DocumentInfo> planBatches;
 
     /**
      * Номер маршрутного поручения (МП).
@@ -304,7 +303,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Перечисление Номер МП от Дата МП в порядке возрастания номера связанной ПП.
      */
-    List<ShippingDocumentInfoDto> routeTelegrams;
+    List<DocumentInfo> routeTelegrams;
 
     /**
      * Производитель.

@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.utils;
 
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
@@ -9,9 +8,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.text.MessageFormat;
 import java.util.Collection;
-import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 @Component
@@ -20,7 +17,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ChildDocumentNamingHelper {
 
-    ResourceBundle applicationBundle;
+    DocumentInfoNamingHelper documentInfoNamingHelper;
 
     public String getName(Collection<ChildDocumentDto> childDocuments) {
         return childDocuments.stream()
@@ -29,15 +26,12 @@ public class ChildDocumentNamingHelper {
     }
 
     private String getName(ChildDocumentDto childDocument) {
-        String number = childDocument.getDocumentNumber();
-        String formattedDate = DateUtils.getDateFormatter().format(childDocument.getDocumentDate());
         String additionalInfo = switch (childDocument.getChildDocumentType()) {
             case NEXT_ACT -> formatWithParentheses(childDocument.getVehicleNumber());
             case SHORTAGE -> formatWithParentheses(childDocument.getInventoryPositionNumber());
         };
 
-        return MessageFormat.format(applicationBundle.getString("childDocumentNumberFormat"),
-                number, formattedDate, additionalInfo);
+        return documentInfoNamingHelper.getName(childDocument) + additionalInfo;
     }
 
     private String formatWithParentheses(String value) {

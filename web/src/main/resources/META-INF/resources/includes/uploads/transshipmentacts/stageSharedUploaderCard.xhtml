@@ -205,10 +205,9 @@
 
                                         <p:column headerText="#{applicationBundle['actNumberPrevious']}"
                                                   styleClass="short-text">
-                                            <h:outputText value="#{of:format2(filesLoadingBundle['previousActLabel'],
-                                                                                  dispatchPosition.previousActNumber,
-                                                                                  if:formatDateTime(dispatchPosition.previousActDate, 'dd.MM.yyyy'))}"
-                                                          rendered="#{not empty dispatchPosition.previousActNumber}"/>
+                                            <h:outputText value="#{dispatchPosition}">
+                                                <f:converter binding="#{documentInfoConverter}"/>
+                                            </h:outputText>
                                         </p:column>
 
                                         <p:column headerText="#{applicationBundle['nominationPosition']}"

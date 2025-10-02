@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.Inventories;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -58,8 +59,7 @@ public class InventoriesImpl implements Inventories {
                 .select(INVENTORIES.ID, INVENTORIES.NUMBER, INVENTORIES.DATE)
                 .from(INVENTORIES)
                 .where(buildCondition(searchCriteria))
-                .fetch(r -> new DocumentInfo(r.get(INVENTORIES.ID), r.get(INVENTORIES.NUMBER),
-                        r.get(INVENTORIES.DATE)));
+                .fetch(r -> new DocumentInfoImpl(r.get(INVENTORIES.NUMBER), r.get(INVENTORIES.DATE)));
     }
 
     @Override

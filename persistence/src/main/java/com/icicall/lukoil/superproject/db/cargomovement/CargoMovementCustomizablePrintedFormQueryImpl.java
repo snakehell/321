@@ -1,15 +1,15 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementCustomizablePrintedFormQuery;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExcelExportType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.PlanBatchInfoDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ShippingDocumentInfoDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -641,9 +641,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
 
         return query.fetch(r -> {
             String routeTelegramNumber = r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER);
-            List<ShippingDocumentInfoDto> shippingDocumentInfoDto = routeTelegramNumber == null
+            List<DocumentInfo> shippingDocumentInfoDto = routeTelegramNumber == null
                     ? null
-                    : List.of(new ShippingDocumentInfoDto(routeTelegramNumber, null));
+                    : List.of(new DocumentInfoImpl(routeTelegramNumber, null));
 
             BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
             BigDecimal drainDeviation = volume.subtract(r.get(RECEIPT_VALUE));
@@ -906,7 +906,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
         });
     }
 
-    private List<PlanBatchInfoDto> buildPlanBatchInfo(Record row) {
+    private List<DocumentInfo> buildPlanBatchInfo(Record row) {
         TransshipmentActQueriesUtils.PlanBatchInfo[] planBatchesData =
                 row.get(LINKED_PLAN_BATCHES, TransshipmentActQueriesUtils.PlanBatchInfo[].class);
 
@@ -914,14 +914,14 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
             return Arrays.stream(planBatchesData)
                     .filter(p -> p.getId() != null)
                     .sorted(Comparator.comparing(TransshipmentActQueriesUtils.PlanBatchInfo::getId))
-                    .map(p -> new PlanBatchInfoDto(p.getId(), p.getPlanBatchDate()))
+                    .map(p -> new DocumentInfoImpl(String.valueOf(p.getId()), p.getPlanBatchDate()))
                     .collect(Collectors.toList());
         }
 
         return new ArrayList<>();
     }
 
-    private List<ShippingDocumentInfoDto> buildShippingDocumentInfo(Record row) {
+    private List<DocumentInfo> buildShippingDocumentInfo(Record row) {
         TransshipmentActQueriesUtils.PlanBatchInfo[] planBatchesData =
                 row.get(LINKED_PLAN_BATCHES, TransshipmentActQueriesUtils.PlanBatchInfo[].class);
 
@@ -929,7 +929,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
             return Arrays.stream(planBatchesData)
                     .filter(p -> p.getRouteTelegramNumber() != null && p.getRouteTelegramDate() != null)
                     .sorted(Comparator.comparing(TransshipmentActQueriesUtils.PlanBatchInfo::getId))
-                    .map(s -> new ShippingDocumentInfoDto(s.getRouteTelegramNumber(), s.getRouteTelegramDate()))
+                    .map(s -> new DocumentInfoImpl(s.getRouteTelegramNumber(), s.getRouteTelegramDate()))
                     .collect(Collectors.toList());
         }
 

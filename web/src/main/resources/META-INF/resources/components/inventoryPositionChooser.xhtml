@@ -43,9 +43,8 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{of:format3(applicationBundle['inventoryActPositionChooserItemLabel'],
-                                                            item.inventoryNumber,
-                                                            item.inventoryDate,
+                        <h:outputText value="#{of:format2(applicationBundle['inventoryActPositionChooserItemLabel'],
+                                                            documentInfoNamingHelper.getName(item),
                                                             item.positionNumber)}"/>
                     </div>
 

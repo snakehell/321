@@ -618,10 +618,8 @@
                                        value="#{item.chainGroup}"/>
 
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, chainGroup.chainGroupOperation)} #{chainGroup.number}"/>
-                                <h:outputText value=" (#{of:format2(applicationBundle['numberFromDateFormat'],
-                                                                                chainGroup.documentNumber,
-                                                                                if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy'))})"
-                                              rendered="#{not empty chainGroup.documentNumber}"/>
+                                <h:outputText value=" (#{documentInfoNamingHelper.getName(chainGroup)})"
+                                              rendered="#{chainGroup.isValid()}"/>
                                 <h:outputText value=" (#{if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy')})"
                                               rendered="#{empty chainGroup.documentNumber}"/>
                                 <h:outputText value="; #{applicationBundle['contractLowerCase']}: #{chainGroup.contractNumber}"

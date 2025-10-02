@@ -11,7 +11,7 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.plannedorders.PlannedOrderService;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.plannedorders.OrderItem;
@@ -35,7 +35,6 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -406,22 +405,16 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     public boolean isPreviousLetterDataFilled() {
         return Optional.ofNullable(chosenPlannedOrder)
-                .map(order -> !chosenPlannedOrder.isFirstVersion()
-                        || (order.getChangedDate() != null && StringUtils.hasText(order.getChangedOutgoingNumber())))
-                .orElse(false);
+                .filter(order -> !order.isFirstVersion() || chosenPlannedOrder.getChangedInfo().isValid())
+                .isPresent();
     }
 
-    public String getPreviousLetterData() {
-        return chosenPlannedOrder.getChangedDate() != null
-                    && StringUtils.hasText(chosenPlannedOrder.getChangedOutgoingNumber())
-                ? formatLetterData(chosenPlannedOrder.getChangedDate(), chosenPlannedOrder.getChangedOutgoingNumber())
-                : formatLetterData(previousPlannedOrder.getLetterDate(), previousPlannedOrder.getOutgoingNumber());
-    }
+    public DocumentInfo getPreviousLetterData() {
+        DocumentInfo changedInfo = chosenPlannedOrder.getChangedInfo();
 
-    private String formatLetterData(LocalDate letterDate, String outgoingNumber) {
-        return format(applicationBundle.getString("numberFromDateFormat"),
-                outgoingNumber,
-                DateUtils.getDateFormatter().format(letterDate));
+        return changedInfo.isValid()
+                ? changedInfo
+                : previousPlannedOrder;
     }
 
     @Getter

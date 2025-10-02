@@ -38,6 +38,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ShipmentNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
@@ -52,7 +53,6 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -82,7 +82,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyCon
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
-import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.UNAVAILABLE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
@@ -102,6 +101,7 @@ public class TransshipmentActValidator {
     InventoryService inventoryService;
     ShipmentService shipmentService;
     TransshipmentActNamingHelper transshipmentActNamingHelper;
+    DocumentInfoNamingHelper documentInfoNamingHelper;
     ShipmentNamingHelper shipmentNamingHelper;
     TransportHubService transportHubService;
     ResourceBundle applicationBundle;
@@ -347,8 +347,7 @@ public class TransshipmentActValidator {
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
                 if (isExistsAct(transshipmentAct)) {
                     messages.add(buildInfoMessage("primaryDocumentAlreadyExist",
-                            List.of(transshipmentAct.getNumber(),
-                                    getDateFormatter().format(transshipmentAct.getDate()))));
+                            List.of(transshipmentActNamingHelper.getName(transshipmentAct))));
                 }
             }
         }
@@ -362,7 +361,7 @@ public class TransshipmentActValidator {
 
         if (isNecessaryToCheckCertificateOfOriginData(transshipmentAct)) {
             messages.add(buildInfoMessage("necessaryToCheckCertificateOfOriginData",
-                    List.of(transshipmentAct.getNumber(), getDateFormatter().format(transshipmentAct.getDate()))));
+                    List.of(transshipmentActNamingHelper.getName(transshipmentAct))));
         }
 
         if (isSeaShipment(transshipmentAct)
@@ -791,8 +790,7 @@ public class TransshipmentActValidator {
                         .positionIds(ids)
                         .approvalStatus(ApprovalStatus.DRAFT)
                         .build()),
-                inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
-                        inv.getNumber(), inv.getDate().format(getDateFormatter())),
+                documentInfoNamingHelper::getName,
                 "inventoryActs");
     }
 
@@ -826,8 +824,7 @@ public class TransshipmentActValidator {
                         .positionIds(ids)
                         .dateAfter(transshipmentAct.getDate())
                         .build()),
-                inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
-                        inv.getNumber(), inv.getDate().format(getDateFormatter())),
+                documentInfoNamingHelper::getName,
                 "inventoryActs");
     }
 
@@ -881,8 +878,7 @@ public class TransshipmentActValidator {
 
         return inventoryService.getDocumentInfo(searchCriteria)
                 .stream()
-                .map(inv -> MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
-                        inv.getNumber(), inv.getDate().format(getDateFormatter())))
+                .map(documentInfoNamingHelper::getName)
                 .distinct()
                 .collect(Collectors.collectingAndThen(Collectors.joining(", "),
                         result -> !StringUtils.isBlank(result)
