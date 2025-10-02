@@ -24,8 +24,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
-
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -78,8 +76,7 @@ public class InventoryValidator {
         ResourceBundle bundle = validatorHolder.getValidationBundle();
         String result = draftTransshipmentActsFindQuery.perform(ids)
                 .stream()
-                .map(a -> MessageFormat.format(bundle.getString("numberFromDateFormat"),
-                        a.getNumber(), a.getDate().format(getDateFormatter())))
+                .map(validatorHolder.getDocumentInfoConverter())
                 .distinct()
                 .collect(Collectors.joining(", "));
 

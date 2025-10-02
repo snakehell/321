@@ -1,15 +1,14 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.text.MessageFormat;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 @Component
@@ -19,23 +18,23 @@ import java.util.ResourceBundle;
 public class TransshipmentActNamingHelper {
 
     ResourceBundle applicationBundle;
+    DocumentInfoNamingHelper documentInfoNamingHelper;
 
-    public String getName(TransshipmentActContent act) {
-        return getName(act, applicationBundle);
+    public String getName(DocumentInfo documentInfo) {
+        return getName(documentInfo, applicationBundle);
     }
 
-    public String getName(TransshipmentActContent act, ResourceBundle messageFormats) {
-        if (act == null) {
-            return "";
-        }
+    public String getName(DocumentInfo documentInfo, ResourceBundle messageFormats) {
+        return documentInfoNamingHelper.getName(documentInfo,
+                messageFormats,
+                () -> getFallbackName(documentInfo));
+    }
 
-        String number = act.getNumber();
-        String formattedDate = DateUtils.getDateFormatter().format(act.getDate());
-
-        if (StringUtils.isBlank(number)) {
-            return MessageFormat.format(messageFormats.getString("bracketsFormat"), formattedDate);
-        }
-
-        return MessageFormat.format(messageFormats.getString("numberFromDateFormat"), number, formattedDate);
+    private String getFallbackName(DocumentInfo documentInfo) {
+        return Optional.ofNullable(documentInfo)
+                .map(DocumentInfo::getDate)
+                .map(DateUtils.getDateFormatter()::format)
+                .map(d -> "(" + d + ")")
+                .orElse(null);
     }
 }

@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.plannedorders;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
@@ -67,5 +69,9 @@ public class PlannedOrderDto implements Serializable, Identifiable<UUID>, Planne
     @Override
     public Integer getPlannedOrderChangeNumber() {
         return changeNumber;
+    }
+
+    public DocumentInfo getChangedInfo() {
+        return new DocumentInfoImpl(changedOutgoingNumber, changedDate);
     }
 }

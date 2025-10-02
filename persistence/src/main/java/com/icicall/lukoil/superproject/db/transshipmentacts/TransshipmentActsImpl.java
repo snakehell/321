@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -122,8 +123,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .select(TRANSSHIPMENT_ACTS.ID, TRANSSHIPMENT_ACTS.NUMBER, TRANSSHIPMENT_ACTS.DATE)
                 .from(TRANSSHIPMENT_ACTS)
                 .where(buildCondition(searchCriteria))
-                .fetch(r -> new DocumentInfo(r.get(TRANSSHIPMENT_ACTS.ID), r.get(TRANSSHIPMENT_ACTS.NUMBER),
-                        r.get(TRANSSHIPMENT_ACTS.DATE)));
+                .fetch(r -> new DocumentInfoImpl(r.get(TRANSSHIPMENT_ACTS.NUMBER), r.get(TRANSSHIPMENT_ACTS.DATE)));
     }
 
     private Condition buildCondition(TransshipmentActSearchCriteria searchCriteria) {

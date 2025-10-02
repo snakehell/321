@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
@@ -29,7 +30,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity, TransshipmentActContent {
+public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity, DocumentInfo {
     @EqualsAndHashCode.Include
     @Builder.Default
     UUID id = UUID.randomUUID();

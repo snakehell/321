@@ -6,7 +6,7 @@
                 xmlns:of="http://omnifaces.org/functions">
 
     <i:popup id="externalLinkedDocumentsPopup"
-             title="#{applicationBundle['lukoilExternalLinkedDocumentsToPreviousDocument']} #{externalLinkedDocumentsPopup.previousDocumentData}"
+             title="#{applicationBundle['lukoilExternalLinkedDocumentsToPreviousDocument']} #{documentInfoNamingHelper.getName(externalLinkedDocumentsPopup.previousDocumentData)}"
              styleClass="card">
 
         <h:form id="externalLinkedDocumentsPopupForm">

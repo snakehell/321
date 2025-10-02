@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.Identifiable;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -14,7 +14,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActChooserDto implements Serializable, Identifiable<UUID>, TransshipmentActContent {
+public class TransshipmentActChooserDto implements Serializable, Identifiable<UUID>, DocumentInfo {
     @EqualsAndHashCode.Include
     UUID id;
     String number;

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -23,7 +24,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CargoMovementReportDto implements Serializable, Identifiable<UUID> {
+public class CargoMovementReportDto implements Serializable, Identifiable<UUID>, DocumentInfo {
     @EqualsAndHashCode.Include
     UUID id;
     ApprovalStatus approvalStatus;

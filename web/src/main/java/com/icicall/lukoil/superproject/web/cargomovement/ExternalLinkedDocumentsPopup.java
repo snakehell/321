@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.application.externallinkeddocuments.ExternalLinkedDocumentHeadersService;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActContent;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.text.MessageFormat;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,24 +35,12 @@ public class ExternalLinkedDocumentsPopup {
     final TransshipmentActNamingHelper transshipmentActNamingHelper;
 
     @Getter
-    String previousDocumentData;
+    DocumentInfo previousDocumentData;
     @Getter
     List<ExternalLinkedDocumentDataDto> items = new ArrayList<>();
 
     public boolean prepare(CargoMovementReportDto document) {
-        TransshipmentActContent transshipmentActContent = new TransshipmentActContent() {
-            @Override
-            public String getNumber() {
-                return document.getNumber();
-            }
-
-            @Override
-            public LocalDate getDate() {
-                return document.getDate();
-            }
-        };
-
-        prepareData(document.getId(), transshipmentActNamingHelper.getName(transshipmentActContent));
+        prepareData(document.getId(), transshipmentActNamingHelper.getName(document));
         return true;
     }
 
@@ -79,11 +66,6 @@ public class ExternalLinkedDocumentsPopup {
                 .max(LocalDateTime::compareTo)
                 .orElseThrow(() -> new IllegalStateException("Empty documents received time"));
 
-        previousDocumentData = formatMessage(previousDocumentNumber, documentsReceivedTime);
-    }
-
-    private String formatMessage(String number, LocalDateTime time) {
-        String date = DateUtils.getDateTimeFormatter().format(time);
-        return MessageFormat.format(applicationBundle.getString("numberFromDateFormat"), number, date);
+        previousDocumentData = new DocumentInfoImpl(previousDocumentNumber, documentsReceivedTime.toLocalDate());
     }
 }

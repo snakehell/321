@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import lombok.Builder;
 import lombok.Value;
 
@@ -10,7 +11,7 @@ import java.util.UUID;
 
 @Value
 @Builder
-public class InventoryPositionDataDto implements Serializable {
+public class InventoryPositionDataDto implements Serializable, DocumentInfo {
     UUID inventoryId;
     String inventoryNumber;
     LocalDate inventoryDate;
@@ -19,4 +20,14 @@ public class InventoryPositionDataDto implements Serializable {
     String materialName;
     String salesContractFullNumber;
     BigDecimal amount;
+
+    @Override
+    public String getNumber() {
+        return inventoryNumber;
+    }
+
+    @Override
+    public LocalDate getDate() {
+        return inventoryDate;
+    }
 }

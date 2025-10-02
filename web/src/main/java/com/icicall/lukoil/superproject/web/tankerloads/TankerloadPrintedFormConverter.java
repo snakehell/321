@@ -8,7 +8,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.text.MessageFormat;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -107,8 +106,7 @@ public class TankerloadPrintedFormConverter {
     private String formatPlanBatch(TankerloadPrintedFormDto.PlanBatchData planBatch) {
         return planBatch.getPlanBatchId()
                 + Optional.ofNullable(planBatch.getRouteTelegramNumber())
-                    .map(num -> MessageFormat.format(applicationBundle.getString("bracketsFormat"), num))
-                    .map(message -> " " + message)
+                    .map(num -> " (" + num + ")")
                     .orElse("");
     }
 

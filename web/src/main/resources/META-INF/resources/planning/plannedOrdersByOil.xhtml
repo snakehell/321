@@ -67,12 +67,12 @@
                             <div class="row info-row">
                                 <div jsf:id="letterNumberId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('letterNumberId')}"
-                                     jsf:rendered="#{not empty chosenPlannedOrder.outgoingNumber and not empty chosenPlannedOrder.letterDate}">
+                                     jsf:rendered="#{chosenPlannedOrder.isValid()}">
                                     <h:outputText value="#{applicationBundle['letterNumber']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{of:format2(applicationBundle['numberFromDateFormat'],
-                                                                      chosenPlannedOrder.outgoingNumber,
-                                                                      if:formatDateTime(chosenPlannedOrder.letterDate, 'dd.MM.yyyy'))}"/>
+                                    <h:outputText value="#{chosenPlannedOrder}">
+                                        <f:converter binding="#{documentInfoConverter}"/>
+                                    </h:outputText>
                                 </div>
 
                                 <div jsf:id="previousLetterData" class="col s12 m4
@@ -80,7 +80,9 @@
                                      jsf:rendered="#{plannedOrdersByOilManager.previousLetterDataFilled}">
                                     <h:outputText value="#{applicationBundle['previousLetterNumber']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{plannedOrdersByOilManager.previousLetterData}"/>
+                                    <h:outputText value="#{plannedOrdersByOilManager.previousLetterData}">
+                                        <f:converter binding="#{documentInfoConverter}"/>
+                                    </h:outputText>
                                 </div>
                             </div>
 
