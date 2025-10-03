@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
@@ -27,6 +28,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,7 @@ import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -126,9 +129,12 @@ public class InventoryService {
     }
 
     public Optional<Inventory> getRequestedEntity(@NonNull UUID integrationRequestId) {
-        return requestedEntitiesFindQuery.perform(integrationRequestId)
-                .stream()
+        return getRequestedEntities(integrationRequestId).stream()
                 .findFirst();
+    }
+
+    public Collection<Inventory> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
 
     public Collection<RequestHistory> getInventoryRequestHistory(@NotNull UUID id) {
@@ -225,5 +231,30 @@ public class InventoryService {
 
     public Collection<InventoryPositionDataDto> getDeletedInventoryPositions(@NonNull Collection<UUID> ids) {
         return inventories.getDeletedInventoryPositions(ids);
+    }
+
+    @Transactional
+    public void requestExternalLinkedDocuments(@NotNull Collection<UUID> inventoriesIds) {
+        try {
+            val entities = inventoriesIds.stream()
+                    .map(entityId ->
+                            new ExportEntity() {
+                                @Override
+                                public String getEntityId() {
+                                    return String.valueOf(entityId);
+                                }
+
+                                @Override
+                                public Instant getEntityIntegrationVersion() {
+                                    return null;
+                                }
+                            }
+                    ).toList();
+            integrationRequestService.post(DataFlow.INVENTORY_EXTERNAL_LINKED_DOCUMENTS_REQUEST,
+                    entities,
+                    InventoryIntegrationRequestStatus::new);
+        } catch (Exception e) {
+            log.error("Failed to post integration request of inventories with ids = " + inventoriesIds, e);
+        }
     }
 }

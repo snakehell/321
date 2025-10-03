@@ -50,7 +50,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_G
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_LINKED_DOCUMENT_HEADERS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -96,6 +95,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
+import static com.icicall.lukoil.superproject.db.externallinkeddocuments.ExternalLinkedDocumentsView.checkExternalLinkedDocumentsExists;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedShortageAllocationsView.getLinkedShortageAllocations;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -106,6 +106,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.HAS_EXTERNAL_LINKED_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
@@ -131,8 +132,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             field("additional_documents_exist", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
 
-    private static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
-            = field("has_external_linked_documents", Boolean.class);
     private static final Field<String> TRANSPORT_EVENT_DATES_TRANSFER_STATUS
             = field("transport_event_dates_transfer_status", String.class);
 
@@ -247,7 +246,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         stampDatesInfo.field(MIN_STAMP_DATE),
                         stampDatesInfo.field(MAX_STAMP_DATE),
                         actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA),
-                        field(exists(checkExternalLinkedDocumentsExists())).as(HAS_EXTERNAL_LINKED_DOCUMENTS))
+                        field(exists(checkExternalLinkedDocumentsExists(TRANSSHIPMENT_ACTS.ID)))
+                                .as(HAS_EXTERNAL_LINKED_DOCUMENTS))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(shipmentConditionsRestriction)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
@@ -392,12 +392,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return selectOne()
                 .from(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS)
                 .where(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
-    }
-
-    private Select<? extends Record> checkExternalLinkedDocumentsExists() {
-        return selectOne()
-                .from(EXTERNAL_LINKED_DOCUMENT_HEADERS)
-                .where(EXTERNAL_LINKED_DOCUMENT_HEADERS.PREVIOUS_DOCUMENT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
     private Select<? extends Record> buildAdditionalVolume() {

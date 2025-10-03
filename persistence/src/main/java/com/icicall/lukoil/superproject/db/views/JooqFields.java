@@ -58,4 +58,6 @@ public class JooqFields {
     public static final Field<String> TYPE = field("type", String.class);
     public static final Field<Integer> ROW_NUM = field("row_num", Integer.class);
     public static final Field<Boolean> FOUND_BY_HISTORY_NAME = field("found_by_history_name", Boolean.class);
+    public static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
+            = field("has_external_linked_documents", Boolean.class);
 }

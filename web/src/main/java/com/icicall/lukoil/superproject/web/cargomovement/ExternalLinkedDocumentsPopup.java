@@ -5,8 +5,10 @@ import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
+import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -24,6 +26,8 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.WHITESPACE;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -33,14 +37,17 @@ public class ExternalLinkedDocumentsPopup {
     final ExternalLinkedDocumentHeadersService service;
     final ResourceBundle applicationBundle;
     final TransshipmentActNamingHelper transshipmentActNamingHelper;
+    final DocumentInfoNamingHelper documentInfoNamingHelper;
 
     @Getter
-    DocumentInfo previousDocumentData;
+    String header;
     @Getter
     List<ExternalLinkedDocumentDataDto> items = new ArrayList<>();
 
     public boolean prepare(CargoMovementReportDto document) {
-        prepareData(document.getId(), transshipmentActNamingHelper.getName(document));
+        prepareData(document.getId(),
+                    transshipmentActNamingHelper.getName(document),
+                    applicationBundle.getString("primaryDocumentDative"));
         return true;
     }
 
@@ -52,11 +59,18 @@ public class ExternalLinkedDocumentsPopup {
                 shippingDocument.getPaymentAssignmentNumber(),
                 shippingDocument.getRouteTelegramNumber());
 
-        prepareData(shippingDocument.getId(), shippingDocumentData);
+        prepareData(shippingDocument.getId(), shippingDocumentData, applicationBundle.getString("freightCostsDative"));
         return true;
     }
 
-    private void prepareData(UUID documentId, String previousDocumentNumber) {
+    public boolean prepare(InventoryReportDto document) {
+        prepareData(document.getId(),
+                    documentInfoNamingHelper.getName(document),
+                    applicationBundle.getString("inventoryActDative"));
+        return true;
+    }
+
+    private void prepareData(UUID documentId, String previousDocumentNumber, String documentName) {
         val receivedItems = service.getExternalLinkedDocumentsData(documentId);
         items = receivedItems.stream()
                 .filter(e -> e.getDocumentNumber() != null)
@@ -66,6 +80,17 @@ public class ExternalLinkedDocumentsPopup {
                 .max(LocalDateTime::compareTo)
                 .orElseThrow(() -> new IllegalStateException("Empty documents received time"));
 
-        previousDocumentData = new DocumentInfoImpl(previousDocumentNumber, documentsReceivedTime.toLocalDate());
+        DocumentInfo previousDocumentData = new DocumentInfoImpl(
+                documentName + WHITESPACE + previousDocumentNumber,
+                documentsReceivedTime.toLocalDate());
+
+        buildHeader(previousDocumentData);
+    }
+
+    private void buildHeader(DocumentInfo previousDocumentData) {
+        header = String.format("%s %s %s",
+                applicationBundle.getString("lukoilExternalLinkedDocuments"),
+                applicationBundle.getString("to"),
+                documentInfoNamingHelper.getName(previousDocumentData));
     }
 }

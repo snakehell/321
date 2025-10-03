@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
+import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -18,7 +19,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class InventoryReportDto implements Serializable, Identifiable<UUID> {
+public class InventoryReportDto implements Serializable, Identifiable<UUID>, DocumentInfo {
     @EqualsAndHashCode.Include
     UUID id;
     ApprovalStatus approvalStatus;
@@ -28,6 +29,8 @@ public class InventoryReportDto implements Serializable, Identifiable<UUID> {
     String transshipmentPointName;
     int numberOfPositions;
     boolean deleted;
+    boolean selected;
+    boolean hasExternalLinkedDocuments;
 
     public boolean canBeDeleted() {
         return !deleted && approvalStatus == ApprovalStatus.DRAFT;
