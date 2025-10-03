@@ -53,4 +53,8 @@ public class TransshipmentActTypeDto implements Serializable, Identifiable<UUID>
     public boolean isDispatch() {
         return actionType == ActionType.DISPATCH;
     }
+
+    public boolean isReceipt() {
+        return actionType == ActionType.RECEIPT;
+    }
 }

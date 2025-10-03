@@ -1254,6 +1254,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void onOperationPointChange() {
         updateTankerloadPositionFields();
+        updateDestinationPoint();
     }
 
     public void onTankerChange() {
@@ -1450,5 +1451,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 && !transshipmentAct.getShipmentCondition().isPipe()
                 && transshipmentAct.isApproved()
                 && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT;
+    }
+
+    private void updateDestinationPoint() {
+        if (transshipmentAct.getActType().isReceipt()) {
+            transshipmentAct.setDestinationPoint(transshipmentAct.getTransshipmentPoint());
+        }
     }
 }
