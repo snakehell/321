@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -63,6 +64,10 @@ public class InventoriesManager implements Serializable {
     @Getter
     List<TransferStatus> actualTransferStatuses = Collections.emptyList();
 
+    @Getter
+    @Setter
+    boolean allSelected;
+
     boolean viewIsCreated = false;
 
     @PostConstruct
@@ -75,6 +80,7 @@ public class InventoriesManager implements Serializable {
     public void update() {
         items = inventoryService.getReports(filters.toSearchCriteria());
 
+        allSelected = false;
         sortItems();
         filters.save();
     }
@@ -107,6 +113,37 @@ public class InventoriesManager implements Serializable {
         if (requestStatus.isFailure() && requestStatus.hasMessages()) {
             ToastAssistant.showError(requestStatus.getMessage(messagesBundle));
         }
+    }
+
+    private Stream<InventoryReportDto> getSelected() {
+        return items.stream()
+                .filter(InventoryReportDto::isSelected);
+    }
+
+    public long getNumberOfSelected() {
+        return getSelected().count();
+    }
+
+    public void requestExternalLinkedDocuments() {
+        var inventoriesIds = getSelected()
+                .map(InventoryReportDto::getId)
+                .toList();
+
+        if (inventoriesIds.isEmpty()) {
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        inventoryService.requestExternalLinkedDocuments(inventoriesIds);
+    }
+
+    public void onAllSelected() {
+        items.forEach(i -> i.setSelected(allSelected));
+    }
+
+    public void onItemSelected() {
+        allSelected = items.stream()
+                .allMatch(InventoryReportDto::isSelected);
     }
 
     @Component

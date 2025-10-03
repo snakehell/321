@@ -1483,7 +1483,7 @@
 
                         <p:column id="externalLinkedDocuments"
                                   displayPriority="#{columnOrderController.getColumnNumber('externalLinkedDocuments')}"
-                                  headerText="#{applicationBundle['freightCostsLinkedDocumentsShort']}"
+                                  headerText="#{applicationBundle['linkedDocumentShort']} #{applicationBundle['to']} #{applicationBundle['freightCostsShort']}"
                                   style="#{columnWidthController.getWidthStyle('externalLinkedDocuments')}"
                                   styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.hasFreightCostsExternalLinkedDocuments}">

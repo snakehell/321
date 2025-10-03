@@ -103,6 +103,8 @@ public class IntegrationRequestExporterConfigFactory {
             convertTransshipmentActToExternalLinkedDocumentsRequestStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<ExternalLinkedDocumentsRequestDto>>
             convertFreightCostsToExternalLinkedDocumentsRequestStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<Inventory>, Collection<ExternalLinkedDocumentsRequestDto>>
+            convertInventoryToExternalLinkedDocumentsRequestStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
     @Qualifier("shippingDocumentToPaymentAssignment")
     EntityValidationStrategy<ShippingDocument> asPaymentAssignmentValidationStrategy;
@@ -427,6 +429,25 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<Inventory>, IntegrationRequest,
+            TransferDto<Collection<ExternalLinkedDocumentsRequestDto>>, Boolean>
+            getInventoriesExternalLinkedDocumentsRequestExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> inventoryService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertInventoryToExternalLinkedDocumentsRequestStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.EXTERNAL_LINKED_DOCUMENTS_REQUEST_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new InventoryIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<TransportEventDatesInfoContent>, IntegrationRequest,

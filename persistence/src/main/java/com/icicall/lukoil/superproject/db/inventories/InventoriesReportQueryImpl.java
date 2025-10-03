@@ -31,9 +31,11 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.externallinkeddocuments.ExternalLinkedDocumentsView.checkExternalLinkedDocumentsExists;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.HAS_EXTERNAL_LINKED_DOCUMENTS;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
@@ -76,7 +78,9 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                         ROUTE_NODES.NAME,
                         positionsInfo.field(POSITIONS_COUNT),
                         positionsInfo.field(DELETED),
-                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS))
+                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
+                        field(exists(checkExternalLinkedDocumentsExists(INVENTORIES.ID)))
+                                .as(HAS_EXTERNAL_LINKED_DOCUMENTS))
                 .from(INVENTORIES)
                 .join(ROUTE_NODES).on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
                 .crossApply(positionsInfo)
@@ -99,6 +103,7 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                         .transshipmentPointName(r.get(ROUTE_NODES.NAME))
                         .numberOfPositions(r.get(positionsInfo.field(POSITIONS_COUNT)))
                         .deleted(r.get(DELETED))
+                        .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
                         .build());
     }
 

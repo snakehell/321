@@ -97,6 +97,10 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getFreightCostsExternalLinkedDocumentsRequestExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.INVENTORY_EXTERNAL_LINKED_DOCUMENTS_REQUEST) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getInventoriesExternalLinkedDocumentsRequestExportConfig(integrationRequest));
         } else if (dataFlow == DataFlow.TRANSPORT_EVENT_DATES) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,

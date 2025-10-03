@@ -14,6 +14,7 @@
     <ui:define name="prContent">
         <ui:include src="/includes/inventories/inventoryEditor.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
+        <ui:include src="/dialogs/externalLinkedDocumentsPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
@@ -81,10 +82,19 @@
                         </div>
 
                         <div class="row info-row">
-                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                          styleClass="label"/>
-                            <h:outputText value="#{inventoriesManager.items.size()}"
-                                          styleClass="value"/>
+                            <div class="col s12 m4">
+                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.items.size()}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.numberOfSelected}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
                     </f:facet>
 
@@ -141,6 +151,23 @@
                         </div>
                     </f:facet>
 
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="requestExternalLinkedDocumentsToolbarItem"
+                                       rendered="#{accessLevels.canWrite()}">
+                            <p:commandLink id="requestExternalLinkedDocumentsCommandLink"
+                                           oncomplete="updateInventories();"
+                                           action="#{inventoriesManager.requestExternalLinkedDocuments()}"
+                                           process="@this"
+                                           title="#{applicationBundle['requestExternalLinkedDocumentsBySelectedPositions']}"
+                                           styleClass="btn-flat waves-effect"
+                                           partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['requestForExternalLinkedDocuments']}"
+                                           message="#{messagesBundle['areYouSureToRequestExternalLinkedDocumentsForSelectedRecords']}"/>
+                                <i class="fa fa-clipboard"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+                    </f:facet>
+
                     <p:remoteCommand name="updateInventories"
                                      process="@this"
                                      update="inventoriesForm"
@@ -161,6 +188,32 @@
                                  tableStyleClass="if-data-table highlight"
                                  rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column id="select"
+                                  styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                         value="#{inventoriesManager.allSelected}">
+                                    <p:ajax event="change"
+                                            listener="#{inventoriesManager.onAllSelected()}"
+                                            process="@this"
+                                            update="inventoriesForm:inventoriesWrapper:info
+                                                    @(:checkbox[id*='rowSelectedCheckbox'])"
+                                            partialSubmit="true"/>
+                                </i:selectBooleanCheckbox>
+                            </f:facet>
+
+                            <i:selectBooleanCheckbox id="rowSelectedCheckbox"
+                                                     value="#{item.selected}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{inventoriesManager.onItemSelected()}"
+                                        update="inventoriesForm:inventoriesWrapper:info
+                                                @(:checkbox[id*='allSelectedCheckbox'])"
+                                        partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
 
                         <p:column styleClass="action"
                                   toggleable="false">
@@ -198,6 +251,22 @@
                                            listener="#{requestHistoryPopup.prepare(requestHistoryProvider.getInventoryRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="externalLinkedDocument"
+                                  headerText="#{applicationBundle['linkedDocumentShort']}"
+                                  style="#{columnWidthController.getWidthStyle('externalLinkedDocument')}"
+                                  styleClass="image"
+                                  rendered="true"
+                                  sortBy="#{item.hasExternalLinkedDocuments}">
+                            <i:popupHandle popup=":externalLinkedDocumentsPopup"
+                                           rendered="#{item.hasExternalLinkedDocuments}"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['viewLukoilExternalLinkedDocuments']}"
+                                           listener="#{externalLinkedDocumentsPopup.prepare(item)}"
+                                           render="externalLinkedDocumentsPopup:content">
+                                <i class="fa fa-clipboard"/>
                             </i:popupHandle>
                         </p:column>
 
