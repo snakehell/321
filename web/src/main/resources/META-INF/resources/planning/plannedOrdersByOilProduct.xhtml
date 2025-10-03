@@ -336,7 +336,7 @@
                                              groupBy="#{report.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)} #{report.producerRouteNode.departurePoint.name}">
                                 </p:headerRow>
 
-                                <p:column styleClass="amount #{plannedOrderHighlighter.getMobileLeftoversUsageCellStyleClass(report)}">
+                                <p:column styleClass="amount #{plannedOrderHighlighter.getMobileLeftoversUsageCellStyleClass(plannedOrdersByOilProductManager.getMobileLeftoverUsageByProducerRouteNode(item, report.producerRouteNode))}">
                                     <h:outputText value="#{report.mobileLeftoversUsage}">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
