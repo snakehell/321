@@ -30,7 +30,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransportationOrderDto implements Serializable, Identifiable<UUID>, PlannedOrderContent {
+public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude
@@ -111,5 +111,24 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
 
     public String getExecutiveNameWithInitials() {
         return FullNameFormatUtils.formatEndingWithInitials(executive);
+    }
+
+    public PlannedOrderContent getPlannedOrderContent() {
+        return new PlannedOrderContent() {
+            @Override
+            public String getPlannedOrderNumber() {
+                return plannedOrderNumber;
+            }
+
+            @Override
+            public LocalDate getPlannedOrderDate() {
+                return plannedOrderDate;
+            }
+
+            @Override
+            public Integer getPlannedOrderChangeNumber() {
+                return plannedOrderChangeNumber;
+            }
+        };
     }
 }

@@ -1,8 +1,7 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.application.externallinkeddocuments.ExternalLinkedDocumentHeadersService;
-import com.icicall.lukoil.superproject.common.DocumentInfo;
-import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ExternalLinkedDocumentDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
@@ -80,17 +79,21 @@ public class ExternalLinkedDocumentsPopup {
                 .max(LocalDateTime::compareTo)
                 .orElseThrow(() -> new IllegalStateException("Empty documents received time"));
 
-        DocumentInfo previousDocumentData = new DocumentInfoImpl(
-                documentName + WHITESPACE + previousDocumentNumber,
-                documentsReceivedTime.toLocalDate());
-
-        buildHeader(previousDocumentData);
+        buildHeader(documentName + WHITESPACE + previousDocumentNumber, documentsReceivedTime);
     }
 
-    private void buildHeader(DocumentInfo previousDocumentData) {
+    private void buildHeader(String number,
+                             LocalDateTime documentsReceivedTime) {
+
         header = String.format("%s %s %s",
                 applicationBundle.getString("lukoilExternalLinkedDocuments"),
                 applicationBundle.getString("to"),
-                documentInfoNamingHelper.getName(previousDocumentData));
+                buildDocumentInfo(number, documentsReceivedTime));
+    }
+
+    private String buildDocumentInfo(String number, LocalDateTime documentsReceivedTime) {
+        return MessageFormat.format(applicationBundle.getString("numberFromDateFormat"),
+                number,
+                DateUtils.getDateTimeFormatter().format(documentsReceivedTime));
     }
 }
