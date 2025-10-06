@@ -143,7 +143,7 @@ public abstract class PlannedOrderOilPrintedFormMapper extends PlannedOrderPrint
 
     private OrderItemData buildEndOfThePeriodRemains(PlannedOrderReportDto report) {
         OrderItemData previousItem = OrderItemData.builder()
-                .amount(report.getEndOfThePeriodRemains(OrderItem::getPreviousItem))
+                .amount(report.getEndOfThePeriodRemainsPreviousValue())
                 .build();
 
         return OrderItemData.builder()
