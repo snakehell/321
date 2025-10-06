@@ -66,6 +66,11 @@ public class PlannedOrderReportDto implements Serializable {
      */
     Map<SalesPlaceDirection, List<PlannedOrderItemDto>> itemsBySalesPlaceGroup = new HashMap<>();
 
+    /**
+     * Производитель / ПСП предыдущей версии заявки. Необходим для корректного определения стиля ячейки.
+     */
+    ProducerRouteNodeDto previousProducerRouteNode;
+
     public BigDecimal getDistributed() {
         return getDistributed(UnaryOperator.identity());
     }
@@ -92,11 +97,12 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BigDecimal getEndOfThePeriodRemains() {
-        return getEndOfThePeriodRemains(UnaryOperator.identity());
+        return getEndOfThePeriodRemains(UnaryOperator.identity(), producerRouteNode.isEndOfThePeriodRemainsEqualZero());
     }
 
-    public BigDecimal getEndOfThePeriodRemains(UnaryOperator<OrderItem> itemExtractor) {
-        if (producerRouteNode.isEndOfThePeriodRemainsEqualZero()) {
+    private BigDecimal getEndOfThePeriodRemains(UnaryOperator<OrderItem> itemExtractor,
+                                                boolean endOfThePeriodRemainsEqualZero) {
+        if (endOfThePeriodRemainsEqualZero) {
             return BigDecimal.ZERO;
         }
 
@@ -113,6 +119,15 @@ public class PlannedOrderReportDto implements Serializable {
                 .multiply(BigDecimal.valueOf(2))
                 .setScale(0, RoundingMode.HALF_UP)
                 .subtract(mobileOilAmount);
+    }
+
+    public BigDecimal getEndOfThePeriodRemainsPreviousValue() {
+        if (previousProducerRouteNode == null) {
+            return null;
+        }
+
+        return getEndOfThePeriodRemains(
+                OrderItem::getPreviousItem, previousProducerRouteNode.isEndOfThePeriodRemainsEqualZero());
     }
 
     public BigDecimal getAvailableResources() {
@@ -155,8 +170,7 @@ public class PlannedOrderReportDto implements Serializable {
     }
 
     public BooleanSupplier getEndOfThePeriodRemainsChangedSupplier() {
-        return createChangeSupplier(this::getEndOfThePeriodRemains,
-                () -> getEndOfThePeriodRemains(OrderItem::getPreviousItem));
+        return createChangeSupplier(this::getEndOfThePeriodRemains, this::getEndOfThePeriodRemainsPreviousValue);
     }
 
     public BooleanSupplier getDistributedChangedSupplier() {

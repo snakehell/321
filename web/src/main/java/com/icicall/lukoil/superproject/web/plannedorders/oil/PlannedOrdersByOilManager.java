@@ -228,6 +228,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                     }
                 });
         report.setProducerRouteNode(producerRouteNode);
+        report.setPreviousProducerRouteNode(findPreviousItemProducerRouteNodeDto(producerRouteNode));
     }
 
     private void fillPlanBatches() {
@@ -313,6 +314,19 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 .build();
     }
 
+    private ProducerRouteNodeDto findPreviousItemProducerRouteNodeDto(ProducerRouteNodeDto producerRouteNode) {
+        if (previousPlannedOrder == null) {
+            return null;
+        }
+
+        return previousPlannedOrder.getSettings()
+                .stream()
+                .flatMap(setting -> setting.getProducerRouteNodes().stream())
+                .filter(p -> p.equals(producerRouteNode))
+                .findFirst()
+                .orElse(null);
+    }
+
     private ProducerRouteNodeDto buildProducerRouteNode(SettingDto setting, ProducerRouteNodeDto producerRouteNode) {
         val producerRouteNodeFromSetting = findProducerRouteNodeFromSetting(setting, producerRouteNode);
 
@@ -348,6 +362,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         reportBuilder.mobileOil(buildDifferentItem(existingItems, producerRouteNode, MOBILE_OIL, setting.getProduct()));
         reportBuilder.startOfThePeriodRemains(buildDifferentItem(
                 existingItems, producerRouteNode, START_OF_THE_PERIOD_REMAINS, setting.getProduct()));
+        reportBuilder.previousProducerRouteNode(findPreviousItemProducerRouteNodeDto(producerRouteNode));
 
         reportBuilder.planBatchVolume(
                 planBatches.getOrDefault(producerRouteNode, Collections.emptyList())
@@ -909,8 +924,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                                                      Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getEndOfThePeriodRemainsBy(producer, predicate),
-                () -> getSumByProducer(producer, item -> item.getEndOfThePeriodRemains(OrderItem::getPreviousItem),
-                        predicate));
+                () -> getSumByProducer(producer,
+                        PlannedOrderReportDto::getEndOfThePeriodRemainsPreviousValue, predicate));
 
         return highlighter.getCorrectionStyleClass(!chosenPlannedOrder.isFirstVersion(), changeSupplier);
     }
