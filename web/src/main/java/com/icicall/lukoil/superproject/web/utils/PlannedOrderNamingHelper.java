@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -17,9 +16,7 @@ public class PlannedOrderNamingHelper {
     DocumentInfoNamingHelper documentInfoNamingHelper;
 
     public String getPlannedOrderFormattedName(PlannedOrderContent plannedOrderContent) {
-        if (plannedOrderContent == null
-                || StringUtils.isBlank(plannedOrderContent.getPlannedOrderNumber())
-                || plannedOrderContent.getPlannedOrderDate() == null) {
+        if (plannedOrderContent == null || !plannedOrderContent.isValid()) {
             return "";
         }
 
