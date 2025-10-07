@@ -37,6 +37,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -123,6 +124,16 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
         removeUnselectedProducts();
         removeUnselectedSalesPlaces();
         sortReports();
+    }
+
+    @Override
+    protected List<String> getColumnsClassesForKeyboardNavigation() {
+        return Arrays.asList(
+                "start-of-the-period-remains-amount",
+                "mobile-leftovers-amount",
+                "acceptance-ogl-amount",
+                "delivery-amount"
+        );
     }
 
     @Override

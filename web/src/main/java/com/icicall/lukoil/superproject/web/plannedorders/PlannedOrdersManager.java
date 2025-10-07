@@ -110,6 +110,7 @@ public abstract class PlannedOrdersManager implements Serializable {
         }
 
         filters.save();
+        initKeyboardNavigation();
     }
 
     public void onPeriodChange() {
@@ -355,6 +356,16 @@ public abstract class PlannedOrdersManager implements Serializable {
     protected abstract String getEmptyAmountValidationMessage();
 
     protected abstract void fillItemsData();
+
+    protected abstract List<String> getColumnsClassesForKeyboardNavigation();
+
+    protected void initKeyboardNavigation() {
+        String columnsClassesString = getColumnsClassesForKeyboardNavigation().stream()
+                .map(cls -> "'" + cls + "'")
+                .collect(Collectors.joining(","));
+
+        Ajax.oncomplete("initKeyboardNavigation([" + columnsClassesString + "]);");
+    }
 
     private PlannedOrderDto createNewPlannedOrder() {
         return PlannedOrderDto.builder()

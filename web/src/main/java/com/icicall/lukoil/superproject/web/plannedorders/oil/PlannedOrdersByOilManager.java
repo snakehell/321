@@ -161,6 +161,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         initiateReports();
         addNewColumns();
         sortReports();
+        initKeyboardNavigation();
     }
 
     @Override
@@ -174,6 +175,25 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         removeUnselectedProducerRouteNodes();
         removeUnselectedSalesPlaces();
         sortReports();
+        initKeyboardNavigation();
+    }
+
+    @Override
+    protected List<String> getColumnsClassesForKeyboardNavigation() {
+        List<String> notDynamicColumnsClasses = List.of(
+                "mobile-oil-amount",
+                "start-of-the-period-remains",
+                "delivery-amount");
+        List<String> dynamicColumnsClasses = columns.values().stream()
+                .flatMap(Set::stream)
+                .map(ColumnModel::getStyleClass)
+                .toList();
+
+        List<String> columnsClasses = new ArrayList<>();
+        columnsClasses.addAll(dynamicColumnsClasses);
+        columnsClasses.addAll(notDynamicColumnsClasses);
+
+        return columnsClasses;
     }
 
     @Override
@@ -390,9 +410,14 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     private ColumnModel buildColumnModel(SettingSalesPlaceDto groupedSalesPlace) {
+        SalesPlaceDto salesPlace = groupedSalesPlace.getSalesPlace();
         return ColumnModel.builder()
-                .header(groupedSalesPlace.getSalesPlace().getName())
-                .property(String.valueOf(groupedSalesPlace.getSalesPlace().getId()))
+                .header(salesPlace.getName())
+                .styleClass("style-"
+                        + groupedSalesPlace.getDirection().name().toLowerCase()
+                        + "-"
+                        + salesPlace.getCode())
+                .property(String.valueOf(salesPlace.getId()))
                 .build();
     }
 
