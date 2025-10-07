@@ -14,6 +14,8 @@
     <ui:define name="prContent">
         <ui:include src="/includes/planning/plannedOrderSettingsCardByOilProduct.xhtml"/>
 
+        <h:outputScript name="js/keyboardTableNavigation.js" />
+
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
                            var="SalesPlaceDirection"/>
 
@@ -349,9 +351,10 @@
                                     <h:outputText value="#{report.producerRouteNode.departurePoint.name}, #{report.producerRouteNode.producer.getDisplayName(false, chosenPlannedOrder.letterDate)}"/>
                                 </p:column>
 
-                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.startOfThePeriodRemains)}">
+                                <p:column styleClass="amount start-of-the-period-remains-amount #{plannedOrderHighlighter.getStyleClass(report.startOfThePeriodRemains)}">
                                     <p:inputText value="#{report.startOfThePeriodRemains.amount}"
                                                  rendered="#{plannedOrdersByOilProductManager.editMode}"
+                                                 onfocus="onNavigationCellFocus(this);"
                                                  styleClass="numeric-input-text"
                                                  disabled="#{report.startOfThePeriodRemains.disabled}">
                                         <p:ajax event="change"
@@ -367,9 +370,10 @@
                                                   converter="super.amountConverter"/>
                                 </p:column>
 
-                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.mobileLeftovers)}">
+                                <p:column styleClass="amount mobile-leftovers-amount #{plannedOrderHighlighter.getStyleClass(report.mobileLeftovers)}">
                                     <p:inputText value="#{report.mobileLeftovers.amount}"
                                                  rendered="#{plannedOrdersByOilProductManager.editMode}"
+                                                 onfocus="onNavigationCellFocus(this);"
                                                  styleClass="numeric-input-text"
                                                  disabled="#{report.mobileLeftovers.disabled}">
                                         <p:ajax event="change"
@@ -392,9 +396,10 @@
                                     </h:outputText>
                                 </p:column>
 
-                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.acceptanceOgl)}">
+                                <p:column styleClass="amount acceptance-ogl-amount #{plannedOrderHighlighter.getStyleClass(report.acceptanceOgl)}">
                                     <p:inputText value="#{report.acceptanceOgl.amount}"
                                                  rendered="#{plannedOrdersByOilProductManager.editMode}"
+                                                 onfocus="onNavigationCellFocus(this);"
                                                  styleClass="numeric-input-text"
                                                  disabled="#{report.acceptanceOgl.disabled}">
                                         <p:ajax event="change"
@@ -424,9 +429,10 @@
                                     </h:outputText>
                                 </p:column>
 
-                                <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(report.delivery)}">
+                                <p:column styleClass="amount delivery-amount #{plannedOrderHighlighter.getStyleClass(report.delivery)}">
                                     <p:inputText value="#{report.delivery.amount}"
                                                  rendered="#{plannedOrdersByOilProductManager.editMode}"
+                                                 onfocus="onNavigationCellFocus(this);"
                                                  styleClass="numeric-input-text"
                                                  disabled="#{report.delivery.disabled}">
                                         <p:ajax event="change"

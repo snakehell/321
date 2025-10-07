@@ -14,6 +14,8 @@
     <ui:define name="prContent">
         <ui:include src="/includes/planning/plannedOrderSettingsCardByOil.xhtml"/>
 
+        <h:outputScript name="js/keyboardTableNavigation.js" />
+
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.plannedorders.SalesPlaceDirection"
                            var="SalesPlaceDirection"/>
 
@@ -483,11 +485,12 @@
                              </h:outputText>
                         </p:column>
 
-                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.mobileOil)}">
+                        <p:column styleClass="amount mobile-oil-amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.mobileOil)}">
                             <p:inputText value="#{item.mobileOil.amount}"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
                                          styleClass="numeric-input-text"
-                                         disabled="#{item.producerRouteNode.endOfThePeriodRemainsEqualZero}">
+                                         disabled="#{item.producerRouteNode.endOfThePeriodRemainsEqualZero}"
+                                         onfocus="onNavigationCellFocus(this);">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
@@ -505,9 +508,10 @@
                             <h:outputText value="#{item.producerRouteNode.departurePoint.name}"/>
                         </p:column>
 
-                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.startOfThePeriodRemains)}">
+                        <p:column styleClass="amount start-of-the-period-remains #{plannedOrderHighlighter.getStyleClass(item.correction, item.startOfThePeriodRemains)}">
                             <p:inputText value="#{item.startOfThePeriodRemains.amount}"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          styleClass="numeric-input-text">
                                 <p:ajax event="change"
                                         process="@this"
@@ -522,9 +526,10 @@
                                           converter="super.tonsToKilogramsConverter"/>
                         </p:column>
 
-                        <p:column styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
+                        <p:column styleClass="amount delivery-amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
                             <p:inputText value="#{item.delivery.amount}"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          styleClass="numeric-input-text">
                                 <p:ajax event="change"
                                         process="@this"
@@ -553,11 +558,12 @@
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
+                                   styleClass="amount #{column.styleClass} #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
                                          disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).disabled}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -582,10 +588,11 @@
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                    var="column"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
+                                   styleClass="amount #{column.styleClass} #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU))}">
                             <p:inputText styleClass="numeric-input-text"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
                                          disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).disabled}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -609,11 +616,12 @@
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
+                                   styleClass="amount #{column.styleClass} #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
                                          disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).disabled}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}">
                                 <p:ajax event="change"
                                         process="@this"
@@ -637,11 +645,12 @@
 
                         <!--@elvariable id="column" type="com.icicall.ideal.idealfaces.components.datatable.ColumnModel"-->
                         <p:columns value="#{plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
-                                   styleClass="amount #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
+                                   styleClass="amount #{column.styleClass} #{plannedOrderHighlighter.getStyleClass(item.correction, plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS))}"
                                    var="column">
                             <p:inputText styleClass="numeric-input-text"
                                          rendered="#{plannedOrdersByOilManager.editMode}"
                                          disabled="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).disabled}"
+                                         onfocus="onNavigationCellFocus(this);"
                                          value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}">
                                 <p:ajax event="change"
                                         process="@this"
