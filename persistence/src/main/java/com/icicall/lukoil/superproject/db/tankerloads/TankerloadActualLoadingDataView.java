@@ -15,10 +15,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -27,12 +25,9 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
@@ -87,14 +82,10 @@ public class TankerloadActualLoadingDataView {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
-        val gross = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross");
-        val barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("barrel");
 
         return select(min(TRANSSHIPMENT_ACTS.DATE).as(LOADING_DATE),
                         max(TRANSSHIPMENT_ACTS.DATE).as(MAX_ACT_DATE),
-                        sum(convertedPositionAmount).as(SHIPPED_VOLUME),
-                        sum(gross.VALUE).as(MASS_GROSS),
-                        sum(barrel.VALUE).as(BARREL_VOLUME))
+                        sum(convertedPositionAmount).as(SHIPPED_VOLUME))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
@@ -104,16 +95,6 @@ public class TankerloadActualLoadingDataView {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .join(SHIPMENT_CONDITIONS)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .leftJoin(gross)
-                    .on(gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                            .and(gross.UOM_ID.eq(select(UOMS.ID)
-                                    .from(UOMS)
-                                    .where(UOMS.CODE.eq(TON_GROSS)))))
-                .leftJoin(barrel)
-                    .on(barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
-                            .and(barrel.UOM_ID.eq(select(UOMS.ID)
-                                    .from(UOMS)
-                                    .where(UOMS.CODE.eq(BARREL)))))
                 .join(TANKERLOAD_POSITIONS)
                     .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID));
     }

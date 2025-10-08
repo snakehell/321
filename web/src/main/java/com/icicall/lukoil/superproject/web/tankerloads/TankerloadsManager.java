@@ -59,6 +59,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -314,7 +315,7 @@ public class TankerloadsManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements IFilters, Serializable {
+    public static class Filters implements IFilters, Serializable, LoadingDatesFilters {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<ShippingPeriodType> periodTypeFilter;
@@ -335,6 +336,13 @@ public class TankerloadsManager implements Serializable {
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
         final WorkplaceFilter<TankerSubSubTypeDto> tankerSubSubTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> surveyorsFilter;
+        final WorkplaceFilter<LocalDate> charterPartyDateSinceFilter;
+        final WorkplaceFilter<LocalDate> charterPartyDateTillFilter;
+        final WorkplaceFilter<LocalDate> shipDateSinceFilter;
+        final WorkplaceFilter<LocalDate> shipDateTillFilter;
+        final WorkplaceFilter<LocalDate> billOfLadingDateSinceFilter;
+        final WorkplaceFilter<LocalDate> billOfLadingDateTillFilter;
+        final WorkplaceFilter<String> positionFilter;
 
         final String username;
         ShippingPeriodType periodType;
@@ -355,6 +363,13 @@ public class TankerloadsManager implements Serializable {
         TankerSubTypeDto tankerSubType;
         TankerSubSubTypeDto tankerSubSubType;
         List<CounterpartyDto> surveyors;
+        LocalDate charterPartyDateSince;
+        LocalDate charterPartyDateTill;
+        LocalDate shipDateSince;
+        LocalDate shipDateTill;
+        LocalDate billOfLadingDateSince;
+        LocalDate billOfLadingDateTill;
+        String position;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -391,6 +406,13 @@ public class TankerloadsManager implements Serializable {
             tankerSubSubTypeFilter = new WorkplaceFilter<>("tankerSubSubTypeFilter",
                 tankerSubSubTypeFilterConverter);
             surveyorsFilter = new WorkplaceFilter<>("surveyorsFilter", counterpartiesFilterConverter);
+            charterPartyDateSinceFilter = WorkplaceFilter.ofLocalDate("charterPartyDateSinceFilter");
+            charterPartyDateTillFilter = WorkplaceFilter.ofLocalDate("charterPartyDateTillFilter");
+            shipDateSinceFilter = WorkplaceFilter.ofLocalDate("shipDateSinceFilter");
+            shipDateTillFilter = WorkplaceFilter.ofLocalDate("shipDateTillFilter");
+            billOfLadingDateSinceFilter = WorkplaceFilter.ofLocalDate("billOfLadingDateSinceFilter");
+            billOfLadingDateTillFilter = WorkplaceFilter.ofLocalDate("billOfLadingDateTillFilter");
+            positionFilter = WorkplaceFilter.ofString("positionFilter");
 
             setFiltersValues();
         }
@@ -432,6 +454,20 @@ public class TankerloadsManager implements Serializable {
                     .orElse(null);
             surveyors = new ArrayList<>(workplaceSettings.getFilterValue(surveyorsFilter)
                     .orElseGet(ArrayList::new));
+            charterPartyDateSince = workplaceSettings.getFilterValue(charterPartyDateSinceFilter)
+                    .orElse(null);
+            charterPartyDateTill = workplaceSettings.getFilterValue(charterPartyDateTillFilter)
+                    .orElse(null);
+            shipDateSince = workplaceSettings.getFilterValue(shipDateSinceFilter)
+                    .orElse(null);
+            shipDateTill = workplaceSettings.getFilterValue(shipDateTillFilter)
+                    .orElse(null);
+            billOfLadingDateSince = workplaceSettings.getFilterValue(billOfLadingDateSinceFilter)
+                    .orElse(null);
+            billOfLadingDateTill = workplaceSettings.getFilterValue(billOfLadingDateTillFilter)
+                    .orElse(null);
+            position = workplaceSettings.getFilterValue(positionFilter)
+                    .orElse(null);
         }
 
         public void save() {
@@ -453,6 +489,13 @@ public class TankerloadsManager implements Serializable {
             workplaceSettings.setFilterValue(tankerSubTypeFilter, tankerSubType);
             workplaceSettings.setFilterValue(tankerSubSubTypeFilter, tankerSubSubType);
             workplaceSettings.setFilterValue(surveyorsFilter, surveyors);
+            workplaceSettings.setFilterValue(charterPartyDateSinceFilter, charterPartyDateSince);
+            workplaceSettings.setFilterValue(charterPartyDateTillFilter, charterPartyDateTill);
+            workplaceSettings.setFilterValue(shipDateSinceFilter, shipDateSince);
+            workplaceSettings.setFilterValue(shipDateTillFilter, shipDateTill);
+            workplaceSettings.setFilterValue(billOfLadingDateSinceFilter, billOfLadingDateSince);
+            workplaceSettings.setFilterValue(billOfLadingDateTillFilter, billOfLadingDateTill);
+            workplaceSettings.setFilterValue(positionFilter, position);
             workplaceSettings.save();
         }
 
@@ -476,6 +519,13 @@ public class TankerloadsManager implements Serializable {
             tankerSubType = null;
             tankerSubSubType = null;
             surveyors = new ArrayList<>();
+            charterPartyDateSince = null;
+            charterPartyDateTill = null;
+            shipDateSince = null;
+            shipDateTill = null;
+            billOfLadingDateSince = null;
+            billOfLadingDateTill = null;
+            position = null;
         }
 
         public SearchCriteria toSearchCriteria(UUID shipmentConditionId) {
@@ -500,6 +550,13 @@ public class TankerloadsManager implements Serializable {
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
                     .surveyorIds(extractIds(surveyors))
                     .shipmentConditionId(shipmentConditionId)
+                    .charterPartyDateSince(getReportCharterPartyDateSince())
+                    .charterPartyDateTill(getReportCharterPartyDateTill())
+                    .shipDateSince(getReportShipDateSince())
+                    .shipDateTill(getReportShipDateTill())
+                    .billOfLadingDateSince(getReportBillOfLadingDateSince())
+                    .billOfLadingDateTill(getReportBillOfLadingDateTill())
+                    .position(strip(position))
                     .build();
         }
 

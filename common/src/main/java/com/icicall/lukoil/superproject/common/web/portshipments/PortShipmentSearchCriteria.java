@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.portshipments;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingDatesSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import lombok.Builder;
 import lombok.Value;
@@ -15,7 +16,7 @@ import java.util.UUID;
 
 @Value
 @Builder
-public class PortShipmentSearchCriteria {
+public class PortShipmentSearchCriteria implements LoadingDatesSearchCriteria {
     String username;
     YearMonth since;
     YearMonth till;
