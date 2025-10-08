@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.utils.Cache;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
@@ -71,8 +72,12 @@ public class ImportUtils {
                 : uomCache.find(KsssCodeConstants.Uom.TON).get();
     }
 
-    public boolean isSea(ShipmentCondition shipmentCondition) {
+    private boolean isSea(ShipmentCondition shipmentCondition) {
         return shipmentCondition != null && KsssCodeConstants.ShipmentCondition.SEA.equals(shipmentCondition.getCode());
+    }
+
+    public boolean isWater(ShipmentCondition shipmentCondition) {
+        return shipmentCondition != null && shipmentCondition.getTransportationType() == TransportationType.WATER;
     }
 
     public boolean isDeleted(TransshipmentAct transshipmentAct) {
@@ -264,21 +269,23 @@ public class ImportUtils {
                 .getString("withoutNumber");
     }
 
-    public TransshipmentActPosition fillTransshipmentActPosition(@NonNull TransshipmentAct transshipmentAct,
-                                                                 Shipment shipment,
-                                                                 PlanBatch planBatch,
-                                                                 TransshipmentAct previousAct,
-                                                                 boolean primaryPosition,
-                                                                 String customsCargoDeclaration,
-                                                                 @NonNull String inboundCode,
-                                                                 BigDecimal amountNet,
-                                                                 Uom uom,
-                                                                 BigDecimal amountGross,
-                                                                 BigDecimal amountTon,
-                                                                 BigDecimal barrelAmount,
-                                                                 Cache<String, Uom> uomCache) {
+    public TransshipmentActPosition fillTransshipmentActPosition(
+            @NonNull Collection<TransshipmentActPosition> existedPositions,
+            CargoType cargoType,
+            Shipment shipment,
+            PlanBatch planBatch,
+            TransshipmentAct previousAct,
+            boolean primaryPosition,
+            String customsCargoDeclaration,
+            @NonNull String inboundCode,
+            BigDecimal amountNet,
+            Uom uom,
+            BigDecimal amountGross,
+            BigDecimal amountTon,
+            BigDecimal barrelAmount,
+            Cache<String, Uom> uomCache) {
         TransshipmentActPosition position =
-                getTransshipmentActPosition(transshipmentAct, previousAct, shipment, planBatch);
+                getTransshipmentActPosition(existedPositions, cargoType, previousAct, shipment, planBatch);
 
         position.setPrimaryPosition(primaryPosition);
         position.setPreviousTransshipmentAct(previousAct);
@@ -332,29 +339,22 @@ public class ImportUtils {
         return position;
     }
 
-    private TransshipmentActPosition getTransshipmentActPosition(TransshipmentAct entity,
-                                                                 TransshipmentAct previousAct,
-                                                                 Shipment shipment,
-                                                                 PlanBatch planBatch) {
-        return entity.getPositions()
-                .stream()
+    private TransshipmentActPosition getTransshipmentActPosition(
+            @NonNull Collection<TransshipmentActPosition> existedPositions,
+            CargoType cargoType,
+            TransshipmentAct previousAct,
+            Shipment shipment,
+            PlanBatch planBatch) {
+        return existedPositions.stream()
                 .filter(p -> !p.isDeleted())
                 .filter(p -> p.getContainerNumber() == null)
-                .filter(p -> ((entity.getCargoType() == CargoType.OIL
+                .filter(p -> ((cargoType == CargoType.OIL
                                     && (planBatch == null || Objects.equals(p.getPlanBatch(), planBatch)))
                                 || (Objects.equals(p.getShipment().getId(), shipment.getId())
                                         && p.getContainerNumber() == null))
                         && (previousAct == null
                                 || Objects.equals(p.getPreviousTransshipmentAct().getId(), previousAct.getId())))
                 .findFirst()
-                .orElseGet(() -> {
-                    TransshipmentActPosition newPosition = new TransshipmentActPosition();
-
-                    newPosition.setTransshipmentAct(entity);
-                    entity.getPositions()
-                            .add(newPosition);
-
-                    return newPosition;
-                });
+                .orElseGet(TransshipmentActPosition::new);
     }
 }

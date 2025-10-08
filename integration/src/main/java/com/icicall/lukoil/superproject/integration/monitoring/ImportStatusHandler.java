@@ -12,9 +12,9 @@ public class ImportStatusHandler {
         if (StatusUtils.isImportSkipped(status)) {
             return ImportStatusResult.buildSkipped(StatusUtils.buildImportSkippedMessage(status));
         } else if (status.hasErrors()) {
-            return ImportStatusResult.buildFailure(StatusUtils.getErrorString(status));
+            return ImportStatusResult.buildFailure(StatusUtils.buildImportStatusMessage(status));
         } else {
-            return ImportStatusResult.buildSuccess();
+            return ImportStatusResult.buildSuccess(StatusUtils.buildImportStatusMessage(status));
         }
     }
 }

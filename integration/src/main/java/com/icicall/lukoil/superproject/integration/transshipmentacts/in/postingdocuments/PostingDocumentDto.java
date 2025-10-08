@@ -1,14 +1,10 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts.in.postingdocuments;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.AcceptanceData;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityIndicators;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityPassport;
-import lombok.Setter;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
-import lombok.experimental.NonFinal;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -103,7 +99,6 @@ public class PostingDocumentDto implements AcceptanceData<PostingDocumentDto.Acc
 
     @Value
     @FieldNameConstants
-    @JsonIgnoreProperties(value = "postingDocument", ignoreUnknown = true)
     public static class Acceptance implements AcceptanceData.PositionData {
         /**
          * Номер документа приема (акта приема, инвентаризации, смешения, производства и т.д.).
@@ -147,10 +142,5 @@ public class PostingDocumentDto implements AcceptanceData<PostingDocumentDto.Acc
          * Номер ИМО танкера.
          */
         String acceptanceTankerImo;
-
-        @NonFinal
-        @Setter
-        @JsonIgnore
-        PostingDocumentDto postingDocument;
     }
 }

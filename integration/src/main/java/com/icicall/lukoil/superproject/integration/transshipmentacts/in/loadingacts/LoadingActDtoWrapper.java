@@ -36,9 +36,9 @@ public class LoadingActDtoWrapper implements MonitoringItemHolder {
         if (importSetting != null) {
             this.loadingAct = buildProcessableDto(loadingAct, importSetting);
             this.loadingAct.getPositions()
-                    .forEach(position ->
-                            allActs.computeIfAbsent(buildActData(position, importSetting), actData -> new ArrayList<>())
-                                    .add(position));
+                    .forEach(position -> allActs.computeIfAbsent(buildActData(position, this.loadingAct, importSetting),
+                                    actData -> new ArrayList<>())
+                            .add(position));
         } else {
             this.loadingAct = null;
         }
@@ -65,8 +65,7 @@ public class LoadingActDtoWrapper implements MonitoringItemHolder {
                     position.getLoadingAllowedStampDate(),
                     position.getCustomDeclarationNumber(),
                     position.getProductCode(),
-                    position.getQualityIndicators(),
-                    actCopy);
+                    position.getQualityIndicators());
 
             position.getExpenses()
                     .stream()
@@ -84,12 +83,14 @@ public class LoadingActDtoWrapper implements MonitoringItemHolder {
     }
 
     private static ActData buildActData(LoadingActDto.Position position,
+                                        LoadingActDto loadingAct,
                                         ImportSetting importSetting) {
         if (importSetting.getMappingStrategy() == null) {
             return new ActData(position.getLadingBillNumber(),
                     position.getLadingBillDate(),
                     position.getProductCode(),
-                    position.getLadingBillTotalMass());
+                    position.getLadingBillTotalMass(),
+                    loadingAct.getTankerImo());
         }
 
         throw new IllegalArgumentException("Unknown import settings mapping: " + importSetting.getMappingStrategy());

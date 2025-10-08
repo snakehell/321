@@ -35,7 +35,6 @@ import com.icicall.lukoil.superproject.integration.transshipmentacts.in.ActData;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.ImportUtils;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityPassport;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.TransshipmentActsWrapper;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.in.postingdocuments.PostingDocumentDto;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -102,8 +101,8 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                        Cache<String, RouteNode> routeNodeCache,
                        Cache<String, Tanker> tankerCache,
                        Status.Builder<TransshipmentActsWrapper> status) {
-        final Scope scope = Scope.object(format(
-                messagesBundle.getString("transshipmentActData"), actData.number(), actData.date(), ""));
+        final Scope scope = Scope.object(
+                format(messagesBundle.getString("transshipmentActData"), actData.number(), actData.date(), ""));
 
         Optional<TransshipmentAct> found = transshipmentActsWrapper.findFirst(actData);
         TransshipmentAct transshipmentAct;
@@ -112,10 +111,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
             transshipmentAct = found.get();
 
             if (transshipmentAct.getApproval().getStatus() == Approval.Status.APPROVED) {
-                status.addValidationError(LoadingActDto.Fields.positions,
-                        format(messagesBundle.getString("transshipmentActIsAlreadyApproved"),
-                                actData.number(),
-                                actData.date()));
+                status.addValidationError(scope, messagesBundle.getString("transshipmentActIsAlreadyApproved"));
                 return;
             }
 
@@ -125,9 +121,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
             }
         } else {
             if (dto.isDeleted()) {
-                status.addInfo(format(messagesBundle.getString("deletedTransshipmentActNotFound"),
-                        actData.number(),
-                        actData.date()));
+                status.addWarning(scope, messagesBundle.getString("deletedTransshipmentActNotFound"));
                 return;
             } else {
                 transshipmentAct = create(actData, dto);
@@ -144,15 +138,12 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                 () -> Optional.ofNullable(dto.getTransshipmentPoint()),
                 () -> transportHubRouteNodes.stream().findFirst());
         if (foundTransshipmentPoint.isEmpty()) {
-            status.addValidationError(LoadingActDto.Fields.positions,
-                    format(messagesBundle.getString("missingTransshipmentPointForTransshipmentAct"),
-                            actData.number(),
-                            actData.date()));
+            status.addValidationError(scope, messagesBundle.getString("missingTransshipmentPointForTransshipmentAct"));
         } else {
             transshipmentAct.setTransshipmentPoint(foundTransshipmentPoint.get());
         }
 
-        EntityUtils.setFieldValue(LoadingActDto.Fields.destinationPortCode,
+        EntityUtils.setFieldValue(scope.getChild(LoadingActDto.Fields.destinationPortCode),
                 dto.getLoadingAct().getDestinationPortCode(),
                 routeNodeCache::find,
                 false,
@@ -160,7 +151,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                 status,
                 messagesBundle);
 
-        EntityUtils.setFieldValue(LoadingActDto.Fields.positions,
+        EntityUtils.setFieldValue(scope.getChild(LoadingActDto.Position.Fields.productCode),
                 actData.mtrCode(),
                 materialTechnicalResources::findByCode,
                 true,
@@ -170,11 +161,11 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
 
         transshipmentAct.setCargoType(CargoType.valueOf(actData.getCargoType().name()));
 
-        if (ImportUtils.isSea(transshipmentAct.getShipmentCondition())) {
-            EntityUtils.setFieldValue(LoadingActDto.Fields.tankerImo,
-                    dto.getLoadingAct().getTankerImo(),
+        if (ImportUtils.isWater(transshipmentAct.getShipmentCondition())) {
+            EntityUtils.setFieldValue(scope.getChild(LoadingActDto.Fields.tankerImo),
+                    actData.tankerImo(),
                     tankerCache::find,
-                    true,
+                    false,
                     transshipmentAct::setTanker,
                     status,
                     messagesBundle);
@@ -198,10 +189,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                 scope);
 
         if (transshipmentAct.getPositions().isEmpty() || ImportUtils.isDeleted(transshipmentAct)) {
-            status.addValidationError(PostingDocumentDto.Fields.acceptances,
-                    format(messagesBundle.getString("missingTransshipmentActPositions"),
-                            transshipmentAct.getNumber(),
-                            transshipmentAct.getDate()));
+            status.addValidationError(scope, messagesBundle.getString("missingTransshipmentActPositions"));
             return;
         }
 
@@ -281,6 +269,7 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                                 Scope scope) {
         final Set<String> warnings = new HashSet<>();
         Collection<TransshipmentActPosition> actPositions = new HashSet<>();
+        Collection<TransshipmentActPosition> existedPositions = new HashSet<>(transshipmentAct.getPositions());
 
         Collection<UUID> transshipmentPointIds = routeNodes.stream()
                 .map(RouteNode::getId)
@@ -345,8 +334,8 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                                 positionAmount = loadingAmount;
                             }
 
-                            TransshipmentActPosition filled = ImportUtils.fillTransshipmentActPosition(
-                                    transshipmentAct,
+                            TransshipmentActPosition filled = ImportUtils.fillTransshipmentActPosition(existedPositions,
+                                    transshipmentAct.getCargoType(),
                                     transshipmentActPosition.getShipment(),
                                     null,
                                     previousAct,
@@ -360,6 +349,8 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                                     oil ? expense.getVolumeOperation() : null,
                                     uomCache);
 
+                            filled.setTransshipmentAct(transshipmentAct);
+                            existedPositions.remove(filled);
                             actPositions.add(filled);
                             loadingAmount = loadingAmount.subtract(positionAmount);
                         }
@@ -384,6 +375,8 @@ public class LoadingActMergeStrategy implements DtoMergeStrategy<LoadingActDtoWr
                         position.setDeleted(true);
                     }
                 });
+
+        actPositions.forEach(position -> transshipmentAct.getPositions().add(position));
     }
 
     private boolean isSameVehicle(TransshipmentActPosition position, String vehicleNumber, Integer tankerImo) {
