@@ -151,6 +151,7 @@
                             <i:inputText value="#{relatedShipment.netVolume}"
                                          disabled="#{relatedShipment.deleted}"
                                          required="true">
+                                <f:validateDoubleRange for="input" minimum="0"/>
                                 <f:converter for="input" converterId="super.amountConverter"/>
                                 <p:ajax event="change"
                                         process="@this"

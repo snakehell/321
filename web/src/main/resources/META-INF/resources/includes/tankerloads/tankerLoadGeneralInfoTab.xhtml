@@ -199,13 +199,19 @@
                          value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
                          required="#{tankerload.complete}"
                          styleClass="col s12 m3">
+                <f:validateDoubleRange for="input" minimum="0"/>
                 <f:converter for="input" converterId="super.amountConverter"/>
+                <p:ajax event="change"
+                        partialSubmit="true"
+                        process="@this"
+                        update="plannedGrossLoadingMass"/>
             </i:inputText>
 
             <i:inputText id="plannedNetLoadingVolumeTon"
                          label="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                          value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
                          styleClass="col s12 m3">
+                <f:validateDoubleRange for="input" minimum="0"/>
                 <f:converter for="input" converterId="super.amountConverter"/>
                 <p:ajax event="change"
                         process="@this"
@@ -386,6 +392,7 @@
                                  value="#{relatedShipment.tankerloadPosition.netVolume}"
                                  required="true"
                                  disabled="#{not relatedShipment.manualRow}">
+                        <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
@@ -427,6 +434,7 @@
                     <i:inputText id="shippedGross"
                                  value="#{relatedShipment.shippedGross}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                        <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
@@ -443,6 +451,7 @@
                     <i:inputText id="shippedNet"
                                  value="#{relatedShipment.shippedNet}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                        <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"
@@ -459,6 +468,7 @@
                     <i:inputText id="shippedBarrels"
                                  value="#{relatedShipment.shippedBarrels}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                        <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 listener="#{tankerloadEditor.recalculateActualLoadingInfo()}"

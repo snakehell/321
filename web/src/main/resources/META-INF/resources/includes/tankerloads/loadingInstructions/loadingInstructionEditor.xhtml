@@ -143,7 +143,7 @@
                                                      value="#{detail.tankerloadPosition.netVolume}"
                                                      disabled="#{detail.tankerloadPosition.planBatch eq null}"
                                                      required="true">
-                                            <f:validateLongRange for="input" minimum="0"/>
+                                            <f:validateDoubleRange for="input" minimum="0"/>
                                             <f:converter for="input" converterId="super.amountConverter"/>
                                             <p:ajax event="change"
                                                     process="quantity"
