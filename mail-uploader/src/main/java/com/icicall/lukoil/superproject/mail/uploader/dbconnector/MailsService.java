@@ -59,12 +59,12 @@ public class MailsService {
                 + " from messages m "
                 + "     join attachments_headers h on h.message_id = m.id "
                 + "     join attachments a on a.attachment_header_id = h.id"
-                + " where ((coalesce(m.modified_timestamp, m.created_timestamp) > :dateTimeFrom "
-                + "     and coalesce(m.modified_timestamp, m.created_timestamp) <= :dateTimeTo) "
-                + " or (coalesce(h.modified_timestamp, h.created_timestamp) > :dateTimeFrom "
-                + "     and coalesce(h.modified_timestamp, h.created_timestamp) <= :dateTimeTo) "
-                + " or (coalesce(a.modified_timestamp, a.created_timestamp) > :dateTimeFrom "
-                + "     and coalesce(a.modified_timestamp, a.created_timestamp) <= :dateTimeTo) ";
+                + " where ((coalesce(m.modified_timestamp, m.created_timestamp) >= :dateTimeFrom "
+                + "     and coalesce(m.modified_timestamp, m.created_timestamp) < :dateTimeTo) "
+                + " or (coalesce(h.modified_timestamp, h.created_timestamp) >= :dateTimeFrom "
+                + "     and coalesce(h.modified_timestamp, h.created_timestamp) < :dateTimeTo) "
+                + " or (coalesce(a.modified_timestamp, a.created_timestamp) >= :dateTimeFrom "
+                + "     and coalesce(a.modified_timestamp, a.created_timestamp) < :dateTimeTo) ";
         queryParameters.addValue("dateTimeFrom", Timestamp.valueOf(from))
                 .addValue("dateTimeTo", Timestamp.valueOf(to));
 
