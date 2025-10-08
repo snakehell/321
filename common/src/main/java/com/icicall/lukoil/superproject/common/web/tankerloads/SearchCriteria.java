@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
 import lombok.Value;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.UUID;
 
 @Value
 @Builder
-public class SearchCriteria {
+public class SearchCriteria implements LoadingDatesSearchCriteria {
     String username;
     ShippingPeriodType periodType;
     YearMonth month;
@@ -36,4 +37,11 @@ public class SearchCriteria {
     UUID tankerSubSubTypeId;
     List<UUID> surveyorIds;
     UUID shipmentConditionId;
+    LocalDate charterPartyDateSince;
+    LocalDate charterPartyDateTill;
+    LocalDate shipDateSince;
+    LocalDate shipDateTill;
+    LocalDate billOfLadingDateSince;
+    LocalDate billOfLadingDateTill;
+    String position;
 }

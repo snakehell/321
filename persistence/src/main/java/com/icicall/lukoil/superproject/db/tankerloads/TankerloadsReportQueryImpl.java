@@ -9,12 +9,16 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +28,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.COMMA;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.REPORT_NEXT_LINE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -36,29 +45,36 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.ActsData;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildActsSelection;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildCharterPartyDatesCondition;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.summarizeVolumeData;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
+import static org.jooq.impl.DSL.arrayAgg;
+import static org.jooq.impl.DSL.cardinality;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.jsonObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -82,6 +98,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val unloadPoints = buildUnloadPointsInfo();
         val contractNumbersField = field("contract_numbers", String.class);
         val contracts = buildContractsInfo(contractNumbersField);
+        val transshipmentActsDataField = field("transshipment_acts_data", JSONB[].class);
+        val transshipmentActsData = buildActsData(transshipmentActsDataField, searchCriteria);
 
         return jooq.create()
                 .select(TANKERLOADS.ID,
@@ -96,9 +114,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
                         TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
-                        actualLoadingData.field(SHIPPED_VOLUME),
-                        actualLoadingData.field(MASS_GROSS),
-                        actualLoadingData.field(BARREL_VOLUME),
+                        transshipmentActsDataField,
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
                         LOADING_INSTRUCTIONS.NUMBER,
@@ -130,10 +146,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 .outerApply(volume)
                 .outerApply(cargoNames)
                 .outerApply(actualLoadingData)
+                .outerApply(transshipmentActsData)
                 .outerApply(tankerName)
                 .outerApply(unloadPoints)
                 .outerApply(contracts)
-                .where(buildCondition(searchCriteria, actualLoadingData, TANKERLOADS.ID))
+                .where(buildCondition(searchCriteria, actualLoadingData, transshipmentActsDataField, TANKERLOADS.ID))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
                             .name(r.get(tankerName.field(TANKER_NAME_RU)))
@@ -160,9 +177,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .actualLoadingDate(actualLoadingDate)
                             .loadingStatus(loadingStatus)
                             .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
-                            .shippedVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
-                            .shippedGross(r.get(actualLoadingData.field(MASS_GROSS)))
-                            .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
+                            .shippedVolume(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getNetVolume))
+                            .shippedGross(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getGrossVolume))
+                            .shippedBarrels(summarizeVolumeData(r,
+                                    transshipmentActsDataField,
+                                    ActsData::getBarrelVolume))
                             .loadingInstructionId(r.get(LOADING_INSTRUCTIONS.ID))
                             .destination(r.get(DESTINATION))
                             .loadingInstructionCreationDate(r.get(LOADING_INSTRUCTIONS.CREATION_DATE))
@@ -213,5 +232,54 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED))
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloadId))
                     .andNot(TANKERLOAD_POSITIONS.DELETED);
+    }
+
+    private Select<? extends Record> buildActsData(@NonNull Field<JSONB[]> transshipmentActsDataField,
+                                                   @NonNull SearchCriteria searchCriteria) {
+
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+        val gross = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross");
+        val grossJoinCondition = gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(gross.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(TON_GROSS))));
+        val barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("barrel");
+        val barrelJoinCondition = barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(barrel.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(BARREL))));
+        val actsDataField = arrayAgg(
+                jsonObject(
+                        key(ActsData.Fields.netVolume).value(convertedPositionAmount),
+                        key(ActsData.Fields.grossVolume).value(gross.VALUE),
+                        key(ActsData.Fields.barrelVolume).value(barrel.VALUE)))
+                .as(transshipmentActsDataField);
+
+        return buildActsSelection(actsDataField,
+                false,
+                TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID),
+                List.of(Pair.of(gross, grossJoinCondition), Pair.of(barrel, barrelJoinCondition)),
+                searchCriteria);
+    }
+
+    private Condition buildCondition(@NonNull SearchCriteria searchCriteria,
+                                     @NonNull Select<? extends Record> actualLoadingData,
+                                     @NonNull Field<JSONB[]> transshipmentActsDataField,
+                                     @NonNull Field<UUID> tankerloadId) {
+
+        Condition condition = TankerloadsInfoView.buildCondition(searchCriteria, actualLoadingData, tankerloadId)
+                .and(buildCharterPartyDatesCondition(searchCriteria));
+
+        if (searchCriteria.getShipDateSince() != null
+                || searchCriteria.getShipDateTill() != null
+                || searchCriteria.getBillOfLadingDateSince() != null
+                || searchCriteria.getBillOfLadingDateTill() != null) {
+
+            condition = condition.and(cardinality(transshipmentActsDataField).gt(0));
+        }
+
+        return condition;
     }
 }

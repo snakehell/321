@@ -29,6 +29,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerTyp
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointsFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.tankerloads.LoadingDatesFilters;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -242,7 +243,7 @@ public class PortShipmentsManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements IFilters, Serializable {
+    public static class Filters implements IFilters, Serializable, LoadingDatesFilters {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<ShippingPeriodType> periodTypeFilter;
@@ -477,42 +478,6 @@ public class PortShipmentsManager implements Serializable {
                 return till;
             }
             return null;
-        }
-
-        LocalDate getReportCharterPartyDateSince() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? charterPartyDateSince
-                    : null;
-        }
-
-        LocalDate getReportCharterPartyDateTill() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? charterPartyDateTill
-                    : null;
-        }
-
-        LocalDate getReportShipDateSince() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? shipDateSince
-                    : null;
-        }
-
-        LocalDate getReportShipDateTill() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? shipDateTill
-                    : null;
-        }
-
-        LocalDate getReportBillOfLadingDateSince() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? billOfLadingDateSince
-                    : null;
-        }
-
-        LocalDate getReportBillOfLadingDateTill() {
-            return periodType == ShippingPeriodType.PERIOD
-                    ? billOfLadingDateTill
-                    : null;
         }
 
         private boolean isPeriodMoreThanYear() {

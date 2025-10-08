@@ -138,6 +138,10 @@ public class TankerloadsInfoView {
             condition = condition.and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getPosition())) {
+            condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION.equalIgnoreCase(searchCriteria.getPosition()));
+        }
+
         return condition;
     }
 

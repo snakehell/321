@@ -12,15 +12,18 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,9 +33,15 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.PRINTED_FORM_NEXT_LINE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -47,26 +56,30 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.ActsData;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildActsSelection;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildInstructionsCondition;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.summarizeVolumeData;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.arrayAgg;
+import static org.jooq.impl.DSL.cardinality;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -82,11 +95,11 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val cargoNames = buildCargoFromTankerloadPositions(PRINTED_FORM_NEXT_LINE, TANKERLOADS);
         val transshipmentActsDataField = field("transshipment_acts_data", JSONB[].class);
-        val transshipmentActsData = buildTransshipmentActsData(transshipmentActsDataField);
+        val transshipmentActsData = buildActsData(transshipmentActsDataField, searchCriteria);
         val planBatchesDataField = field("plan_batches_data", JSONB[].class);
         val planBatchesData = buildPlanBatchesData(planBatchesDataField);
         val instructionsDataField = field("instructions_data", JSONB[].class);
-        val instructionsData = buildInstructionsData(instructionsDataField);
+        val instructionsData = buildInstructionsData(instructionsDataField, searchCriteria);
 
         return jooq.create()
             .select(TANKERLOADS.ID,
@@ -104,9 +117,6 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     TANKERLOADS.TANKER_FLAG,
                     TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
                     TANKERLOADS.PLANNED_NET_LOADING_VOLUME,
-                    actualLoadingData.field(MASS_GROSS),
-                    actualLoadingData.field(SHIPPED_VOLUME),
-                    actualLoadingData.field(BARREL_VOLUME),
                     COUNTERPARTIES.NAME,
                     transshipmentActsDataField,
                     planBatchesDataField,
@@ -130,7 +140,11 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
             .outerApply(planBatchesData)
             .outerApply(instructionsData)
             .outerApply(cargoNames)
-            .where(buildCondition(searchCriteria, actualLoadingData, TANKERLOADS.ID))
+            .where(buildCondition(searchCriteria,
+                    actualLoadingData,
+                    transshipmentActsDataField,
+                    instructionsDataField,
+                    TANKERLOADS.ID))
             .fetch(r -> {
                 TankerDto tanker = TankerDto.builder()
                         .englishName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
@@ -158,9 +172,9 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
                     .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
                     .plannedNetVolume(r.get(TANKERLOADS.PLANNED_NET_LOADING_VOLUME))
-                    .shippedGrossVolume(r.get(actualLoadingData.field(MASS_GROSS)))
-                    .shippedNetVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
-                    .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
+                    .shippedGrossVolume(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getGrossVolume))
+                    .shippedNetVolume(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getNetVolume))
+                    .shippedBarrels(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getBarrelVolume))
                     .surveyorName(r.get(COUNTERPARTIES.NAME))
                     .transshipmentActs(buildTransshipmentActs(r, transshipmentActsDataField))
                     .planBatches(buildPlanBatches(r, planBatchesDataField))
@@ -171,21 +185,36 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
             });
     }
 
-    private Select<? extends Record> buildTransshipmentActsData(Field<JSONB[]> transshipmentActsDataField) {
-        return select(arrayAgg(
+    private Select<? extends Record> buildActsData(@NonNull Field<JSONB[]> transshipmentActsDataField,
+                                                   @NonNull SearchCriteria searchCriteria) {
+
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+        val gross = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross");
+        val grossJoinCondition = gross.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(gross.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(TON_GROSS))));
+        val barrel = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("barrel");
+        val barrelJoinCondition = barrel.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .and(barrel.UOM_ID.eq(select(UOMS.ID)
+                        .from(UOMS)
+                        .where(UOMS.CODE.eq(BARREL))));
+        val actsDataField = arrayAgg(
                 jsonObject(
-                        key(TransshipmentActsData.Fields.number)
-                                .value(TRANSSHIPMENT_ACTS.NUMBER),
-                        key(TransshipmentActsData.Fields.date)
-                                .value(TRANSSHIPMENT_ACTS.DATE.cast(String.class))))
-                .as(transshipmentActsDataField))
-                .from(TRANSSHIPMENT_ACTS)
-                .join(TRANSSHIPMENT_ACT_POSITIONS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TANKERLOAD_POSITIONS)
-                    .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
-                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
-                        .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED));
+                        key(ActsData.Fields.number).value(TRANSSHIPMENT_ACTS.NUMBER),
+                        key(ActsData.Fields.date).value(TRANSSHIPMENT_ACTS.DATE),
+                        key(ActsData.Fields.netVolume).value(convertedPositionAmount),
+                        key(ActsData.Fields.grossVolume).value(gross.VALUE),
+                        key(ActsData.Fields.barrelVolume).value(barrel.VALUE)))
+                .as(transshipmentActsDataField);
+
+        return buildActsSelection(actsDataField,
+                false,
+                TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID),
+                List.of(Pair.of(gross, grossJoinCondition), Pair.of(barrel, barrelJoinCondition)),
+                searchCriteria);
     }
 
     private Select<? extends Record> buildPlanBatchesData(Field<JSONB[]> planBatchesDataField) {
@@ -214,7 +243,9 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
-    private Select<? extends Record> buildInstructionsData(Field<JSONB[]> instructionsDataField) {
+    private Select<? extends Record> buildInstructionsData(@NonNull Field<JSONB[]> instructionsDataField,
+                                                           @NonNull SearchCriteria searchCriteria) {
+
         val destinationsField = field("destinations", String.class);
         val destinations = buildDestinations(destinationsField, LOADING_INSTRUCTIONS.ID);
 
@@ -235,14 +266,39 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                 .join(COUNTERPARTIES)
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
                 .outerApply(destinations)
-                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+                .where(buildInstructionsCondition(searchCriteria, LOADING_INSTRUCTIONS.ID));
+    }
+
+    private Condition buildCondition(@NonNull SearchCriteria searchCriteria,
+                                     @NonNull Select<? extends Record> actualLoadingData,
+                                     @NonNull Field<JSONB[]> transshipmentActsDataField,
+                                     @NonNull Field<JSONB[]> instructionsDataField,
+                                     @NonNull Field<UUID> tankerloadId) {
+
+        Condition condition = TankerloadsInfoView.buildCondition(searchCriteria, actualLoadingData, tankerloadId);
+
+        if (searchCriteria.getShipDateSince() != null
+                || searchCriteria.getShipDateTill() != null
+                || searchCriteria.getBillOfLadingDateSince() != null
+                || searchCriteria.getBillOfLadingDateTill() != null) {
+
+            condition = condition.and(cardinality(transshipmentActsDataField).gt(0));
+        }
+
+        if (searchCriteria.getCharterPartyDateSince() != null
+                || searchCriteria.getCharterPartyDateTill() != null) {
+
+            condition = condition.and(cardinality(instructionsDataField).gt(0));
+        }
+
+        return condition;
     }
 
     private List<DocumentInfo> buildTransshipmentActs(
             Record r,
             Field<JSONB[]> transshipmentActsDataField) {
 
-        val transshipmentActsArray = r.get(transshipmentActsDataField, TransshipmentActsData[].class);
+        val transshipmentActsArray = r.get(transshipmentActsDataField, ActsData[].class);
 
         if (transshipmentActsArray != null && transshipmentActsArray.length > 0) {
             return Arrays.stream(transshipmentActsArray)
@@ -288,17 +344,6 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         }
 
         return new ArrayList<>();
-    }
-
-    @Value
-    @FieldNameConstants
-    private static class TransshipmentActsData {
-        String number;
-        String date;
-
-        LocalDate getDate() {
-            return DateUtils.parse(date);
-        }
     }
 
     @Value
