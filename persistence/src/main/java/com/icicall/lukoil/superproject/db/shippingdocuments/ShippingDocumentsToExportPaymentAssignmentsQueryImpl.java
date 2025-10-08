@@ -30,6 +30,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -72,8 +73,8 @@ public class ShippingDocumentsToExportPaymentAssignmentsQueryImpl
         return jooq.fetch(query, ShippingDocument.class);
     }
 
-    private SelectConditionStep<Record> buildShippingDocumentEventCondition() {
-        return select()
+    private SelectConditionStep<? extends Record> buildShippingDocumentEventCondition() {
+        return selectOne()
                 .from(SHIPPING_DOCUMENT_EVENTS)
                 .where(SHIPPING_DOCUMENTS.EXTERNAL_CODE.eq(SHIPPING_DOCUMENT_EVENTS.SHIPPING_DOCUMENT_EXTERNAL_CODE)
                         .and(SHIPPING_DOCUMENT_EVENTS.EVENT_TYPE

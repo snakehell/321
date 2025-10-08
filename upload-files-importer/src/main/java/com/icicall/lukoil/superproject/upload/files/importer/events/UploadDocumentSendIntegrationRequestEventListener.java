@@ -72,7 +72,7 @@ public class UploadDocumentSendIntegrationRequestEventListener {
 
     private Collection<DataFlow> getDataFlows(DataType dataType) {
         if (dataType == TN_PAYMENT_DOCUMENT) {
-            return List.of(DataFlow.PAYMENT_ASSIGNMENTS);
+            return List.of(DataFlow.PAYMENT_ASSIGNMENTS, DataFlow.FREIGHT_COSTS);
         }
         if (dataType == TN_DOP_MP || dataType == TN_MPDOC) {
             return List.of(DataFlow.ROUTE_TELEGRAMS);
