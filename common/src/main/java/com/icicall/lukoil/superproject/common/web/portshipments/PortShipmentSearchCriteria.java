@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import lombok.Builder;
 import lombok.Value;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collection;
 import java.util.List;
@@ -31,4 +32,11 @@ public class PortShipmentSearchCriteria {
     UUID tankerSubSubTypeId;
     List<UUID> surveyorIds;
     UUID shipmentConditionId;
+    LocalDate charterPartyDateSince;
+    LocalDate charterPartyDateTill;
+    LocalDate shipDateSince;
+    LocalDate shipDateTill;
+    LocalDate billOfLadingDateSince;
+    LocalDate billOfLadingDateTill;
+    String position;
 }

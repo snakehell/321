@@ -45,6 +45,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -54,12 +55,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.BinaryOperator;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static java.util.function.BinaryOperator.maxBy;
+import static java.util.function.BinaryOperator.minBy;
 
 @Component
 @ViewScoped
@@ -203,6 +209,34 @@ public class PortShipmentsManager implements Serializable {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public void onDateSinceChange() {
+        updatePeriodBoundary(
+                Stream.of(filters.getReportCharterPartyDateSince(),
+                        filters.getReportShipDateSince(),
+                        filters.getReportBillOfLadingDateSince()),
+                minBy(LocalDate::compareTo),
+                filters::setSince);
+    }
+
+    public void onDateTillChange() {
+        updatePeriodBoundary(
+                Stream.of(filters.getReportCharterPartyDateTill(),
+                        filters.getReportShipDateTill(),
+                        filters.getReportBillOfLadingDateTill()),
+                maxBy(LocalDate::compareTo),
+                filters::setTill);
+    }
+
+    private void updatePeriodBoundary(Stream<LocalDate> dates,
+                                      BinaryOperator<LocalDate> extremeSelector,
+                                      Consumer<YearMonth> boundarySetter) {
+
+        dates.filter(Objects::nonNull)
+                .reduce(extremeSelector)
+                .map(YearMonth::from)
+                .ifPresent(boundarySetter);
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -226,6 +260,13 @@ public class PortShipmentsManager implements Serializable {
         final WorkplaceFilter<TankerSubTypeDto> tankerSubTypeFilter;
         final WorkplaceFilter<TankerSubSubTypeDto> tankerSubSubTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> surveyorsFilter;
+        final WorkplaceFilter<LocalDate> charterPartyDateSinceFilter;
+        final WorkplaceFilter<LocalDate> charterPartyDateTillFilter;
+        final WorkplaceFilter<LocalDate> shipDateSinceFilter;
+        final WorkplaceFilter<LocalDate> shipDateTillFilter;
+        final WorkplaceFilter<LocalDate> billOfLadingDateSinceFilter;
+        final WorkplaceFilter<LocalDate> billOfLadingDateTillFilter;
+        final WorkplaceFilter<String> positionFilter;
 
         final String username;
         ShippingPeriodType periodType;
@@ -244,6 +285,13 @@ public class PortShipmentsManager implements Serializable {
         TankerSubTypeDto tankerSubType;
         TankerSubSubTypeDto tankerSubSubType;
         List<CounterpartyDto> surveyors;
+        LocalDate charterPartyDateSince;
+        LocalDate charterPartyDateTill;
+        LocalDate shipDateSince;
+        LocalDate shipDateTill;
+        LocalDate billOfLadingDateSince;
+        LocalDate billOfLadingDateTill;
+        String position;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -276,6 +324,13 @@ public class PortShipmentsManager implements Serializable {
             tankerSubSubTypeFilter = new WorkplaceFilter<>("tankerSubSubTypeFilter",
                     tankerSubSubTypeFilterConverter);
             surveyorsFilter = new WorkplaceFilter<>("surveyorsFilter", counterpartiesFilterConverter);
+            charterPartyDateSinceFilter = WorkplaceFilter.ofLocalDate("charterPartyDateSinceFilter");
+            charterPartyDateTillFilter = WorkplaceFilter.ofLocalDate("charterPartyDateTillFilter");
+            shipDateSinceFilter = WorkplaceFilter.ofLocalDate("shipDateSinceFilter");
+            shipDateTillFilter = WorkplaceFilter.ofLocalDate("shipDateTillFilter");
+            billOfLadingDateSinceFilter = WorkplaceFilter.ofLocalDate("billOfLadingDateSinceFilter");
+            billOfLadingDateTillFilter = WorkplaceFilter.ofLocalDate("billOfLadingDateTillFilter");
+            positionFilter = WorkplaceFilter.ofString("positionFilter");
 
             setFiltersValues();
         }
@@ -311,6 +366,20 @@ public class PortShipmentsManager implements Serializable {
                     .orElse(null);
             surveyors = new ArrayList<>(workplaceSettings.getFilterValue(surveyorsFilter)
                     .orElseGet(ArrayList::new));
+            charterPartyDateSince = workplaceSettings.getFilterValue(charterPartyDateSinceFilter)
+                    .orElse(null);
+            charterPartyDateTill = workplaceSettings.getFilterValue(charterPartyDateTillFilter)
+                    .orElse(null);
+            shipDateSince = workplaceSettings.getFilterValue(shipDateSinceFilter)
+                    .orElse(null);
+            shipDateTill = workplaceSettings.getFilterValue(shipDateTillFilter)
+                    .orElse(null);
+            billOfLadingDateSince = workplaceSettings.getFilterValue(billOfLadingDateSinceFilter)
+                    .orElse(null);
+            billOfLadingDateTill = workplaceSettings.getFilterValue(billOfLadingDateTillFilter)
+                    .orElse(null);
+            position = workplaceSettings.getFilterValue(positionFilter)
+                    .orElse(null);
         }
 
         public void save() {
@@ -329,6 +398,13 @@ public class PortShipmentsManager implements Serializable {
             workplaceSettings.setFilterValue(tankerSubTypeFilter, tankerSubType);
             workplaceSettings.setFilterValue(tankerSubSubTypeFilter, tankerSubSubType);
             workplaceSettings.setFilterValue(surveyorsFilter, surveyors);
+            workplaceSettings.setFilterValue(charterPartyDateSinceFilter, charterPartyDateSince);
+            workplaceSettings.setFilterValue(charterPartyDateTillFilter, charterPartyDateTill);
+            workplaceSettings.setFilterValue(shipDateSinceFilter, shipDateSince);
+            workplaceSettings.setFilterValue(shipDateTillFilter, shipDateTill);
+            workplaceSettings.setFilterValue(billOfLadingDateSinceFilter, billOfLadingDateSince);
+            workplaceSettings.setFilterValue(billOfLadingDateTillFilter, billOfLadingDateTill);
+            workplaceSettings.setFilterValue(positionFilter, position);
             workplaceSettings.save();
         }
 
@@ -349,6 +425,13 @@ public class PortShipmentsManager implements Serializable {
             tankerSubType = null;
             tankerSubSubType = null;
             surveyors = new ArrayList<>();
+            charterPartyDateSince = null;
+            charterPartyDateTill = null;
+            shipDateSince = null;
+            shipDateTill = null;
+            billOfLadingDateSince = null;
+            billOfLadingDateTill = null;
+            position = null;
         }
 
         public PortShipmentSearchCriteria toSearchCriteria(UUID shipmentConditionId) {
@@ -368,6 +451,13 @@ public class PortShipmentsManager implements Serializable {
                     .tankerSubSubTypeId(extractField(tankerSubSubType, TankerSubSubTypeDto::getId))
                     .surveyorIds(extractIds(surveyors))
                     .shipmentConditionId(shipmentConditionId)
+                    .charterPartyDateSince(getReportCharterPartyDateSince())
+                    .charterPartyDateTill(getReportCharterPartyDateTill())
+                    .shipDateSince(getReportShipDateSince())
+                    .shipDateTill(getReportShipDateTill())
+                    .billOfLadingDateSince(getReportBillOfLadingDateSince())
+                    .billOfLadingDateTill(getReportBillOfLadingDateTill())
+                    .position(strip(position))
                     .build();
         }
 
@@ -387,6 +477,42 @@ public class PortShipmentsManager implements Serializable {
                 return till;
             }
             return null;
+        }
+
+        LocalDate getReportCharterPartyDateSince() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? charterPartyDateSince
+                    : null;
+        }
+
+        LocalDate getReportCharterPartyDateTill() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? charterPartyDateTill
+                    : null;
+        }
+
+        LocalDate getReportShipDateSince() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? shipDateSince
+                    : null;
+        }
+
+        LocalDate getReportShipDateTill() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? shipDateTill
+                    : null;
+        }
+
+        LocalDate getReportBillOfLadingDateSince() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? billOfLadingDateSince
+                    : null;
+        }
+
+        LocalDate getReportBillOfLadingDateTill() {
+            return periodType == ShippingPeriodType.PERIOD
+                    ? billOfLadingDateTill
+                    : null;
         }
 
         private boolean isPeriodMoreThanYear() {
