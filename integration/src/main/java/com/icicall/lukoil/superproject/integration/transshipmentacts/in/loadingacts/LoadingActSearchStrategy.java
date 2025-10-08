@@ -14,6 +14,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -34,11 +35,11 @@ public class LoadingActSearchStrategy implements EntitySearchStrategy<LoadingAct
                                                             Status.Builder<TransshipmentActsWrapper> status) {
         TransshipmentActsWrapper entity = new TransshipmentActsWrapper(dto.isDeleted());
 
-        Collection<TransshipmentAct> acts = transshipmentActsByExternalCodeFindQuery.perform(
+        Collection<TransshipmentAct> acts = new ArrayList<>(transshipmentActsByExternalCodeFindQuery.perform(
                 dto.getLoadingAct().getExpenseInvoiceId().toString(),
                 EntityCodeType.LTSM.name(),
                 ActionType.DISPATCH,
-                TransshipmentActCreator.INTEGRATION);
+                TransshipmentActCreator.INTEGRATION));
 
         dto.getActs()
                 .keySet()

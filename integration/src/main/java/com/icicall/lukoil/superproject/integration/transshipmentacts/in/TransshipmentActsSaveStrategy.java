@@ -9,12 +9,14 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -50,6 +52,18 @@ public class TransshipmentActsSaveStrategy implements EntitySaveStrategy<Transsh
                 }
             }
 
+            List<TransshipmentActPositionCode> externalCodes = act.getPositions()
+                    .stream()
+                    .map(p -> {
+                        TransshipmentActPositionCode externalCode = p.getCode(EntityCodeType.LTSM);
+                        if (externalCode != null) {
+                            p.getExternalCodes().remove(externalCode);
+                        }
+                        return externalCode;
+                    })
+                    .filter(Objects::nonNull)
+                    .toList();
+
             //TODO: get rid company code
             RequestResult<TransshipmentActDto> requestResult =
                     service.save(actDto, KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
@@ -65,11 +79,7 @@ public class TransshipmentActsSaveStrategy implements EntitySaveStrategy<Transsh
                         ", id " + act.getId().toString());
                 status.addValidationError(fieldName, message);
             } else {
-                act.getPositions()
-                        .stream()
-                        .map(p -> p.getCode(EntityCodeType.LTSM))
-                        .filter(Objects::nonNull)
-                        .forEach(service::save);
+                externalCodes.forEach(service::save);
             }
         }
 

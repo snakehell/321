@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.io.PrintWriter;
@@ -25,6 +26,7 @@ import static com.icicall.lukoil.superproject.integration.config.RabbitConfig.MO
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 @Slf4j
 public class MonitoringService {
+    @Qualifier("formattedObjectMapper")
     ObjectMapper objectMapper;
     RabbitTemplate rabbitTemplate;
 

@@ -7,10 +7,11 @@ import lombok.experimental.UtilityClass;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.collectingAndThen;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
 @UtilityClass
@@ -40,46 +41,34 @@ public class StatusUtils {
     }
 
     private <E> Collection<DocumentStatus.Message> buildMessages(Status<E> status) {
-        List<Status.Message> messages = status.getMessages();
-
-        if (hasMessagesToTransmit(messages)) {
-            return messages.stream()
-                    .filter(m -> m.getType() != Status.Message.Type.INFO)
-                    .map(m -> new DocumentStatus.Message(
-                            String.valueOf(m.getIndex()),
-                            convertMessageType(m.getType()),
-                            buildMessage(m)))
-                    .collect(toList());
-        }
-
-        return null;
-    }
-
-    private boolean hasMessagesToTransmit(List<Status.Message> messages) {
-        return messages.stream()
-                .anyMatch(m -> m.getType() != Status.Message.Type.INFO);
+        return status.getMessages()
+                .stream()
+                .filter(m -> m.getType() != Status.Message.Type.INFO)
+                .map(m -> new DocumentStatus.Message(
+                        String.valueOf(m.getIndex()),
+                        convertMessageType(m.getType()),
+                        buildMessage(m, false)))
+                .collect(Collectors.collectingAndThen(toList(),
+                        messages -> messages.isEmpty()
+                                ? null
+                                : messages));
     }
 
     private String convertMessageType(Status.Message.Type type) {
         return type.name().substring(0, 1);
     }
 
-    private String buildMessage(Status.Message message) {
-        return (StringUtils.hasText(message.getObjectCode())
-                    ? "object=" + message.getObjectCode() + ", "
-                    : "")
+    private String buildMessage(Status.Message message, boolean withType) {
+        return (withType
+                ? message.getType().name() + ": "
+                : "")
+                + (StringUtils.hasText(message.getObjectCode())
+                ? "object=" + message.getObjectCode() + ", "
+                : "")
                 + (StringUtils.hasText(message.getMarker())
-                    ? "field=" + message.getMarker() + ", "
-                    : "")
+                ? "field=" + message.getMarker() + ", "
+                : "")
                 + message.getMessage();
-    }
-
-    public String getErrorString(Status<?> status) {
-        return status.getMessages()
-                .stream()
-                .filter(m -> m.getType() == Status.Message.Type.ERROR)
-                .map(StatusUtils::buildMessage)
-                .collect(Collectors.joining("\n"));
     }
 
     public void addImportSkippedMessage(Status.Builder status) {
@@ -105,7 +94,18 @@ public class StatusUtils {
         return status.getMessages()
                 .stream()
                 .filter(m -> !isSkippedMessage(m))
-                .map(StatusUtils::buildMessage)
-                .collect(Collectors.joining("\n"));
+                .map(m -> buildMessage(m, true))
+                .collect(joining("\n"));
+    }
+
+    public String buildImportStatusMessage(Status<?> status) {
+        return status.getMessages()
+                .stream()
+                .filter(m -> m.getType() != Status.Message.Type.INFO)
+                .map(m -> buildMessage(m, true))
+                .collect(collectingAndThen(joining("\n"),
+                        msg -> msg.isBlank()
+                                ? null
+                                : msg));
     }
 }

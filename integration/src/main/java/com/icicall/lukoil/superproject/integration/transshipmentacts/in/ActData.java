@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isBlank;
 
-public record ActData(String number, LocalDate date, String mtrCode, BigDecimal documentValue) {
+public record ActData(String number, LocalDate date, String mtrCode, BigDecimal documentValue, String tankerImo) {
 
     public CargoType getCargoType() {
         if (!isBlank(mtrCode)) {

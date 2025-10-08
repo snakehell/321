@@ -30,9 +30,6 @@ public class PostingDocumentDtoWrapper implements MonitoringItemHolder {
         this.importSetting = importSetting;
 
         if (importSetting != null) {
-            //TODO: replace with custom deserializer
-            this.postingDocument.getAcceptances()
-                    .forEach(c -> c.setPostingDocument(this.postingDocument));
             this.postingDocument.getAcceptances()
                     .forEach(acceptance -> {
                         ActData built = buildActData(acceptance, postingDocument, importSetting);
@@ -49,10 +46,11 @@ public class PostingDocumentDtoWrapper implements MonitoringItemHolder {
             return new ActData(
                     join("/",
                             acceptance.getAcceptanceDocumentNumber(),
-                            acceptance.getPostingDocument().getPostingDocumentNumber()),
+                            postingDocument.getPostingDocumentNumber()),
                     acceptance.getAcceptanceDocumentDate(),
                     postingDocument.getMtrKsssCode(),
-                    postingDocument.getMass());
+                    postingDocument.getMass(),
+                    acceptance.getAcceptanceTankerImo());
         }
 
         throw new IllegalArgumentException("Unknown import settings mapping: " + importSetting.getMappingStrategy());

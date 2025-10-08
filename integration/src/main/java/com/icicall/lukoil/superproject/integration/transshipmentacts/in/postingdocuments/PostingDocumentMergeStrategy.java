@@ -2,9 +2,11 @@ package com.icicall.lukoil.superproject.integration.transshipmentacts.in.posting
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.ideal.integrator.importer.api.Status.Message.Scope;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResources;
 import com.icicall.lukoil.superproject.application.planbatches.ObjectChangesTracker;
 import com.icicall.lukoil.superproject.application.shipments.Shipments;
+import com.icicall.lukoil.superproject.application.tankers.Tankers;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActAdditionalDocumentsChangesTracker;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
@@ -24,6 +26,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.TransshipmentActCreator
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
@@ -70,6 +73,7 @@ public class PostingDocumentMergeStrategy
     TransportHubs transportHubs;
     MaterialTechnicalResources materialTechnicalResources;
     Uoms uoms;
+    Tankers tankers;
     TransshipmentActAdditionalDocumentsChangesTracker additionalDocumentsChangesTracker;
 
     @Override
@@ -77,8 +81,11 @@ public class PostingDocumentMergeStrategy
                       TransshipmentActsWrapper entity,
                       Status.Builder<TransshipmentActsWrapper> status) {
         Cache<String, Uom> uomCache = ImportUtils.buildUomCache(uoms);
+        Cache<String, Tanker> tankerCache = ImportUtils.buildTankerCache(tankers);
+
         dto.getActs()
-                .forEach((actData, acceptances) -> merge(entity, actData, acceptances, dto, uomCache, status));
+                .forEach((actData, acceptances) ->
+                        merge(entity, actData, acceptances, dto, uomCache, tankerCache, status));
     }
 
     private void merge(TransshipmentActsWrapper transshipmentActsWrapper,
@@ -86,7 +93,11 @@ public class PostingDocumentMergeStrategy
                        List<PostingDocumentDto.Acceptance> acceptances,
                        PostingDocumentDtoWrapper dto,
                        Cache<String, Uom> uomCache,
+                       Cache<String, Tanker> tankerCache,
                        Status.Builder<TransshipmentActsWrapper> status) {
+        final Scope scope = Scope.object(
+                format(messagesBundle.getString("transshipmentActData"), actData.number(), actData.date(), ""));
+
         Optional<TransshipmentAct> found = transshipmentActsWrapper.findFirst(actData);
         TransshipmentAct transshipmentAct;
 
@@ -94,10 +105,7 @@ public class PostingDocumentMergeStrategy
             transshipmentAct = found.get();
 
             if (transshipmentAct.getApproval().getStatus() == Approval.Status.APPROVED) {
-                status.addValidationError(PostingDocumentDto.Fields.acceptances,
-                        format(messagesBundle.getString("transshipmentActIsAlreadyApproved"),
-                                actData.number(),
-                                actData.date()));
+                status.addValidationError(scope, messagesBundle.getString("transshipmentActIsAlreadyApproved"));
                 return;
             }
 
@@ -107,9 +115,7 @@ public class PostingDocumentMergeStrategy
             }
         } else {
             if (dto.isDeleted()) {
-                status.addInfo(format(messagesBundle.getString("deletedTransshipmentActNotFound"),
-                        actData.number(),
-                        actData.date()));
+                status.addWarning(scope, messagesBundle.getString("deletedTransshipmentActNotFound"));
                 return;
             } else {
                 transshipmentAct = create(actData, dto);
@@ -125,10 +131,7 @@ public class PostingDocumentMergeStrategy
                 () -> Optional.ofNullable(dto.getTransshipmentPoint()),
                 () -> routeNodes.stream().findFirst());
         if (foundTransshipmentPoint.isEmpty()) {
-            status.addValidationError(PostingDocumentDto.Fields.acceptances,
-                    format(messagesBundle.getString("missingTransshipmentPointForTransshipmentAct"),
-                            actData.number(),
-                            actData.date()));
+            status.addValidationError(scope, messagesBundle.getString("missingTransshipmentPointForTransshipmentAct"));
         } else {
             RouteNode routeNode = foundTransshipmentPoint.get();
 
@@ -136,7 +139,7 @@ public class PostingDocumentMergeStrategy
             transshipmentAct.setDestinationPoint(routeNode);
         }
 
-        EntityUtils.setFieldValue(PostingDocumentDto.Fields.mtrKsssCode,
+        EntityUtils.setFieldValue(scope.getChild(PostingDocumentDto.Fields.mtrKsssCode),
                 actData.mtrCode(),
                 materialTechnicalResources::findByCode,
                 true,
@@ -144,16 +147,26 @@ public class PostingDocumentMergeStrategy
                 status,
                 messagesBundle);
 
+        if (ImportUtils.isWater(transshipmentAct.getShipmentCondition())) {
+            EntityUtils.setFieldValue(scope.getChild(PostingDocumentDto.Acceptance.Fields.acceptanceTankerImo),
+                    actData.tankerImo(),
+                    tankerCache::find,
+                    false,
+                    transshipmentAct::setTanker,
+                    status,
+                    messagesBundle);
+        } else {
+            transshipmentAct.setTanker(null);
+        }
+
         Uom uom = ImportUtils.getUomBy(
                 transshipmentAct.getShipmentCondition(), transshipmentAct.getCargoType(), uomCache);
 
-        mergePositions(transshipmentAct, acceptances, dto, routeNodes, uom, uomCache, actData.getCargoType(), status);
+        mergePositions(
+                transshipmentAct, acceptances, dto, routeNodes, uom, uomCache, actData.getCargoType(), status, scope);
 
         if (transshipmentAct.getPositions().isEmpty() || ImportUtils.isDeleted(transshipmentAct)) {
-            status.addValidationError(PostingDocumentDto.Fields.acceptances,
-                    format(messagesBundle.getString("missingTransshipmentActPositions"),
-                    transshipmentAct.getNumber(),
-                    transshipmentAct.getDate()));
+            status.addValidationError(scope, messagesBundle.getString("missingTransshipmentActPositions"));
             return;
         }
 
@@ -245,8 +258,11 @@ public class PostingDocumentMergeStrategy
                                 Uom uom,
                                 Cache<String, Uom> uomCache,
                                 com.icicall.lukoil.superproject.common.web.cargomovement.CargoType cargoType,
-                                Status.Builder<TransshipmentActsWrapper> status) {
+                                Status.Builder<TransshipmentActsWrapper> status,
+                                Scope scope) {
         Collection<TransshipmentActPosition> positions = new HashSet<>();
+        Collection<TransshipmentActPosition> existedPositions = new HashSet<>(transshipmentAct.getPositions());
+
         Collection<UUID> destinationPointIds = routeNodes.stream()
                 .map(RouteNode::getId)
                 .toList();
@@ -315,7 +331,8 @@ public class PostingDocumentMergeStrategy
                             positionAmount = availableAmount;
                         }
 
-                        TransshipmentActPosition position = ImportUtils.fillTransshipmentActPosition(transshipmentAct,
+                        TransshipmentActPosition position = ImportUtils.fillTransshipmentActPosition(existedPositions,
+                                transshipmentAct.getCargoType(),
                                 transshipmentActPosition.getShipment(),
                                 null,
                                 previousAct,
@@ -326,9 +343,11 @@ public class PostingDocumentMergeStrategy
                                 uom,
                                 oil ? positionAmount : null,
                                 oil ? positionAmount : null,
-                                oil ? acceptance.getPostingDocument().getVolume() : null,
+                                oil ? dto.getPostingDocument().getVolume() : null,
                                 uomCache);
 
+                        position.setTransshipmentAct(transshipmentAct);
+                        existedPositions.remove(position);
                         positions.add(position);
                         availableAmount = availableAmount.subtract(positionAmount);
                     }
@@ -361,7 +380,8 @@ public class PostingDocumentMergeStrategy
                         positionAmount = availableAmount;
                     }
 
-                    TransshipmentActPosition position = ImportUtils.fillTransshipmentActPosition(transshipmentAct,
+                    TransshipmentActPosition position = ImportUtils.fillTransshipmentActPosition(existedPositions,
+                            transshipmentAct.getCargoType(),
                             shipment,
                             null,
                             null,
@@ -372,18 +392,18 @@ public class PostingDocumentMergeStrategy
                             uom,
                             oil ? positionAmount : null,
                             oil ? positionAmount : null,
-                            oil ? acceptance.getPostingDocument().getVolume() : null,
+                            oil ? dto.getPostingDocument().getVolume() : null,
                             uomCache);
+
+                    position.setTransshipmentAct(transshipmentAct);
+                    existedPositions.remove(position);
                     positions.add(position);
                     availableAmount = availableAmount.subtract(positionAmount);
                 }
             }
 
             if (availableAmount.signum() > 0) {
-                status.addWarning(format(
-                        messagesBundle.getString("postingDocumentAcceptanceMassNotFullyDistributed"),
-                        transshipmentAct.getNumber(),
-                        transshipmentAct.getDate()));
+                status.addWarning(scope, messagesBundle.getString("postingDocumentAcceptanceMassNotFullyDistributed"));
             }
         }
 
@@ -393,6 +413,8 @@ public class PostingDocumentMergeStrategy
                         position.setDeleted(true);
                     }
                 });
+
+        positions.forEach(position -> transshipmentAct.getPositions().add(position));
     }
 
     private Comparator<Shipment> getShipmentComparator() {

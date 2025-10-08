@@ -1,15 +1,9 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts.in.loadingacts;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.AcceptanceData;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.QualityIndicators;
-import lombok.EqualsAndHashCode;
-import lombok.Setter;
-import lombok.ToString;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
-import lombok.experimental.NonFinal;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -79,7 +73,6 @@ public class LoadingActDto {
 
     @Value
     @FieldNameConstants
-    @JsonIgnoreProperties(value = "loadingAct", ignoreUnknown = true)
     public static class Position {
         /**
          * Номер коносамента.
@@ -145,13 +138,6 @@ public class LoadingActDto {
          */
         @Valid
         List<PositionExpense> expenses = new ArrayList<>();
-
-        @NonFinal
-        @Setter
-        @JsonIgnore
-        @EqualsAndHashCode.Exclude
-        @ToString.Exclude
-        LoadingActDto loadingAct;
     }
 
     @Value

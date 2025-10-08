@@ -11,8 +11,8 @@ public class ImportStatusResult {
     MonitoringEventDto.Status monitoringEventStatus;
     String message;
 
-    public static ImportStatusResult buildSuccess() {
-        return new ImportStatusResult(MonitoringEventDto.Status.SUCCESS, null);
+    public static ImportStatusResult buildSuccess(String message) {
+        return new ImportStatusResult(MonitoringEventDto.Status.SUCCESS, message);
     }
 
     public static ImportStatusResult buildSkipped(String message) {
