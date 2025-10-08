@@ -80,7 +80,13 @@
                                                 process="@this"
                                                 update="portShipmentsForm:portShipmentsWrapper:monthFilter
                                                         portShipmentsForm:portShipmentsWrapper:sinceFilter
-                                                        portShipmentsForm:portShipmentsWrapper:tillFilter"
+                                                        portShipmentsForm:portShipmentsWrapper:tillFilter
+                                                        portShipmentsForm:portShipmentsWrapper:charterPartyDateSinceFilter
+                                                        portShipmentsForm:portShipmentsWrapper:charterPartyDateTillFilter
+                                                        portShipmentsForm:portShipmentsWrapper:shipDateSinceFilter
+                                                        portShipmentsForm:portShipmentsWrapper:shipDateTillFilter
+                                                        portShipmentsForm:portShipmentsWrapper:billOfLadingDateSinceFilter
+                                                        portShipmentsForm:portShipmentsWrapper:billOfLadingDateTillFilter"
                                                 partialSubmit="true"/>
                                     </i:selectOneMenu>
                                 </div>
@@ -288,6 +294,131 @@
                                                                     label="#{portShipmentsBundle['surveyor']}"
                                                                     roles="#{[Role.INSPECTOR]}"
                                                                     styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="charterPartyDateSinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="charterPartyDateSince"
+                                                  label="#{portShipmentsBundle['charterPartyDate']} #{applicationBundle['sinceLowerCase']}"
+                                                  value="#{filters.charterPartyDateSince}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateSinceChange()}"
+                                                update="charterPartyDateSince
+                                                        portShipmentsForm:portShipmentsWrapper:sinceFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="charterPartyDateTillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="charterPartyDateTill"
+                                                  label="#{portShipmentsBundle['charterPartyDate']} #{applicationBundle['tillLowerCase']}"
+                                                  value="#{filters.charterPartyDateTill}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateTillChange()}"
+                                                update="charterPartyDateTill
+                                                        portShipmentsForm:portShipmentsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipDateSinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="shipDateSince"
+                                            label="#{portShipmentsBundle['shipDateShort']} #{applicationBundle['sinceLowerCase']}"
+                                                  value="#{filters.shipDateSince}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateSinceChange()}"
+                                                update="shipDateSince
+                                                        portShipmentsForm:portShipmentsWrapper:sinceFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipDateTillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="shipDateTill"
+                                                  label="#{portShipmentsBundle['shipDateShort']} #{applicationBundle['tillLowerCase']}"
+                                                  value="#{filters.shipDateTill}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateTillChange()}"
+                                                update="shipDateTill
+                                                        portShipmentsForm:portShipmentsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="billOfLadingDateSinceFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="billOfLadingDateSince"
+                                                  label="#{portShipmentsBundle['billOfLadingDate']} #{applicationBundle['sinceLowerCase']}"
+                                                  value="#{filters.billOfLadingDateSince}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateSinceChange()}"
+                                                update="billOfLadingDateSince
+                                                        portShipmentsForm:portShipmentsWrapper:sinceFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="billOfLadingDateTillFilter"
+                                     styleClass="#{filters.periodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker id="billOfLadingDateTill"
+                                                  label="#{portShipmentsBundle['billOfLadingDate']} #{applicationBundle['tillLowerCase']}"
+                                                  value="#{filters.billOfLadingDateTill}"
+                                                  styleClass="col s12 m6 xl12">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{portShipmentsManager.onDateTillChange()}"
+                                                update="billOfLadingDateTill
+                                                        portShipmentsForm:portShipmentsWrapper:tillFilter"
+                                                partialSubmit="true"/>
+                                    </i:datepicker>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="positionFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText value="#{filters.position}"
+                                                 label="#{portShipmentsBundle['position']}"
+                                                 styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

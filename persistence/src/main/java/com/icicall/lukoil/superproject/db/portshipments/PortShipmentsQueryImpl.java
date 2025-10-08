@@ -86,10 +86,12 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.greatest;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.least;
 import static org.jooq.impl.DSL.min;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.selectOne;
@@ -103,9 +105,9 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
 
     private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
     private static final Field<String> NOTES = field("notes", String.class);
-    private static final Field<JSON> ACTS_DATA = field("acts_data", JSON.class);
+    private static final Field<Object[]> ACTS_DATA = field("acts_data", Object[].class);
     private static final Field<JSON> PLAN_BATCHES_DATA = field("plan_batches_data", JSON.class);
-    private static final Field<JSON> INSTRUCTIONS_DATA = field("instructions_data", JSON.class);
+    private static final Field<Object[]> INSTRUCTIONS_DATA = field("instructions_data", Object[].class);
 
     Jooq jooq;
 
@@ -118,9 +120,9 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val statusInfo = buildTankerloadPositionsStatusInfo();
         val notesData = buildNotesData();
-        val actsData = buildActsData();
+        val actsData = buildActsData(searchCriteria);
         val planBatchesData = buildPlanBatchesData();
-        val instructionsData = buildInstructionsData();
+        val instructionsData = buildInstructionsData(searchCriteria);
 
         val shipmentStatusConverter = new TankerloadPositionShipmentStatusConverter();
 
@@ -164,6 +166,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .where(buildCondition(searchCriteria,
                         actualLoadingData.field(LOADING_DATE),
                         actualLoadingData.field(MAX_ACT_DATE),
+                        actsData,
+                        instructionsData,
                         TANKERLOADS.ID))
                 .orderBy(ROUTE_NODES.ENGLISH_NAME,
                         ROUTE_NODES.NAME,
@@ -181,6 +185,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     private Condition buildCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
                                      @NonNull Field<LocalDate> loadingDate,
                                      @NonNull Field<LocalDate> maxActDate,
+                                     @NonNull Select<? extends Record> actsData,
+                                     @NonNull Select<? extends Record> instructionsData,
                                      @NonNull Field<UUID> tankerloadId) {
 
         Condition condition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
@@ -237,6 +243,24 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
 
         if (searchCriteria.getShipmentConditionId() != null) {
             condition = condition.and(TANKERLOADS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getPosition())) {
+            condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION.equalIgnoreCase(searchCriteria.getPosition()));
+        }
+
+        if (searchCriteria.getShipDateSince() != null
+                || searchCriteria.getShipDateTill() != null
+                || searchCriteria.getBillOfLadingDateSince() != null
+                || searchCriteria.getBillOfLadingDateTill() != null) {
+
+            condition = condition.and(cardinality(actsData.field(ACTS_DATA)).gt(0));
+        }
+
+        if (searchCriteria.getCharterPartyDateSince() != null
+                || searchCriteria.getCharterPartyDateTill() != null) {
+
+            condition = condition.and(cardinality(instructionsData.field(INSTRUCTIONS_DATA)).gt(0));
         }
 
         return condition;
@@ -306,7 +330,7 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .where(TANKERLOAD_COMMENTS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
     }
 
-    private Select<? extends Record> buildActsData() {
+    private Select<? extends Record> buildActsData(@NonNull PortShipmentSearchCriteria searchCriteria) {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
@@ -332,7 +356,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         return buildActsSelection(actsDataField,
                 false,
                 TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID),
-                List.of(Pair.of(gross, grossJoinCondition), Pair.of(barrel, barrelJoinCondition)));
+                List.of(Pair.of(gross, grossJoinCondition), Pair.of(barrel, barrelJoinCondition)),
+                searchCriteria);
     }
 
     private Select<? extends Record> buildPlanBatchesData() {
@@ -361,7 +386,7 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
-    private Select<? extends Record> buildInstructionsData() {
+    private Select<? extends Record> buildInstructionsData(@NonNull PortShipmentSearchCriteria searchCriteria) {
         val destinationsField = field("destinations", String.class);
         val destinations = buildDestinations(destinationsField, LOADING_INSTRUCTIONS.ID);
 
@@ -370,7 +395,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
         val buyerDataByActs = buildBuyerDataByActs(buyerNamesField,
                 buyerEnglishNamesField,
                 LOADING_INSTRUCTIONS.ID,
-                LOADING_INSTRUCTIONS.CUSTOMER_ID);
+                LOADING_INSTRUCTIONS.CUSTOMER_ID,
+                searchCriteria);
 
         return select(arrayAgg(
                 jsonObject(
@@ -388,18 +414,20 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
                 .outerApply(destinations)
                 .outerApply(buyerDataByActs)
-                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+                .where(buildInstructionsCondition(searchCriteria, LOADING_INSTRUCTIONS.ID));
     }
 
     private Select<? extends Record> buildBuyerDataByActs(Field<String[]> namesField,
                                                           Field<String[]> englishNamesField,
                                                           Field<UUID> loadingInstructionId,
-                                                          Field<UUID> customerId) {
+                                                          Field<UUID> customerId,
+                                                          @NonNull PortShipmentSearchCriteria searchCriteria) {
         val actDate = field("act_date", LocalDate.class);
         val actsDates = buildActsSelection(TRANSSHIPMENT_ACTS.DATE.as(actDate),
                 true,
                 TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId),
-                Collections.emptyList());
+                Collections.emptyList(),
+                searchCriteria);
         val counterpartyData = Routines.getCounterpartyData(customerId, actDate);
 
         return select(arrayAggDistinct(counterpartyData.NAME).as(namesField),
@@ -411,7 +439,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
     private Select<? extends Record> buildActsSelection(@NonNull Field<?> field,
                                                         boolean distinct,
                                                         @NonNull Condition condition,
-                                                        @NonNull Collection<Pair<Table<?>, Condition>> joins) {
+                                                        @NonNull Collection<Pair<Table<?>, Condition>> joins,
+                                                        @NonNull PortShipmentSearchCriteria searchCriteria) {
         var select = (distinct
                         ? selectDistinct(field)
                         : select(field))
@@ -435,7 +464,76 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
                 .andNot(TANKERLOAD_POSITIONS.DELETED)
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
-                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA)));
+                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
+                .and(buildActsSelectionCondition(searchCriteria)));
+    }
+
+    private Condition buildActsSelectionCondition(@NonNull PortShipmentSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getShipDateSince() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DELIVERY_DATE.ge(searchCriteria.getShipDateSince()));
+        }
+
+        if (searchCriteria.getShipDateTill() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DELIVERY_DATE.le(searchCriteria.getShipDateTill()));
+        }
+
+        if (searchCriteria.getBillOfLadingDateSince() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getBillOfLadingDateSince()));
+        }
+
+        if (searchCriteria.getBillOfLadingDateTill() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getBillOfLadingDateTill()));
+        }
+
+        if (searchCriteria.getCharterPartyDateSince() != null
+                || searchCriteria.getCharterPartyDateTill() != null) {
+
+            condition = condition.and(exists(selectOne()
+                    .from(LOADING_INSTRUCTIONS)
+                    .where(LOADING_INSTRUCTIONS.ID.eq(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID)
+                            .and(buildCharterPartyDatesCondition(searchCriteria)))));
+        }
+
+        return condition;
+    }
+
+    private Condition buildInstructionsCondition(@NonNull PortShipmentSearchCriteria searchCriteria,
+                                                 @NonNull Field<UUID> loadingInstructionId) {
+
+        Condition condition = LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID)
+                .and(buildCharterPartyDatesCondition(searchCriteria));
+
+        if (searchCriteria.getShipDateSince() != null
+                || searchCriteria.getShipDateTill() != null
+                || searchCriteria.getBillOfLadingDateSince() != null
+                || searchCriteria.getBillOfLadingDateTill() != null) {
+
+            condition = condition.and(exists(buildActsSelection(inline(1),
+                    false,
+                    TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId),
+                    Collections.emptyList(),
+                    searchCriteria)));
+        }
+
+        return condition;
+    }
+
+    private Condition buildCharterPartyDatesCondition(@NonNull PortShipmentSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getCharterPartyDateSince() != null) {
+            condition = condition.and(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE
+                    .ge(searchCriteria.getCharterPartyDateSince()));
+        }
+
+        if (searchCriteria.getCharterPartyDateTill() != null) {
+            condition = condition.and(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE
+                    .le(searchCriteria.getCharterPartyDateTill()));
+        }
+
+        return condition;
     }
 
     private PortShipmentDto convert(Record r,
