@@ -46,6 +46,7 @@ import static com.icicall.lukoil.superproject.common.web.externalencodingdiction
 import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.ROUTE_NODE;
 import static com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType.SALES_PLACE;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.showMessages;
+import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 
 @Component
 @ViewScoped
@@ -81,6 +82,10 @@ public class ForecastsUploaderPopupManager {
         }
 
         return true;
+    }
+
+    public int getMaxFileSize() {
+        return MAX_FILE_SIZE_IN_BYTES;
     }
 
     public void upload() {
