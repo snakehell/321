@@ -81,12 +81,18 @@
                                 partialSubmit="true"/>
                     </i:inputText>
 
-                    <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
+                    <i:inputText id="positionVolumeTon"
+                                 value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted}"
                                  required="true"
                                  styleClass="col s12 m3">
+                        <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
+                        <p:ajax event="change"
+                                partialSubmit="true"
+                                process="@this"
+                                update="positionVolumeTon"/>
                     </i:inputText>
 
                     <i:selectBooleanCheckbox id="positionRouteChangeIndicator"

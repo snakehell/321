@@ -49,9 +49,15 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['massByArea']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}">
-                <i:inputText value="#{subsoilTractVolume.value}"
+                <i:inputText id="areaMass"
+                             value="#{subsoilTractVolume.value}"
                              required="true">
+                    <f:validateDoubleRange for="input" minimum="0"/>
                     <f:converter for="input" converterId="super.amountConverter"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="areaMass"
+                            partialSubmit="true"/>
                 </i:inputText>
             </p:column>
         </p:dataTable>
