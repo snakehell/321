@@ -112,12 +112,13 @@
                                                   styleClass="value"/>
                                 </div>
 
-                                <div jsf:id="departurePointSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointSubtotalId')}"
-                                     jsf:rendered="#{not empty planBatchesManager.filters.departurePoint.name}">
+                                <div jsf:id="departurePointsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointsSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.departurePoints}">
                                     <h:outputText value="#{applicationBundle['departurePoint']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.filters.departurePoint.name}"
+                                    <h:outputText value="#{planBatchesManager.filters.departurePoints}"
+                                                  converter="super.routeNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -846,13 +847,13 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="departurePointFilter"
+                            <p:panel id="departurePointsFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
-                                                            value="#{filters.departurePoint}"
-                                                            pointType="#{RouteNodePointType.DEPARTURE_POINT}"
-                                                            styleClass="col s12 m6 xl12"/>
+                                    <super:routeNodeMultiChooser label="#{applicationBundle['departurePoint']}"
+                                                                 value="#{filters.departurePoints}"
+                                                                 pointType="#{RouteNodePointType.DEPARTURE_POINT}"
+                                                                 styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
