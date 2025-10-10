@@ -18,6 +18,7 @@ import org.jooq.Record1;
 import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -156,6 +157,10 @@ public class RouteNodesImpl implements RouteNodes {
 
         if (Boolean.TRUE.equals(searchCriteria.getOnlyActive())) {
             condition = condition.and(ROUTE_NODES.ACTIVE.isTrue());
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(ROUTE_NODES.ID.in(searchCriteria.getIds()));
         }
 
         return condition;

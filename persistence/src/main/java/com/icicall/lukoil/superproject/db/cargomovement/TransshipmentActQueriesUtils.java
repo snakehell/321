@@ -439,14 +439,14 @@ public class TransshipmentActQueriesUtils {
             }
         }
 
-        if (searchCriteria.getOperationPoint() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getOperationPointIds())) {
             condition = condition.and(
-                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getOperationPoint().getId()));
+                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.in(searchCriteria.getOperationPointIds()));
         }
 
-        if (searchCriteria.getDestinationPoint() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getDestinationPointIds())) {
             condition = condition.and(
-                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
+                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
         }
 
         List<TransshipmentActTypeDto> transshipmentActTypeCriteria = searchCriteria.getTransshipmentActTypes();
@@ -628,13 +628,13 @@ public class TransshipmentActQueriesUtils {
             condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(shipmentVehicleNumbers));
         }
 
-        if (searchCriteria.getDeparturePoint() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getDeparturePointIds())) {
             condition = condition.and(
                     coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
                             SHIPMENTS.DEPARTURE_STATION_ID,
                             PLAN_BATCHES.DEPARTURE_POINT_ID,
                             INVENTORIES.TRANSSHIPMENT_POINT_ID)
-                            .eq(searchCriteria.getDeparturePoint().getId()));
+                            .in(searchCriteria.getDeparturePointIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getPlanBatches())) {

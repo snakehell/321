@@ -1,0 +1,28 @@
+package com.icicall.lukoil.superproject.web.converters;
+
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+
+import javax.faces.component.UIComponent;
+import javax.faces.context.FacesContext;
+import javax.faces.convert.Converter;
+import javax.faces.convert.FacesConverter;
+import java.util.Collection;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
+
+@FacesConverter("super.routeNodesConverter")
+public class RouteNodesConverter implements Converter<Collection<RouteNodeDto>> {
+
+    @Override
+    public Collection<RouteNodeDto> getAsObject(FacesContext context, UIComponent component, String value) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String getAsString(FacesContext context, UIComponent component, Collection<RouteNodeDto> routeNodes) {
+        return routeNodes.stream()
+                .map(RouteNodeDto::getName)
+                .collect(Collectors.joining(COMMA));
+    }
+}

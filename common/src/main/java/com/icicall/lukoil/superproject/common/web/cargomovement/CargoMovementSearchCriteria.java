@@ -6,12 +6,12 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,9 +39,9 @@ public class CargoMovementSearchCriteria {
     LocalDate sinceDate;
     LocalDate tillDate;
     String customsCargoDeclaration;
-    RouteNodeDto operationPoint;
-    RouteNodeDto departurePoint;
-    RouteNodeDto destinationPoint;
+    Collection<UUID> operationPointIds;
+    Collection<UUID> departurePointIds;
+    Collection<UUID> destinationPointIds;
     String username;
     String userCompanyId;
     List<TransshipmentActTypeDto> transshipmentActTypes;

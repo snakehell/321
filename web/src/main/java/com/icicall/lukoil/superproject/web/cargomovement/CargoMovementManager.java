@@ -33,7 +33,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
@@ -499,9 +499,9 @@ public class CargoMovementManager implements Serializable {
         final WorkplaceFilter<String> salesContractNumberFilter;
         final WorkplaceFilter<String> purchaseContractNumberFilter;
         final WorkplaceFilter<String> customsCargoDeclarationFilter;
-        final WorkplaceFilter<RouteNodeDto> operationPointFilter;
-        final WorkplaceFilter<RouteNodeDto> departurePointFilter;
-        final WorkplaceFilter<RouteNodeDto> destinationPointFilter;
+        final WorkplaceFilter<Collection<RouteNodeDto>> operationPointsFilter;
+        final WorkplaceFilter<Collection<RouteNodeDto>> departurePointsFilter;
+        final WorkplaceFilter<Collection<RouteNodeDto>> destinationPointsFilter;
         final WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
         final WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         final WorkplaceFilter<Collection<TransferStatus>> additionalDocumentsTransferStatusesFilter;
@@ -538,9 +538,9 @@ public class CargoMovementManager implements Serializable {
         String salesContractNumber;
         String purchaseContractNumber;
         String customsCargoDeclaration;
-        RouteNodeDto operationPoint;
-        RouteNodeDto departurePoint;
-        RouteNodeDto destinationPoint;
+        Collection<RouteNodeDto> operationPoints;
+        Collection<RouteNodeDto> departurePoints;
+        Collection<RouteNodeDto> destinationPoints;
         List<TransshipmentActTypeDto> transshipmentActTypes;
         List<TransferStatus> transferStatuses;
         List<TransferStatus> additionalDocumentsTransferStatuses;
@@ -566,7 +566,7 @@ public class CargoMovementManager implements Serializable {
                        CounterpartiesFilterConverter manufacturersFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
                        TankersFilterConverter tankersFilterConverter,
-                       RouteNodeFilterConverter routeNodeFilterConverter,
+                       RouteNodesFilterConverter routeNodesFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
@@ -590,9 +590,9 @@ public class CargoMovementManager implements Serializable {
             salesContractNumberFilter = WorkplaceFilter.ofString("salesContractNumberFilter");
             purchaseContractNumberFilter = WorkplaceFilter.ofString("purchaseContractNumberFilter");
             customsCargoDeclarationFilter = WorkplaceFilter.ofString("customsCargoDeclarationFilter");
-            operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
-            departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
-            destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
+            operationPointsFilter = new WorkplaceFilter<>("operationPointsFilter", routeNodesFilterConverter);
+            departurePointsFilter = new WorkplaceFilter<>("departurePointsFilter", routeNodesFilterConverter);
+            destinationPointsFilter = new WorkplaceFilter<>("destinationPointsFilter", routeNodesFilterConverter);
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
             transferStatusesFilter = WorkplaceFilter.ofEnumCollection("transferStatusesFilter", TransferStatus.class);
@@ -651,12 +651,12 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             customsCargoDeclaration = workplaceSettings.getFilterValue(customsCargoDeclarationFilter)
                     .orElse(null);
-            operationPoint = workplaceSettings.getFilterValue(operationPointFilter)
-                    .orElse(null);
-            departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
-                    .orElse(null);
-            destinationPoint = workplaceSettings.getFilterValue(destinationPointFilter)
-                    .orElse(null);
+            operationPoints = new ArrayList<>(workplaceSettings.getFilterValue(operationPointsFilter)
+                    .orElseGet(ArrayList::new));
+            departurePoints = new ArrayList<>(workplaceSettings.getFilterValue(departurePointsFilter)
+                    .orElseGet(ArrayList::new));
+            destinationPoints = new ArrayList<>(workplaceSettings.getFilterValue(destinationPointsFilter)
+                    .orElseGet(ArrayList::new));
             transshipmentActTypes = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentActTypesFilter)
                     .orElseGet(ArrayList::new));
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
@@ -710,9 +710,9 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(salesContractNumberFilter, salesContractNumber);
             workplaceSettings.setFilterValue(purchaseContractNumberFilter, purchaseContractNumber);
             workplaceSettings.setFilterValue(customsCargoDeclarationFilter, customsCargoDeclaration);
-            workplaceSettings.setFilterValue(operationPointFilter, operationPoint);
-            workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
-            workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
+            workplaceSettings.setFilterValue(operationPointsFilter, operationPoints);
+            workplaceSettings.setFilterValue(departurePointsFilter, departurePoints);
+            workplaceSettings.setFilterValue(destinationPointsFilter, destinationPoints);
             workplaceSettings.setFilterValue(transshipmentActTypesFilter, transshipmentActTypes);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(additionalDocumentsTransferStatusesFilter,
@@ -754,9 +754,9 @@ public class CargoMovementManager implements Serializable {
             salesContractNumber = null;
             purchaseContractNumber = null;
             customsCargoDeclaration = null;
-            operationPoint = null;
-            departurePoint = null;
-            destinationPoint = null;
+            operationPoints = new ArrayList<>();
+            departurePoints = new ArrayList<>();
+            destinationPoints = new ArrayList<>();
             transshipmentActTypes = new ArrayList<>();
             transferStatuses = new ArrayList<>();
             additionalDocumentsTransferStatuses = new ArrayList<>();
@@ -834,9 +834,9 @@ public class CargoMovementManager implements Serializable {
                     .salesOrderNumbers(salesOrderNumbers)
                     .tillDate(tillDate)
                     .customsCargoDeclaration(strip(customsCargoDeclaration))
-                    .operationPoint(operationPoint)
-                    .departurePoint(departurePoint)
-                    .destinationPoint(destinationPoint)
+                    .operationPointIds(extractIds(operationPoints))
+                    .departurePointIds(extractIds(departurePoints))
+                    .destinationPointIds(extractIds(destinationPoints))
                     .username(currentUser.getUsername())
                     .userCompanyId(currentUser.getEnclosedInformation().getCompanyId())
                     .transshipmentActTypes(transshipmentActTypes)

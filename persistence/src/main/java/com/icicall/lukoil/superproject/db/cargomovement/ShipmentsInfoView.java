@@ -212,17 +212,16 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.CCD.likeIgnoreCase(customsCargoDeclarationTemplate));
         }
 
-        if (searchCriteria.getOperationPoint() != null) {
-            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getOperationPoint().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getOperationPointIds())) {
+            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.in(searchCriteria.getOperationPointIds()));
         }
 
-        if (searchCriteria.getDeparturePoint() != null) {
-            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getDeparturePointIds())) {
+            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.in(searchCriteria.getDeparturePointIds()));
         }
 
-        if (searchCriteria.getDestinationPoint() != null) {
-            condition =
-                    condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationPoint().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getDestinationPointIds())) {
+            condition = condition.and(SHIPMENTS.DESTINATION_STATION_ID.in(searchCriteria.getDestinationPointIds()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
