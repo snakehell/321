@@ -22,7 +22,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubSubTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerSubTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankerTypeFilterConverter;
@@ -250,7 +250,7 @@ public class PortShipmentsManager implements Serializable {
         final WorkplaceFilter<YearMonth> monthFilter;
         final WorkplaceFilter<YearMonth> sinceFilter;
         final WorkplaceFilter<YearMonth> tillFilter;
-        final WorkplaceFilter<RouteNodeDto> portFilter;
+        final WorkplaceFilter<Collection<RouteNodeDto>> portsFilter;
         final WorkplaceFilter<LoadingStatus> loadingStatusFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> customersFilter;
@@ -274,7 +274,7 @@ public class PortShipmentsManager implements Serializable {
         YearMonth month;
         YearMonth since;
         YearMonth till;
-        RouteNodeDto port;
+        Collection<RouteNodeDto> ports;
         LoadingStatus loadingStatus;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
@@ -296,7 +296,7 @@ public class PortShipmentsManager implements Serializable {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
-                       RouteNodeFilterConverter routeNodeFilterConverter,
+                       RouteNodesFilterConverter routeNodesFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartiesFilterConverter customersFilterConverter,
                        UnloadPointsFilterConverter unloadPointsFilterConverter,
@@ -313,7 +313,7 @@ public class PortShipmentsManager implements Serializable {
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
             sinceFilter = WorkplaceFilter.ofYearMonth("sinceFilter");
             tillFilter = WorkplaceFilter.ofYearMonth("tillFilter");
-            portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
+            portsFilter = new WorkplaceFilter<>("portsFilter", routeNodesFilterConverter);
             loadingStatusFilter = WorkplaceFilter.ofEnum("loadingStatusFilter", LoadingStatus.class);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             customersFilter = new WorkplaceFilter<>("customersFilter", customersFilterConverter);
@@ -345,8 +345,8 @@ public class PortShipmentsManager implements Serializable {
                     .orElseGet(YearMonth::now);
             till = workplaceSettings.getFilterValue(tillFilter)
                     .orElseGet(YearMonth::now);
-            port = workplaceSettings.getFilterValue(portFilter)
-                    .orElse(null);
+            ports = new ArrayList<>(workplaceSettings.getFilterValue(portsFilter)
+                    .orElseGet(ArrayList::new));
             loadingStatus = workplaceSettings.getFilterValue(loadingStatusFilter)
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
@@ -388,7 +388,7 @@ public class PortShipmentsManager implements Serializable {
             workplaceSettings.setFilterValue(monthFilter, month);
             workplaceSettings.setFilterValue(sinceFilter, since);
             workplaceSettings.setFilterValue(tillFilter, till);
-            workplaceSettings.setFilterValue(portFilter, port);
+            workplaceSettings.setFilterValue(portsFilter, ports);
             workplaceSettings.setFilterValue(loadingStatusFilter, loadingStatus);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(customersFilter, customers);
@@ -415,7 +415,7 @@ public class PortShipmentsManager implements Serializable {
             month = YearMonth.now();
             since = YearMonth.now();
             till = YearMonth.now();
-            port = null;
+            ports = new ArrayList<>();
             loadingStatus = null;
             oilType = null;
             customers = new ArrayList<>();
@@ -440,7 +440,7 @@ public class PortShipmentsManager implements Serializable {
                     .username(username)
                     .since(getReportPeriodSince())
                     .till(getReportPeriodTill())
-                    .port(port)
+                    .portIds(extractIds(ports))
                     .loadingStatus(loadingStatus)
                     .oilType(oilType)
                     .customerIds(extractIds(customers))
