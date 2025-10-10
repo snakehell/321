@@ -46,7 +46,6 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -284,7 +283,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
             @NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria,
             @NonNull Table<? extends Record> availableMtrClasses,
             @NonNull Table<? extends Record> availableRouteNodes) {
-        val firstShoulderActs = buildFirstShoulderActs(searchCriteria);
+        val firstShoulderActs = buildFirstShoulderActs(searchCriteria, SHIPMENTS.ID);
 
         return select(SHIPMENTS.REFINERY_ID.as(REFINERY_ID),
                       COUNTERPARTIES.NAME.as(REFINERY_NAME),
@@ -299,12 +298,11 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .leftJoin(firstShoulderActs)
-                    .on(SHIPMENTS.ID.eq(firstShoulderActs.field(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)))
                 .join(ROUTE_NODES)
                     .on(ROUTE_NODES.ID.eq(searchCriteria.getTransshipmentPointId()))
                 .join(availableRouteNodes)
                     .on(SHIPMENTS.DESTINATION_STATION_ID.eq(availableRouteNodes.field(ROUTE_NODE_ID)))
+                .outerApply(firstShoulderActs)
                 .where(buildShipmentsCondition(searchCriteria, availableMtrClasses))
                 .groupBy(REFINERY_ID,
                         REFINERY_NAME,
@@ -334,19 +332,19 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
      * у которых пустой номер документа предыдущего плеча.
      */
     private Select<? extends Record> buildFirstShoulderActs(
-            @NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria) {
-        return select(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE)
-                        .as(VALUE),
-                TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
+            @NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria,
+            @NonNull Field<UUID> shipmentId) {
+
+        return select(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE).as(VALUE))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(TRANSSHIPMENT_ACTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .where(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getSinceDate())
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(shipmentId))
+                        .and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getSinceDate()))
                         .and(TRANSSHIPMENT_ACTS.DATE.lt(searchCriteria.getBalanceDate()))
                         .and(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name()))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()))
-                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID);
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull());
     }
 
     /**
@@ -447,7 +445,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
      * RECEIPT_ACTS_POSITIONS_HEAD_VALUE - сумма расчетного значения на голове сгруппированных позиций.
      */
     private Select<? extends Record> buildReceiptActs(@NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria) {
-        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
+        val pipeTransportationValues = buildPipeTransportationValues(PLAN_BATCHES.SHIPPING_DOCUMENT_ID);
 
         return select(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.as(PREVIOUS_ACT_ID),
                       TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
@@ -463,8 +461,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .leftJoin(PLAN_BATCHES)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .leftJoin(SHIPPING_DOCUMENTS)
-                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .outerApply(pipeTransportationValues)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
                         .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull())
