@@ -198,6 +198,13 @@ public class TransshipmentActValidator {
                     messages.add(buildErrorMessage("bothShipmentsAndSurplusAreFilled"));
                     return messages;
                 }
+
+                if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT
+                        && hasAnySurplusPositionWithoutPreviousDocument(activePositions)) {
+
+                    messages.add(buildErrorMessage("needToFillActNumberPreviousForAllPositionsWithSurplus"));
+                    return messages;
+                }
             }
 
             if (transshipmentAct.isApproved()) {
@@ -438,6 +445,13 @@ public class TransshipmentActValidator {
     private boolean productOilPositionsHaveBothShipmentsAndSurplus(List<TransshipmentActPositionDto> activePositions) {
         return isAnyPositionMatchPredicate(
                 activePositions, t -> t.getShipment() != null && t.getInventoryPositionSurplus() != null);
+    }
+
+    private boolean hasAnySurplusPositionWithoutPreviousDocument(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .filter(p -> p.getInventoryPositionSurplus() != null)
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .anyMatch(Objects::isNull);
     }
 
     private boolean productOilPositionsHaveShipmentsOrSurplus(List<TransshipmentActPositionDto> activePositions) {

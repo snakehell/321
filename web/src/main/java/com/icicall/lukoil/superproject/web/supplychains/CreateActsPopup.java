@@ -40,6 +40,7 @@ import javax.faces.view.ViewScoped;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -140,12 +141,14 @@ public class CreateActsPopup {
                         .stream()
                         .map(SupplyChainReportDto::getShipmentCondition)
                         .findFirst()
-                        .orElseThrow();
+                        .orElseThrow(() -> new NoSuchElementException(
+                                "Failed to extract shipment condition value from items collection"));
                 shipmentConditions = List.of(shipmentCondition);
                 actType = actTypes.stream()
                         .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
                         .findFirst()
-                        .orElseThrow();
+                        .orElseThrow(() -> new NoSuchElementException(
+                                "Act type not found by shipment condition with code: " + shipmentCondition.getCode()));
 
                 transshipmentFromShipment = true;
                 destinationPoint = nonSurplusItem.getDestinationPoint();
@@ -192,58 +195,38 @@ public class CreateActsPopup {
 
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
 
+        shipmentConditionPreset = true;
+        shipmentCondition = items.stream()
+                .map(SupplyChainReportDto::getShipmentCondition)
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Failed to extract shipment condition value from items collection"));
+        shipmentConditions = List.of(shipmentCondition);
+        actType = actTypes.stream()
+                .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Act type not found by shipment condition with code: "
+                        + shipmentCondition.getCode()));
+
+        SupplyChainReportDto item = items.get(0);
         TankerDto tanker = null;
-        RouteNodeDto transshipmentPoint = null;
-        RouteNodeDto destinationPoint = null;
-        ContractDto salesOrder = null;
-        ContractPositionDto salesOrderPosition = null;
-
-        if (isOnlySurplusesSelected()) {
-            shipmentConditionPreset = false;
-            shipmentCondition = null;
-            shipmentConditions = Collections.emptyList();
-            actType = null;
-
-            if (actTypes.size() == 1) {
-                actType = actTypes.get(0);
-                shipmentConditions = shipmentConditionsKeeper.getValuesByTransshipmentActType(actType);
-            }
-        } else {
-            shipmentConditionPreset = true;
-            shipmentCondition = getNonSurplusItems()
-                    .stream()
-                    .map(SupplyChainReportDto::getShipmentCondition)
-                    .findFirst()
-                    .orElseThrow();
-            shipmentConditions = List.of(shipmentCondition);
-            actType = actTypes.stream()
-                    .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
-                    .findFirst()
-                    .orElseThrow();
-
-            SupplyChainReportDto nonSurplusItem = getNonSurplusItems().get(0);
-
-            if (shipmentCondition.getTransportationType() == TransportationType.WATER && hasOnlyOneTanker()) {
-                tanker = tankerService.get(nonSurplusItem.getTankerId());
-            }
-
-            transshipmentPoint = nonSurplusItem.getDestinationPoint();
-            destinationPoint = nonSurplusItem.getDestinationPoint();
-            salesOrder = nonSurplusItem.getSalesOrderId() != null
-                    ? contractService.get(nonSurplusItem.getSalesOrderId())
-                    : null;
-            salesOrderPosition = nonSurplusItem.getSalesOrderPositionsId() != null
-                    ? contractService.getPosition(nonSurplusItem.getSalesOrderPositionsId())
-                    : null;
+        if (shipmentCondition.getTransportationType() == TransportationType.WATER && hasOnlyOneTanker()) {
+            tanker = tankerService.get(item.getTankerId());
         }
 
         MaterialTechnicalResourceNodeDto mtr = materialTechnicalResourceNodeService.get(
-                items.get(0).getChainGroup().getMtrId());
-        transshipmentPoint = transshipmentPoint != null
-                ? routeNodeService.get(transshipmentPoint.getId())
+                item.getChainGroup().getMtrId());
+        ContractDto salesOrder = item.getSalesOrderId() != null
+                ? contractService.get(item.getSalesOrderId())
                 : null;
-        destinationPoint = destinationPoint != null
-                ? routeNodeService.get(destinationPoint.getId())
+        ContractPositionDto salesOrderPosition = item.getSalesOrderPositionsId() != null
+                ? contractService.getPosition(item.getSalesOrderPositionsId())
+                : null;
+        RouteNodeDto transshipmentPoint = item.getDestinationPoint() != null
+                ? routeNodeService.get(item.getDestinationPoint().getId())
+                : null;
+        RouteNodeDto destinationPoint = item.getDestinationPoint() != null
+                ? routeNodeService.get(item.getDestinationPoint().getId())
                 : null;
 
         draft = TransshipmentActDto.builder()
@@ -289,9 +272,19 @@ public class CreateActsPopup {
                 transshipmentPointIds.add(i.getOperationPoint().getId());
             });
 
-            if (!(isShipmentsOrSurplusesSelected() || isActsOrSurplusesSelected())) {
-                messages.add(messagesBundle.getString(
-                        "selectedRecordsOtherThanInventoriesMustBelongToTheSameDocumentType"));
+            switch (actionType) {
+                case RECEIPT -> {
+                    if (!isValidSelectionForReceipt()) {
+                        messages.add(messagesBundle.getString("needToChooseRefineryShipmentsOrDispatchActs"));
+                    }
+                }
+                case DISPATCH -> {
+                    if (!isValidSelectionForDispatch()) {
+                        messages.add(messagesBundle.getString(
+                                "selectedRecordsOtherThanInventorySurplusesMustHaveSameOperation"));
+                    }
+                }
+                default -> throw new IllegalStateException("Unexpected action type: " + actionType);
             }
 
             if (hasPositionsWithIncorrectType(actionType)) {
@@ -446,6 +439,14 @@ public class CreateActsPopup {
         return isAllMatching(i -> i.isSurplus() || i.isActPosition());
     }
 
+    private boolean isOnlyShipmentsSelected() {
+        return isAllMatching(SupplyChainReportDto::isShipment);
+    }
+
+    private boolean isOnlyActsSelected() {
+        return isAllMatching(SupplyChainReportDto::isActPosition);
+    }
+
     private boolean isOnlySurplusesSelected() {
         return isAllMatching(SupplyChainReportDto::isSurplus);
     }
@@ -453,6 +454,14 @@ public class CreateActsPopup {
     private boolean isAllMatching(Predicate<SupplyChainReportDto> predicate) {
         return items.stream()
                 .allMatch(predicate);
+    }
+
+    private boolean isValidSelectionForReceipt() {
+        return isOnlyShipmentsSelected() || isOnlyActsSelected();
+    }
+
+    private boolean isValidSelectionForDispatch() {
+        return isShipmentsOrSurplusesSelected() || isActsOrSurplusesSelected();
     }
 
     private List<SupplyChainReportDto> getShippedDocuments() {
@@ -478,8 +487,7 @@ public class CreateActsPopup {
     }
 
     private boolean hasOnlyOneTanker() {
-        return getNonSurplusItems()
-                .stream()
+        return items.stream()
                 .map(SupplyChainReportDto::getTankerId)
                 .filter(Objects::nonNull)
                 .distinct()
