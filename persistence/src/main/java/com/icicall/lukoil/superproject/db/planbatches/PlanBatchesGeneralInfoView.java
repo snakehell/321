@@ -220,9 +220,8 @@ public class PlanBatchesGeneralInfoView {
             condition = condition.and(buildSubsoilTractsIncludedCondition(searchCriteria));
         }
 
-        if (searchCriteria.getDeparturePoint() != null) {
-            condition = condition.and(
-                    PLAN_BATCHES.DEPARTURE_POINT_ID.eq(searchCriteria.getDeparturePoint().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getDeparturePointIds())) {
+            condition = condition.and(PLAN_BATCHES.DEPARTURE_POINT_ID.in(searchCriteria.getDeparturePointIds()));
         }
 
         if (searchCriteria.getMarket() != null) {

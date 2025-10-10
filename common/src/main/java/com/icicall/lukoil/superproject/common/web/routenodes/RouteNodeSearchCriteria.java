@@ -6,6 +6,9 @@ import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.Collection;
+import java.util.UUID;
+
 @Value
 @Builder
 public class RouteNodeSearchCriteria {
@@ -36,4 +39,8 @@ public class RouteNodeSearchCriteria {
      */
     RouteNodePointType pointType;
     String username;
+    /**
+     * Используется для поиска по id.
+     */
+    Collection<UUID> ids;
 }

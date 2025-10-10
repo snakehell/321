@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
@@ -54,7 +53,7 @@ public class PlanBatchSearchCriteria {
     List<BusinessOperationDto> businessOperations;
     List<UUID> resourceOwnerIds;
     CounterpartyDto resourceOwner;
-    RouteNodeDto departurePoint;
+    Collection<UUID> departurePointIds;
     Boolean headLossCalculated;
     boolean parentless;
     SubsoilTractDto subsoilTract;

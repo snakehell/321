@@ -47,7 +47,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractF
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SubsoilTractFilterConverter;
@@ -714,7 +714,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         final WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
-        final WorkplaceFilter<RouteNodeDto> departurePointFilter;
+        final WorkplaceFilter<Collection<RouteNodeDto>> departurePointsFilter;
         final WorkplaceFilter<Boolean> headLossCalculatedFilter;
         final WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
         final WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
@@ -747,7 +747,7 @@ public class PlanBatchesManager implements Serializable {
         List<TransferStatus> transferStatuses;
         List<BusinessOperationDto> businessOperations;
         List<CounterpartyDto> resourceOwners;
-        RouteNodeDto departurePoint;
+        Collection<RouteNodeDto> departurePoints;
         Boolean headLossCalculated;
         SubsoilTractDto subsoilTract;
         Boolean subsoilTractsIncluded;
@@ -775,7 +775,7 @@ public class PlanBatchesManager implements Serializable {
                        ShipmentConditionFilterConverter shipmentConditionConverter,
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
-                       RouteNodeFilterConverter routeNodeFilterConverter,
+                       RouteNodesFilterConverter routeNodesFilterConverter,
                        SubsoilTractFilterConverter subsoilTractFilterConverter,
                        TankersFilterConverter tankersFilterConverter) {
 
@@ -804,7 +804,7 @@ public class PlanBatchesManager implements Serializable {
             businessOperationFilter = new WorkplaceFilter<>("businessOperationFilter",
                     businessOperationsFilterConverter);
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
-            departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
+            departurePointsFilter = new WorkplaceFilter<>("departurePointsFilter", routeNodesFilterConverter);
             headLossCalculatedFilter = WorkplaceFilter.ofBoolean("headLossCalculatedFilter");
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
@@ -858,8 +858,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElseGet(ArrayList::new));
             resourceOwners = new ArrayList<>(workplaceSettings.getFilterValue(resourceOwnersFilter)
                     .orElseGet(ArrayList::new));
-            departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
-                    .orElse(null);
+            departurePoints = new ArrayList<>(workplaceSettings.getFilterValue(departurePointsFilter)
+                    .orElseGet(ArrayList::new));
             headLossCalculated = workplaceSettings.getFilterValue(headLossCalculatedFilter)
                     .orElse(null);
             subsoilTract = workplaceSettings.getFilterValue(subsoilTractFilter)
@@ -906,7 +906,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(businessOperationFilter, businessOperations);
             workplaceSettings.setFilterValue(resourceOwnersFilter, resourceOwners);
-            workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
+            workplaceSettings.setFilterValue(departurePointsFilter, departurePoints);
             workplaceSettings.setFilterValue(headLossCalculatedFilter, headLossCalculated);
             workplaceSettings.setFilterValue(subsoilTractFilter, subsoilTract);
             workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
@@ -943,7 +943,7 @@ public class PlanBatchesManager implements Serializable {
             transferStatuses = new ArrayList<>();
             businessOperations = new ArrayList<>();
             resourceOwners = new ArrayList<>();
-            departurePoint = null;
+            departurePoints = new ArrayList<>();
             headLossCalculated = null;
             subsoilTract = null;
             subsoilTractsIncluded = null;
@@ -1008,7 +1008,7 @@ public class PlanBatchesManager implements Serializable {
                     .transferStatuses(transferStatuses)
                     .businessOperations(businessOperations)
                     .resourceOwnerIds(resourceOwnerIds)
-                    .departurePoint(departurePoint)
+                    .departurePointIds(extractIds(departurePoints))
                     .headLossCalculated(headLossCalculated)
                     .subsoilTract(subsoilTract)
                     .subsoilTractsIncluded(subsoilTractsIncluded)
