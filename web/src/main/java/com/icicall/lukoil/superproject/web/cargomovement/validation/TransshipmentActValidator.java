@@ -96,6 +96,9 @@ import static java.util.stream.Collectors.toList;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActValidator {
+
+    private static final int MAX_CONTAINER_NUMBER_LENGTH = 11;
+
     TransshipmentActService transshipmentActService;
     PlanBatchService planBatchService;
     InventoryService inventoryService;
@@ -173,14 +176,14 @@ public class TransshipmentActValidator {
             String previousDocumentDatesValidationResult = validatePreviousDocumentDates(transshipmentAct);
             if (!StringUtils.isBlank(previousDocumentDatesValidationResult)) {
                 messages.add(buildErrorMessage("documentDateIsLessThanPreviousDocuments",
-                        List.of(previousDocumentDatesValidationResult)));
+                        previousDocumentDatesValidationResult));
                 return messages;
             }
 
             String nextDocumentDatesValidationResult = validateNextDocumentDates(transshipmentAct);
             if (!StringUtils.isBlank(nextDocumentDatesValidationResult)) {
                 messages.add(buildErrorMessage("documentDateIsGreaterThanNextDocuments",
-                        List.of(nextDocumentDatesValidationResult)));
+                        nextDocumentDatesValidationResult));
                 return messages;
             }
 
@@ -210,14 +213,14 @@ public class TransshipmentActValidator {
             if (transshipmentAct.isApproved()) {
                 if (isDestinationPointMissing(transshipmentAct)) {
                     messages.add(buildErrorMessage(
-                            "fieldNotFilledIn", List.of(applicationBundle.getString("destinationPoint"))));
+                            "fieldNotFilledIn", applicationBundle.getString("destinationPoint")));
                     return messages;
                 }
 
                 String transferringValidationResult = validateTransferring(transshipmentAct);
                 if (!StringUtils.isBlank(transferringValidationResult)) {
                     messages.add(buildErrorMessage("previousDocumentsHaveNotBeenExported",
-                            List.of(transferringValidationResult)));
+                            transferringValidationResult));
                     return messages;
                 }
 
@@ -256,6 +259,13 @@ public class TransshipmentActValidator {
 
                     if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
                         messages.add(buildErrorMessage("massNetNotEqualToValueDocumentMassNet"));
+                        return messages;
+                    }
+
+                    if (isContainerNumberTooLong(activePositions, MAX_CONTAINER_NUMBER_LENGTH)) {
+                        messages.add(buildErrorMessage("tooLongContainerNumberLength",
+                                String.valueOf(MAX_CONTAINER_NUMBER_LENGTH)));
+
                         return messages;
                     }
 
@@ -308,7 +318,7 @@ public class TransshipmentActValidator {
                     val planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
                     if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
                         messages.add(buildErrorMessage(
-                                "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult)));
+                                "planBatchesMassWasExceeded", planBatchesMassCorrespondValidationResult));
                         return messages;
                     }
                 }
@@ -316,15 +326,18 @@ public class TransshipmentActValidator {
 
             if (!transshipmentAct.isApproved()) {
                 if (isDestinationPointMissing(transshipmentAct)) {
-                    messages.add(buildInfoMessage(
-                            "fieldNotFilledIn", List.of(applicationBundle.getString("destinationPoint"))));
+                    messages.add(buildInfoMessage("fieldNotFilledIn", applicationBundle.getString("destinationPoint")));
                 }
 
-                if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                        && isAmountValueNotEqualDocumentValue(
-                                transshipmentAct.getDocumentValue(), holder.getAmount())) {
+                if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                    if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
+                        messages.add(buildInfoMessage("massNetNotEqualToValueDocumentMassNet"));
+                    }
 
-                    messages.add(buildInfoMessage("massNetNotEqualToValueDocumentMassNet"));
+                    if (isContainerNumberTooLong(activePositions, MAX_CONTAINER_NUMBER_LENGTH)) {
+                        messages.add(buildInfoMessage("tooLongContainerNumberLength",
+                                String.valueOf(MAX_CONTAINER_NUMBER_LENGTH)));
+                    }
                 }
 
                 if (transshipmentAct.getCargoType() == CargoType.OIL) {
@@ -332,7 +345,7 @@ public class TransshipmentActValidator {
 
                     if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
                         messages.add(buildInfoMessage(
-                                "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult)));
+                                "planBatchesMassWasExceeded", planBatchesMassCorrespondValidationResult));
                     }
                 }
 
@@ -354,7 +367,7 @@ public class TransshipmentActValidator {
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
                 if (isExistsAct(transshipmentAct)) {
                     messages.add(buildInfoMessage("primaryDocumentAlreadyExist",
-                            List.of(transshipmentActNamingHelper.getName(transshipmentAct))));
+                            transshipmentActNamingHelper.getName(transshipmentAct)));
                 }
             }
         }
@@ -368,7 +381,7 @@ public class TransshipmentActValidator {
 
         if (isNecessaryToCheckCertificateOfOriginData(transshipmentAct)) {
             messages.add(buildInfoMessage("necessaryToCheckCertificateOfOriginData",
-                    List.of(transshipmentActNamingHelper.getName(transshipmentAct))));
+                    transshipmentActNamingHelper.getName(transshipmentAct)));
         }
 
         if (isSeaShipment(transshipmentAct)
@@ -381,13 +394,13 @@ public class TransshipmentActValidator {
             String previousDocumentDatesValidationResult = validatePreviousDocumentDates(transshipmentAct);
             if (!StringUtils.isBlank(previousDocumentDatesValidationResult)) {
                 messages.add(buildInfoMessage("documentDateIsLessThanPreviousDocuments",
-                        List.of(previousDocumentDatesValidationResult)));
+                        previousDocumentDatesValidationResult));
             }
 
             String nextDocumentDatesValidationResult = validateNextDocumentDates(transshipmentAct);
             if (!StringUtils.isBlank(nextDocumentDatesValidationResult)) {
                 messages.add(buildInfoMessage("documentDateIsGreaterThanNextDocuments",
-                        List.of(nextDocumentDatesValidationResult)));
+                        nextDocumentDatesValidationResult));
             }
 
             if (transshipmentAct.getCargoType() == CargoType.OIL) {
@@ -534,6 +547,14 @@ public class TransshipmentActValidator {
                 && AmountUtils.getVolumeByUomKsssCode(amount, KsssCodeConstants.Uom.TON).compareTo(documentValue) != 0;
     }
 
+    private boolean isContainerNumberTooLong(List<TransshipmentActPositionDto> activePositions,
+                                             int maxLength) {
+
+        return isAnyPositionMatchPredicate(activePositions,
+                TransshipmentActPositionDto::getContainerNumber,
+                number -> number != null && number.length() > maxLength);
+    }
+
     private boolean isAllPositionsHaveUniqueFields(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .map(TransshipmentActPositionGroup::new)
@@ -576,7 +597,7 @@ public class TransshipmentActValidator {
 
                 if (!isPresentShipment) {
                     return buildErrorMessage("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct",
-                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                            pos.getPreviousTransshipmentAct().getNumber());
                 }
             }
 
@@ -589,7 +610,7 @@ public class TransshipmentActValidator {
 
                 if (!isPresentSurplus) {
                     return buildErrorMessage("surplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
-                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                            pos.getPreviousTransshipmentAct().getNumber());
                 }
             }
 
@@ -602,7 +623,7 @@ public class TransshipmentActValidator {
 
                 if (!isPresentBothFields) {
                     return buildErrorMessage("shipmentAndSurplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
-                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                            pos.getPreviousTransshipmentAct().getNumber());
                 }
             }
         }

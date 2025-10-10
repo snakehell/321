@@ -27,14 +27,21 @@ public class TransshipmentActValidatorMessage {
         return buildErrorMessage(message, emptyList());
     }
 
+    public static TransshipmentActValidatorMessage buildErrorMessage(String message, String param) {
+        return buildErrorMessage(message, List.of(param));
+    }
+
     public static TransshipmentActValidatorMessage buildErrorMessage(String message, List<String> params) {
         return new TransshipmentActValidatorMessage(
                 new TransshipmentActValidationMessageDetails(message, params), true);
     }
 
-
     public static TransshipmentActValidatorMessage buildInfoMessage(String message) {
         return buildInfoMessage(message, emptyList());
+    }
+
+    public static TransshipmentActValidatorMessage buildInfoMessage(String message, String param) {
+        return buildInfoMessage(message, List.of(param));
     }
 
     public static TransshipmentActValidatorMessage buildInfoMessage(String message, List<String> params) {
