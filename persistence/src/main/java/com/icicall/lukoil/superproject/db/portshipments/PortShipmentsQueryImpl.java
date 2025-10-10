@@ -186,8 +186,8 @@ public class PortShipmentsQueryImpl implements PortShipmentsQuery {
                 .and(TANKERLOADS.DELETED.isFalse())
                 .and(buildDateCondition(searchCriteria, loadingDate, maxActDate));
 
-        if (searchCriteria.getPort() != null) {
-            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getPort().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getPortIds())) {
+            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.in(searchCriteria.getPortIds()));
         }
 
         if (searchCriteria.getLoadingStatus() != null) {

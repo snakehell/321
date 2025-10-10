@@ -127,13 +127,13 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="portFilter"
+                            <p:panel id="portsFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:routeNodeChooser value="#{filters.port}"
-                                                            label="#{applicationBundle['port']}"
-                                                            shipmentCondition="#{portShipmentsManager.shipmentCondition}"
-                                                            styleClass="col s12 m6 xl12"/>
+                                    <super:routeNodeMultiChooser value="#{filters.ports}"
+                                                                 label="#{applicationBundle['port']}"
+                                                                 shipmentCondition="#{portShipmentsManager.shipmentCondition}"
+                                                                 styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
