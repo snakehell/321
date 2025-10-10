@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -22,7 +21,7 @@ public class SearchCriteria {
     YearMonth since;
     YearMonth till;
     CargoType cargoType;
-    RouteNodeDto port;
+    Collection<UUID> portIds;
     LoadingStatus loadingStatus;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;

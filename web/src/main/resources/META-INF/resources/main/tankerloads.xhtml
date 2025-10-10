@@ -63,12 +63,13 @@
                                                   styleClass="value"/>
                                 </div>
 
-                                <div jsf:id="portSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('portSubtotalId')}"
-                                     jsf:rendered="#{not empty tankerloadsManager.filters.port}">
+                                <div jsf:id="portsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('portsSubtotalId')}"
+                                     jsf:rendered="#{not empty tankerloadsManager.filters.ports}">
                                     <h:outputText value="#{applicationBundle['port']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{tankerloadsManager.filters.port.name}"
+                                    <h:outputText value="#{tankerloadsManager.filters.ports}"
+                                                  converter="super.routeNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -246,13 +247,13 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="portFilter"
+                            <p:panel id="portsFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:routeNodeChooser value="#{filters.port}"
-                                                            label="#{applicationBundle['port']}"
-                                                            shipmentCondition="#{tankerloadsManager.shipmentCondition}"
-                                                            styleClass="col s12 m6 xl12"/>
+                                    <super:routeNodeMultiChooser value="#{filters.ports}"
+                                                                 label="#{applicationBundle['port']}"
+                                                                 shipmentCondition="#{tankerloadsManager.shipmentCondition}"
+                                                                 styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
