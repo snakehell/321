@@ -430,7 +430,7 @@
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
-                          styleClass="amount">
+                          styleClass="amount no-overflow">
                     <i:inputText id="shippedGross"
                                  value="#{relatedShipment.shippedGross}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
@@ -447,7 +447,7 @@
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                          styleClass="amount">
+                          styleClass="amount no-overflow">
                     <i:inputText id="shippedNet"
                                  value="#{relatedShipment.shippedNet}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
@@ -464,7 +464,7 @@
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['actualLoadingVolumeBarrel']}"
-                          styleClass="amount">
+                          styleClass="amount no-overflow">
                     <i:inputText id="shippedBarrels"
                                  value="#{relatedShipment.shippedBarrels}"
                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
