@@ -46,7 +46,8 @@ public class PlanBatchHasLinkedActPositionsWithRequestStatusesQueryImpl
     }
 
     private Condition buildCondition(@NonNull PlanBatchIntegrationRequestSearchCriteria searchCriteria) {
-        Condition condition = INTEGRATION_REQUESTS.DATA_FLOW.eq(DataFlow.ACTS.name());
+        Condition condition = INTEGRATION_REQUESTS.DATA_FLOW.eq(DataFlow.ACTS.name())
+                .andNot(TRANSSHIPMENT_ACT_POSITIONS.DELETED);
 
         if (searchCriteria.getPlanBatchId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
