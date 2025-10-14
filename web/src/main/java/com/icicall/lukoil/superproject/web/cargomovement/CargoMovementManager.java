@@ -440,6 +440,8 @@ public class CargoMovementManager implements Serializable {
         BigDecimal barrelVolume = BigDecimal.ZERO;
         @Getter
         BigDecimal remains = BigDecimal.ZERO;
+        @Getter
+        BigDecimal drainDeviation = BigDecimal.ZERO;
 
         protected CargoMovementSummaryInfo(CargoMovementManager.Filters filters) {
             super();
@@ -459,12 +461,18 @@ public class CargoMovementManager implements Serializable {
             massGost = BigDecimal.ZERO;
             barrelVolume = BigDecimal.ZERO;
             remains = BigDecimal.ZERO;
+            drainDeviation = BigDecimal.ZERO;
         }
 
         @Override
         protected void addItem(CargoMovementReportDto item) {
             mass = sum(item, mass, CargoMovementReportDto::getVolume);
-            remains = sum(item, remains, CargoMovementReportDto::getDrainDeviation);
+
+            if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+                remains = sum(item, remains, CargoMovementReportDto::getRemains);
+            } else {
+                drainDeviation = sum(item, drainDeviation, CargoMovementReportDto::getDrainDeviation);
+            }
 
             if (filters.getCargoType() == CargoType.OIL) {
                 massGross = sum(item, massGross, CargoMovementReportDto::getGrossVolume);

@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -74,7 +75,6 @@ import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfo
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.STAMP_DATES;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.ACT_INTEGRATION_STATUS;
@@ -431,7 +431,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         deletionInfo.field(DELETED),
                         SHIPMENTS.SALES_MARKET,
                         actVolume,
-                        coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)));
+                        childDocuments.field(VOLUME_VALUE)));
 
         return query.fetch(r -> {
             String uomCode = r.get(UOMS.CODE);
@@ -544,7 +544,6 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
         val childDocumentsDataField = field("child_documents_data", JSONB[].class);
         val receiptInfo = buildReceiptInfo(childDocumentsDataField);
-        val receiptValue = getReceiptValue(receiptInfo);
         val transportEventDatesTransferStatus = buildCurrentRequestStatus(SHIPMENTS.ID.cast(String.class),
                 inline(null, LocalDateTime.class),
                 SHIPMENT_INTEGRATION_REQUEST_STATUSES,
@@ -601,7 +600,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         SHIPMENTS.QUANTITY,
                         SHIPMENTS.CERTIFICATE_OF_QUALITY,
                         SHIPMENTS.SHIPPING_DATE,
-                        receiptValue.as(RECEIPT_VALUE))
+                        receiptInfo.field(RECEIPT_VALUE))
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
@@ -637,7 +636,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
-                        receiptValue));
+                        receiptInfo.field(RECEIPT_VALUE)));
 
         return query.fetch(r -> {
             String routeTelegramNumber = r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER);
@@ -646,8 +645,14 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     : List.of(new DocumentInfoImpl(routeTelegramNumber, null));
 
             BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
-            BigDecimal drainDeviation = volume.subtract(r.get(RECEIPT_VALUE));
-            BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            BigDecimal shipped = r.get(receiptInfo.field(RECEIPT_VALUE));
+
+            BigDecimal drainDeviation = null;
+            BigDecimal drainDeviationPercent = null;
+            if (shipped != null) {
+                drainDeviation = volume.subtract(shipped);
+                drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            }
 
             return CargoMovementPrintedFormPosition.builder()
                     .cargoMovementId(r.get(SHIPMENTS.ID))
@@ -838,7 +843,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         deletionInfo.field(DELETED),
                         positionsInfo.field(MARKETS),
                         actVolume,
-                        coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)));
+                        childDocuments.field(VOLUME_VALUE)));
 
         return query.fetch(r -> {
             String uomCode = r.get(UOMS.CODE);
@@ -847,10 +852,16 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .orElse(BigDecimal.ZERO);
             BigDecimal documentValue = r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE);
             MassComparisonStatus massComparisonStatus = resolveMassComparisonStatus(volume, documentValue);
-            BigDecimal transshipmentVolume = Optional.ofNullable(r.get(childDocuments.field(VOLUME_VALUE)))
-                    .orElse(BigDecimal.ZERO);
-            BigDecimal drainDeviation = volume.subtract(transshipmentVolume);
-            BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            BigDecimal shipped = r.get(childDocuments.field(VOLUME_VALUE));
+
+            BigDecimal drainDeviation = null;
+            BigDecimal drainDeviationPercent = null;
+            BigDecimal remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+
+            if (shipped != null) {
+                drainDeviation = remains;
+                drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            }
 
             return CargoMovementPrintedFormPosition.builder()
                     .cargoMovementId(r.get(TRANSSHIPMENT_ACTS.ID))
@@ -885,6 +896,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .netMassInTonsByGost(r.get(additionalVolumes.field(MASS_GOST)))
                     .grossMassInTons(r.get(additionalVolumes.field(MASS_GROSS)))
                     .grossVolumeInBarrels(r.get(additionalVolumes.field(BARREL_VOLUME)))
+                    .remains(remains)
                     .drainDeviation(drainDeviation)
                     .drainDeviationPercent(drainDeviationPercent)
                     .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))

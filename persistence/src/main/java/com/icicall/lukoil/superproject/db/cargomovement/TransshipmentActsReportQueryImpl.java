@@ -40,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -296,16 +297,22 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         deletionInfo.field(DELETED),
                         positionsInfo.field(MARKETS),
                         actVolume,
-                        coalesce(childDocuments.field(VOLUME_VALUE), BigDecimal.ZERO)))
+                        childDocuments.field(VOLUME_VALUE)))
                 .fetch(r -> {
                     String uomCode = r.get(UOMS.CODE);
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
                             .map(v -> v.multiply(getConversionRate(uomCode, TON)))
                             .orElse(BigDecimal.ZERO);
-                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(childDocuments.field(VOLUME_VALUE)))
-                            .orElse(BigDecimal.ZERO);
-                    BigDecimal drainDeviation = volume.subtract(transshipmentVolume);
-                    BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                    BigDecimal shipped = r.get(childDocuments.field(VOLUME_VALUE));
+
+                    BigDecimal drainDeviation = null;
+                    BigDecimal drainDeviationPercent = null;
+                    BigDecimal remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+
+                    if (shipped != null) {
+                        drainDeviation = remains;
+                        drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                    }
 
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
@@ -373,6 +380,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))
+                            .remains(remains)
                             .drainDeviation(drainDeviation)
                             .drainDeviationPercent(drainDeviationPercent)
                             .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
