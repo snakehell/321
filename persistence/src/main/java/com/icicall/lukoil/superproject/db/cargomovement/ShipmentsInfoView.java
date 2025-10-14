@@ -230,9 +230,10 @@ class ShipmentsInfoView {
         }
 
         if (searchCriteria.getWithDeviations() != null) {
+            Condition hasDeviation = receiptValue.isNotNull().and(SHIPMENTS.WEIGHT.ne(receiptValue));
             condition = condition.and(searchCriteria.getWithDeviations()
-                    ? SHIPMENTS.WEIGHT.ne(receiptValue)
-                    : SHIPMENTS.WEIGHT.eq(receiptValue));
+                    ? hasDeviation
+                    : hasDeviation.not());
         }
 
         if (searchCriteria.getContractNumberTemplate() != null) {

@@ -489,9 +489,10 @@ public class TransshipmentActQueriesUtils {
         }
 
         if (searchCriteria.getWithDeviations() != null) {
+            Condition hasDeviation = shippedVolume.isNotNull().and(actVolume.ne(shippedVolume));
             condition = condition.and(searchCriteria.getWithDeviations()
-                    ? actVolume.ne(shippedVolume)
-                    : actVolume.eq(shippedVolume));
+                    ? hasDeviation
+                    : hasDeviation.not());
         }
 
         condition = condition.and(addPositionCondition(searchCriteria, deleted));

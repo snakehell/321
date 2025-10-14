@@ -42,7 +42,6 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUti
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
-import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -80,7 +79,6 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val transportationTypeConverter = new TransportationTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
-        val receiptValue = getReceiptValue(receiptInfo);
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val transportEventDatesTransferStatus = buildCurrentRequestStatus(SHIPMENTS.ID.cast(String.class),
                 inline(null, LocalDateTime.class),
@@ -113,7 +111,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         departurePoint.CODE,
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
-                        receiptValue.as(RECEIPT_VALUE),
+                        receiptInfo.field(RECEIPT_VALUE),
                         childDocumentsDataField,
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         SHIPMENTS.DELETED,
@@ -140,11 +138,17 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
-                        receiptValue))
+                        receiptInfo.field(RECEIPT_VALUE)))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
-                    BigDecimal drainDeviation = volume.subtract(r.get(RECEIPT_VALUE));
-                    BigDecimal drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                    BigDecimal shipped = r.get(receiptInfo.field(RECEIPT_VALUE));
+
+                    BigDecimal drainDeviation = null;
+                    BigDecimal drainDeviationPercent = null;
+                    if (shipped != null) {
+                        drainDeviation = volume.subtract(shipped);
+                        drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                    }
 
                     RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))

@@ -386,11 +386,9 @@
 
                             <div class="row info-row">
                                 <div jsf:id="summaryRemainsSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}">
-                                    <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                           or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                                ? applicationBundle['drainDeviation']
-                                                                : applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                    <h:outputText value="#{applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.remains}"
                                                   styleClass="value">
@@ -399,13 +397,35 @@
                                 </div>
 
                                 <div jsf:id="summaryRemainsBySelectedItemsSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}">
-                                    <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                           or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                                ? applicationBundle['drainDeviation']
-                                                                : applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                    <h:outputText value="#{applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.remains}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryDrainDeviationSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryDrainDeviationSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                     or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                                    <h:outputText value="#{applicationBundle['drainDeviation']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{totalInfo.drainDeviation}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryDrainDeviationBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryDrainDeviationBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                     or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                                    <h:outputText value="#{applicationBundle['drainDeviation']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{selectedInfo.drainDeviation}"
                                                   styleClass="value">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
@@ -1536,12 +1556,23 @@
                         </p:column>
 
                         <p:column id="remains"
-                                  headerText="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                    ? applicationBundle['drainDeviation']
-                                                    : applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
                                   style="#{columnWidthController.getWidthStyle('remains')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.remains}">
+                            <h:outputText value="#{item.remains}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="drainDeviation"
+                                  headerText="#{applicationBundle['drainDeviation']},  #{applicationBundle['tonnShort']}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                              or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('drainDeviation')}"
+                                  style="#{columnWidthController.getWidthStyle('drainDeviation')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.drainDeviation}">
                             <h:outputText value="#{item.drainDeviation}">
