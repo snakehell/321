@@ -47,7 +47,7 @@
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['ksssCode']}: #{item.code}; #{applicationBundle['country']}: #{item.country.name};
+                        <h:outputText value="#{salesPlaceChooserManager.buildDetailsInfo(item)}"/>
                     </div>
                 </f:facet>
 

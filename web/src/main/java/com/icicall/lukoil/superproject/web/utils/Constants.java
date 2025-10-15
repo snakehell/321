@@ -14,4 +14,5 @@ public class Constants {
     public static final String STRING_CASE_INDEPENDENT_MATCHER_PATTERN_REGEX = "(?ui).*%s.*";
     public static final String FILTER_DELIMITER = ",";
     public static final String WHITESPACE = " ";
+    public static final String COLON = ": ";
 }
