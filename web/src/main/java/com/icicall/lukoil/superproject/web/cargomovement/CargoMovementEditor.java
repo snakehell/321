@@ -724,7 +724,14 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             previousVolume = positionVolume;
         }
 
-        return previousVolume.subtract(positionVolume);
+        if (previousVolume == null) {
+            return null;
+        }
+
+        return positionVolume == null
+                ? previousVolume
+                : previousVolume.subtract(positionVolume);
+
     }
 
     private void fillVolumeWeightRecalculationParams() {
