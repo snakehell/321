@@ -133,8 +133,8 @@ public class TransshipmentActValidator {
             return messages;
         }
 
-        if (!allPositionsHaveVolume(transshipmentAct)) {
-            messages.add(buildErrorMessage("needToFillVolumeForAllPositionsInTransshipmentAct"));
+        if (!allPositionsHaveAmount(transshipmentAct)) {
+            messages.add(buildErrorMessage("needToFillAmountForAllPositionsInTransshipmentAct"));
             return messages;
         }
 
@@ -523,7 +523,7 @@ public class TransshipmentActValidator {
         return transshipmentAct.getPositions().isEmpty();
     }
 
-    private boolean allPositionsHaveVolume(TransshipmentActDto transshipmentAct) {
+    private boolean allPositionsHaveAmount(TransshipmentActDto transshipmentAct) {
         return isAllPositionsMatchPredicate(transshipmentAct.getPositions(), t -> t.getAmount() != null);
     }
 
