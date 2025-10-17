@@ -44,6 +44,10 @@ public class UserRestrictionService {
                 .collect(toList());
     }
 
+    public boolean isRestrictionExists(@NonNull UserRestrictionsSearchCriteria searchCriteria) {
+        return userRestrictions.isRestrictionExists(searchCriteria);
+    }
+
     public UserRestrictionDto get(@NonNull String username) {
         return mapper.mapToDto(userRestrictions.get(username));
     }

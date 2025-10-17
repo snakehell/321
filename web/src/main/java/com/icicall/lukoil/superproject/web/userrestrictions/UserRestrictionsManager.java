@@ -55,7 +55,7 @@ public class UserRestrictionsManager implements Serializable {
         String username;
 
         public UserRestrictionsSearchCriteria toSearchCriteria() {
-            return new UserRestrictionsSearchCriteria(strip(username));
+            return new UserRestrictionsSearchCriteria(strip(username), null);
         }
     }
 }

@@ -15,4 +15,6 @@ public interface UserRestrictions {
     UserRestriction get(@NonNull String username);
 
     UserRestriction add(UserRestriction userRestriction);
+
+    boolean isRestrictionExists(@NonNull UserRestrictionsSearchCriteria searchCriteria);
 }
