@@ -5,4 +5,5 @@ import lombok.Value;
 @Value
 public class UserRestrictionsSearchCriteria {
     String username;
+    UserRestrictionType typePresence;
 }

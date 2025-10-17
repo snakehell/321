@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.datatable.ColumnModel;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.ideal.portal.spring.web.user.AccessLevels;
+import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
@@ -27,6 +28,8 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
+import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionsSearchCriteria;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormValuesHolder;
@@ -75,6 +78,7 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.showMessages;
@@ -93,6 +97,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     final PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery;
 
     final PlannedOrderOilPrintedFormMapper printedFormMapper;
+
+    final UserRestrictionService userRestrictionService;
 
     Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> planBatches = new HashMap<>();
     Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> lastPeriodPlanBatches = new HashMap<>();
@@ -117,7 +123,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
             PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery,
             Filters filters,
             PlannedOrderHighlighter highlighter,
-            CargoFlowService cargoFlowService) {
+            CargoFlowService cargoFlowService,
+            UserRestrictionService userRestrictionService) {
 
         super(counterpartyService,
                 cargoFlowService,
@@ -133,6 +140,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         this.planBatchesPlanningDataQuery = planBatchesPlanningDataQuery;
         this.highlighter = highlighter;
         this.printedFormMapper = printedFormMapper;
+        this.userRestrictionService = userRestrictionService;
     }
 
     public int getColumnAmount(SalesPlaceDirection direction) {
@@ -252,12 +260,18 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     private void fillPlanBatches() {
-        if (chosenPlannedOrder != null) {
-            planBatches = findPlanBatches(chosenPlannedOrder);
-        }
+        val searchCriteria = new UserRestrictionsSearchCriteria(
+                strip(currentUser.getUsername()), UserRestrictionType.SALES_PLACE);
+        val hasSalesPlaceRestrictions = userRestrictionService.isRestrictionExists(searchCriteria);
 
-        if (lastPeriodPlannedOrder != null) {
-            lastPeriodPlanBatches = findPlanBatches(lastPeriodPlannedOrder);
+        if (!hasSalesPlaceRestrictions) {
+            if (chosenPlannedOrder != null) {
+                planBatches = findPlanBatches(chosenPlannedOrder);
+            }
+
+            if (lastPeriodPlannedOrder != null) {
+                lastPeriodPlanBatches = findPlanBatches(lastPeriodPlannedOrder);
+            }
         }
     }
 
