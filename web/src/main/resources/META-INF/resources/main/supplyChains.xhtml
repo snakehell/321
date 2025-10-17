@@ -8,7 +8,6 @@
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
-                xmlns:of="http://omnifaces.org/functions"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
@@ -618,8 +617,8 @@
                                        value="#{item.chainGroup}"/>
 
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, chainGroup.chainGroupOperation)} #{chainGroup.number}"/>
-                                <h:outputText value=" (#{documentInfoNamingHelper.getName(chainGroup)})"
-                                              rendered="#{chainGroup.isValid()}"/>
+                                <h:outputText value=" (#{documentInfoNamingHelper.getName(chainGroup.documentInfo)})"
+                                              rendered="#{chainGroup.documentInfo.isValid()}"/>
                                 <h:outputText value=" (#{if:formatDateTime(chainGroup.documentDate, 'dd.MM.yyyy')})"
                                               rendered="#{empty chainGroup.documentNumber}"/>
                                 <h:outputText value="; #{applicationBundle['contractLowerCase']}: #{chainGroup.contractNumber}"

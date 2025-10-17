@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.supplychains;
 
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +20,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class ChainGroupDto implements Serializable, Identifiable<UUID>, Comparable<ChainGroupDto>, DocumentInfo {
+public class ChainGroupDto implements Serializable, Identifiable<UUID>, Comparable<ChainGroupDto> {
     @EqualsAndHashCode.Include
     UUID id;
     ChainGroupOperation chainGroupOperation;
@@ -34,15 +35,14 @@ public class ChainGroupDto implements Serializable, Identifiable<UUID>, Comparab
     boolean selected;
 
     @Override
-    public LocalDate getDate() {
-        return documentDate;
-    }
-
-    @Override
     public int compareTo(@NonNull ChainGroupDto other) {
         return Comparator.comparing(ChainGroupDto::getDocumentDate, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(ChainGroupDto::getDocumentNumber, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(ChainGroupDto::getNumber, Comparator.nullsLast(Comparator.naturalOrder()))
                 .compare(this, other);
+    }
+
+    public DocumentInfo getDocumentInfo() {
+        return new DocumentInfoImpl(documentNumber, documentDate);
     }
 }
