@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentType;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.Status;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.upload.files.importer.impl.DtoMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
@@ -161,13 +160,6 @@ public class ShippingDocumentMergeStrategy implements DtoMergeStrategy<OrderDto,
                 .map(YearMonth::from)
                 .orElseGet(() -> entity.getPlanBatch().getShippingPeriod());
         entity.setShippingPeriod(shippingPeriod);
-
-        //TODO: refactor
-        TransportationOrder transportationOrder = entity.getPlanBatch().getTransportationOrder();
-        if (transportationOrder != null) {
-            entity.setDeparturePoint(transportationOrder.getDeparturePoint());
-            entity.setDestinationPoint(transportationOrder.getDestinationPoint());
-        }
 
         Optional.ofNullable(dto.getVolume())
                 .filter(StringUtils::hasText)
