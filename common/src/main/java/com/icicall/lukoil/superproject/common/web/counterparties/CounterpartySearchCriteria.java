@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.counterparties;
 
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowRestriction;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -23,4 +24,5 @@ public class CounterpartySearchCriteria {
     String username;
     boolean restricted;
     boolean onlyUsedSign;
+    CargoFlowRestriction cargoFlowRestriction;
 }
