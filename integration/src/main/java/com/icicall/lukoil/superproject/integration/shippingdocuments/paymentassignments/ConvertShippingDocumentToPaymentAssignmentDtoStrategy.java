@@ -135,9 +135,8 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setPurchaseContractRegistryNumber(
                 shippingDocument.getPlanBatch().getTransportationContract().getCode());
         paymentAssignment.setTransportationOrderExternalCode(shippingDocument.getOrderNumber());
-        paymentAssignment.setDeparturePointCode(shippingDocument.getDeparturePoint().getCode());
-        paymentAssignment.setDestinationPointCode(
-                fieldHandler.defineDestinationPoint(shippingDocument).get().getCode());
+        paymentAssignment.setDeparturePointCode(fieldHandler.getDeparturePoint(shippingDocument).getCode());
+        paymentAssignment.setDestinationPointCode(fieldHandler.getDestinationPoint(shippingDocument).getCode());
 
         paymentAssignment.setPaymentDocuments(buildPaymentDocuments(paymentDocuments, exportResult));
 

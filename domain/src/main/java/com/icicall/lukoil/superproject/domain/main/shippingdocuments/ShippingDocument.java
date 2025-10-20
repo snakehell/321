@@ -191,6 +191,7 @@ public class ShippingDocument {
 
     /**
      * Место отправления (справочник КССС «Транспортные узлы»).
+     * Используется для кастомизации передачи данных.
      */
     @ManyToOne
     @JoinColumn(name = "departure_point_id")
@@ -198,6 +199,7 @@ public class ShippingDocument {
 
     /**
      * Место назначения (справочник КССС «Транспортные узлы»).
+     * Используется для кастомизации передачи данных.
      */
     @ManyToOne
     @JoinColumn(name = "destination_point_id")

@@ -2,11 +2,11 @@ package com.icicall.lukoil.superproject.application.shippingdocuments;
 
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.RequiredArgsConstructor;
+import lombok.val;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -45,17 +45,30 @@ public class ShippingDocumentFieldHandler {
                 .map(ServicePayment::getQuantityOut);
     }
 
-    public Optional<RouteNode> defineDestinationPoint(ShippingDocument shippingDocument) {
-        BusinessOperation businessOperation = shippingDocument.getPlanBatch().getBusinessOperation();
+    public RouteNode getDestinationPoint(ShippingDocument shippingDocument) {
+        if (shippingDocument.getDestinationPoint() != null) {
+            return shippingDocument.getDestinationPoint();
+        }
+
+        val planBatch = shippingDocument.getPlanBatch();
+        val businessOperation = planBatch.getBusinessOperation();
 
         if (businessOperation.isTransportable()
                 && SEA.equals(businessOperation.getShipmentCondition().getCode())) {
-            return transportHubService.findTransshipmentUnitFor(shippingDocument.getPlanBatch().getDeparturePort(),
+            return transportHubService.findTransshipmentUnitFor(planBatch.getDeparturePort(),
                             KsssCodeConstants.ShipmentCondition.PIPE,
-                            shippingDocument.getPlanBatch().getCargoType())
-                    .or(() -> Optional.ofNullable(shippingDocument.getPlanBatch().getDeparturePort()));
+                            planBatch.getCargoType())
+                    .orElseGet(planBatch::getDeparturePort);
         } else {
-            return Optional.ofNullable(shippingDocument.getDestinationPoint());
+            return planBatch.getDestinationPoint();
+        }
+    }
+
+    public RouteNode getDeparturePoint(ShippingDocument shippingDocument) {
+        if (shippingDocument.getDeparturePoint() != null) {
+            return shippingDocument.getDeparturePoint();
+        } else {
+            return shippingDocument.getPlanBatch().getDeparturePoint();
         }
     }
 

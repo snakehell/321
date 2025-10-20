@@ -46,8 +46,8 @@ public class ConvertShippingDocumentToRouteTelegramDtoStrategy implements
                     dto.setQuantityIn(fieldHandler.defineQuantityIn(t).get());
                     dto.setQuantityOut(fieldHandler.defineQuantityOut(t).get());
                     dto.setUomCode(KsssCodeConstants.Uom.TON);
-                    dto.setDeparturePointCode(t.getDeparturePoint().getCode());
-                    dto.setDestinationPointCode(fieldHandler.defineDestinationPoint(t).get().getCode());
+                    dto.setDeparturePointCode(fieldHandler.getDeparturePoint(t).getCode());
+                    dto.setDestinationPointCode(fieldHandler.getDestinationPoint(t).getCode());
                     dto.setShippingPeriod(t.getShippingPeriod().atEndOfMonth());
                     dto.setDeleted(EntityUtils.resolveDeletedSign(t.isDeleted()));
                     dto.setInnerNominationNumber(t.getRouteTelegramExternalCode());
