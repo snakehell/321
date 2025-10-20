@@ -108,7 +108,7 @@
                                                     ? [Role.NPZ]
                                                     : [Role.NGDO]}"
                                        onChange="onProducerChange()"
-                                       restricted="true"
+                                       cargoFlowRestriction="#{planBatchEditor.buildCargoFlowRestriction()}"
                                        disabled="#{planBatchEditor.producerDisabled}"
                                        required="#{not planBatchType.oilProduct}"
                                        displayDate="#{planBatch.creationDate}"

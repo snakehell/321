@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.counterparties;
 
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowRestriction;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 
@@ -28,6 +29,7 @@ public class CounterpartyChooser extends UINamingContainer {
                 .username(username)
                 .restricted(isRestricted())
                 .onlyUsedSign(getOnlyUsedSign())
+                .cargoFlowRestriction(getCargoFlowRestriction())
                 .build();
     }
 
@@ -80,11 +82,16 @@ public class CounterpartyChooser extends UINamingContainer {
         return (boolean) getAttributes().get("restricted");
     }
 
+    private CargoFlowRestriction getCargoFlowRestriction() {
+        return (CargoFlowRestriction) getStateHelper().eval(PropertyKeys.cargoFlowRestriction);
+    }
+
     private enum PropertyKeys {
         nameTemplate,
         code,
         roleList,
         onlyUsed,
-        activeName
+        activeName,
+        cargoFlowRestriction
     }
 }

@@ -51,6 +51,7 @@ import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowRestriction;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -3417,6 +3418,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return false;
+    }
+
+    public CargoFlowRestriction buildCargoFlowRestriction() {
+        if (planBatch == null) {
+            return null;
+        }
+
+        return CargoFlowRestriction.builder()
+                .username(currentUser.getUsername())
+                .businessOperationId(planBatch.getBusinessOperation().getId())
+                .cargoType(planBatch.getCargoType())
+                .market(planBatch.getMarket())
+                .build();
     }
 
     @Getter
