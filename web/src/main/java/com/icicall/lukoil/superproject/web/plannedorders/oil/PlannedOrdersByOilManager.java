@@ -4,7 +4,6 @@ import com.icicall.ideal.idealfaces.components.datatable.ColumnModel;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.ideal.portal.spring.web.user.AccessLevels;
-import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
@@ -28,8 +27,6 @@ import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingSalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionsSearchCriteria;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.downloadreports.plannedorders.PlannedOrderOilPrintedFormValuesHolder;
@@ -45,6 +42,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
@@ -78,7 +76,6 @@ import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.ORDINARY;
 import static com.icicall.lukoil.superproject.common.web.plannedorders.ItemType.START_OF_THE_PERIOD_REMAINS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createChangeSupplier;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.createSalesPlaceComparator;
 import static com.icicall.lukoil.superproject.web.plannedorders.PlannedOrderUtils.showMessages;
@@ -97,8 +94,6 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     final PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery;
 
     final PlannedOrderOilPrintedFormMapper printedFormMapper;
-
-    final UserRestrictionService userRestrictionService;
 
     Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> planBatches = new HashMap<>();
     Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> lastPeriodPlanBatches = new HashMap<>();
@@ -123,8 +118,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
             PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery,
             Filters filters,
             PlannedOrderHighlighter highlighter,
-            CargoFlowService cargoFlowService,
-            UserRestrictionService userRestrictionService) {
+            CargoFlowService cargoFlowService) {
 
         super(counterpartyService,
                 cargoFlowService,
@@ -140,7 +134,6 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         this.planBatchesPlanningDataQuery = planBatchesPlanningDataQuery;
         this.highlighter = highlighter;
         this.printedFormMapper = printedFormMapper;
-        this.userRestrictionService = userRestrictionService;
     }
 
     public int getColumnAmount(SalesPlaceDirection direction) {
@@ -260,26 +253,33 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     private void fillPlanBatches() {
-        val searchCriteria = new UserRestrictionsSearchCriteria(
-                strip(currentUser.getUsername()), UserRestrictionType.SALES_PLACE);
-        val hasSalesPlaceRestrictions = userRestrictionService.isRestrictionExists(searchCriteria);
+        if (chosenPlannedOrder != null) {
+            planBatches = findPlanBatches(chosenPlannedOrder);
+        }
 
-        if (!hasSalesPlaceRestrictions) {
-            if (chosenPlannedOrder != null) {
-                planBatches = findPlanBatches(chosenPlannedOrder);
-            }
-
-            if (lastPeriodPlannedOrder != null) {
-                lastPeriodPlanBatches = findPlanBatches(lastPeriodPlannedOrder);
-            }
+        if (lastPeriodPlannedOrder != null) {
+            lastPeriodPlanBatches = findPlanBatches(lastPeriodPlannedOrder);
         }
     }
 
     private Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> findPlanBatches(PlannedOrderDto plannedOrder) {
         Map<ProducerRouteNodeDto, List<PlanBatchPlanningDataDto>> planBatches = new HashMap<>();
-        List<CounterpartyDto> producers = extractFieldValues(plannedOrder, ProducerRouteNodeDto::getProducer);
-        List<RouteNodeDto> departurePoints = extractFieldValues(plannedOrder, ProducerRouteNodeDto::getDeparturePoint);
 
+        val restrictedNonOrdinaryItems = plannedOrder.getPlannedOrderItems()
+                .stream()
+                .filter(item -> item.getType() != ORDINARY)
+                .toList();
+
+        // Если отсутствуют элементы заявки (Сдача, Использование мобильной нефти, Остатки на начало периода)
+        // в соответствии с ограничениями пользователя, значит и не должны считаться значения для столбца "Оформлено"
+        if (CollectionUtils.isEmpty(restrictedNonOrdinaryItems)) {
+            return planBatches;
+        }
+
+        List<CounterpartyDto> producers =
+                extractFieldForPlanBatchesSearch(restrictedNonOrdinaryItems, PlannedOrderItemDto::getProducer);
+        List<RouteNodeDto> departurePoints =
+                extractFieldForPlanBatchesSearch(restrictedNonOrdinaryItems, PlannedOrderItemDto::getDeparturePoint);
         List<PlanBatchPlanningDataDto> allPlanBatches = planBatchesPlanningDataQuery.perform(
                 plannedOrder.getPeriod(), departurePoints, producers, currentUser.getUsername());
 
@@ -294,14 +294,12 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return planBatches;
     }
 
-    private <T> List<T> extractFieldValues(PlannedOrderDto plannedOrder,
-                                           Function<ProducerRouteNodeDto, T> valueMapFunction) {
-        return plannedOrder.getSettings()
-                .stream()
-                .map(SettingDto::getProducerRouteNodes)
-                .flatMap(Collection::stream)
+    private <T> List<T> extractFieldForPlanBatchesSearch(List<PlannedOrderItemDto> nonOrdinaryItems,
+                                                         Function<PlannedOrderItemDto, T> valueMapFunction) {
+        return nonOrdinaryItems.stream()
                 .map(valueMapFunction)
-                .collect(Collectors.toList());
+                .distinct()
+                .toList();
     }
 
     private void initiateReports() {
