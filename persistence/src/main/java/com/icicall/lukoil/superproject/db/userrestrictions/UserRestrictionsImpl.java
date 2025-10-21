@@ -18,9 +18,7 @@ import javax.persistence.EntityManager;
 import java.util.Collection;
 
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTIONS;
-import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -59,28 +57,11 @@ public class UserRestrictionsImpl implements UserRestrictions {
         return entityManager.merge(userRestriction);
     }
 
-    @Override
-    public boolean isRestrictionExists(@NonNull UserRestrictionsSearchCriteria searchCriteria) {
-        val query = jooq.create()
-                .selectOne()
-                .from(USER_RESTRICTIONS)
-                .where(buildCondition(searchCriteria));
-
-        return jooq.create().fetchExists(query);
-    }
-
     private Condition buildCondition(UserRestrictionsSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
             condition = condition.and(USER_RESTRICTIONS.USERNAME.eq(searchCriteria.getUsername()));
-        }
-
-        if (searchCriteria.getTypePresence() != null) {
-            condition = condition.andExists(selectOne()
-                    .from(USER_RESTRICTION_ELEMENTS)
-                    .where(USER_RESTRICTION_ELEMENTS.USERNAME.eq(USER_RESTRICTIONS.USERNAME)
-                            .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(searchCriteria.getTypePresence().name()))));
         }
 
         return condition;

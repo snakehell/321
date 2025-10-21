@@ -100,12 +100,11 @@ public class PlanBatchesPlanningDataPlanningDataQueryImpl implements PlanBatches
         }
 
         if (!CollectionUtils.isEmpty(producers)) {
-            List<UUID> departurePointsIds = departurePoints
-                    .stream()
-                    .map(RouteNodeDto::getId)
+            List<UUID> producersIds = producers.stream()
+                    .map(CounterpartyDto::getId)
                     .collect(Collectors.toList());
 
-            condition = condition.and(PLAN_BATCHES.DEPARTURE_POINT_ID.in(departurePointsIds));
+            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(producersIds));
         }
 
         if (StringUtils.hasText(username)) {
