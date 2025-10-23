@@ -248,8 +248,8 @@ public class FullRegisterShipmentsDataPrintedFormQueryImpl implements FullRegist
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill));
         }
 
-        if (searchCriteria.getSalesPlaceId() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlaceId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesPlacesIds())) {
+            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.in(searchCriteria.getSalesPlacesIds()));
         }
 
         if (searchCriteria.getOilTypeId() != null) {

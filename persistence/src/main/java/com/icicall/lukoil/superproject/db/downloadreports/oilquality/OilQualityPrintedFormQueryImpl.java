@@ -369,9 +369,9 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
     private Condition buildPlanBatchCondition(@NonNull OilQualitySearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (searchCriteria.getSalesPlaceId() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesPlacesIds())) {
             condition = condition.and(buildPlanBatchCondition(
-                    PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlaceId())));
+                    PLAN_BATCHES.SALES_PLACE_ID.in(searchCriteria.getSalesPlacesIds())));
         }
 
         if (searchCriteria.getOilTypeId() != null) {
