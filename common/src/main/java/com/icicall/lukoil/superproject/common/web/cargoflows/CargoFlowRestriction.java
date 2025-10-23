@@ -3,14 +3,14 @@ package com.icicall.lukoil.superproject.common.web.cargoflows;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Value;
 
 import java.util.UUID;
 
 /**
  * Используется для проверки условий доступных грузопотоков.
  */
-@Data
+@Value
 @Builder
 public class CargoFlowRestriction {
     Market market;
