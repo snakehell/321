@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPlanningDataDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,6 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -31,14 +29,13 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.field;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlanBatchesPlanningDataPlanningDataQueryImpl implements PlanBatchesPlanningDataQuery {
+public class PlanBatchesPlanningDataQueryImpl implements PlanBatchesPlanningDataQuery {
 
     public static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
 
@@ -64,7 +61,7 @@ public class PlanBatchesPlanningDataPlanningDataQueryImpl implements PlanBatches
                 .leftJoin(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .outerApply(pipeTransportationValues)
-                .where(buildCondition(period, departurePoints, producers, username));
+                .where(buildCondition(period, departurePoints, producers));
 
         return query.fetch(r -> {
             CounterpartyDto producer = CounterpartyDto.builder()
@@ -85,8 +82,7 @@ public class PlanBatchesPlanningDataPlanningDataQueryImpl implements PlanBatches
 
     private Condition buildCondition(@NonNull YearMonth period,
                                      @NonNull Collection<RouteNodeDto> departurePoints,
-                                     @NonNull Collection<CounterpartyDto> producers,
-                                     @NonNull String username) {
+                                     @NonNull Collection<CounterpartyDto> producers) {
         Condition condition = PLAN_BATCHES.SHIPPING_PERIOD.eq(period.atDay(1))
                 .and(PLAN_BATCHES.DELETED.isFalse());
 
@@ -105,15 +101,6 @@ public class PlanBatchesPlanningDataPlanningDataQueryImpl implements PlanBatches
                     .collect(Collectors.toList());
 
             condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(producersIds));
-        }
-
-        if (StringUtils.hasText(username)) {
-            val producerRestriction = buildUserRestrictionCondition(username,
-                    PLAN_BATCHES.PRODUCER_ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCER);
-
-            condition = condition.and(producerRestriction);
         }
 
         return condition;
