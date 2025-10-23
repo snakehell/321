@@ -10,7 +10,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplie
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlacesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -30,7 +30,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ResourceBundle;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -106,7 +105,7 @@ public class PipeOilSuppliesReportManager {
         final WorkplaceFilter<YearMonth> monthTillFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
         final WorkplaceFilter<Market> marketFilter;
-        final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
+        final WorkplaceFilter<Collection<SalesPlaceDto>> salesPlacesFilter;
         final WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
 
         final String username;
@@ -114,13 +113,13 @@ public class PipeOilSuppliesReportManager {
         YearMonth monthTill;
         Collection<CounterpartyDto> producers;
         Market market;
-        SalesPlaceDto salesPlace;
+        Collection<SalesPlaceDto> salesPlaces;
         String enlargedDirectionNameTemplate;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
-                       SalesPlaceFilterConverter salesPlaceFilterConverter) {
+                       SalesPlacesFilterConverter salesPlacesFilterConverter) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
@@ -128,7 +127,7 @@ public class PipeOilSuppliesReportManager {
             monthTillFilter = WorkplaceFilter.ofYearMonth("monthTillFilter");
             producersFilter = new WorkplaceFilter<>("producersFilter", counterpartiesFilterConverter);
             marketFilter = WorkplaceFilter.ofEnum("marketFilter", Market.class);
-            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
+            salesPlacesFilter = new WorkplaceFilter<>("salesPlacesFilter", salesPlacesFilterConverter);
             enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
 
             setFiltersValues();
@@ -143,8 +142,8 @@ public class PipeOilSuppliesReportManager {
                     .orElseGet(ArrayList::new));
             market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
-            salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
-                    .orElse(null);
+            salesPlaces = new ArrayList<>(workplaceSettings.getFilterValue(salesPlacesFilter)
+                    .orElseGet(ArrayList::new));
             enlargedDirectionNameTemplate = workplaceSettings.getFilterValue(enlargedDirectionNameTemplateFilter)
                     .orElse(null);
         }
@@ -154,22 +153,18 @@ public class PipeOilSuppliesReportManager {
             workplaceSettings.setFilterValue(monthTillFilter, monthTill);
             workplaceSettings.setFilterValue(producersFilter, producers);
             workplaceSettings.setFilterValue(marketFilter, market);
-            workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
+            workplaceSettings.setFilterValue(salesPlacesFilter, salesPlaces);
             workplaceSettings.setFilterValue(enlargedDirectionNameTemplateFilter, enlargedDirectionNameTemplate);
             workplaceSettings.save();
         }
 
         public PipeOilSuppliesSearchCriteria toSearchCriteria() {
-            UUID salesPlaceId = salesPlace != null
-                    ? salesPlace.getId()
-                    : null;
-
             return PipeOilSuppliesSearchCriteria.builder()
                     .monthSince(monthSince)
                     .monthTill(monthTill)
                     .producerIds(extractIds(producers))
                     .market(market)
-                    .salesPlaceId(salesPlaceId)
+                    .salesPlacesIds(extractIds(salesPlaces))
                     .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))
                     .username(username)
                     .build();

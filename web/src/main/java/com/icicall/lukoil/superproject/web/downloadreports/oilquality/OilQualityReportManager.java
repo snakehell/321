@@ -13,7 +13,7 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlaceFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlacesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -112,7 +112,7 @@ public class OilQualityReportManager {
 
         final WorkplaceFilter<YearMonth> sincePeriodFilter;
         final WorkplaceFilter<YearMonth> tillPeriodFilter;
-        final WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
+        final WorkplaceFilter<Collection<SalesPlaceDto>> salesPlacesFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
         final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
@@ -120,14 +120,14 @@ public class OilQualityReportManager {
 
         YearMonth sincePeriod;
         YearMonth tillPeriod;
-        SalesPlaceDto salesPlace;
+        Collection<SalesPlaceDto> salesPlaces;
         OilTypeDto oilType;
         Collection<CounterpartyDto> producers;
         Collection<TankerDto> tankers;
         String routeTelegramNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       SalesPlaceFilterConverter salesPlaceFilterConverter,
+                       SalesPlacesFilterConverter salesPlacesFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        TankersFilterConverter tankersFilterConverter,
@@ -137,7 +137,7 @@ public class OilQualityReportManager {
 
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter = WorkplaceFilter.ofYearMonth("tillPeriodFilter");
-            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceFilterConverter);
+            salesPlacesFilter = new WorkplaceFilter<>("salesPlacesFilter", salesPlacesFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producersFilter = new WorkplaceFilter<>("producersFilter", counterpartiesFilterConverter);
             tankersFilter = new WorkplaceFilter<>("tankersFilter", tankersFilterConverter);
@@ -151,8 +151,8 @@ public class OilQualityReportManager {
                     .orElseGet(YearMonth::now);
             tillPeriod = workplaceSettings.getFilterValue(tillPeriodFilter)
                     .orElseGet(YearMonth::now);
-            salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
-                    .orElse(null);
+            salesPlaces = new ArrayList<>(workplaceSettings.getFilterValue(salesPlacesFilter)
+                    .orElseGet(ArrayList::new));
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
             producers = new ArrayList<>(workplaceSettings.getFilterValue(producersFilter)
@@ -166,7 +166,7 @@ public class OilQualityReportManager {
         void save() {
             workplaceSettings.setFilterValue(sincePeriodFilter, sincePeriod);
             workplaceSettings.setFilterValue(tillPeriodFilter, tillPeriod);
-            workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
+            workplaceSettings.setFilterValue(salesPlacesFilter, salesPlaces);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producersFilter, producers);
             workplaceSettings.setFilterValue(tankersFilter, tankers);
@@ -176,7 +176,7 @@ public class OilQualityReportManager {
         }
 
         public OilQualitySearchCriteria toSearchCriteria() {
-            var salesPlaceId = extractField(salesPlace, SalesPlaceDto::getId);
+            var salesPlacesIds = extractIds(salesPlaces);
             var oilTypeId = extractField(oilType, OilTypeDto::getId);
             var producerId = extractIds(producers);
             var tankerIds = extractIds(tankers);
@@ -186,7 +186,7 @@ public class OilQualityReportManager {
             return OilQualitySearchCriteria.builder()
                     .sincePeriod(sincePeriod)
                     .tillPeriod(tillPeriod)
-                    .salesPlaceId(salesPlaceId)
+                    .salesPlacesIds(salesPlacesIds)
                     .oilTypeId(oilTypeId)
                     .producerIds(producerId)
                     .tankerIds(tankerIds)

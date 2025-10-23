@@ -162,8 +162,8 @@ public class PipeOilSuppliesPrintedFormQueryImpl implements PipeOilSuppliesPrint
             condition = condition.and(PLAN_BATCHES.MARKET.eq(searchCriteria.getMarket().name()));
         }
 
-        if (searchCriteria.getSalesPlaceId() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlaceId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesPlacesIds())) {
+            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.in(searchCriteria.getSalesPlacesIds()));
         }
 
         if (StringUtils.hasText(searchCriteria.getEnlargedDirectionNameTemplate())) {

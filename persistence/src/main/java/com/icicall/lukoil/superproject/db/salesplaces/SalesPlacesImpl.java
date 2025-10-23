@@ -13,6 +13,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -106,6 +107,10 @@ public class SalesPlacesImpl implements SalesPlaces {
                     selectDistinct(CARGO_FLOWS.SALES_PLACES_ID)
                             .from(CARGO_FLOWS)
                             .where(CARGO_FLOWS.ACTIVE.isTrue())));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(SALES_PLACES.ID.in(searchCriteria.getIds()));
         }
 
         return condition;

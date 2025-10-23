@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ import java.util.UUID;
 public class FullRegisterShipmentsDataSearchCriteria {
     YearMonth sincePeriod;
     YearMonth tillPeriod;
-    UUID salesPlaceId;
+    Collection<UUID> salesPlacesIds;
     UUID oilTypeId;
     List<UUID> producerIds;
     List<Integer> tankerIds;

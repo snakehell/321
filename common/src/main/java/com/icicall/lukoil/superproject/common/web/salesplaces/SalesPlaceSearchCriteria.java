@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -28,4 +29,5 @@ public class SalesPlaceSearchCriteria {
     * Флаг для поиска районов сбыта, которые присутствуют в справочнике "Грузопотоки".
     */
     boolean onlyActive;
+    Collection<UUID> ids;
 }

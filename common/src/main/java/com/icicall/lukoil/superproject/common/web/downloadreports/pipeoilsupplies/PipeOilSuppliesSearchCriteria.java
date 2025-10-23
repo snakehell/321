@@ -18,7 +18,7 @@ public class PipeOilSuppliesSearchCriteria {
     YearMonth monthTill;
     Collection<UUID> producerIds;
     Market market;
-    UUID salesPlaceId;
+    Collection<UUID> salesPlacesIds;
     String enlargedDirectionNameTemplate;
     String username;
 }
