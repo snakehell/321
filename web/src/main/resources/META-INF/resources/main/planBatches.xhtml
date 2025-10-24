@@ -122,12 +122,13 @@
                                                   styleClass="value"/>
                                 </div>
 
-                                <div jsf:id="salesPlaceSubtotalId" class="col s12 m4
-                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesPlaceSubtotalId')}"
-                                     jsf:rendered="#{not empty planBatchesManager.filters.salesPlace.name}">
+                                <div jsf:id="salesPlacesSubtotalIds" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesPlacesSubtotalIds')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.salesPlaces}">
                                     <h:outputText value="#{applicationBundle['salesPlace']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{planBatchesManager.filters.salesPlace.name}"
+                                    <h:outputText value="#{planBatchesManager.filters.salesPlaces}"
+                                                  converter="SalesPlacesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -859,12 +860,12 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="salesPlaceFilter"
+                            <p:panel id="salesPlacesFilter"
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
-                                    <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
-                                                             value="#{filters.salesPlace}"
-                                                             styleClass="col s12 m6 xl12"/>
+                                    <super:salesPlaceMultiChooser label="#{applicationBundle['salesPlace']}"
+                                                                  value="#{filters.salesPlaces}"
+                                                                  styleClass="col s12 m6 xl12"/>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

@@ -146,8 +146,8 @@ public class PlanBatchesGeneralInfoView {
             condition = condition.and(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(searchCriteria.getSupplyDirection().getId()));
         }
 
-        if (searchCriteria.getSalesPlace() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesPlacesIds())) {
+            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.in(searchCriteria.getSalesPlacesIds()));
         }
 
         if (StringUtils.hasText(searchCriteria.getEnlargedDirectionNameTemplate())) {

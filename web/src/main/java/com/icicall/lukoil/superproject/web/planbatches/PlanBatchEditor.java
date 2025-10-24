@@ -2767,7 +2767,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .producerIds(planBatch.getProducer() == null
                                 ? null
                                 : List.of(planBatch.getProducer().getId()))
-                        .salesPlace(planBatch.getSalesPlace())
+                        .salesPlacesId(extractField(planBatch.getSalesPlace(), SalesPlaceDto::getId))
                         .resourceOwner(getLukoilCounterparty())
                         .parentless(true)
                         .showDeleted(false)

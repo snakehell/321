@@ -14,6 +14,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus.COMPLETE;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @FacesComponent(PlanBatchChooser.COMPONENT_TYPE)
@@ -43,7 +44,7 @@ public class PlanBatchChooser extends UINamingContainer {
                 .producerNameTemplate(producer == null
                         ? strip(getProducerNameTemplateValue())
                         : null)
-                .salesPlace(salesPlace)
+                .salesPlacesId(extractField(salesPlace, SalesPlaceDto::getId))
                 .salesPlaceNameTemplate(salesPlace == null
                         ? strip(getSalesPlaceNameTemplateValue())
                         : null)
