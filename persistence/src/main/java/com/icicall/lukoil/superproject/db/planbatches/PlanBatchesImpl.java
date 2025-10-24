@@ -187,8 +187,8 @@ public class PlanBatchesImpl implements PlanBatches {
                     .or(SUPPLY_DIRECTIONS.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
-        if (searchCriteria.getSalesPlace() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesPlacesIds())) {
+            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.in(searchCriteria.getSalesPlacesIds()));
         }
 
         if (StringUtils.hasText(searchCriteria.getSalesPlaceNameTemplate())) {
