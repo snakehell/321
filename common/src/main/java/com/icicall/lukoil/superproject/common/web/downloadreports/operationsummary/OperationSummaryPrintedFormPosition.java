@@ -6,6 +6,10 @@ import lombok.Value;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.utils.Constants.UNKNOWN_TANKER;
+
 @Value
 @Builder
 public class OperationSummaryPrintedFormPosition {
@@ -14,6 +18,11 @@ public class OperationSummaryPrintedFormPosition {
      * Английское название танкера.
      */
     String tankerName;
+
+    /**
+     * КССС код условия отгрузки.
+     */
+    String shipmentConditionCode;
 
     /**
      * Наименование района сбыта.
@@ -51,16 +60,34 @@ public class OperationSummaryPrintedFormPosition {
     BigDecimal volumeTon;
 
     /**
+     * Объем баррелей, т.
+     */
+    BigDecimal volumeBarrel;
+
+    /**
+     *  Масса нетто ГОСТ, т.
+     */
+    BigDecimal volumeTonGost;
+
+    /**
      * Статус.
      */
     LoadingStatus loadingStatus;
 
-    /**
-     * Метод для вывода наименования в отчете в столбце B "Направление".
-     */
     public String getDestination() {
-        return tankerName == null
-                ? salesPlaceName
-                : tankerName;
+        if (documentDate != null) {
+            return tankerName == null
+                    ? salesPlaceName
+                    : tankerName;
+        } else {
+            if (shipmentConditionCode.equals(PIPE)) {
+                return salesPlaceName;
+            }
+
+            if (shipmentConditionCode.equals(SEA)) {
+                return UNKNOWN_TANKER;
+            }
+        }
+        return null;
     }
 }
