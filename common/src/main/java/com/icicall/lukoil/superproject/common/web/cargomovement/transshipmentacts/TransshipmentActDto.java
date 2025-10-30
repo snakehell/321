@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.utils.TransportEventsInfo;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,7 +31,8 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity, DocumentInfo {
+public class TransshipmentActDto
+        implements Serializable, Identifiable<UUID>, ExportEntity, DocumentInfo, TransportEventsInfo {
     @EqualsAndHashCode.Include
     @Builder.Default
     UUID id = UUID.randomUUID();
@@ -41,6 +43,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     LocalDate deliveryDate;
     LocalDate arrivalDate;
     LocalDate forwardingTerminationDate;
+    LocalDate borderCrossingDate;
     TransshipmentActTypeDto actType;
     Operation operation;
     CargoType cargoType;
@@ -52,6 +55,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     RouteNodeDto destinationPoint;
     RouteNodeDto arrivalPoint;
     RouteNodeDto forwardingTerminationPoint;
+    RouteNodeDto borderCrossingPoint;
     TankerDto tanker;
     String vehicleNumber;
     Instant lastChangeTimestamp;

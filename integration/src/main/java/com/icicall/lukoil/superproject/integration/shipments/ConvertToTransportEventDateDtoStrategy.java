@@ -49,9 +49,12 @@ public class ConvertToTransportEventDateDtoStrategy implements ConvertEntityToRe
                     }
                     transportEventDate.setTicketCode(ticketCode);
                     transportEventDate.setArrival(entity.getArrivalDate());
-                    transportEventDate.setBorderCrossing(entity.getForwardingTerminationDate());
                     transportEventDate.setArrivalLocation(extractField(entity.getArrivalPoint(), RouteNode::getCode));
+                    transportEventDate.setBorderCrossing(entity.getBorderCrossingDate());
                     transportEventDate.setBorderCrossingLocation(
+                            extractField(entity.getBorderCrossingPoint(), RouteNode::getCode));
+                    transportEventDate.setExpDate(entity.getForwardingTerminationDate());
+                    transportEventDate.setExpEndLocation(
                             extractField(entity.getForwardingTerminationPoint(), RouteNode::getCode));
 
                     return transportEventDate;

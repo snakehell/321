@@ -35,4 +35,8 @@ public interface TransportEventDatesInfoContent {
     Tanker getTanker();
 
     UUID getId();
+
+    LocalDate getBorderCrossingDate();
+
+    RouteNode getBorderCrossingPoint();
 }

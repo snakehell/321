@@ -36,6 +36,14 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 dto.getArrivalLocationCode(),
                 routeNodeService::findByKnote,
                 true,
+                found::setArrivalPoint,
+                status,
+                messagesBundle);
+
+        EntityUtils.setFieldValue(ArrivalInfoDto.Fields.expLocationCode,
+                dto.getExpLocationCode(),
+                routeNodeService::findByKnote,
+                false,
                 found::setForwardingTerminationPoint,
                 status,
                 messagesBundle);
@@ -44,7 +52,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
                 dto.getBorderCrossingLocationCode(),
                 routeNodeService::findByKnote,
                 false,
-                found::setArrivalPoint,
+                found::setBorderCrossingPoint,
                 status,
                 messagesBundle);
 
@@ -61,10 +69,12 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
         }
 
         entities.forEach(entity -> {
-            entity.setArrivalDate(dto.getBorderCrossingDate());
-            entity.setForwardingTerminationDate(dto.getArrivalDate());
+            entity.setArrivalDate(dto.getArrivalDate());
             entity.setArrivalPoint(found.getArrivalPoint());
+            entity.setForwardingTerminationDate(dto.getExpDate());
             entity.setForwardingTerminationPoint(found.getForwardingTerminationPoint());
+            entity.setBorderCrossingDate(dto.getBorderCrossingDate());
+            entity.setBorderCrossingPoint(found.getBorderCrossingPoint());
         });
     }
 
@@ -72,5 +82,6 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
     private static class Found {
         RouteNode arrivalPoint;
         RouteNode forwardingTerminationPoint;
+        RouteNode borderCrossingPoint;
     }
 }

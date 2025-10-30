@@ -2,32 +2,88 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
-                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
 
+    <c:set var="arrivalComponents"
+           value="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:arrivalDate
+                  cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:arrivalPoint"/>
+
     <div class="editor-block">
         <div class="row">
-            <super:routeNodeChooser label="#{applicationBundle['arrivalPoint']}"
+            <i:datepicker id="arrivalDate"
+                          label="#{applicationBundle['arrivalDate']}"
+                          value="#{transshipmentAct.arrivalDate}"
+                          required="#{transshipmentAct.isArrivalDateRequired()}"
+                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        update="#{arrivalComponents}"
+                        partialSubmit="true"/>
+            </i:datepicker>
+
+            <super:routeNodeChooser id="arrivalPoint"
+                                    label="#{applicationBundle['arrivalPoint']}"
                                     value="#{transshipmentAct.arrivalPoint}"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
-                                    styleClass="col s12 m3"/>
+                                    required="#{transshipmentAct.isArrivalPointRequired()}"
+                                    styleClass="col s12 m3"
+                                    onChange="onArrivalPointChange()"/>
+            <p:remoteCommand name="onArrivalPointChange"
+                             process="arrivalPoint"
+                             update="#{arrivalComponents}"
+                             partialSubmit="true"/>
 
-            <i:datepicker label="#{applicationBundle['arrivalDate']}"
-                          value="#{transshipmentAct.arrivalDate}"
-                          styleClass="col s12 m3"/>
+            <i:datepicker id="borderCrossingDate"
+                          label="#{applicationBundle['borderCrossingDate']}"
+                          value="#{transshipmentAct.borderCrossingDate}"
+                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        update="#{arrivalComponents}
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:borderCrossingDate
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:borderCrossingPoint"
+                        partialSubmit="true"/>
+            </i:datepicker>
 
-            <super:routeNodeChooser label="#{applicationBundle['forwardingTerminationPoint']}"
+            <super:routeNodeChooser id="borderCrossingPoint"
+                                    label="#{applicationBundle['borderCrossingPoint']}"
+                                    value="#{transshipmentAct.borderCrossingPoint}"
+                                    shipmentCondition="#{transshipmentAct.shipmentCondition}"
+                                    cargoType="#{transshipmentAct.cargoType}"
+                                    required="#{transshipmentAct.isBorderCrossingPointRequired()}"
+                                    styleClass="col s12 m3"
+                                    onChange="onBorderCrossingPointChange()"/>
+            <p:remoteCommand name="onBorderCrossingPointChange"
+                             process="borderCrossingPoint"
+                             update="#{arrivalComponents}"
+                             partialSubmit="true"/>
+
+            <i:datepicker id="forwardingTerminationDate"
+                          label="#{applicationBundle['forwardingTerminationDate']}"
+                          value="#{transshipmentAct.forwardingTerminationDate}"
+                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        update="#{arrivalComponents}
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:forwardingTerminationDate
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:forwardingTerminationPoint"
+                        partialSubmit="true"/>
+            </i:datepicker>
+
+            <super:routeNodeChooser id="forwardingTerminationPoint"
+                                    label="#{applicationBundle['forwardingTerminationPoint']}"
                                     value="#{transshipmentAct.forwardingTerminationPoint}"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
-                                    styleClass="col s12 m3"/>
-
-            <i:datepicker label="#{applicationBundle['forwardingTerminationDate']}"
-                          value="#{transshipmentAct.forwardingTerminationDate}"
-                          styleClass="col s12 m3"/>
+                                    required="#{transshipmentAct.isForwardingTerminationPointRequired()}"
+                                    styleClass="col s12 m3"
+                                    onChange="onForwardingTerminationPointChange()"/>
+            <p:remoteCommand name="onForwardingTerminationPointChange"
+                             process="forwardingTerminationPoint"
+                             update="#{arrivalComponents}"
+                             partialSubmit="true"/>
         </div>
     </div>
 </ui:composition>

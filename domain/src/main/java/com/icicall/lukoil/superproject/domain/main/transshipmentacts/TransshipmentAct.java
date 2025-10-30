@@ -308,6 +308,19 @@ public class TransshipmentAct implements ArrivalInfoContent, TransportEventDates
     @JoinColumn(name = "sales_contract_supply_direction_id")
     SupplyDirection salesContractSupplyDirection;
 
+    /**
+     * Дата пересечения границы РФ.
+     */
+    @Column(name = "border_crossing_date")
+    LocalDate borderCrossingDate;
+
+    /**
+     * Пункт пересечения границы РФ.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "border_crossing_point_id")
+    RouteNode borderCrossingPoint;
+
     public void setPositions(Collection<TransshipmentActPosition> positions) {
         this.positions.clear();
 

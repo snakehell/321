@@ -2,7 +2,9 @@ package com.icicall.lukoil.superproject.integration.arrivalinfo;
 
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
+import org.springframework.util.StringUtils;
 
+import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -34,23 +36,44 @@ public class ArrivalInfoDto {
     /**
      * Дата прибытия.
      */
-    LocalDate borderCrossingDate;
+    @NotNull(message = "Дата прибытия не указана")
+    LocalDate arrivalDate;
 
     /**
      * Пункт прибытия.
      */
-    String borderCrossingLocationCode;
+    @NotBlank(message = "Пункт прибытия не указан")
+    String arrivalLocationCode;
 
     /**
      * Пункт окончания экспедирования.
      */
-    @NotBlank(message = "Пункт окончания экспедирования не указан")
-    String arrivalLocationCode;
+    String expLocationCode;
 
     /**
      * Дата окончания экспедирования.
      */
-    @NotNull(message = "Дата окончания экспедирования не указана")
-    LocalDate arrivalDate;
-}
+    LocalDate expDate;
 
+    /**
+     * Дата пересечения границы РФ.
+     */
+    LocalDate borderCrossingDate;
+
+    /**
+     * Место пересечения границы РФ.
+     */
+    String borderCrossingLocationCode;
+
+    @AssertTrue(message = "Поле expLocationCode обязательно при заполненном поле expDate")
+    @SuppressWarnings("unused")
+    public boolean isExpDateValid() {
+        return expDate == null || StringUtils.hasText(expLocationCode);
+    }
+
+    @AssertTrue(message = "Поле borderCrossingLocationCode обязательно при заполненном поле borderCrossingDate")
+    @SuppressWarnings("unused")
+    public boolean isBorderCrossingLocationCodeValid() {
+        return borderCrossingDate == null || StringUtils.hasText(borderCrossingLocationCode);
+    }
+}
