@@ -329,7 +329,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
 
     private Field<String> resolvePlanBatchesStatus(CommonTableExpression<? extends Record> basePlanBatches,
                                                    CommonTableExpression<? extends Record> commercialDocuments) {
-        val routeTelegramNumber = basePlanBatches.field(PLAN_BATCH_ID);
+        val routeTelegramNumber = basePlanBatches.field(ROUTE_TELEGRAM_NUMBER);
         val planBatchType = basePlanBatches.field(PLAN_BATCH_TYPE);
         val orderId = basePlanBatches.field(TRANSPORTATION_ORDER_ID);
         val linkedActsExist = exists(selectOne()
