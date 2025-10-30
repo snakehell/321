@@ -4,7 +4,8 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransportationType"
                        var="TransportationType"/>
@@ -13,6 +14,10 @@
 
     <c:set var="shipment"
            value="#{shipmentEditor.shipment}"/>
+
+    <c:set var="arrivalComponents"
+           value="shipmentEditorForm:shipmentEditor:arrivalDate
+                  shipmentEditorForm:shipmentEditor:arrivalPoint"/>
 
     <h:form id="shipmentEditorForm">
         <i:editor id="shipmentEditor"
@@ -225,25 +230,76 @@
                                       styleClass="editor-block-title"/>
                     </div>
 
-                    <super:routeNodeChooser label="#{applicationBundle['arrivalPoint']}"
+                    <i:datepicker id="arrivalDate"
+                                  label="#{applicationBundle['arrivalDate']}"
+                                  value="#{shipment.arrivalDate}"
+                                  required="#{shipment.isArrivalDateRequired()}"
+                                  styleClass="col s12 m3">
+                        <p:ajax event="change"
+                                update="#{arrivalComponents}"
+                                partialSubmit="true"/>
+                    </i:datepicker>
+
+                    <super:routeNodeChooser id="arrivalPoint"
+                                            label="#{applicationBundle['arrivalPoint']}"
                                             value="#{shipment.arrivalPoint}"
                                             shipmentCondition="#{shipment.shipmentCondition}"
                                             cargoType="#{CargoType.OIL_PRODUCT}"
-                                            styleClass="col s12 m3"/>
+                                            required="#{shipment.isArrivalPointRequired()}"
+                                            styleClass="col s12 m3"
+                                            onChange="onArrivalPointChange()"/>
+                    <p:remoteCommand name="onArrivalPointChange"
+                                     process="arrivalPoint"
+                                     update="#{arrivalComponents}"
+                                     partialSubmit="true"/>
 
-                    <i:datepicker label="#{applicationBundle['arrivalDate']}"
-                                  value="#{shipment.arrivalDate}"
-                                  styleClass="col s12 m3"/>
+                    <i:datepicker id="borderCrossingDate"
+                                  label="#{applicationBundle['borderCrossingDate']}"
+                                  value="#{shipment.borderCrossingDate}"
+                                  styleClass="col s12 m3">
+                        <p:ajax event="change"
+                                update="#{arrivalComponents}
+                                        shipmentEditorForm:shipmentEditor:borderCrossingPoint
+                                        shipmentEditorForm:shipmentEditor:borderCrossingDate"
+                                partialSubmit="true"/>
+                    </i:datepicker>
 
-                    <super:routeNodeChooser label="#{applicationBundle['forwardingTerminationPoint']}"
+                    <super:routeNodeChooser id="borderCrossingPoint"
+                                            label="#{applicationBundle['borderCrossingPoint']}"
+                                            value="#{shipment.borderCrossingPoint}"
+                                            shipmentCondition="#{shipment.shipmentCondition}"
+                                            cargoType="#{CargoType.OIL_PRODUCT}"
+                                            required="#{shipment.isBorderCrossingPointRequired()}"
+                                            styleClass="col s12 m3"
+                                            onChange="onBorderCrossingPointChange()"/>
+                    <p:remoteCommand name="onBorderCrossingPointChange"
+                                     process="borderCrossingPoint"
+                                     update="#{arrivalComponents}"
+                                     partialSubmit="true"/>
+
+                    <i:datepicker id="forwardingTerminationDate"
+                                  label="#{applicationBundle['forwardingTerminationDate']}"
+                                  value="#{shipment.forwardingTerminationDate}"
+                                  styleClass="col s12 m3">
+                        <p:ajax event="change"
+                                update="#{arrivalComponents}
+                                        shipmentEditorForm:shipmentEditor:forwardingTerminationDate
+                                        shipmentEditorForm:shipmentEditor:forwardingTerminationPoint"
+                                partialSubmit="true"/>
+                    </i:datepicker>
+
+                    <super:routeNodeChooser id="forwardingTerminationPoint"
+                                            label="#{applicationBundle['forwardingTerminationPoint']}"
                                             value="#{shipment.forwardingTerminationPoint}"
                                             shipmentCondition="#{shipment.shipmentCondition}"
                                             cargoType="#{CargoType.OIL_PRODUCT}"
-                                            styleClass="col s12 m3"/>
-
-                    <i:datepicker label="#{applicationBundle['forwardingTerminationDate']}"
-                                  value="#{shipment.forwardingTerminationDate}"
-                                  styleClass="col s12 m3"/>
+                                            required="#{shipment.isForwardingTerminationPointRequired()}"
+                                            styleClass="col s12 m3"
+                                            onChange="onForwardingTerminationPointChange()"/>
+                    <p:remoteCommand name="onForwardingTerminationPointChange"
+                                     process="forwardingTerminationPoint"
+                                     update="#{arrivalComponents}"
+                                     partialSubmit="true"/>
                 </div>
             </div>
         </i:editor>

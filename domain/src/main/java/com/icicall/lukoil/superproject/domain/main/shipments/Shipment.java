@@ -321,6 +321,19 @@ public class Shipment implements ArrivalInfoContent, TransportEventDatesInfoCont
     @Column(name = "forwarding_termination_date")
     LocalDate forwardingTerminationDate;
 
+    /**
+     * Дата пересечения границы РФ.
+     */
+    @Column(name = "border_crossing_date")
+    LocalDate borderCrossingDate;
+
+    /**
+     * Пункт пересечения границы РФ.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "border_crossing_point_id")
+    RouteNode borderCrossingPoint;
+
     @Override
     public String getActNumber() {
         return waybillNumber;

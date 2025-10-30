@@ -79,4 +79,14 @@ public class TransportEventDateDto {
      * Место пересечения границы (транспортный узел в кодировке КССС).
      */
     String borderCrossingLocation;
+
+    /**
+     * Дата окончания экспедирования.
+     */
+    LocalDate expDate;
+
+    /**
+     * Место окончания экспедирования (транспортный узел в кодировке КССС).
+     */
+    String expEndLocation;
 }
