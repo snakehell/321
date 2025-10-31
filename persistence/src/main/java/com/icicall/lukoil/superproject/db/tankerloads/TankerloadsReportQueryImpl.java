@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -55,6 +56,7 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingIn
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildActsSelection;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildCharterPartyDatesCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.summarizeVolumeData;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_ENGLISH_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
@@ -105,6 +107,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 .select(TANKERLOADS.ID,
                         TANKERLOADS.CARGO_TYPE,
                         ROUTE_NODES.NAME,
+                        ROUTE_NODES.ENGLISH_NAME,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
                         TANKERLOADS.LOADING_ORDER_POSITION,
@@ -117,6 +120,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         transshipmentActsDataField,
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         LOADING_INSTRUCTIONS.NUMBER,
                         coalesce(unloadPoints.field(DESTINATION), UNLOAD_POINTS.DESTINATION).as(DESTINATION),
                         volume.field(LOADING_INSTRUCTION_VOLUME),
@@ -124,10 +128,12 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE,
                         contractNumbersField,
                         cargoNames.field(CARGO_NAME),
+                        cargoNames.field(CARGO_ENGLISH_NAME),
                         field(exists(checkPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
                         tankerName.field(TANKER_NAME_ENGLISH),
                         tankerName.field(TANKER_NAME_RU),
-                        surveyors.NAME)
+                        surveyors.NAME,
+                        surveyors.ENGLISH_NAME)
                 .from(TANKERLOADS)
                 .join(availableCargoTypes)
                     .on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
@@ -167,7 +173,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                     return TankerloadReportDto.builder()
                             .id(r.get(TANKERLOADS.ID))
                             .cargoType(r.get(TANKERLOADS.CARGO_TYPE, cargoTypeConverter))
-                            .departurePointName(r.get(ROUTE_NODES.NAME))
+                            .departurePoint(new NameHolder(r.get(ROUTE_NODES.NAME), r.get(ROUTE_NODES.ENGLISH_NAME)))
                             .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                             .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
                             .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
@@ -187,12 +193,16 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingInstructionCreationDate(r.get(LOADING_INSTRUCTIONS.CREATION_DATE))
                             .charterPartyDate(r.get(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE))
                             .contracts(r.get(contractNumbersField))
-                            .loadingInstructionCustomerName(r.get(COUNTERPARTIES.NAME))
+                            .loadingInstructionCustomer(new NameHolder(
+                                    r.get(COUNTERPARTIES.NAME),
+                                    r.get(COUNTERPARTIES.ENGLISH_NAME)))
                             .loadingInstructionVolume(r.get(volume.field(LOADING_INSTRUCTION_VOLUME)))
                             .loadingInstructionNumber(r.get(LOADING_INSTRUCTIONS.NUMBER))
                             .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
-                            .cargo(r.get(cargoNames.field(CARGO_NAME)))
-                            .surveyorName(r.get(surveyors.NAME))
+                            .cargo(new NameHolder(
+                                    r.get(cargoNames.field(CARGO_NAME)),
+                                    r.get(cargoNames.field(CARGO_ENGLISH_NAME))))
+                            .surveyor(new NameHolder(r.get(surveyors.NAME), r.get(surveyors.ENGLISH_NAME)))
                             .build();
                 });
     }

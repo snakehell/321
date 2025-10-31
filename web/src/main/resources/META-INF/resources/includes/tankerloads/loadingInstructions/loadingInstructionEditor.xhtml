@@ -164,7 +164,7 @@
 
                                     <p:column headerText="#{loadingInstructionsBundle['deliveryAcceptancePoint']}"
                                               styleClass="short-text">
-                                        <h:outputText value="#{detail.tankerloadPosition.planBatch.departurePoint.name}"/>
+                                        <h:outputText value="#{detail.tankerloadPosition.planBatch.departurePoint.getLocalizedName(localeController.locale)}"/>
                                     </p:column>
 
                                     <p:column styleClass="action">

@@ -349,7 +349,7 @@
 
                 <p:column headerText="#{applicationBundle['producer']}">
                     <h:outputText id="producer"
-                                  value="#{relatedShipment.producer}"/>
+                                  value="#{relatedShipment.getProducer(localeController.locale)}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['salesContract']}">

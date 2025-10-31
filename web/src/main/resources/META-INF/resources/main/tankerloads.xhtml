@@ -723,12 +723,12 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('port')}"
                                   style="#{columnWidthController.getWidthStyle('port')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.departurePointName}"
+                                  sortBy="#{reportItem.departurePoint.getLocalizedName(localeController.locale)}"
                                   sortOrder="desc"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{reportItem.departurePointName}"/>
+                            <h:outputText value="#{reportItem.departurePoint.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column id="loadingStatusField"
@@ -879,7 +879,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsBuyer')}"
                                   style="#{columnWidthController.getWidthStyle('loadingInstructionsBuyer')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{reportItem.loadingInstructionCustomerName}"/>
+                            <h:outputText value="#{reportItem.loadingInstructionCustomer.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column id="loadingInstructionsNumber"
@@ -890,7 +890,7 @@
                             <h:commandLink rendered="#{accessLevels.canWrite()}"
                                            value="#{reportItem.loadingInstructionNumber}"
                                            action="#{tankerloadsManager.downloadLoadingInstructionExcel(reportItem.loadingInstructionId)}"
-                                           title="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], reportItem.loadingInstructionCustomerName)}">
+                                           title="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], reportItem.loadingInstructionCustomer.getLocalizedName(localeController.locale))}">
                             </h:commandLink>
                         </p:column>
 
@@ -955,12 +955,12 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
                                   style="#{columnWidthController.getWidthStyle('cargo')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.cargo}"
+                                  sortBy="#{reportItem.cargo.getLocalizedName(localeController.locale)}"
                                   sortOrder="desc"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{reportItem.cargo}"
+                            <h:outputText value="#{reportItem.cargo.getLocalizedName(localeController.locale)}"
                                           escape="false"/>
                         </p:column>
 
@@ -969,12 +969,12 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('surveyor')}"
                                   style="#{columnWidthController.getWidthStyle('surveyor')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.surveyorName}"
+                                  sortBy="#{reportItem.surveyor.getLocalizedName(localeController.locale)}"
                                   sortOrder="desc"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{reportItem.surveyorName}"/>
+                            <h:outputText value="#{reportItem.surveyor.getLocalizedName(localeController.locale)}"/>
                         </p:column>
                     </p:dataTable>
 
