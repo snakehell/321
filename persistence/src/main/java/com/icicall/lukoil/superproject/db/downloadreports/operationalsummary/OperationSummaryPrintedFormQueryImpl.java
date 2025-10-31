@@ -56,6 +56,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -79,7 +80,6 @@ import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionCondi
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.name;
@@ -108,7 +108,6 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     private static final Field<UUID> SHIPPING_DOCUMENT_ID = field("pb_shipping_document_id", UUID.class);
     private static final Field<UUID> DEPARTURE_POINT_ID = field("pb_departure_point_id", UUID.class);
     private static final Field<String> TANKER_NAME = field("tanker_name", String.class);
-    private static final Field<UUID> TRANSPORTATION_ORDER_ID = field("pb_transportation_order_id", UUID.class);
     private static final Field<String> PLAN_BATCH_TYPE = field("pb_plan_batch_type", String.class);
     private static final Field<BigDecimal> PB_QUANTITY = field("pb_quantity", BigDecimal.class);
 
@@ -175,7 +174,6 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                         SHIPPING_DOCUMENTS.ID.as(SHIPPING_DOCUMENT_ID),
                         SHIPMENT_CONDITIONS.CODE.as(PB_SHIPMENT_CONDITION_CODE),
-                        PLAN_BATCHES.TRANSPORTATION_ORDER_ID.as(TRANSPORTATION_ORDER_ID),
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.as(PLAN_BATCH_TYPE),
                         PLAN_BATCHES.QUANTITY_NET.as(PB_QUANTITY))
                         .from(PLAN_BATCHES)
@@ -285,7 +283,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                                                            CommonTableExpression<? extends Record> commercialDocs) {
         val pipeTransportationValues = buildPipeTransportationValues(basePlanBatches.field(SHIPPING_DOCUMENT_ID));
         val grossVolume = resolvePlanBatchesGrossVolume(pipeTransportationValues, basePlanBatches, commercialDocs);
-        val status = resolvePlanBatchesStatus(basePlanBatches, commercialDocs);
+        val status = resolvePlanBatchesStatus(basePlanBatches);
 
         return select(basePlanBatches.field(PLAN_BATCH_ID).as(PLAN_BATCH_ID),
                 basePlanBatches.field(SALES_PLACE_ID).as(SALES_PLACE_ID),
@@ -327,21 +325,18 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                                 .otherwise(tailValue.subtract(massGost)));
     }
 
-    private Field<String> resolvePlanBatchesStatus(CommonTableExpression<? extends Record> basePlanBatches,
-                                                   CommonTableExpression<? extends Record> commercialDocuments) {
+    private Field<String> resolvePlanBatchesStatus(CommonTableExpression<? extends Record> basePlanBatches) {
         val routeTelegramNumber = basePlanBatches.field(ROUTE_TELEGRAM_NUMBER);
         val planBatchType = basePlanBatches.field(PLAN_BATCH_TYPE);
-        val orderId = basePlanBatches.field(TRANSPORTATION_ORDER_ID);
-        val linkedActsExist = exists(selectOne()
-                .from(commercialDocuments)
-                .where(commercialDocuments.field(PLAN_BATCH_ID).eq(basePlanBatches.field(PLAN_BATCH_ID))));
+        val orderMissing = notExists(selectOne()
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(basePlanBatches.field(PLAN_BATCH_ID))));
 
-        return when(planBatchType.eq(COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()),
-                    when(linkedActsExist, LOADING_WAITING.name()).otherwise(RESOURCES_CONFIRMATION.name()))
+        return when(planBatchType.eq(COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()), LOADING_WAITING.name())
                .when(planBatchType.eq(COMMISSION_OIL_WITH_TRANSPORTATION.name()),
-                   when(orderId.isNull().and(routeTelegramNumber.isNull()), RESOURCES_CONFIRMATION.name())
-                   .when(orderId.isNotNull().and(routeTelegramNumber.isNull()), REGISTRATION.name())
-                   .when(orderId.isNotNull().and(routeTelegramNumber.isNotNull()), LOADING_WAITING.name()));
+                       when(orderMissing, RESOURCES_CONFIRMATION.name())
+                               .otherwise(when(routeTelegramNumber.isNull(), REGISTRATION.name())
+                                       .otherwise(LOADING_WAITING.name())));
     }
 
     private OperationSummaryPrintedFormProducer convert(Map.Entry<Record, Result<Record>> row,
