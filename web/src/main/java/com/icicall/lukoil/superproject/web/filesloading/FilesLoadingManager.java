@@ -83,7 +83,7 @@ public class FilesLoadingManager {
         this.dataTableContextSorter = dataTableContextSorter;
         this.filters = filters;
 
-        dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+        dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
         availableDataTypes = List.of(TN_ORDERS,
                 TN_TARIFF_SECTIONS,
