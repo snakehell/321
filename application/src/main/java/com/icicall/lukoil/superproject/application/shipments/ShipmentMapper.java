@@ -34,5 +34,7 @@ public abstract class ShipmentMapper extends AbstractEntityMapper<Shipment, Ship
     @Mapping(target = "arrivalDate")
     @Mapping(target = "forwardingTerminationPoint")
     @Mapping(target = "forwardingTerminationDate")
+    @Mapping(target = "borderCrossingPoint")
+    @Mapping(target = "borderCrossingDate")
     public abstract Shipment mapToEntity(ShipmentDto dto);
 }
