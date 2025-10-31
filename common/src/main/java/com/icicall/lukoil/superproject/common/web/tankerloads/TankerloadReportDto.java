@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,14 +24,14 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     CargoType cargoType;
-    String departurePointName;
+    NameHolder departurePoint;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
     String loadingOrderPosition;
     TankerDto tanker;
     LocalDate actualLoadingDate;
     LoadingStatus loadingStatus;
-    String surveyorName;
+    NameHolder surveyor;
     boolean deleted;
 
     /**
@@ -44,7 +45,7 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     BigDecimal shippedBarrels;
 
     UUID loadingInstructionId;
-    String loadingInstructionCustomerName;
+    NameHolder loadingInstructionCustomer;
     String loadingInstructionNumber;
     LocalDate loadingInstructionCreationDate;
     LocalDate charterPartyDate;
@@ -52,7 +53,7 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     String destination;
     BigDecimal loadingInstructionVolume;
     String tankerFlag;
-    String cargo;
+    NameHolder cargo;
 
     public boolean canBeDeleted() {
         return !deleted && !hasLinkedPositions;

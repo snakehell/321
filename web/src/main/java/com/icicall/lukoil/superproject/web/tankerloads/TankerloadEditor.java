@@ -71,6 +71,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -910,12 +911,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return null;
         }
 
-        public String getProducer() {
+        public String getProducer(Locale locale) {
             if (tankerloadPosition.getPlanBatch() == null) {
                 return null;
             }
 
-            return extractField(tankerloadPosition.getPlanBatch().getProducer(), CounterpartyDto::getName);
+            return extractField(tankerloadPosition.getPlanBatch().getProducer(), c -> c.getLocalizedName(locale));
         }
 
         /**

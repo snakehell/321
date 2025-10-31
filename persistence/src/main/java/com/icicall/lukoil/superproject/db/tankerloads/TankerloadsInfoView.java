@@ -48,6 +48,7 @@ import static org.jooq.impl.DSL.when;
 public class TankerloadsInfoView {
 
     static final Field<String> CARGO_NAME = field("cargo_name", String.class);
+    static final Field<String> CARGO_ENGLISH_NAME = field("cargo_english_name", String.class);
 
     static Condition buildCondition(SearchCriteria searchCriteria,
                                     Select<? extends Record> actualLoadingData,
@@ -205,7 +206,13 @@ public class TankerloadsInfoView {
                         .separator(stringPattern))
                 .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
                         .separator(stringPattern))
-                .as(CARGO_NAME))
+                .as(CARGO_NAME),
+                when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
+                groupConcatDistinct(OIL_TYPES.ENGLISH_NAME)
+                        .separator(stringPattern))
+                .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME)
+                        .separator(stringPattern))
+                .as(CARGO_ENGLISH_NAME))
                 .from(TANKERLOAD_POSITIONS)
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
