@@ -7,6 +7,7 @@ import lombok.NonNull;
 import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UnloadPoints {
@@ -23,4 +24,6 @@ public interface UnloadPoints {
     boolean isDestinationExists(@NonNull UUID excludedId, @NotBlank String destination);
 
     boolean hasLinkedDocuments(@NonNull UUID id);
+
+    boolean isAnyUnloadPointInactive(@NonNull Set<UUID> ids);
 }
