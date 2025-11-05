@@ -16,6 +16,7 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.tables.UnloadPoints.UNLOAD_POINTS;
@@ -97,5 +98,14 @@ public class UnloadPointsImpl implements UnloadPoints {
                                 .or(exists(hasLinkedLoadingInstructions))));
 
         return jooq.create().fetchExists(query);
+    }
+
+    @Override
+    public boolean isAnyUnloadPointInactive(@NonNull Set<UUID> ids) {
+        return jooq.create()
+                .fetchExists(selectOne()
+                        .from(UNLOAD_POINTS)
+                        .where(UNLOAD_POINTS.ID.in(ids)
+                                .and(UNLOAD_POINTS.ACTIVE.eq(false))));
     }
 }

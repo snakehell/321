@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestSe
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPoints;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadPrintedFor
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadReportDto;
 import com.icicall.lukoil.superproject.common.web.riverloads.RiverloadSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
@@ -25,6 +27,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadIntegrationRequestStatus;
@@ -82,6 +85,7 @@ public class TankerloadService {
     RiverloadsPrintedFormQuery riverloadsPrintedFormQuery;
     IntegrationRequestService integrationRequestService;
     RiverloadTankerAssignmentConflictQuery riverloadTankerAssignmentConflictQuery;
+    UnloadPoints unloadPoints;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -126,6 +130,11 @@ public class TankerloadService {
             return RequestResult.buildFailureRequestResult(
                     tankerload, "unableToDeleteRecordThereAreRelatedDocuments");
         }
+
+        if (hasInactiveUnloadPoints(tankerload)) {
+            return RequestResult.buildFailureRequestResult(tankerload, "destinationValueIsOutdated");
+        }
+
         processLoadingInstructions(tankerload);
         recalculateInitialSign(tankerload);
 
@@ -438,5 +447,20 @@ public class TankerloadService {
 
     public boolean isTankerAssignmentConflict(@NonNull RiverloadSearchCriteria searchCriteria) {
         return riverloadTankerAssignmentConflictQuery.perform(searchCriteria);
+    }
+
+    private boolean hasInactiveUnloadPoints(TankerloadDto tankerload) {
+        Set<UUID> ids = tankerload.getLoadingInstructions()
+                .stream()
+                .flatMap(li -> li.getUnloadPoints().stream())
+                .map(LoadingInstructionUnloadPointDto::getUnloadPoint)
+                .map(UnloadPointDto::getId)
+                .collect(Collectors.toSet());
+
+        if (ids.isEmpty()) {
+            return false;
+        }
+
+        return unloadPoints.isAnyUnloadPointInactive(ids);
     }
 }
