@@ -280,7 +280,7 @@ public class TransshipmentActValidator {
                         return messages;
                     }
 
-                    if (isExceedSurplusVolume(activePositions)) {
+                    if (transshipmentAct.getActType().isDispatch() && isExceedSurplusVolume(activePositions)) {
                         messages.add(buildErrorMessage("sumOfDocumentVolumesExceedsVolumeSurplus"));
                         return messages;
                     }
@@ -645,6 +645,7 @@ public class TransshipmentActValidator {
     private boolean isExceedSurplusVolume(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .filter(position -> position.getInventoryPositionSurplus() != null)
+                .filter(position -> position.getPreviousTransshipmentAct() == null)
                 .collect(Collectors.groupingBy(TransshipmentActPositionDto::getInventoryPositionSurplus))
                 .entrySet()
                 .stream()
