@@ -31,6 +31,7 @@ public class TransshipmentActChooser extends UINamingContainer {
                 .materialId(extractField(getMaterialTechnicalResource(), MaterialTechnicalResourceNodeDto::getId))
                 .username(username)
                 .restricted(isRestricted())
+                .onlyActive(isOnlyActive())
                 .build();
     }
 
@@ -121,6 +122,10 @@ public class TransshipmentActChooser extends UINamingContainer {
 
     private boolean isRestricted() {
         return (boolean) getAttributes().get("restricted");
+    }
+
+    private boolean isOnlyActive() {
+        return (boolean) getAttributes().get("onlyActive");
     }
 
     private enum PropertyKeys {
