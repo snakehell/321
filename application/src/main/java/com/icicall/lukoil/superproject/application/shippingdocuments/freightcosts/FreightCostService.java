@@ -144,7 +144,7 @@ public class FreightCostService {
         TransshipmentActsFreightCostInfo freightCostInfo =
                 planBatchReceiptVolumeCalculationQuery.perform(planBatchId, true);
 
-        if (!isEqual(freightCostInfo.getReceiptVolumeValues(), freightCostInfo.getRouteTelegramQuantityOut(), false)) {
+        if (!isEqual(freightCostInfo.getReceiptVolumeValues(), freightCostInfo.getRouteTelegramQuantityOut())) {
             requestStatus.withMessage("sumOfTheMassesNotEqualsToTheMassOfTheQuantityOutFromTheRouteOrder",
                     List.of(freightCostInfo.getRouteTelegramNumber()));
         }
