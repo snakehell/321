@@ -134,6 +134,10 @@ public class TransshipmentActChooserSearchQueryImpl implements TransshipmentActC
                     PLAN_BATCHES.SALES_PLACE_ID));
         }
 
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse());
+        }
+
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)
