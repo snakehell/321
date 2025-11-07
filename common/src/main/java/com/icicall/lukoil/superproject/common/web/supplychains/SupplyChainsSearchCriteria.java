@@ -44,4 +44,6 @@ public class SupplyChainsSearchCriteria {
     boolean showPrevious;
     boolean showChild;
     String shoulderNumber;
+    List<ChainLinkType> documentTypes;
+    List<ChainLinkType> chainLinks;
 }
