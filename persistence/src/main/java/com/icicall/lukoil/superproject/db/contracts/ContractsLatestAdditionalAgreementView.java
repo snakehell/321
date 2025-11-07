@@ -5,10 +5,11 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
-import org.jooq.impl.DSL;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.select;
 
 class ContractsLatestAdditionalAgreementView {
@@ -19,15 +20,16 @@ class ContractsLatestAdditionalAgreementView {
     protected static Select<? extends Record> buildAdditionalAgreementInfo() {
         val contracts = CONTRACTS.as("additional_agreement_info");
 
-        return select(DSL.max(contracts.ADDITIONAL_AGREEMENT_NUMBER).as(MAX_ADDITIONAL_AGREEMENT_NUMBER))
+        Field<String> mainContractNumberField = getContractNumberField(CONTRACTS);
+        Field<String> subqueryContractNumberField = getContractNumberField(contracts);
+
+        return select(max(contracts.ADDITIONAL_AGREEMENT_NUMBER).as(MAX_ADDITIONAL_AGREEMENT_NUMBER))
                 .from(contracts)
-                .where(contracts.FULL_NUMBER.eq(CONTRACTS.FULL_NUMBER)
-                        .and(contracts.DIVISION.eq(CONTRACTS.DIVISION)
-                                .or(contracts.DIVISION.isNull().and(CONTRACTS.DIVISION.isNull()))));
+                .where(subqueryContractNumberField.eq(mainContractNumberField)
+                        .and(contracts.DIVISION.isNotDistinctFrom(CONTRACTS.DIVISION)));
     }
 
     protected static Condition buildAdditionalAgreementCondition(Field<String> maxAdditionalAgreementNumber) {
-        return CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.eq(maxAdditionalAgreementNumber)
-                .or(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull().and(maxAdditionalAgreementNumber.isNull()));
+        return CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNotDistinctFrom(maxAdditionalAgreementNumber);
     }
 }
