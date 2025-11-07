@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentSta
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
@@ -37,6 +38,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType.INVENTORY_ACT;
+import static com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType.SHIPMENT;
+import static com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType.TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.db.Constants.DEFAULT_SHOULDER_NUMBER;
 import static com.icicall.lukoil.superproject.db.Constants.DEFAULT_STEP;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -221,7 +225,8 @@ class SupplyChainsInfoView {
         Condition condition = TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
                 .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull()
                         .or(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNotNull()))
-                .and(shipmentsWithFilledRouteNodesCondition);
+                .and(shipmentsWithFilledRouteNodesCondition)
+                .and(buildChainLinkTypesCondition(searchCriteria.getDocumentTypes(), TRANSSHIPMENT_ACT));
 
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getSinceDate()));
@@ -421,7 +426,7 @@ class SupplyChainsInfoView {
     }
 
     private static Condition buildBaseShortagesCondition(@NonNull SupplyChainsSearchCriteria searchCriteria) {
-        Condition condition = noCondition();
+        Condition condition = buildChainLinkTypesCondition(searchCriteria.getDocumentTypes(), INVENTORY_ACT);
 
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())
                 || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
@@ -783,7 +788,8 @@ class SupplyChainsInfoView {
                                                                    Field<Boolean> deleted) {
 
         // В случае, если строка инвентаризации - проверяем, что это именно излишек, а не списание
-        Condition condition = (shipmentId.isNotNull().or(shortage.isFalse()));
+        Condition condition = (shipmentId.isNotNull().or(shortage.isFalse()))
+                .and(buildChainLinkTypesCondition(searchCriteria.getDocumentTypes(), shipmentId, invPositionId));
 
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(date.ge(searchCriteria.getSinceDate()));
@@ -900,6 +906,22 @@ class SupplyChainsInfoView {
         }
 
         return condition;
+    }
+
+    static Condition buildChainLinkTypesCondition(List<ChainLinkType> chainLinkTypes,
+                                                  Field<UUID> shipmentId,
+                                                  Field<UUID> inventoryPositionId) {
+
+        return shipmentId.isNotNull().and(buildChainLinkTypesCondition(chainLinkTypes, SHIPMENT))
+                .or(inventoryPositionId.isNotNull().and(buildChainLinkTypesCondition(chainLinkTypes, INVENTORY_ACT)));
+    }
+
+    static Condition buildChainLinkTypesCondition(List<ChainLinkType> chainLinkTypes,
+                                                  ChainLinkType requiredType) {
+
+        return CollectionUtils.isEmpty(chainLinkTypes) || chainLinkTypes.contains(requiredType)
+                ? noCondition()
+                : falseCondition();
     }
 
     private static Condition buildRouteTelegramsCondition(List<String> routeTelegramsFilter,

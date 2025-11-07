@@ -40,6 +40,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType.INVENTORY_ACT;
+import static com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType.TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.db.Constants.DEFAULT_GROUP_NUMBER;
 import static com.icicall.lukoil.superproject.db.Constants.DEFAULT_SHOULDER_NUMBER;
 import static com.icicall.lukoil.superproject.db.Constants.DEFAULT_STEP;
@@ -110,6 +112,7 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBasePositions;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBaseShipmentsAndInventories;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildBaseShortages;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildChainLinkTypesCondition;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildChildRecords;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildInitialRows;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.buildPositions;
@@ -391,6 +394,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .outerApply(tankerName)
                 .outerApply(shipped)
                 .outerApply(remainsInfo)
+                .where(buildChainLinkTypesCondition(searchCriteria.getChainLinks(), TRANSSHIPMENT_ACT))
                 .groupBy(actsChain.field(POSITION_ID),
                         actsChain.field(SHIPMENT_ID),
                         actsChain.field(INVENTORY_POSITION_ID),
@@ -487,8 +491,10 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 initialRows.field(SC_TANKER_ID),
                 initialRows.field(DELETED))
                 .from(initialRows)
-                .where(buildCondition(searchCriteria,
-                        defaultShoulderNumberField));
+                .where(buildCondition(searchCriteria, defaultShoulderNumberField)
+                        .and(buildChainLinkTypesCondition(searchCriteria.getChainLinks(),
+                                initialRows.field(SHIPMENT_ID),
+                                initialRows.field(INVENTORY_POSITION_ID))));
     }
 
     private static Select<Record> buildShortagesQueryPart(
@@ -569,6 +575,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .leftJoin(INV_MTR)
                     .on(INVENTORY_POSITIONS.MATERIAL_ID.eq(INV_MTR.ID))
+                .where(buildChainLinkTypesCondition(searchCriteria.getChainLinks(), INVENTORY_ACT))
                 .groupBy(shortagesChain.field(SHORTAGE_ID),
                         shortagesChain.field(SHIPMENT_ID),
                         shortagesChain.field(INVENTORY_POSITION_ID),

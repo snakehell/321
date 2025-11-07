@@ -16,6 +16,8 @@
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType"
+                           var="ChainLinkType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
@@ -254,11 +256,11 @@
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
 
-                            <p:panel id="documentTypeFilter"
+                            <p:panel id="transshipmentActTypesFilter"
                                      styleClass="#{'dashboard-panel'}">
                                 <div class="filter-div">
                                     <i:selectManyMenu value="#{filters.transshipmentActTypes}"
-                                                      label="#{applicationBundle['documentTypeShort']}"
+                                                      label="#{applicationBundle['primaryDocumentTypeShort']}"
                                                       styleClass="col s12 m6 xl12">
                                         <f:selectItems value="#{transshipmentActTypes.values}"
                                                        var="actType"
@@ -481,6 +483,36 @@
                                     <i:inputText label="#{applicationBundle['shoulderNumber']}"
                                                  value="#{filters.shoulderNumber}"
                                                  styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="documentTypesFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.documentTypes}"
+                                                      label="#{applicationBundle['documentTypeShort']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{ChainLinkType.values()}"
+                                                       var="chainLinkType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, chainLinkType)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="chainLinksFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.chainLinks}"
+                                                      label="#{applicationBundle['chainLink']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{ChainLinkType.values()}"
+                                                       var="chainLinkType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, chainLinkType)}"/>
+                                    </i:selectManyMenu>
                                 </div>
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>

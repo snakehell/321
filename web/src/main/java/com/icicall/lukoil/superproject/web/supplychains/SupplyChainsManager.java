@@ -21,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.ChainGroupDto;
+import com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainReportDto;
 import com.icicall.lukoil.superproject.common.web.supplychains.SupplyChainsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -310,6 +311,8 @@ public class SupplyChainsManager implements Serializable {
         final WorkplaceFilter<Boolean> showPreviousFilter;
         final WorkplaceFilter<Boolean> showChildFilter;
         final WorkplaceFilter<String> shoulderNumberFilter;
+        final WorkplaceFilter<Collection<ChainLinkType>> documentTypesFilter;
+        final WorkplaceFilter<Collection<ChainLinkType>> chainLinksFilter;
 
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -339,6 +342,8 @@ public class SupplyChainsManager implements Serializable {
         boolean showPrevious;
         boolean showChild;
         String shoulderNumber;
+        List<ChainLinkType> documentTypes;
+        List<ChainLinkType> chainLinks;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
@@ -382,6 +387,8 @@ public class SupplyChainsManager implements Serializable {
             showPreviousFilter = WorkplaceFilter.ofBoolean("showPreviousFilter");
             showChildFilter = WorkplaceFilter.ofBoolean("showChildFilter");
             shoulderNumberFilter = WorkplaceFilter.ofString("shoulderNumberFilter");
+            documentTypesFilter = WorkplaceFilter.ofEnumCollection("documentTypesFilter", ChainLinkType.class);
+            chainLinksFilter = WorkplaceFilter.ofEnumCollection("chainLinksFilter", ChainLinkType.class);
 
             setFiltersValues();
         }
@@ -445,6 +452,10 @@ public class SupplyChainsManager implements Serializable {
                     .orElse(false);
             shoulderNumber = workplaceSettings.getFilterValue(shoulderNumberFilter)
                     .orElse(null);
+            documentTypes = new ArrayList<>(workplaceSettings.getFilterValue(documentTypesFilter)
+                    .orElseGet(ArrayList::new));
+            chainLinks = new ArrayList<>(workplaceSettings.getFilterValue(chainLinksFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         @Override
@@ -478,6 +489,8 @@ public class SupplyChainsManager implements Serializable {
             workplaceSettings.setFilterValue(showPreviousFilter, showPrevious);
             workplaceSettings.setFilterValue(showChildFilter, showChild);
             workplaceSettings.setFilterValue(shoulderNumberFilter, shoulderNumber);
+            workplaceSettings.setFilterValue(documentTypesFilter, documentTypes);
+            workplaceSettings.setFilterValue(chainLinksFilter, chainLinks);
             workplaceSettings.save();
         }
 
@@ -511,6 +524,8 @@ public class SupplyChainsManager implements Serializable {
             showPrevious = false;
             showChild = false;
             shoulderNumber = null;
+            documentTypes = new ArrayList<>();
+            chainLinks = new ArrayList<>();
         }
 
         public SupplyChainsSearchCriteria toSearchCriteria() {
@@ -556,6 +571,8 @@ public class SupplyChainsManager implements Serializable {
                     .showPrevious(showPrevious)
                     .showChild(showChild)
                     .shoulderNumber(shoulderNumber)
+                    .documentTypes(documentTypes)
+                    .chainLinks(chainLinks)
                     .build();
         }
     }
