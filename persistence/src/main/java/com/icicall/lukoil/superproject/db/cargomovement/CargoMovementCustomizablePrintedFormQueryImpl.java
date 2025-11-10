@@ -155,6 +155,7 @@ import static org.jooq.impl.DSL.when;
 public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovementCustomizablePrintedFormQuery {
     private static final RouteNodes SHIPMENT_STATIONS = ROUTE_NODES.as("SHIPMENT_STATIONS");
     private static final RouteNodes ARRIVAL_POINTS = ROUTE_NODES.as("ARRIVAL_POINTS");
+    private static final RouteNodes BORDER_CROSSING_POINTS = ROUTE_NODES.as("BORDER_CROSSING_POINTS");
     private static final RouteNodes FORWARDING_TERMINATION_POINTS = ROUTE_NODES.as("FORWARDING_TERMINATION_POINTS");
     private static final RouteNodes OPERATION_STATIONS = ROUTE_NODES.as("OPERATION_STATIONS");
     private static final RouteNodes DESTINATION_STATIONS = ROUTE_NODES.as("DESTINATION_STATIONS");
@@ -324,8 +325,10 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         TRANSSHIPMENT_ACT_POSITIONS.CONTAINER_NUMBER,
                         OIL_TYPES.NAME,
                         previousShoulderDeviation.field(VALUE),
+                        BORDER_CROSSING_POINTS.NAME,
                         TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE,
                         ARRIVAL_POINTS.NAME,
+                        TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
@@ -394,6 +397,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .on(OIL_TYPES.ID.eq(PLAN_BATCHES.OIL_TYPE_ID))
                 .leftJoin(ARRIVAL_POINTS)
                     .on(TRANSSHIPMENT_ACTS.ARRIVAL_POINT_ID.eq(ARRIVAL_POINTS.ID))
+                .leftJoin(BORDER_CROSSING_POINTS)
+                    .on(TRANSSHIPMENT_ACTS.BORDER_CROSSING_POINT_ID.eq(BORDER_CROSSING_POINTS.ID))
                 .leftJoin(FORWARDING_TERMINATION_POINTS)
                     .on(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_POINT_ID.eq(FORWARDING_TERMINATION_POINTS.ID))
                 .leftJoin(loadingOrdersInfo)
@@ -515,6 +520,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
                     .arrivalDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.ARRIVAL_DATE)))
                     .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .borderCrossingDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE)))
+                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
                     .forwardingTerminationDate(
                             DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE)))
                     .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
@@ -573,6 +580,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         childDocumentsDataField,
                         transportEventDatesTransferStatus.field(STATUS).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
                         ARRIVAL_POINTS.NAME,
+                        SHIPMENTS.BORDER_CROSSING_DATE,
+                        BORDER_CROSSING_POINTS.NAME,
                         SHIPMENTS.FORWARDING_TERMINATION_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
                         SHIPMENTS.CONTRACT_NUMBER,
@@ -626,6 +635,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .on(FORWARDERS.ID.eq(SHIPMENTS.FORWARDER_ID))
                 .leftJoin(ARRIVAL_POINTS)
                     .on(SHIPMENTS.ARRIVAL_POINT_ID.eq(ARRIVAL_POINTS.ID))
+                .leftJoin(BORDER_CROSSING_POINTS)
+                    .on(SHIPMENTS.BORDER_CROSSING_POINT_ID.eq(BORDER_CROSSING_POINTS.ID))
                 .leftJoin(FORWARDING_TERMINATION_POINTS)
                     .on(SHIPMENTS.FORWARDING_TERMINATION_POINT_ID.eq(FORWARDING_TERMINATION_POINTS.ID))
                 .leftJoin(BORDER_CROSSING_STATIONS)
@@ -674,6 +685,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .childDocuments(extractChildDocuments(r, childDocumentsDataField).getChildDocuments())
                     .arrivalDate(DateUtils.convertToDate(r.get(SHIPMENTS.ARRIVAL_DATE)))
                     .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .borderCrossingDate(DateUtils.convertToDate(r.get(SHIPMENTS.BORDER_CROSSING_DATE)))
+                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
                     .forwardingTerminationDate(DateUtils.convertToDate(r.get(SHIPMENTS.FORWARDING_TERMINATION_DATE)))
                     .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
                     .salesContractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
@@ -782,6 +795,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
                         ARRIVAL_POINTS.NAME,
+                        BORDER_CROSSING_POINTS.NAME,
+                        TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
                         TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE,
                         actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA),
@@ -819,6 +834,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .on(TRANSSHIPMENT_ACTS.ID.eq(stampDatesInfo.field(ID)))
                 .leftJoin(ARRIVAL_POINTS)
                     .on(TRANSSHIPMENT_ACTS.ARRIVAL_POINT_ID.eq(ARRIVAL_POINTS.ID))
+                .leftJoin(BORDER_CROSSING_POINTS)
+                    .on(TRANSSHIPMENT_ACTS.BORDER_CROSSING_POINT_ID.eq(BORDER_CROSSING_POINTS.ID))
                 .leftJoin(FORWARDING_TERMINATION_POINTS)
                     .on(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_POINT_ID.eq(FORWARDING_TERMINATION_POINTS.ID))
                 .leftJoin(CONTRACTS)
@@ -904,6 +921,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
                     .stampDatesInfo(r.get(stampDatesInfo.field(STAMP_DATES)))
                     .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .borderCrossingDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE)))
+                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
                     .forwardingTerminationDate(
                             DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE)))
                     .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
