@@ -347,6 +347,16 @@ public class CargoMovementPrintedFormPosition {
     String arrivalPoint;
 
     /**
+     * Дата пересечения границы РФ.
+     */
+    Date borderCrossingDate;
+
+    /**
+     * Пункт пересечения границы РФ.
+     */
+    String borderCrossingPoint;
+
+    /**
      * Пункт окончания экспедирования.
      */
     String forwardingTerminationPoint;
