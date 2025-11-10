@@ -451,7 +451,9 @@ public class ShipmentsImpl implements Shipments {
 
     /**
      * Метод отфильтровывает отгрузки, которые хотят отправить в S/4HANA по потоку "Даты транспортных событий",
-     * чтобы были заполнены поля "Пункт окончания экспедирования" и "Дата окончания экспедирования".
+     * чтобы были заполнены поля "Пункт прибытия" и "Дата прибытия".
+     * Также проверяется условная обязательность полей "Пункт пересечения границы РФ"
+     * и "Пункт окончания экспедирования".
      * @param ids - Список id отгрузок.
      * @return Список отгрузок, которые нельзя отправить из-за ограничений.
      */
@@ -463,8 +465,12 @@ public class ShipmentsImpl implements Shipments {
                         SHIPMENTS.SHIPMENT_DATE)
                 .from(SHIPMENTS)
                 .where(SHIPMENTS.ID.in(ids)
-                        .and(SHIPMENTS.FORWARDING_TERMINATION_POINT_ID.isNull()
-                                .or(SHIPMENTS.FORWARDING_TERMINATION_DATE.isNull())));
+                        .and(SHIPMENTS.ARRIVAL_POINT_ID.isNull()
+                                .or(SHIPMENTS.ARRIVAL_DATE.isNull())
+                                .or(SHIPMENTS.BORDER_CROSSING_POINT_ID.isNull()
+                                        .and(SHIPMENTS.BORDER_CROSSING_DATE.isNotNull()))
+                                .or(SHIPMENTS.FORWARDING_TERMINATION_POINT_ID.isNull()
+                                        .and(SHIPMENTS.FORWARDING_TERMINATION_DATE.isNotNull()))));
 
         return query.fetch(r -> ShipmentDto.builder()
                 .id(r.get(SHIPMENTS.ID))

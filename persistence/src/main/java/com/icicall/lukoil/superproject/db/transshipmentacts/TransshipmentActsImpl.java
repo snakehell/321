@@ -731,7 +731,9 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
     /**
      * Метод отфильтровывает акты, которые хотят отправить в S/4HANA по потоку "Даты транспортных событий",
-     * чтобы были заполнены поля "Пункт окончания экспедирования" и "Дата окончания экспедирования".
+     * чтобы были заполнены поля "Пункт прибытия" и "Дата прибытия".
+     * Также проверяется условная обязательность полей "Пункт пересечения границы РФ"
+     * и "Пункт окончания экспедирования".
      * @param ids - Список id актов.
      * @return Список актов, которые нельзя отправить из-за ограничений.
      */
@@ -743,8 +745,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                         TRANSSHIPMENT_ACTS.DATE)
                 .from(TRANSSHIPMENT_ACTS)
                 .where(TRANSSHIPMENT_ACTS.ID.in(ids)
-                        .and(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_POINT_ID.isNull()
-                                .or(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE.isNull())));
+                        .and(TRANSSHIPMENT_ACTS.ARRIVAL_POINT_ID.isNull()
+                                .or(TRANSSHIPMENT_ACTS.ARRIVAL_DATE.isNull())
+                                .or(TRANSSHIPMENT_ACTS.BORDER_CROSSING_POINT_ID.isNull()
+                                        .and(TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE.isNotNull()))
+                                .or(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_POINT_ID.isNull()
+                                        .and(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE.isNotNull()))));
 
         return query.fetch(r -> TransshipmentActDto.builder()
                 .id(r.get(TRANSSHIPMENT_ACTS.ID))
