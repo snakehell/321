@@ -7,9 +7,11 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import lombok.val;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -92,7 +94,8 @@ public class PlanBatchChooser extends UINamingContainer {
     public String getProducerNameTemplate() {
         CounterpartyDto producer = getProducer();
         if (producer != null) {
-            return producer.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return producer.getLocalizedName(locale);
         }
 
         return getProducerNameTemplateValue();
@@ -113,7 +116,8 @@ public class PlanBatchChooser extends UINamingContainer {
     public String getSalesPlaceNameTemplate() {
         SalesPlaceDto salesPlace = getSalesPlace();
         if (salesPlace != null) {
-            return salesPlace.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return salesPlace.getLocalizedName(locale);
         }
 
         return getSalesPlaceNameTemplateValue();
@@ -134,6 +138,7 @@ public class PlanBatchChooser extends UINamingContainer {
     public String getCargoNameTemplate() {
         OilTypeDto oilType = getOilType();
         MaterialTechnicalResourceNodeDto material = getMaterialTechnicalResource();
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
 
         if (oilType != null && material != null) {
             CargoType cargoType = getCargoType();
@@ -143,16 +148,16 @@ public class PlanBatchChooser extends UINamingContainer {
             }
 
             return cargoType == CargoType.OIL
-                    ? oilType.getName()
-                    : material.getName();
+                    ? oilType.getLocalizedName(locale)
+                    : material.getLocalizedName(locale);
         }
 
         if (oilType != null) {
-            return oilType.getName();
+            return oilType.getLocalizedName(locale);
         }
 
         if (material != null) {
-            return material.getName();
+            return material.getLocalizedName(locale);
         }
 
         return getCargoNameTemplateValue();

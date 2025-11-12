@@ -33,7 +33,7 @@
                        searchAction="#{cargoFlowChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{cargoFlow -> cargoFlow.name}"
+                       valueFormatter="#{cargoFlow -> cargoFlow.getName(localeController.locale)}"
                        renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -43,11 +43,11 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name}"/>
+                        <h:outputText value="#{item.getName(localeController.locale)}"/>
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['destinationPoint']}: #{item.destinationPoint.name};"
+                        <h:outputText value="#{applicationBundle['destinationPoint']}: #{item.destinationPoint.getLocalizedName(localeController.locale)};"
                                       rendered="#{not empty item.destinationPoint}"/>
                         <h:outputText value=" #{applicationBundle['compoundCondition']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundType)};"
                                       rendered="#{not empty item.compoundType}"/>

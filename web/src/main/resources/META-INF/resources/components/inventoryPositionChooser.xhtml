@@ -49,7 +49,7 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['product']}: #{item.materialName};"/>
+                        <h:outputText value="#{applicationBundle['product']}: #{item.material.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{applicationBundle['salesContract']}: #{item.salesContractFullNumber};"/>
                         <h:outputText value=" #{applicationBundle['mass']} #{applicationBundle['tonnShort']}: "/>
                         <h:outputText value="#{item.amount}">

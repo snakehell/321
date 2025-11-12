@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.transshipmentacts.Transshipmen
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto.Fields;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
 import com.icicall.lukoil.superproject.web.converters.InventoryPositionDataConverter;
+import com.icicall.lukoil.superproject.web.converters.LocalizedNameConverter;
 import com.icicall.lukoil.superproject.web.converters.bigdecimals.BigDecimalAmountConverter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,6 +30,7 @@ public class TransshipmentActPositionsMultiSelectionPopupManager {
     TransshipmentActService service;
     ResourceBundle applicationBundle;
     InventoryPositionDataConverter inventoryPositionDataConverter;
+    LocalizedNameConverter localizedNameConverter;
 
     @Getter
     List<ColumnModel> columns = new ArrayList<>();
@@ -44,6 +46,7 @@ public class TransshipmentActPositionsMultiSelectionPopupManager {
         columns.add(ColumnModel.builder()
                 .header(applicationBundle.getString("producer"))
                 .property(Fields.producer)
+                .converter(localizedNameConverter)
                 .build());
 
         columns.add(ColumnModel.builder()

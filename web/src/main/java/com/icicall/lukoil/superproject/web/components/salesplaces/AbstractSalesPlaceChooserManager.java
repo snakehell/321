@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.salesplaces;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
@@ -25,6 +26,7 @@ public class AbstractSalesPlaceChooserManager extends UINamingContainer {
     SalesPlaceService service;
     ResourceBundle messagesBundle;
     ResourceBundle applicationBundle;
+    protected LocaleController localeController;
 
     public List<SalesPlaceDto> search(SalesPlaceSearchCriteria searchCriteria) {
         val nameTemplate = searchCriteria.getNameTemplate();
@@ -49,7 +51,7 @@ public class AbstractSalesPlaceChooserManager extends UINamingContainer {
         details.add(formatDetailPart(applicationBundle.getString("ksssCode"), salesPlace.getCode()));
 
         if (salesPlace.getCountry() != null) {
-            String countryName = salesPlace.getCountry().getName();
+            String countryName = salesPlace.getCountry().getLocalizedName(localeController.getLocale());
             details.add(formatDetailPart(applicationBundle.getString("country"), countryName));
         }
 

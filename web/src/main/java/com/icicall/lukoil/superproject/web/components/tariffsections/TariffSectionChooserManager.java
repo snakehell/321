@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.tariffsections;
 
 import com.icicall.ideal.idealfaces.el.Functions;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
@@ -31,6 +32,7 @@ public class TariffSectionChooserManager {
     TariffSectionService service;
     ResourceBundle tariffsBundle;
     ResourceBundle applicationBundle;
+    LocaleController localeController;
 
     public List<TariffSectionDto> search(TariffSectionSearchCriteria searchCriteria) {
         return service.getForChooser(searchCriteria);
@@ -47,7 +49,7 @@ public class TariffSectionChooserManager {
     private String getTariffDescription(TariffDto tariff) {
         StringBuilder descriptionBuilder = new StringBuilder();
 
-        descriptionBuilder.append(tariff.getServiceType().getName());
+        descriptionBuilder.append(tariff.getServiceType().getLocalizedName(localeController.getLocale()));
         descriptionBuilder.append(" ");
         descriptionBuilder.append(applicationBundle.getString("fromLowerCase"));
         descriptionBuilder.append(" ");

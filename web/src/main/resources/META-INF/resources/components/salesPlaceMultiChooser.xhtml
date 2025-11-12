@@ -26,7 +26,7 @@
                             popupTitle="#{cc.attrs.popupTitle}"
                             beforePopupOpen="#{cc.init()}"
                             required="#{cc.attrs.required}"
-                            valueFormatter="#{salesPlace -> salesPlace.name}"
+                            valueFormatter="#{salesPlace -> salesPlace.getLocalizedName(localeController.locale)}"
                             availableItemFormatter="#{salesPlace -> salesPlaceMultiChooserManager.getDisplayName(salesPlace)}"
                             selectedItemFormatter="#{salesPlace -> salesPlaceMultiChooserManager.getDisplayName(salesPlace)}"
                             disabled="#{cc.attrs.disabled}"

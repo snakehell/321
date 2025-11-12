@@ -780,7 +780,7 @@
                                         <f:selectItem itemLabel=""/>
                                         <f:selectItems value="#{availablePlanningMaterialTechnicalResourcesNodes.getValuesByCargoType(filters.cargoTypes)}"
                                                        var="mtr"
-                                                       itemLabel="#{mtr.name}"/>
+                                                       itemLabel="#{mtr.getLocalizedName(localeController.locale)}"/>
                                     </i:selectOneMenu>
                                 </div>
 
@@ -797,7 +797,7 @@
                                         <f:selectItem itemLabel=""/>
                                         <f:selectItems value="#{oilTypes.values}"
                                                        var="oilType"
-                                                       itemLabel="#{oilType.name}"/>
+                                                       itemLabel="#{oilType.getLocalizedName(localeController.locale)}"/>
                                     </i:selectOneMenu>
                                 </div>
 
@@ -931,7 +931,7 @@
                                                       styleClass="col s12 m6 xl12">
                                         <f:selectItems value="#{planBatchesManager.resourceOwners}"
                                                        var="resourceOwner"
-                                                       itemLabel="#{resourceOwner.name}"/>
+                                                       itemLabel="#{resourceOwner.getLocalizedName(localeController.locale)}"/>
                                     </i:selectManyMenu>
                                 </div>
 

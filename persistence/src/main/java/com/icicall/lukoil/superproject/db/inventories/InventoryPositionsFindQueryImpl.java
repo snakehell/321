@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryPosition
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -48,6 +49,7 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
                         INVENTORY_POSITIONS.ID,
                         INVENTORY_POSITIONS.NUMBER,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         CONTRACTS.FULL_NUMBER,
                         INVENTORY_POSITIONS.QUANTITY)
                 .from(INVENTORIES)
@@ -64,7 +66,9 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
                 .inventoryDate(row.get(INVENTORIES.DATE))
                 .inventoryPositionId(row.get(INVENTORY_POSITIONS.ID))
                 .positionNumber(row.get(INVENTORY_POSITIONS.NUMBER))
-                .materialName(row.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .material(new NameHolder(
+                        row.get(MATERIAL_TECHNICAL_RESOURCES.NAME),
+                        row.get(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME)))
                 .salesContractFullNumber(row.get(CONTRACTS.FULL_NUMBER))
                 .amount(row.get(INVENTORY_POSITIONS.QUANTITY))
                 .build());
@@ -114,7 +118,8 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getTransshipmentPointTemplate().strip());
 
             condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(transshipmentPointPattern)
-                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(transshipmentPointPattern)));
+                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(transshipmentPointPattern))
+                    .or(ROUTE_NODES.ENGLISH_NAME.likeIgnoreCase(transshipmentPointPattern)));
         }
 
         if (searchCriteria.getMaterialTechnicalResourceId() != null) {

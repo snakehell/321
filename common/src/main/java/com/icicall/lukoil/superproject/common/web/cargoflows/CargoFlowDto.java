@@ -18,6 +18,7 @@ import lombok.experimental.FieldDefaults;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -40,14 +41,14 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
     @Builder.Default
     List<MaterialTechnicalResourceNodeDto> products = new ArrayList<>();
 
-    public String getName() {
-        String salesPlaceName = this.getSalesPlace() != null
-                ? " - " + this.getSalesPlace().getName()
+    public String getName(Locale locale) {
+        String salesPlaceName = getSalesPlace() != null
+                ? " - " + getSalesPlace().getLocalizedName(locale)
                 : "";
 
         return String.format("%s / %s%s",
-                this.getProducer().getName(),
-                this.getDeparturePoint().getName(),
+                getProducer().getLocalizedName(locale),
+                getDeparturePoint().getLocalizedName(locale),
                 salesPlaceName);
     }
 

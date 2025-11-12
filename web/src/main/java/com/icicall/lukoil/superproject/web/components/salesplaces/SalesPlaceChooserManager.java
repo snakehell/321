@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.salesplaces;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +13,8 @@ public class SalesPlaceChooserManager extends AbstractSalesPlaceChooserManager {
 
     public SalesPlaceChooserManager(SalesPlaceService service,
                                     ResourceBundle messagesBundle,
-                                    ResourceBundle applicationBundle) {
-        super(service, messagesBundle, applicationBundle);
+                                    ResourceBundle applicationBundle,
+                                    LocaleController localeController) {
+        super(service, messagesBundle, applicationBundle, localeController);
     }
 }

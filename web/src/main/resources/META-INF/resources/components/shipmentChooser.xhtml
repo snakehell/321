@@ -50,7 +50,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{applicationBundle['product']}: #{item.materialTechnicalResource.name}"/>
+                        <h:outputText value="#{applicationBundle['product']}: #{item.materialTechnicalResource.getLocalizedName(localeController.locale)}"/>
 
                         <h:outputText
                                 value="; #{applicationBundle['shipmentCondition']}: #{item.shipmentCondition.name}"
@@ -72,10 +72,10 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['producer']}: #{item.refinery.name}"/>
+                        <h:outputText value="#{applicationBundle['producer']}: #{item.refinery.getLocalizedName(localeController.locale)}"/>
 
                         <h:outputText
-                                value="; #{applicationBundle['destinationPoint']}: #{item.destinationStation.name}"
+                                value="; #{applicationBundle['destinationPoint']}: #{item.destinationStation.getLocalizedName(localeController.locale)}"
                                 rendered="#{not empty item.destinationStation}"/>
 
                         <h:outputText value="; #{applicationBundle['shipmentRequest']} № #{(item.shipmentRequest)}"

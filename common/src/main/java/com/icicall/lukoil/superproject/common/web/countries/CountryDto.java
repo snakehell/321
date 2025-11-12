@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.countries;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.utils.LocalizedNameProvider;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CountryDto implements Serializable, Identifiable<UUID> {
+public class CountryDto implements Serializable, Identifiable<UUID>, LocalizedNameProvider {
     UUID id;
     String code;
     String name;

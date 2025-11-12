@@ -28,7 +28,7 @@
                        popupTitle="#{cc.attrs.popupTitle}"
                        eagerLoading="true"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{mtr -> mtr.name}"
+                       valueFormatter="#{mtr -> mtr.getLocalizedName(localeController.locale)}"
                        renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -37,7 +37,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name}"/>
+                        <h:outputText value="#{item.getLocalizedName(localeController.locale)}"/>
                     </div>
 
                     <div class="details">

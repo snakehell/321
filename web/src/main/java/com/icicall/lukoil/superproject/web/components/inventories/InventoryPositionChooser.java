@@ -6,7 +6,9 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import java.time.LocalDate;
+import java.util.Locale;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
@@ -51,8 +53,10 @@ public class InventoryPositionChooser extends UINamingContainer {
 
     public String getTransshipmentPointTemplate() {
         RouteNodeDto transshipmentPoint = getTransshipmentPoint();
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
         if (transshipmentPoint != null) {
-            return transshipmentPoint.getName();
+            return transshipmentPoint.getLocalizedName(locale);
         }
 
         return getTransshipmentPointTemplateValue();
@@ -72,8 +76,10 @@ public class InventoryPositionChooser extends UINamingContainer {
 
     public String getMaterialTechnicalResourceTemplate() {
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
         if (mtrNode != null) {
-            return mtrNode.getName();
+            return mtrNode.getLocalizedName(locale);
         }
 
         return getMaterialTechnicalResourceTemplateValue();

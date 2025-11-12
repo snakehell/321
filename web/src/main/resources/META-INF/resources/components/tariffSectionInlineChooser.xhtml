@@ -39,7 +39,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name} (#{item.code}) / #{item.serviceProvider.name}"/>
+                        <h:outputText value="#{item.name} (#{item.code}) / #{item.serviceProvider.getLocalizedName(localeController.locale)}"/>
                     </div>
                 </f:facet>
 

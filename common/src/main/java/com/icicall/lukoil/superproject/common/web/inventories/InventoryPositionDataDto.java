@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
 import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.Builder;
 import lombok.Value;
 
@@ -17,7 +18,7 @@ public class InventoryPositionDataDto implements Serializable, DocumentInfo {
     LocalDate inventoryDate;
     UUID inventoryPositionId;
     String positionNumber;
-    String materialName;
+    NameHolder material;
     String salesContractFullNumber;
     BigDecimal amount;
 

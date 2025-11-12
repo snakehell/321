@@ -4,6 +4,9 @@ import com.icicall.lukoil.superproject.application.contracts.ContractDataQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -61,12 +64,15 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                         CONTRACT_POSITIONS.ID,
                         COUNTERPARTIES.ID,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         SUPPLY_CONDITIONS.ID,
                         SUPPLY_CONDITIONS.NAME,
                         SUPPLY_DIRECTIONS.ID,
                         SUPPLY_DIRECTIONS.NAME,
+                        SUPPLY_DIRECTIONS.ENGLISH_NAME,
                         CONTRACTS.START_DATE,
                         CONTRACTS.END_DATE
                 )
@@ -93,24 +99,46 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                         availableMtrClasses,
                         additionalAgreementInfo.field(MAX_ADDITIONAL_AGREEMENT_NUMBER)))
                 .orderBy(CONTRACTS.FULL_NUMBER.desc(), CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.desc())
-                .fetch(r -> ContractDataDto.builder()
-                        .contractId(r.get(CONTRACTS.ID))
-                        .registryNumber(r.get(CONTRACTS.REGISTRY_NUMBER))
-                        .fullNumber(r.get(CONTRACTS.FULL_NUMBER))
-                        .additionalAgreementNumber(r.get(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER))
-                        .contractPositionId(r.get(CONTRACT_POSITIONS.ID))
-                        .customerId(r.get(COUNTERPARTIES.ID))
-                        .customerName(r.get(COUNTERPARTIES.NAME))
-                        .mtrNodeId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
-                        .materialName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
-                        .supplyConditionId(r.get(SUPPLY_CONDITIONS.ID))
-                        .supplyConditionName(r.get(SUPPLY_CONDITIONS.NAME))
-                        .supplyDirectionId(r.get(SUPPLY_DIRECTIONS.ID))
-                        .supplyDirectionName(r.get(SUPPLY_DIRECTIONS.NAME))
-                        .startDate(r.get(CONTRACTS.START_DATE))
-                        .endDate(r.get(CONTRACTS.END_DATE))
-                        .build()
-                );
+                .fetch(r -> {
+
+                    val materialId = r.get(MATERIAL_TECHNICAL_RESOURCES.ID);
+                    val supplyDirectionId = r.get(SUPPLY_DIRECTIONS.ID);
+
+                    val material = materialId != null
+                            ? MaterialTechnicalResourceDto.builder()
+                                    .id(materialId)
+                                    .name(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                                    .englishName(r.get(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
+                                    .build()
+                            : null;
+
+                    val supplyDirection = supplyDirectionId != null
+                            ? SupplyDirectionDto.builder()
+                                    .id(supplyDirectionId)
+                                    .name(r.get(SUPPLY_DIRECTIONS.NAME))
+                                    .englishName(r.get(SUPPLY_DIRECTIONS.ENGLISH_NAME))
+                                    .build()
+                            : null;
+
+                    return ContractDataDto.builder()
+                            .contractId(r.get(CONTRACTS.ID))
+                            .registryNumber(r.get(CONTRACTS.REGISTRY_NUMBER))
+                            .fullNumber(r.get(CONTRACTS.FULL_NUMBER))
+                            .additionalAgreementNumber(r.get(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER))
+                            .contractPositionId(r.get(CONTRACT_POSITIONS.ID))
+                            .customer(CounterpartyDto.builder()
+                                    .id(r.get(COUNTERPARTIES.ID))
+                                    .name(r.get(COUNTERPARTIES.NAME))
+                                    .englishName(r.get(COUNTERPARTIES.ENGLISH_NAME))
+                                    .build())
+                            .material(material)
+                            .supplyConditionId(r.get(SUPPLY_CONDITIONS.ID))
+                            .supplyConditionName(r.get(SUPPLY_CONDITIONS.NAME))
+                            .supplyDirection(supplyDirection)
+                            .startDate(r.get(CONTRACTS.START_DATE))
+                            .endDate(r.get(CONTRACTS.END_DATE))
+                            .build();
+                });
     }
 
     private Condition buildCondition(ContractSearchCriteria searchCriteria,

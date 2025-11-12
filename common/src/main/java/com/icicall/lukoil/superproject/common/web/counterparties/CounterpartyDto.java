@@ -16,6 +16,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -55,6 +56,10 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID>, Locali
 
     public String getDisplayName(boolean englishEnable) {
         return getDisplayName(englishEnable, null);
+    }
+
+    public String getDisplayName(Locale locale, boolean englishEnable, LocalDate displayDate) {
+        return getDisplayName(englishEnable || Locale.ENGLISH.equals(locale), displayDate);
     }
 
     public String getDisplayName(boolean englishEnable, LocalDate displayDate) {

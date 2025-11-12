@@ -1,5 +1,8 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -15,14 +18,11 @@ public class ContractDataDto implements Serializable, ContractContentDto {
     String fullNumber;
     String additionalAgreementNumber;
     UUID contractPositionId;
-    UUID customerId;
-    String customerName;
-    UUID mtrNodeId;
-    String materialName;
+    CounterpartyDto customer;
+    MaterialTechnicalResourceDto material;
     UUID supplyConditionId;
     String supplyConditionName;
-    UUID supplyDirectionId;
-    String supplyDirectionName;
+    SupplyDirectionDto supplyDirection;
     LocalDate startDate;
     LocalDate endDate;
 }

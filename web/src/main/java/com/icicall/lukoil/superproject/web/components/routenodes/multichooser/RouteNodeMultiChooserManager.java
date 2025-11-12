@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.routenodes.multichooser;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.web.components.routenodes.AbstractRouteNodeChooserManager;
@@ -12,10 +13,14 @@ import java.util.ResourceBundle;
 @ViewScoped
 public class RouteNodeMultiChooserManager extends AbstractRouteNodeChooserManager {
 
+    LocaleController localeController;
+
     public RouteNodeMultiChooserManager(RouteNodeService routeNodeService,
                                         ResourceBundle applicationBundle,
-                                        ResourceBundle messagesBundle) {
+                                        ResourceBundle messagesBundle,
+                                        LocaleController localeController) {
         super(routeNodeService, applicationBundle, messagesBundle);
+        this.localeController = localeController;
     }
 
     /**
@@ -26,6 +31,8 @@ public class RouteNodeMultiChooserManager extends AbstractRouteNodeChooserManage
             return "";
         }
 
-        return String.format("%s (%s)", routeNode.getName(), buildDetailsInfo(routeNode));
+        return String.format("%s (%s)",
+                routeNode.getLocalizedName(localeController.getLocale()),
+                buildDetailsInfo(routeNode));
     }
 }

@@ -6,10 +6,10 @@ import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.types.CustomDeclarationTypeMapper;
+import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
-import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.mapstruct.Mapper;
@@ -19,13 +19,13 @@ import org.mapstruct.Named;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_SUPPLY_CONDITION;
-import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_SUPPLY_DIRECTION;
 
 @Mapper(uses = {
         CustomCargoDeclarationPositionMapper.class,
         CustomDeclarationTypeMapper.class,
         CounterpartyMapper.class,
-        ContractMapper.class
+        ContractMapper.class,
+        SupplyDirectionMapper.class
 })
 public abstract class CustomCargoDeclarationMapper
         extends AbstractEntityMapper<CustomCargoDeclaration, CustomCargoDeclarationDto, UUID>
@@ -33,7 +33,6 @@ public abstract class CustomCargoDeclarationMapper
 
     @Override
     @Mapping(target = "supplyCondition", source = "supplyCondition", qualifiedByName = EXTRACT_SUPPLY_CONDITION)
-    @Mapping(target = "supplyDirection", source = "supplyDirection", qualifiedByName = EXTRACT_SUPPLY_DIRECTION)
     public abstract CustomCargoDeclarationDto mapToDto(CustomCargoDeclaration customCargoDeclaration);
 
     @Override
@@ -55,18 +54,8 @@ public abstract class CustomCargoDeclarationMapper
         return null;
     }
 
-    @Named(EXTRACT_SUPPLY_DIRECTION)
-    String extractSupplyDirection(SupplyDirection supplyDirection) {
-        if (supplyDirection != null) {
-            return supplyDirection.getName();
-        }
-
-        return null;
-    }
-
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
         static final String EXTRACT_SUPPLY_CONDITION = "extractSupplyCondition";
-        static final String EXTRACT_SUPPLY_DIRECTION = "extractSupplyDirection";
     }
 }

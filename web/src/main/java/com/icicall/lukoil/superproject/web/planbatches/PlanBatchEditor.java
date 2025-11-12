@@ -154,6 +154,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeSet;
@@ -1026,11 +1027,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 if (salesContractData != null) {
                     UUID contractPositionId = salesContractData.getContractPositionId();
                     UUID supplyConditionId = salesContractData.getSupplyConditionId();
-                    UUID supplyDirectionId = salesContractData.getSupplyDirectionId();
+                    SupplyDirectionDto supplyDirection = salesContractData.getSupplyDirection();
 
                     Predicate<ContractDataDto> predicate = c -> contractPositionId.equals(c.getContractPositionId())
-                            && (isAgentPlanBatch() || (Objects.equals(supplyConditionId, c.getSupplyConditionId()))
-                                && (Objects.equals(supplyDirectionId, c.getSupplyDirectionId())));
+                            && (isAgentPlanBatch() || Objects.equals(supplyConditionId, c.getSupplyConditionId())
+                                && Objects.equals(supplyDirection, c.getSupplyDirection()));
 
                     if (containsMatchingElement(contracts, predicate)) {
                         return;
@@ -1217,12 +1218,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .supplyConditionName(planBatch.getSupplyCondition() != null
                         ? planBatch.getSupplyCondition().getName()
                         : null)
-                .supplyDirectionId(planBatch.getSupplyDirection() != null
-                        ? planBatch.getSupplyDirection().getId()
-                        : null)
-                .supplyDirectionName(planBatch.getSupplyDirection() != null
-                        ? planBatch.getSupplyDirection().getName()
-                        : null)
+                .supplyDirection(planBatch.getSupplyDirection())
                 .contractPositionId(planBatch.getSalesContractPosition().getId())
                 .build();
     }
@@ -1249,12 +1245,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             UUID supplyDirectionId = null;
 
             if (planBatch.isCommissionOilPlanBatch()) {
-                var supplyDirectionIdLocal = extractField(salesContractData, ContractDataDto::getSupplyDirectionId);
-
-                if (supplyDirectionIdLocal != null
-                        && supplyDirectionService.isPresentInSalesPlacesSupplyDirections(supplyDirectionIdLocal)) {
-                    supplyDirectionId = supplyDirectionIdLocal;
-                }
+                supplyDirectionId = Optional.ofNullable(salesContractData)
+                        .map(ContractDataDto::getSupplyDirection)
+                        .map(SupplyDirectionDto::getId)
+                        .filter(supplyDirectionService::isPresentInSalesPlacesSupplyDirections)
+                        .orElse(null);
             }
 
             SalesPlaceSearchCriteria searchCriteria = SalesPlaceSearchCriteria.builder()
@@ -1825,9 +1820,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     : null;
             planBatch.setSupplyCondition(supplyCondition);
 
-            SupplyDirectionDto supplyDirection = salesContractData.getSupplyDirectionId() != null
-                    ? supplyDirectionService.get(salesContractData.getSupplyDirectionId())
-                    : null;
+            val supplyDirection = Optional.ofNullable(salesContractData.getSupplyDirection())
+                    .map(SupplyDirectionDto::getId)
+                    .map(supplyDirectionService::get)
+                    .orElse(null);
+
             planBatch.setSupplyDirection(supplyDirection);
         }
     }
@@ -2160,7 +2157,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (commissionOilPlanBatch || planBatch.getPlanBatchType().isOilProduct()
                 && !(isAgentPlanBatch() && planBatch.getMarket() == INTERNAL)) {
 
-            CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
+            CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomer().getId());
 
             if (planBatch.getPlanBatchType().isOilProduct()) {
                 planBatch.setConsignee(customer);

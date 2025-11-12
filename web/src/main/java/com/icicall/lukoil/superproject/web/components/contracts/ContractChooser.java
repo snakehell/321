@@ -6,10 +6,12 @@ import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import lombok.val;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -98,7 +100,8 @@ public class ContractChooser extends UINamingContainer {
     public String getCustomerNameTemplate() {
         CounterpartyDto customer = getCustomer();
         if (customer != null) {
-            return customer.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return customer.getLocalizedName(locale);
         }
 
         return getCustomerNameTemplateValue();

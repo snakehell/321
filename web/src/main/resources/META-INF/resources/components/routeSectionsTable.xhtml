@@ -112,7 +112,7 @@
 
                     <p:headerRow groupBy="#{providerTable.tariffSection.serviceProvider.name}">
                         <p:column styleClass="group-row long-text" colspan="3">
-                            <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.name}"/>
+                            <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column styleClass="group-row price">
@@ -165,7 +165,7 @@
                                         emptyMessage="#{applicationBundle['noTariffs']}"
                                         tableStyleClass="if-data-table highlight hidden-thead-table">
                                     <p:column styleClass="long-text">
-                                        <h:outputText value="#{tariff.serviceType.name}"/>
+                                        <h:outputText value="#{tariff.serviceType.getLocalizedName(localeController.locale)}"/>
                                     </p:column>
                                     <p:column styleClass="price">
                                         <h:outputText value="#{routeSectionsTableManager.getFormattedCostForTariff(tariff)}"/>

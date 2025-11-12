@@ -322,8 +322,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
                 contractDataDtoBuilder.supplyConditionId(transshipmentAct.getSalesContractSupplyCondition().getId())
                         .supplyConditionName(transshipmentAct.getSalesContractSupplyCondition().getName())
-                        .supplyDirectionId(transshipmentAct.getSalesContractSupplyDirection().getId())
-                        .supplyDirectionName(transshipmentAct.getSalesContractSupplyDirection().getName());
+                        .supplyDirection(transshipmentAct.getSalesContractSupplyDirection());
             }
 
             salesContract = contractDataDtoBuilder.build();
@@ -1211,8 +1210,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             position.getIncotermsItems()
                     .stream()
                     .filter(Objects::nonNull)
-                    .filter(inc -> inc.getSupplyDirection().getId().equals(salesContract.getSupplyDirectionId())
-                            && inc.getSupplyCondition().getId().equals(salesContract.getSupplyConditionId()))
+                    .filter(inc ->
+                            Objects.equals(inc.getSupplyDirection(), salesContract.getSupplyDirection())
+                                    && inc.getSupplyCondition().getId().equals(salesContract.getSupplyConditionId()))
                     .forEach(inc -> {
                         transshipmentAct.setSalesContractSupplyCondition(inc.getSupplyCondition());
                         transshipmentAct.setSalesContractSupplyDirection(inc.getSupplyDirection());

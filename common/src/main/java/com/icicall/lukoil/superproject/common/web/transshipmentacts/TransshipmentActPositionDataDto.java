@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public class TransshipmentActPositionDataDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
-    String producer;
+    NameHolder producer;
     String vehicleNumber;
     String waybillNumber;
     LocalDate shipmentDate;

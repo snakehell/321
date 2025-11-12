@@ -102,7 +102,7 @@
                                   styleClass="col s12">
                     <f:selectItems value="#{cargoFlowEditor.availableProducts}"
                                    var="product"
-                                   itemLabel="#{product.name}"/>
+                                   itemLabel="#{product.getLocalizedName(localeController.locale)}"/>
                     <f:validator for="input"
                                  binding="#{cargoFlowEditor.productValidator}"/>
                 </i:selectManyMenu>

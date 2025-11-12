@@ -9,7 +9,10 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
+
+import java.util.Locale;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
@@ -33,8 +36,10 @@ public class CargoFlowChooser extends UINamingContainer {
     }
 
     public String getProducerNameTemplate() {
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
         return getProducer() != null
-                ? getProducer().getName()
+                ? getProducer().getLocalizedName(locale)
                 : (String) getStateHelper().get(PropertyKeys.producerNameTemplate);
     }
 
@@ -63,8 +68,10 @@ public class CargoFlowChooser extends UINamingContainer {
     }
 
     public String getSalesPlaceNameTemplate() {
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
         return getSalesPlace() != null
-                ? getSalesPlace().getName()
+                ? getSalesPlace().getLocalizedName(locale)
                 : (String) getStateHelper().get(PropertyKeys.salesPlaceNameTemplate);
     }
 

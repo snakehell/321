@@ -15,7 +15,7 @@ import lombok.val;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
 import org.jooq.Field;
-import org.jooq.Record8;
+import org.jooq.Record9;
 import org.jooq.SelectJoinStep;
 import org.jooq.SelectOnConditionStep;
 import org.jooq.Table;
@@ -47,6 +47,7 @@ import static org.springframework.util.StringUtils.hasLength;
 public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechnicalResourceNodesGetQuery {
     private static final Field<UUID> ID = field("id", UUID.class);
     private static final Field<String> NAME = field("name", String.class);
+    private static final Field<String> ENGLISH_NAME = field("english_name", String.class);
     private static final Field<String> CODE = field("code", String.class);
     private static final Field<UUID> PARENT_ID = field("parentId", UUID.class);
     private static final Field<Boolean> ACTIVE = field("active", Boolean.class);
@@ -83,6 +84,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(FILTERED_NODES_WITH_CHILDREN,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -92,6 +94,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .as(getSelectFrom(filteredNodesTable)
                         .union(select(totalNodesTable.field(ID),
                                     totalNodesTable.field(NAME),
+                                    totalNodesTable.field(ENGLISH_NAME),
                                     totalNodesTable.field(CODE),
                                     totalNodesTable.field(CARGO_TYPE),
                                     totalNodesTable.field(PARENT_ID),
@@ -105,6 +108,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(LEAF_PRODUCTS,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -116,6 +120,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(FILTERED_NODES_WHERE_ONLY_LEAF_PRODUCT_CHILDREN,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -130,6 +135,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(RESULTS,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -139,6 +145,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .as(getSelectFrom(FILTERED_NODES_WHERE_ONLY_LEAF_PRODUCT_CHILDREN)
                         .union(select(totalNodesTable.field(ID),
                                     totalNodesTable.field(NAME),
+                                    totalNodesTable.field(ENGLISH_NAME),
                                     totalNodesTable.field(CODE),
                                     totalNodesTable.field(CARGO_TYPE),
                                     totalNodesTable.field(PARENT_ID),
@@ -150,6 +157,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                                     .on(totalNodesTable.field(ID).eq(getField(RESULTS, PARENT_ID)))))
                 .select(ID,
                         NAME,
+                        ENGLISH_NAME,
                         CODE,
                         CARGO_TYPE,
                         PARENT_ID,
@@ -157,7 +165,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                         PRODUCT_CLASS,
                         SELECTABLE)
                 .from(getTable(RESULTS))
-                .groupBy(ID, NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS, SELECTABLE)
+                .groupBy(ID, NAME, ENGLISH_NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS, SELECTABLE)
                 .fetchInto(MaterialTechnicalResourceNodeDto.class);
     }
 
@@ -173,6 +181,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(FILTERED_NODES_WITH_CHILDREN,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -182,6 +191,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .as(getSelectFrom(filteredNodesTable)
                         .union(select(totalNodesTable.field(ID),
                                     totalNodesTable.field(NAME),
+                                    totalNodesTable.field(ENGLISH_NAME),
                                     totalNodesTable.field(CODE),
                                     totalNodesTable.field(CARGO_TYPE),
                                     totalNodesTable.field(PARENT_ID),
@@ -195,6 +205,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .with(RESULTS,
                         ID.getName(),
                         NAME.getName(),
+                        ENGLISH_NAME.getName(),
                         CODE.getName(),
                         CARGO_TYPE.getName(),
                         PARENT_ID.getName(),
@@ -204,6 +215,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .as(getSelectFrom(FILTERED_NODES_WITH_CHILDREN)
                         .union(select(totalNodesTable.field(ID),
                                     totalNodesTable.field(NAME),
+                                    totalNodesTable.field(ENGLISH_NAME),
                                     totalNodesTable.field(CODE),
                                     totalNodesTable.field(CARGO_TYPE),
                                     totalNodesTable.field(PARENT_ID),
@@ -215,18 +227,19 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                                     .on(totalNodesTable.field(ID).eq(getField(RESULTS, PARENT_ID)))))
                 .select(ID,
                         NAME,
+                        ENGLISH_NAME,
                         CODE,
                         CARGO_TYPE,
                         PARENT_ID,
                         ACTIVE,
                         PRODUCT_CLASS)
                 .from(getTable(RESULTS))
-                .groupBy(ID, NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS)
+                .groupBy(ID, NAME, ENGLISH_NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS)
                 .fetchInto(MaterialTechnicalResourceNodeDto.class);
     }
 
 
-    private CommonTableExpression<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>>
+    private CommonTableExpression<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
             getTotalNodesWithRestrictions(MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
 
         Condition productClassesCondition = noCondition();
@@ -243,6 +256,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
         var totalNodes = buildProductClasses()
                 .unionAll(select(MATERIAL_TECHNICAL_RESOURCES.ID.as(ID),
                             MATERIAL_TECHNICAL_RESOURCES.NAME.as(NAME),
+                            MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.as(ENGLISH_NAME),
                             MATERIAL_TECHNICAL_RESOURCES.CODE.as(CODE),
                             castNull(String.class).as(CARGO_TYPE),
                             MATERIAL_TECHNICAL_RESOURCE_CLASSES.ID.as(PARENT_ID),
@@ -260,6 +274,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
 
         var totalNodesWithRestrictions = select(totalNodes.field(ID),
                             totalNodes.field(NAME),
+                            totalNodes.field(ENGLISH_NAME),
                             totalNodes.field(CODE),
                             cargoTypeField.as(CARGO_TYPE),
                             totalNodes.field(PARENT_ID),
@@ -281,18 +296,19 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .as(productClasses.union(totalNodesWithRestrictions));
     }
 
-    private SelectOnConditionStep<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>>
+    private SelectOnConditionStep<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
             buildProductClasses() {
         return buildProductClasses(false, null);
     }
 
-    private SelectOnConditionStep<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>>
+    private SelectOnConditionStep<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
             buildProductClasses(boolean restrictByUserCargoTypes, String username) {
         val parentProductClasses = MATERIAL_TECHNICAL_RESOURCE_CLASSES.as("parent_product_classes");
         val cargoTypesSettings = PROJECT_SETTINGS.as("cargo_types_settings");
 
         val query =  select(MATERIAL_TECHNICAL_RESOURCE_CLASSES.ID.as(ID),
                 MATERIAL_TECHNICAL_RESOURCE_CLASSES.NAME.as(NAME),
+                castNull(String.class).as(ENGLISH_NAME),
                 MATERIAL_TECHNICAL_RESOURCE_CLASSES.CODE.as(CODE),
                 cargoTypesSettings.NAME.as(CARGO_TYPE),
                 parentProductClasses.ID.as(PARENT_ID),
@@ -323,12 +339,13 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .and(userRestrictionElements.VALUE.eq(cargoType));
     }
 
-    private Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>>
+    private Table<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
             getTotalNodesWithRestrictionsTable() {
         String totalNodesWithRestrictions = "total_nodes_with_restrictions";
 
         return select(ID,
                     NAME,
+                    ENGLISH_NAME,
                     CODE,
                     CARGO_TYPE,
                     PARENT_ID,
@@ -336,24 +353,25 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                     PRODUCT_CLASS,
                     SELECTABLE)
                 .from(getTable(TOTAL_NODES_WITH_RESTRICTIONS))
-                .groupBy(ID, NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS, SELECTABLE)
+                .groupBy(ID, NAME, ENGLISH_NAME, CODE, CARGO_TYPE, PARENT_ID, ACTIVE, PRODUCT_CLASS, SELECTABLE)
                 .asTable(totalNodesWithRestrictions);
     }
 
-    private Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> getFilteredNodesTable(
+    private Table<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>> getFilteredNodesTable(
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria,
-            Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> nodes) {
+            Table<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>> nodes) {
 
         return selectFrom(nodes)
                 .where(buildCondition(searchCriteria, nodes))
                 .asTable(FILTERED_NODES);
     }
 
-    private SelectJoinStep<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> getSelectFrom(
-            String tableName) {
+    private SelectJoinStep<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
+            getSelectFrom(String tableName) {
 
         return select(getField(tableName, ID),
                 getField(tableName, NAME),
+                getField(tableName, ENGLISH_NAME),
                 getField(tableName, CODE),
                 getField(tableName, CARGO_TYPE),
                 getField(tableName, PARENT_ID),
@@ -363,11 +381,12 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .from(getTable(tableName));
     }
 
-    private SelectJoinStep<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> getSelectFrom(
-            Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> table) {
+    private SelectJoinStep<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>>
+            getSelectFrom(Table<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>> table) {
 
         return select(table.field(ID),
                 table.field(NAME),
+                table.field(ENGLISH_NAME),
                 table.field(CODE),
                 table.field(CARGO_TYPE),
                 table.field(PARENT_ID),
@@ -379,7 +398,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
 
     private Condition buildCondition(
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria,
-            Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> table) {
+            Table<Record9<UUID, String, String, String, String, UUID, Boolean, Boolean, Boolean>> table) {
         Condition condition = noCondition();
 
         if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT && searchCriteria.isNeedToRestriction()) {

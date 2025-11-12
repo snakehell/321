@@ -90,7 +90,7 @@
                                      styleClass="col s12">
                         <f:selectItems value="#{createTransshipmentActPopup.operationPoints}"
                                        var="operationPoint"
-                                       itemLabel="#{operationPoint.name}"/>
+                                       itemLabel="#{operationPoint.getLocalizedName(localeController.locale)}"/>
                     </i:selectOneMenu>
                 </div>
 

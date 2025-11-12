@@ -13,7 +13,7 @@
                           styleClass="col s12 m6">
             <f:selectItems value="#{subscriberEditorCardWithProducer.availableProducers}"
                            var="producer"
-                           itemLabel="#{producer.name}"/>
+                           itemLabel="#{producer.getLocalizedName(localeController.locale)}"/>
         </i:selectManyMenu>
     </div>
 </ui:composition>
