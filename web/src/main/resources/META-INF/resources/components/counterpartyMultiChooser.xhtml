@@ -32,7 +32,7 @@
                             beforePopupOpen="#{cc.init()}"
                             eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                             required="#{cc.attrs.required}"
-                            valueFormatter="#{counterparty -> counterparty.name}"
+                            valueFormatter="#{counterparty -> counterparty.getLocalizedName(localeController.locale)}"
                             selectedItemFormatter="#{counterparty -> counterpartyMultiChooserManager.getDisplayName(counterparty)}"
                             availableItemFormatter="#{counterparty -> counterpartyMultiChooserManager.getAvailableItemDisplayName(counterparty)}"
                             disabled="#{cc.attrs.disabled}"

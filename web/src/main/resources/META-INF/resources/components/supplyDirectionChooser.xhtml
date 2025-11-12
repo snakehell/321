@@ -26,7 +26,7 @@
                        searchAction="#{supplyDirectionChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{supplyDirection -> supplyDirection.name}"
+                       valueFormatter="#{supplyDirection -> supplyDirection.getLocalizedName(localeController.locale)}"
                        renderOnSearch="nameTemplate ksssCode"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -35,7 +35,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name}"/>
+                        <h:outputText value="#{item.getLocalizedName(localeController.locale)}"/>
                     </div>
 
                     <div class="details">

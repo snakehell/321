@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.salesplaces.multichooser;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.web.components.salesplaces.AbstractSalesPlaceChooserManager;
@@ -14,8 +15,9 @@ public class SalesPlaceMultiChooserManager extends AbstractSalesPlaceChooserMana
 
     public SalesPlaceMultiChooserManager(SalesPlaceService service,
                                          ResourceBundle messagesBundle,
-                                         ResourceBundle applicationBundle) {
-        super(service, messagesBundle, applicationBundle);
+                                         ResourceBundle applicationBundle,
+                                         LocaleController localeController) {
+        super(service, messagesBundle, applicationBundle, localeController);
     }
 
     /**
@@ -26,6 +28,8 @@ public class SalesPlaceMultiChooserManager extends AbstractSalesPlaceChooserMana
             return "";
         }
 
-        return String.format("%s (%s)", salesPlace.getName(), buildDetailsInfo(salesPlace));
+        return String.format("%s (%s)",
+                salesPlace.getLocalizedName(localeController.getLocale()),
+                buildDetailsInfo(salesPlace));
     }
 }

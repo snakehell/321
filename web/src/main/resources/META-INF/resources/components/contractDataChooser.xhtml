@@ -54,13 +54,13 @@
                 <f:facet name="itemLayout">
                     <div class="name">
                         <h:outputText value="#{contractNamingHelper.getDocumentNumber(item)}"/>
-                        <h:outputText value=" / #{item.customerName}"/>
-                        <h:outputText value=" / #{item.materialName}"
-                                      rendered="#{not empty item.materialName}"/>
+                        <h:outputText value=" / #{item.customer.getLocalizedName(localeController.locale)}"/>
+                        <h:outputText value=" / #{item.material.getLocalizedName(localeController.locale)}"
+                                      rendered="#{not empty item.material}"/>
                         <h:outputText value=" / #{item.supplyConditionName}"
                                       rendered="#{not empty item.supplyConditionName}"/>
-                        <h:outputText value=", #{item.supplyDirectionName}"
-                                      rendered="#{not empty item.supplyDirectionName}"/>
+                        <h:outputText value=", #{item.supplyDirection.getLocalizedName(localeController.locale)}"
+                                      rendered="#{not empty item.supplyDirection}"/>
                     </div>
 
                     <div class="details">

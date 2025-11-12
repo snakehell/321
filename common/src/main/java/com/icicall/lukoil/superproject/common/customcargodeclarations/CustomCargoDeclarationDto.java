@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.types.CustomDeclarationTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -25,7 +26,7 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     CounterpartyDto recipient;
     CounterpartyDto customer;
     String supplyCondition;
-    String supplyDirection;
+    SupplyDirectionDto supplyDirection;
     String supplyDirectionText;
     String externalNumber;
     CustomDeclarationTypeDto type;

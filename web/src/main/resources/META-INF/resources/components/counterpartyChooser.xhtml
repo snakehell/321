@@ -36,7 +36,7 @@
                        beforePopupOpen="#{cc.init()}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{counterparty -> counterparty.getDisplayName(cc.attrs.englishEnable, cc.attrs.displayDate)}"
+                       valueFormatter="#{counterparty -> counterparty.getDisplayName(localeController.locale, cc.attrs.englishEnable, cc.attrs.displayDate)}"
                        renderOnSearch="nameTemplate code counterpartyRoles"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"

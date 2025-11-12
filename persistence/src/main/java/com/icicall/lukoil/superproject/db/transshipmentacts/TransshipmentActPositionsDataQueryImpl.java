@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -97,6 +98,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .withRecursive(availableMtrClasses)
                 .select(TRANSSHIPMENT_ACT_POSITIONS.ID,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         coalesce(shipmentTankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER)
                                 .as(VEHICLE_NUMBER),
                         SHIPMENTS.WAYBILL_NUMBER,
@@ -264,7 +266,8 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
         if (StringUtils.hasText(searchCriteria.getProductName())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getProductName());
             condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern)
-                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern)));
+                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
         if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
@@ -327,7 +330,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
 
         return TransshipmentActPositionDataDto.builder()
                 .id(r.get(TRANSSHIPMENT_ACT_POSITIONS.ID))
-                .producer(r.get(COUNTERPARTIES.NAME))
+                .producer(new NameHolder(r.get(COUNTERPARTIES.NAME), r.get(COUNTERPARTIES.ENGLISH_NAME)))
                 .vehicleNumber(r.get(VEHICLE_NUMBER))
                 .waybillNumber(r.get(SHIPMENTS.WAYBILL_NUMBER))
                 .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))

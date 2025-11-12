@@ -29,7 +29,7 @@
                        beforePopupOpen="#{cc.init()}"
                        clearSearchResultBeforePopupOpen="true"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{salesPlace -> salesPlace.name}"
+                       valueFormatter="#{salesPlace -> salesPlace.getLocalizedName(localeController.locale)}"
                        renderOnSearch="nameTemplate"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -38,7 +38,7 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.name}"/>
+                        <h:outputText value="#{item.getLocalizedName(localeController.locale)}"/>
                     </div>
 
                     <div class="details">

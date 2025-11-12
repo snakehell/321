@@ -65,7 +65,7 @@
                         <h:outputText value="#{portalBundle['code']}: #{item.code};"/>
                         <h:outputText value=" #{applicationBundle['registryNumber']}: #{item.registryNumber};"
                                       rendered="#{not empty item.registryNumber}"/>
-                        <h:outputText value=" #{applicationBundle['counterparty']}: #{item.customer.name};"/>
+                        <h:outputText value=" #{applicationBundle['counterparty']}: #{item.customer.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{portalBundle['type']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.contractType)};"/>
                         <h:outputText value=" #{applicationBundle['tradeDocumentType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"/>
 

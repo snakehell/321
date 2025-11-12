@@ -7,9 +7,11 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
+import lombok.val;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 
@@ -77,7 +79,8 @@ public class ShipmentChooser extends UINamingContainer {
     public String getDestinationStationNameTemplate() {
         RouteNodeDto destinationStation = getDestinationStation();
         if (destinationStation != null) {
-            return destinationStation.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return destinationStation.getLocalizedName(locale);
         }
 
         return getDestinationStationNameTemplateValue();
@@ -94,7 +97,8 @@ public class ShipmentChooser extends UINamingContainer {
     public String getRefineryNameTemplate() {
         CounterpartyDto refinery = getRefinery();
         if (refinery != null) {
-            return refinery.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return refinery.getLocalizedName(locale);
         }
 
         return getRefineryNameTemplateValue();
@@ -111,7 +115,8 @@ public class ShipmentChooser extends UINamingContainer {
     public String getMaterialTechnicalResourceNameTemplate() {
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
         if (mtrNode != null) {
-            return mtrNode.getName();
+            val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+            return mtrNode.getLocalizedName(locale);
         }
 
         return getMaterialTechnicalResourceNameTemplateValue();

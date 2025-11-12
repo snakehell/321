@@ -7,6 +7,7 @@ import lombok.val;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -61,9 +62,10 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
 
     public String getRecipientName() {
         val recipient = getRecipient();
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
 
         return recipient != null
-                ? recipient.getName()
+                ? recipient.getLocalizedName(locale)
                 : (String) getStateHelper().get(PropertyKeys.recipientName);
     }
 
@@ -85,9 +87,10 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
 
     public String getProducerName() {
         val producer = getProducer();
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
 
         return producer != null
-                ? producer.getName()
+                ? producer.getLocalizedName(locale)
                 : (String) getStateHelper().get(PropertyKeys.producerName);
     }
 

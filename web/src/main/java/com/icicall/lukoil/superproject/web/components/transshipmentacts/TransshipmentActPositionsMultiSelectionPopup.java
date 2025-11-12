@@ -19,10 +19,12 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
@@ -68,22 +70,23 @@ public class TransshipmentActPositionsMultiSelectionPopup extends UINamingContai
             popupFilters.setContractNumber(contractNumber);
         }
 
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
         RouteNodeDto operationPoint = getOperationPoint();
         if (operationPoint != null) {
             popupFilters.setOperationPoint(operationPoint);
-            popupFilters.setOperationPointName(operationPoint.getName());
+            popupFilters.setOperationPointName(operationPoint.getLocalizedName(locale));
         }
 
         CounterpartyDto producer = getProducer();
         if (producer != null) {
             popupFilters.setProducer(producer);
-            popupFilters.setProducerName(producer.getName());
+            popupFilters.setProducerName(producer.getLocalizedName(locale));
         }
 
         MaterialTechnicalResourceNodeDto product = getProduct();
         if (product != null) {
             popupFilters.setProduct(product);
-            popupFilters.setProductName(product.getName());
+            popupFilters.setProductName(product.getLocalizedName(locale));
         }
 
         popupFilters.setUsername(username);

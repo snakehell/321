@@ -51,6 +51,7 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
                 .withRecursive(availableMtrClasses)
                 .select(MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         MATERIAL_TECHNICAL_RESOURCES.CODE,
                         MATERIAL_TECHNICAL_RESOURCES.ACTIVE,
                         MATERIAL_TECHNICAL_RESOURCES.SELECTABLE,
@@ -64,6 +65,7 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
         return query.fetch(r -> MaterialTechnicalResourceNodeDto.builder()
                 .id(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .name(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .englishName(r.get(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
                 .code(r.get(MATERIAL_TECHNICAL_RESOURCES.CODE))
                 .active(r.get(MATERIAL_TECHNICAL_RESOURCES.ACTIVE))
                 .selectable(r.get(MATERIAL_TECHNICAL_RESOURCES.SELECTABLE))

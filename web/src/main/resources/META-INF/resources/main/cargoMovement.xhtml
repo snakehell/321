@@ -607,7 +607,7 @@
                                         <f:selectItem itemLabel=""/>
                                         <f:selectItems value="#{oilTypes.values}"
                                                        var="oilType"
-                                                       itemLabel="#{oilType.name}"/>
+                                                       itemLabel="#{oilType.getLocalizedName(localeController.locale)}"/>
                                     </i:selectOneMenu>
                                 </div>
 

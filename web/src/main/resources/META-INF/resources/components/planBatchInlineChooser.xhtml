@@ -67,13 +67,15 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['cargo']}: #{item.cargoType eq CargoType.OIL ? item.oilType.name : item.material.name};"/>
+                        <h:outputText value="#{applicationBundle['cargo']}: #{item.cargoType eq CargoType.OIL
+                                                                                ? item.oilType.getLocalizedName(localeController.locale)
+                                                                                : item.material.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}: #{of:formatNumber(item.amount.value, '#,##0.###')}"/>
 
-                        <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
+                        <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.getLocalizedName(localeController.locale)}"
                                       rendered="#{not empty item.producer}"/>
 
-                        <h:outputText value="; #{applicationBundle['salesPlace']}: #{item.salesPlace.name}"
+                        <h:outputText value="; #{applicationBundle['salesPlace']}: #{item.salesPlace.getLocalizedName(localeController.locale)}"
                                       rendered="#{not empty item.salesPlace}"/>
 
                         <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.shippingDocument.routeTelegramNumber}"
@@ -108,7 +110,7 @@
                                  disabled="#{not empty cc.attrs.oilType or not empty cc.attrs.materialTechnicalResource}"
                                  styleClass="col s12 m4"/>
 
-                    <i:inputText value="#{cc.attrs.materialTechnicalResource.name}"
+                    <i:inputText value="#{cc.attrs.materialTechnicalResource.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['material']}"
                                  rendered="#{not empty cc.attrs.oilType
                                              and not empty cc.attrs.materialTechnicalResource
@@ -116,7 +118,7 @@
                                  disabled="true"
                                  styleClass="col s12 m4"/>
 
-                    <i:inputText value="#{cc.attrs.oilType.name}"
+                    <i:inputText value="#{cc.attrs.oilType.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['oilType']}"
                                  rendered="#{not empty cc.attrs.oilType
                                              and not empty cc.attrs.materialTechnicalResource

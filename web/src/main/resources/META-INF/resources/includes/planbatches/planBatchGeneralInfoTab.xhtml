@@ -256,7 +256,7 @@
                 <f:selectItems value="#{planBatchEditor.availableSalesPlaces}"
                                var="salesPlace"
                                itemDisabled="#{planBatchEditor.isSalesPlaceUnavailable(salesPlace)}"
-                               itemLabel="#{salesPlace.name}"/>
+                               itemLabel="#{salesPlace.getLocalizedName(localeController.locale)}"/>
                 <p:ajax event="change"
                         process="@this"
                         listener="#{planBatchEditor.onSalesPlaceChange()}"
@@ -294,7 +294,7 @@
                 <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{planBatchEditor.filteredOilTypes}"
                                var="oilType"
-                               itemLabel="#{oilType.name}"/>
+                               itemLabel="#{oilType.getLocalizedName(localeController.locale)}"/>
                 <p:ajax event="change"
                         process="@this"
                         update="oilTypeSelectOneMenu"
@@ -312,7 +312,7 @@
                 <f:selectItems value="#{planBatchEditor.availableMtr}"
                                itemDisabled="#{not availablePlanningMaterialTechnicalResourcesNodes.isMtrAvailable(mtr)}"
                                var="mtr"
-                               itemLabel="#{mtr.name}"/>
+                               itemLabel="#{mtr.getLocalizedName(localeController.locale)}"/>
                 <p:ajax event="change"
                         process="@this"
                         listener="#{planBatchEditor.updateTankerloads()}"
@@ -331,7 +331,7 @@
 
             <i:inputText id="incoterms2"
                          label="#{applicationBundle['incoterms2']}"
-                         value="#{planBatchEditor.salesContractData.supplyDirectionName}"
+                         value="#{planBatchEditor.salesContractData.supplyDirection.name}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                         or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                          disabled="true"

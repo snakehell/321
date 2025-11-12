@@ -12,8 +12,10 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.faces.context.FacesContext;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -106,8 +108,9 @@ public class ContractDataChooser extends UINamingContainer {
 
     public String getCustomerNameTemplate() {
         CounterpartyDto customer = getCustomer();
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
         if (customer != null) {
-            return customer.getName();
+            return customer.getLocalizedName(locale);
         }
 
         return getCustomerNameTemplateValue();

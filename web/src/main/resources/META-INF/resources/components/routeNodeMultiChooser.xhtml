@@ -28,7 +28,7 @@
                             popupTitle="#{cc.attrs.popupTitle}"
                             eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
                             required="#{cc.attrs.required}"
-                            valueFormatter="#{routeNode -> routeNode.name}"
+                            valueFormatter="#{routeNode -> routeNode.getLocalizedName(localeController.locale)}"
                             selectedItemFormatter="#{routeNode -> routeNodeMultiChooserManager.getDisplayName(routeNode)}"
                             availableItemFormatter="#{routeNode -> routeNodeMultiChooserManager.getDisplayName(routeNode)}"
                             disabled="#{cc.attrs.disabled}"

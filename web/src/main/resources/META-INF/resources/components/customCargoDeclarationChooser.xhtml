@@ -55,13 +55,13 @@
                         <h:outputText value=" #{portalBundle['type']}: #{item.type.code}, #{item.type.name};"
                                       rendered="#{not empty item.type}"/>
 
-                        <h:outputText value=" #{applicationBundle['recipient']}: #{item.recipient.name};"/>
+                        <h:outputText value=" #{applicationBundle['recipient']}: #{item.recipient.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(item.contract)};"/>
-                        <h:outputText value=" #{applicationBundle['producer']}: #{item.producer.name};"/>
+                        <h:outputText value=" #{applicationBundle['producer']}: #{item.producer.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{applicationBundle['commissionContract']}: #{item.commissionContract.fullNumber};"
                                       rendered="#{not empty item.commissionContract}"/>
                         <h:outputText value=" #{applicationBundle['incoterms1']}: #{item.supplyCondition};"/>
-                        <h:outputText value=" #{applicationBundle['incoterms2']}: #{item.supplyDirection};"/>
+                        <h:outputText value=" #{applicationBundle['incoterms2']}: #{item.supplyDirection.getLocalizedName(localeController.locale)};"/>
                         <h:outputText value=" #{applicationBundle['incoterms2Text']}: #{item.supplyDirectionText}"/>
                     </div>
                 </f:facet>

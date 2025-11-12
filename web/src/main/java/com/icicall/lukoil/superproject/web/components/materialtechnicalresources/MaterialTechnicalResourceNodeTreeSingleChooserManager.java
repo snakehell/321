@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.materialtechnicalresources;
 
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
@@ -27,6 +28,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
     final ResourceBundle applicationBundle;
     final MaterialTechnicalResourceTreeBuilder treeBuilder;
     final User currentUser;
+    final LocaleController localeController;
 
     public TreeNode search(@NonNull Filters filters) {
         return treeBuilder.buildTreeNode(buildNodeSearchCriteria(filters));
@@ -49,7 +51,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
             return EMPTY;
         }
 
-        String name = node.getName();
+        String name = node.getLocalizedName(localeController.getLocale());
 
         if (node.isProductClass()) {
             return name;
