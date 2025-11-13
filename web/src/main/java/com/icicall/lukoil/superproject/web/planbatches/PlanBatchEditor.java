@@ -47,6 +47,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
@@ -2125,11 +2126,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         val businessOperation = planBatch.getBusinessOperation();
 
         return switch (planBatch.getPlanBatchType()) {
-            case COMMISSION_OIL_WITH_TRANSPORTATION -> businessOperation.isDestinationPointRequired()
-                    && businessOperation.getShipmentCondition().isSea();
+            case OIL_PRODUCTS -> planBatch.getMarket() == EXPORT;
+            case COMMISSION_OIL_WITH_TRANSPORTATION, AGENT_OIL_PRODUCTS -> true;
             case AGENT_OIL -> !businessOperation.isDestinationPointRequired()
                     || businessOperation.getShipmentCondition().isPipe();
-            case AGENT_OIL_PRODUCTS -> planBatch.getMarket() == INTERNAL;
             default -> false;
         };
     }
@@ -2574,21 +2574,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return String.format("№ %s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
-    public String getCcdInfo() {
-        if (planBatch == null || planBatch.getId() == null) {
-            return null;
-        }
-
-        String ccd = selectedTransportationOrder.getCcd();
-        if (!StringUtils.isBlank(ccd)) {
-            return ccd;
-        }
-
-        return planBatch.getShipmentCondition().isSea()
-                ? transportationOrderPlacementBundle.getString("centralEnergyCustoms")
-                : transportationOrderPlacementBundle.getString("willBeProvidedAdditionally");
-    }
-
     public String getTransportationOrderVersionLabel() {
         if (selectedTransportationOrder == null) {
             return null;
@@ -2793,9 +2778,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isCommissionOilWithTransportationBySea() {
-        return planBatch != null
-                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
+        return PlanBatchTypeUtils.isCommissionOilWithTransportationBySea(planBatch);
+    }
+
+    public boolean isCommissionOilWithTransportationBySeaWithDestinationPoint() {
+        return isCommissionOilWithTransportationBySea()
+                && planBatch.getBusinessOperation().isDestinationPointRequired();
     }
 
     private void fillChosenTransshipmentAct(TransshipmentActTypeDto actType,
@@ -3673,6 +3661,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         "needToFillPlannedNetLoadingMassInTankerloadsTable"));
                 Faces.validationFailed();
             }
+
+            if (!isValidMissCcdNote()) {
+                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
+                        "needToFillMissCcdNoteField"));
+                Faces.validationFailed();
+            }
         }
 
         private boolean isValidProducer() {
@@ -3852,6 +3846,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .filter(i -> planBatchTankerloadPositions.get(i).isCanBeEdited())
                     .mapToObj(i -> getValueFromRequestParameterMapByComponentId(String.format(template, i)))
                     .anyMatch(StringUtils::isBlank);
+        }
+
+        private boolean isValidMissCcdNote() {
+            if (isComplete()
+                    && planBatch.getMarket() == EXPORT
+                    && planBatch.getPlanBatchType() != AGENT_OIL
+                    && planBatch.getBusinessOperation().isTransportable()
+                    && planBatch.getTemporaryCustomCargoDeclaration() == null) {
+
+                String template = "planBatchEditorForm:planBatchEditor:planBatchTabs:missCcdNote:input";
+                return !StringUtils.isBlank(getValueFromRequestParameterMapByComponentId(template));
+            }
+
+            return true;
         }
 
         private String getValueFromRequestParameterMapByComponentId(@NonNull String componentId) {

@@ -202,7 +202,8 @@ public class PlanBatchesModifiedView {
                                 nullableEquals(planBatches.CONSIGNOR_ID, TRANSPORTATION_ORDERS.CONSIGNOR_ID)
                                         .and(buildFieldsCondition(consignorNames)))))
                 .and(nullableEquals(planBatches.HEAD_LOSS_CALCULATED, TRANSPORTATION_ORDERS.HEAD_LOSS_CALCULATED))
-                .and(nullableEquals(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER, TRANSPORTATION_ORDERS.CCD))
+                .and(nullableEquals(coalesce(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER, planBatches.MISS_CCD_NOTE),
+                        TRANSPORTATION_ORDERS.CCD))
                 .and(nullableEquals(TANKERLOADS.LOADING_ORDER_POSITION, TRANSPORTATION_ORDERS.PORT_POSITION_NUMBER))
                 .and(nullableEquals(TANKERLOADS.SHIPPING_DATE_SINCE, TRANSPORTATION_ORDERS.SHIPPING_DATE_SINCE))
                 .and(nullableEquals(TANKERLOADS.SHIPPING_DATE_TILL, TRANSPORTATION_ORDERS.SHIPPING_DATE_TILL))

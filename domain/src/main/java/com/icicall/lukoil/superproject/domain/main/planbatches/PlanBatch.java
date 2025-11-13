@@ -499,6 +499,12 @@ public class PlanBatch {
     @Column(name = "export_schedule_change_number")
     String exportScheduleChangeNumber;
 
+    /**
+     * Примечание при отсутствии ВГТД.
+     */
+    @Column(name = "miss_ccd_note")
+    String missCustomCargoDeclarationNote;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 
