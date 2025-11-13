@@ -105,6 +105,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     RouteNodeDto departurePort;
     CargoFlowDto cargoFlow;
     CounterpartyDto scheduleOwner;
+    String missCustomCargoDeclarationNote;
     @Builder.Default
     List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
     @Builder.Default

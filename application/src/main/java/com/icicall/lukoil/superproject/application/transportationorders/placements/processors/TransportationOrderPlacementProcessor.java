@@ -402,7 +402,8 @@ public abstract class TransportationOrderPlacementProcessor {
                     .executive(extractField(userPresentation, ResponsiblePersonDto::getFullName))
                     .executivePhoneNumber(extractField(userPresentation, ResponsiblePersonDto::getPhone))
                     .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
-                            CustomCargoDeclarationDto::getExternalNumber))
+                            CustomCargoDeclarationDto::getExternalNumber,
+                            planBatch.getMissCustomCargoDeclarationNote()))
                     .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                             ccd -> ccd.getRecipient().getName()))
                     .portPositionNumber(extractField(tankerload, TankerloadDto::getLoadingOrderPosition))

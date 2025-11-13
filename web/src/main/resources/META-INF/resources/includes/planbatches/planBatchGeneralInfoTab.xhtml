@@ -585,7 +585,8 @@
             <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['ccd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
                           rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                      or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                        and not planBatchEditor.commissionOilWithTransportationBySeaWithDestinationPoint
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                           styleClass="col s12 m3"/>
 
             <div jsf:id="contractServiceRecipient">
@@ -616,6 +617,18 @@
                         partialSubmit="true"/>
             </i:inputText>
 
+            <i:inputText id="missCcdNote"
+                         label="#{applicationBundle['missCustomCargoDeclarationNote']}"
+                         value="#{planBatch.missCustomCargoDeclarationNote}"
+                         rendered="#{businessOperation.transportable and planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                         required="#{planBatchEditor.complete and empty planBatch.temporaryCustomCargoDeclaration}"
+                         styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        update="missCcdNote"
+                        partialSubmit="true"/>
+            </i:inputText>
+
             <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
                                                  label="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.temporaryCustomCargoDeclaration}"
@@ -633,11 +646,12 @@
                                                  styleClass="col s12 m4"/>
 
             <p:remoteCommand name="onTemporaryCustomCargoDeclarationChange"
-                             process="@this temporaryCustomCargoDeclarationChooser"
+                             process="@this missCcdNote temporaryCustomCargoDeclarationChooser"
                              actionListener="#{planBatchEditor.onTemporaryCustomCargoDeclarationChange()}"
                              update="temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate"
+                                     fullCustomCargoDeclarationRegistrationDate
+                                     missCcdNote"
                              partialSubmit="true"/>
 
             <i:datepicker id="temporaryCustomCargoDeclarationRegistrationDate"
@@ -677,6 +691,11 @@
                                       or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                           disabled="true"
                           styleClass="col s12 m2"/>
+
+            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['ccd']}"
+                          value="#{planBatch.customCargoDeclarationRegistrationTerm}"
+                          rendered="#{planBatchEditor.commissionOilWithTransportationBySeaWithDestinationPoint}"
+                          styleClass="col s12 m3"/>
         </div>
 
         <div class="row">
@@ -824,7 +843,8 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:missCcdNote"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
