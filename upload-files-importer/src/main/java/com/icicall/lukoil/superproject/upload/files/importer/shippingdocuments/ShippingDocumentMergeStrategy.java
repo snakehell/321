@@ -73,8 +73,14 @@ public class ShippingDocumentMergeStrategy implements DtoMergeStrategy<OrderDto,
 
         if (StringUtils.hasText(dto.getOrderDate())) {
             LocalDate date = ConversionUtils.convertUploadedToDate(dto.getOrderDate());
+
             if (date != null) {
-                entity.setPaymentAssignmentDate(date);
+                entity.setOrderDate(date);
+
+                if (entity.getPaymentAssignmentDate() == null
+                        && StringUtils.hasText(entity.getPaymentAssignmentNumber())) {
+                    entity.setPaymentAssignmentDate(date);
+                }
             } else {
                 status.addError(Category.MISSING_REQUIRED_FIELDS,
                         Fields.orderDate,
