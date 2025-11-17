@@ -8,12 +8,14 @@ import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import processor.ExcelProcessor;
 
+import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@ViewScoped
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)

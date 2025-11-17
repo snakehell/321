@@ -1,7 +1,5 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import lombok.Builder;
 import lombok.Value;
 
@@ -24,17 +22,17 @@ public class TankerloadPrintedForm {
     /**
      * Тип груза.
      */
-    CargoType cargoType;
+    String cargoType;
 
     /**
      * Статус номинации - Удалена/Не удалена.
      */
-    boolean deleted;
+    String deleted;
 
     /**
      * Статус танкера - Ожидает погрузки/Погружен.
      */
-    LoadingStatus loadingStatus;
+    String loadingStatus;
 
     /**
      * Порт.

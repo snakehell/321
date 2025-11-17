@@ -272,7 +272,14 @@ public class TankerloadsManager implements Serializable {
 
     public void downloadReport() throws IOException {
         if (!CollectionUtils.isEmpty(printedForms)) {
-            excelExporter.downloadReport(printedForms, filters.getMonth());
+            List<YearMonth> dates;
+
+            if (filters.getPeriodType() == ShippingPeriodType.MONTH) {
+                dates = List.of(filters.getMonth());
+            } else {
+                dates = List.of(filters.getSince(), filters.getTill());
+            }
+            excelExporter.downloadReport(printedForms, dates);
         }
         printedForms = Collections.emptyList();
     }

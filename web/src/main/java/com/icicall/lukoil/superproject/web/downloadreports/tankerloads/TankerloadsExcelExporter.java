@@ -1,9 +1,8 @@
 package com.icicall.lukoil.superproject.web.downloadreports.tankerloads;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.tankerloads.TankerloadPrintedForm;
-import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
-import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -18,38 +17,47 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
 
 @Component
 @ViewScoped
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerloadsExcelExporter {
     private static final String TANKERLOADS_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/tankerloadsTemplate.xlsx";
 
     private static final String FILE_NAME_BUNDLE = "tankerloadsReport";
 
-    final PrintedFormHelper printedFormHelper;
-    final EnumsNamingHelper enumsNamingHelper;
+    PrintedFormHelper printedFormHelper;
+    LocaleController localeController;
+    ResourceBundle tankerloadsBundle;
 
-    public void downloadReport(List<TankerloadPrintedForm> report, YearMonth shippingPeriod) throws IOException {
+    public void downloadReport(List<TankerloadPrintedForm> report, List<YearMonth> shippingDates) throws IOException {
         Map<String, Object> data = new HashMap<>();
 
         data.put("report", report);
-        data.put("enumsNamingHelper", enumsNamingHelper);
+        data.put("tankerloadsBundle", tankerloadsBundle);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(TANKERLOADS_TEMPLATE_PATH);
 
         byte[] excelContent = excelProcessor.process(data);
 
-        Faces.sendFile(excelContent, generateFileName(shippingPeriod), true);
+        Faces.sendFile(excelContent, generateFileName(shippingDates), true);
     }
 
-    private String generateFileName(YearMonth shippingPeriod) {
-        Locale locale = new Locale("ru");
-        String shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod, locale);
+    private String generateFileName(List<YearMonth> shippingDates) {
+        String shippingDate;
+        Locale locale = localeController.getLocale();
+
+        if (shippingDates.size() < 2) {
+            shippingDate = printedFormHelper.getLocalizedYearMonth(shippingDates.get(0), locale);
+        } else {
+            shippingDate = printedFormHelper.getLocalizedIntervalYearMonth(shippingDates.get(0), shippingDates.get(1),
+                    locale);
+        }
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, getFormattedDate()));
     }

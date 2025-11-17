@@ -46,9 +46,9 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
-    public ResourceBundle printedFormBundle() {
+    public ResourceBundle printedFormBundle(LocaleController localeController) {
         final String bundleName = "com.icicall.lukoil.superproject.web.PrintedForm";
-        return ResourceBundle.getBundle(bundleName);
+        return ResourceBundle.getBundle(bundleName, localeController.getLocale());
     }
 
     @Bean
@@ -103,5 +103,12 @@ public class ApplicationResourceBundleConfig {
     public ResourceBundle forecastsProcessingBundle(LocaleController localeController) {
         final String applicationName = "com.icicall.lukoil.superproject.web.ForecastsProcessing";
         return ResourceBundle.getBundle(applicationName, localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle tankerloadsBundle(LocaleController localeController) {
+        final String tankerloadsBundleName = "com.icicall.lukoil.superproject.web.Tankerloads";
+        return ResourceBundle.getBundle(tankerloadsBundleName, localeController.getLocale());
     }
 }

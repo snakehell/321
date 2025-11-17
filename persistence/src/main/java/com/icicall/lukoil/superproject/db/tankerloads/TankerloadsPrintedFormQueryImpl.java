@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -42,7 +43,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.db.SeparatePattern.PRINTED_FORM_NEXT_LINE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
@@ -66,9 +66,11 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingIn
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildActsSelection;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildInstructionsCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.summarizeVolumeData;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAMES;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoNames;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildSurveyor;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -93,7 +95,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
-        val cargoNames = buildCargoFromTankerloadPositions(PRINTED_FORM_NEXT_LINE, TANKERLOADS);
+        val cargoNames = buildCargoFromTankerloadPositions(TANKERLOADS);
         val transshipmentActsDataField = field("transshipment_acts_data", JSONB[].class);
         val transshipmentActsData = buildActsData(transshipmentActsDataField, searchCriteria);
         val planBatchesDataField = field("plan_batches_data", JSONB[].class);
@@ -106,6 +108,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     TANKERLOADS.CARGO_TYPE,
                     TANKERLOADS.DELETED,
                     ROUTE_NODES.NAME,
+                    ROUTE_NODES.ENGLISH_NAME,
                     TANKERLOADS.LOADING_ORDER_POSITION,
                     TANKERLOADS.BERTH,
                     TANKERLOADS.SHIPPING_DATE_SINCE,
@@ -118,10 +121,11 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
                     TANKERLOADS.PLANNED_NET_LOADING_VOLUME,
                     COUNTERPARTIES.NAME,
+                    COUNTERPARTIES.ENGLISH_NAME,
                     transshipmentActsDataField,
                     planBatchesDataField,
                     instructionsDataField,
-                    cargoNames.field(CARGO_NAME),
+                    cargoNames.field(CARGO_NAMES),
                     UNLOAD_POINTS.DESTINATION)
             .from(TANKERLOADS)
             .join(availableCargoTypes)
@@ -162,7 +166,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .cargoType(r.get(TANKERLOADS.CARGO_TYPE, new CargoTypeConverter()))
                     .deleted(r.get(TANKERLOADS.DELETED))
                     .loadingStatus(loadingStatus)
-                    .departurePointName(r.get(ROUTE_NODES.NAME))
+                    .departurePoint(new NameHolder(r.get(ROUTE_NODES.NAME), r.get(ROUTE_NODES.ENGLISH_NAME)))
                     .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
                     .berth(r.get(TANKERLOADS.BERTH))
                     .shippingDateSince(convertToDate(r.get(TANKERLOADS.SHIPPING_DATE_SINCE)))
@@ -175,11 +179,11 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .shippedGrossVolume(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getGrossVolume))
                     .shippedNetVolume(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getNetVolume))
                     .shippedBarrels(summarizeVolumeData(r, transshipmentActsDataField, ActsData::getBarrelVolume))
-                    .surveyorName(r.get(COUNTERPARTIES.NAME))
+                    .surveyor(buildSurveyor(r, COUNTERPARTIES))
                     .transshipmentActs(buildTransshipmentActs(r, transshipmentActsDataField))
                     .planBatches(buildPlanBatches(r, planBatchesDataField))
                     .instructions(buildInstructions(r, instructionsDataField))
-                    .cargo(r.get(cargoNames.field(CARGO_NAME)))
+                    .cargoNames(buildCargoNames(r))
                     .unloadPoint(r.get(UNLOAD_POINTS.DESTINATION))
                     .build();
             });
@@ -259,6 +263,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                                 .value(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE.cast(String.class)),
                         key(InstructionData.Fields.buyerName)
                                 .value(COUNTERPARTIES.NAME),
+                        key(InstructionData.Fields.buyerEnglishName)
+                                .value(COUNTERPARTIES.ENGLISH_NAME),
                         key(InstructionData.Fields.unloadPoints)
                                 .value(destinations.field(destinationsField))))
                 .as(instructionsDataField))
@@ -337,7 +343,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .map(i -> TankerloadPrintedFormDto.InstructionData.builder()
                             .number(i.getNumber())
                             .charterPartyDate(i.getCharterPartyDate())
-                            .buyerName(i.getBuyerName())
+                            .buyer(new NameHolder(i.getBuyerName(), i.getBuyerEnglishName()))
                             .unloadPoints(i.getUnloadPoints())
                             .build())
                     .collect(Collectors.toList());
@@ -353,6 +359,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         String creationDate;
         String charterPartyDate;
         String buyerName;
+        String buyerEnglishName;
         List<String> unloadPoints;
 
         LocalDate getCreationDate() {

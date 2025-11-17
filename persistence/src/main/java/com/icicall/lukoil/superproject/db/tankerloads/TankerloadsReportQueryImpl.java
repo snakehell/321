@@ -56,9 +56,10 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingIn
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildActsSelection;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.buildCharterPartyDatesCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingInfoQueryUtils.summarizeVolumeData;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_ENGLISH_NAME;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAME;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAMES;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoNames;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildSurveyor;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -95,7 +96,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val cargoTypeConverter = new CargoTypeConverter();
         val volume = buildLoadingInstructionVolumeInfo(LOADING_INSTRUCTIONS.ID);
-        val cargoNames = buildCargoFromTankerloadPositions(REPORT_NEXT_LINE, TANKERLOADS);
+        val cargoNames = buildCargoFromTankerloadPositions(TANKERLOADS);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val unloadPoints = buildUnloadPointsInfo();
         val contractNumbersField = field("contract_numbers", String.class);
@@ -127,8 +128,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE,
                         contractNumbersField,
-                        cargoNames.field(CARGO_NAME),
-                        cargoNames.field(CARGO_ENGLISH_NAME),
+                        cargoNames.field(CARGO_NAMES),
                         field(exists(checkPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
                         tankerName.field(TANKER_NAME_ENGLISH),
                         tankerName.field(TANKER_NAME_RU),
@@ -199,10 +199,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingInstructionVolume(r.get(volume.field(LOADING_INSTRUCTION_VOLUME)))
                             .loadingInstructionNumber(r.get(LOADING_INSTRUCTIONS.NUMBER))
                             .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
-                            .cargo(new NameHolder(
-                                    r.get(cargoNames.field(CARGO_NAME)),
-                                    r.get(cargoNames.field(CARGO_ENGLISH_NAME))))
-                            .surveyor(new NameHolder(r.get(surveyors.NAME), r.get(surveyors.ENGLISH_NAME)))
+                            .cargoNames(buildCargoNames(r))
+                            .surveyor(buildSurveyor(r, surveyors))
                             .build();
                 });
     }

@@ -955,12 +955,12 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
                                   style="#{columnWidthController.getWidthStyle('cargo')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.cargo.getLocalizedName(localeController.locale)}"
+                                  sortBy="#{cargoNameFormatter.formatWeb(reportItem.cargoNames)}"
                                   sortOrder="desc"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{reportItem.cargo.getLocalizedName(localeController.locale)}"
+                            <h:outputText value="#{cargoNameFormatter.formatWeb(reportItem.cargoNames)}"
                                           escape="false"/>
                         </p:column>
 

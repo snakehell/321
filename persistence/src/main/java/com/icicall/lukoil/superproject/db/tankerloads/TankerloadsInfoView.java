@@ -4,23 +4,28 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
-import com.icicall.lukoil.superproject.db.SeparatePattern;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
+import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.Tankerloads;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.experimental.FieldNameConstants;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
@@ -34,10 +39,12 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static org.jooq.impl.DSL.arrayAgg;
+import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.jsonbObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
@@ -47,8 +54,7 @@ import static org.jooq.impl.DSL.when;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TankerloadsInfoView {
 
-    static final Field<String> CARGO_NAME = field("cargo_name", String.class);
-    static final Field<String> CARGO_ENGLISH_NAME = field("cargo_english_name", String.class);
+    static final Field<JSONB[]> CARGO_NAMES = field("cargo_names", JSONB[].class);
 
     static Condition buildCondition(SearchCriteria searchCriteria,
                                     Select<? extends Record> actualLoadingData,
@@ -197,22 +203,21 @@ public class TankerloadsInfoView {
                 .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId));
     }
 
-    static Select<? extends Record> buildCargoFromTankerloadPositions(SeparatePattern pattern,
-                                                                      Tankerloads tankerloads) {
-        String stringPattern = pattern.getPattern();
+    static Select<? extends Record> buildCargoFromTankerloadPositions(Tankerloads tankerloads) {
 
-        return select(when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
-                groupConcatDistinct(OIL_TYPES.NAME)
-                        .separator(stringPattern))
-                .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
-                        .separator(stringPattern))
-                .as(CARGO_NAME),
-                when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
-                groupConcatDistinct(OIL_TYPES.ENGLISH_NAME)
-                        .separator(stringPattern))
-                .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME)
-                        .separator(stringPattern))
-                .as(CARGO_ENGLISH_NAME))
+        return select(
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(CargoNamesHolder.Fields.name)
+                                        .value(when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
+                                                OIL_TYPES.NAME)
+                                                .otherwise(MATERIAL_TECHNICAL_RESOURCES.NAME)),
+                                key(CargoNamesHolder.Fields.englishName)
+                                        .value(when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
+                                                OIL_TYPES.ENGLISH_NAME)
+                                                .otherwise(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
+                        )
+                ).as(CARGO_NAMES))
                 .from(TANKERLOAD_POSITIONS)
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
@@ -223,4 +228,26 @@ public class TankerloadsInfoView {
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloads.ID)
                         .andNot(TANKERLOAD_POSITIONS.DELETED));
     }
+
+    static List<NameHolder> buildCargoNames(Record record) {
+        CargoNamesHolder[] items = record.get(CARGO_NAMES, CargoNamesHolder[].class);
+
+        if (items == null || items.length == 0) {
+            return List.of();
+        }
+
+        return Arrays.stream(items)
+                .filter(item -> item.name() != null)
+                .map(item -> new NameHolder(item.name(), item.englishName()))
+                .toList();
+    }
+
+    static NameHolder buildSurveyor(Record record, Counterparties counterparties) {
+        return Optional.ofNullable(record.get(counterparties.NAME))
+                .map(n -> new NameHolder(n, record.get(counterparties.ENGLISH_NAME)))
+                .orElse(null);
+    }
+
+    @FieldNameConstants
+    private record CargoNamesHolder(String name, String englishName) {}
 }
