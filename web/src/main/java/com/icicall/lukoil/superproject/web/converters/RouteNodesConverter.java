@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.converters;
 
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import lombok.val;
 
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
@@ -21,8 +22,10 @@ public class RouteNodesConverter implements Converter<Collection<RouteNodeDto>> 
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Collection<RouteNodeDto> routeNodes) {
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
         return routeNodes.stream()
-                .map(RouteNodeDto::getName)
+                .map(routeNode -> routeNode.getLocalizedName(locale))
                 .collect(Collectors.joining(COMMA));
     }
 }

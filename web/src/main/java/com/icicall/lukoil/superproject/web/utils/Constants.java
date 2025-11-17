@@ -15,4 +15,5 @@ public class Constants {
     public static final String FILTER_DELIMITER = ",";
     public static final String WHITESPACE = " ";
     public static final String COLON = ": ";
+    public static final String ELLIPSIS = "...";
 }

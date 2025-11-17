@@ -255,7 +255,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         cargoType = reportDto.getCargoType();
-        mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
+        mtr = materialTechnicalResourceNodeService.get(reportDto.getMaterialTechnicalResource().getId());
         ContractDto salesOrder = reportDto.getSalesOrder() != null && reportDto.getSalesOrder().getId() != null
                 ? contractService.get(reportDto.getSalesOrder().getId())
                 : null;
@@ -315,10 +315,10 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .orElseThrow();
 
         cargoType = reportDto.getCargoType();
-        mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
+        mtr = materialTechnicalResourceNodeService.get(reportDto.getMaterialTechnicalResource().getId());
 
-        RouteNodeDto transshipmentPoint = reportDto.getShipmentPoint() != null
-                ? routeNodeService.get(reportDto.getShipmentPoint().getId())
+        RouteNodeDto transshipmentPoint = !CollectionUtils.isEmpty(reportDto.getShipmentPoints())
+                ? routeNodeService.get(reportDto.getShipmentPoints().get(0).getId())
                 : null;
         RouteNodeDto destinationPoint = reportDto.getDestinationPoint() != null
                 ? routeNodeService.get(reportDto.getDestinationPoint().getId())
@@ -406,7 +406,7 @@ public class CreateTransshipmentActPopup implements Serializable {
             var item = selectedItems.get(0);
             var inventoryPositionSearchCriteria = new InventorySurplusBalanceSearchCriteria(
                     item.getOperationPoint().getId(),
-                    item.getMtrId(),
+                    item.getMaterialTechnicalResource().getId(),
                     CargoType.OIL_PRODUCT,
                     null,
                     null,
@@ -517,7 +517,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             selected.forEach(i -> {
                 cargoTypes.add(i.getCargoType());
-                mtrIds.add(i.getMtrId());
+                mtrIds.add(i.getMaterialTechnicalResource().getId());
                 actionTypes.add(extractActionType(i));
                 shipmentConditionIds.add(i.getShipmentCondition().getId());
                 transshipmentPointIds.add(i.getOperationPoint().getId());

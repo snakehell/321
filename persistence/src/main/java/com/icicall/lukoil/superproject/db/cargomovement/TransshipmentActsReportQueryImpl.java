@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReport
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -71,13 +72,11 @@ import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoVie
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.CUSTOMS_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.DEPARTURE_POINTS;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.DEPARTURE_POINTS_COUNT;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.MARKETS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.MAX_ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.MIN_ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.PB_ROUTE_TELEGRAM_NUMBERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.PRODUCERS;
-import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.PRODUCERS_COUNT;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.PURCHASE_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.SALES_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.SHIPMENTS_CONTRACT;
@@ -87,9 +86,11 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildManufacturers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildNominationPositions;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPositionsInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPreviousShoulderDeviation;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildShipmentPoints;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.resolveMassComparisonStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.ADDITIONAL_DOCUMENTS_TRANSFER_STATUS;
@@ -200,6 +201,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         TRANSSHIPMENT_ACT_TYPES.ID,
                         TRANSSHIPMENT_ACT_TYPES.NAME,
                         TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
@@ -217,13 +219,13 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         transshipmentPoint.ID,
                         transshipmentPoint.CODE,
                         transshipmentPoint.NAME,
-                        when(positionsInfo.field(DEPARTURE_POINTS_COUNT).le(2), positionsInfo.field(DEPARTURE_POINTS))
-                                .otherwise("...").as(DEPARTURE_POINTS),
+                        transshipmentPoint.ENGLISH_NAME,
+                        positionsInfo.field(DEPARTURE_POINTS),
                         destinationPoint.ID,
                         destinationPoint.CODE,
                         destinationPoint.NAME,
-                        when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
-                                .otherwise("...").as(PRODUCERS),
+                        destinationPoint.ENGLISH_NAME,
+                        positionsInfo.field(PRODUCERS),
                         childDocuments.field(VOLUME_VALUE),
                         childDocumentsDataField,
                         previousShoulderDeviation.field(VALUE),
@@ -359,8 +361,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                             .arrivalDate(r.get(TRANSSHIPMENT_ACTS.ARRIVAL_DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
-                            .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
-                            .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                            .materialTechnicalResource(buildMaterialTechnicalResource(r))
                             .operation(operation)
                             .volume(volume)
                             .documentValue(documentValue)
@@ -368,9 +369,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .salesOrderPositionsId(r.get(CONTRACT_POSITIONS.ID))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, transshipmentPoint))
-                            .shipmentPointName(r.get(DEPARTURE_POINTS))
+                            .shipmentPoints(buildShipmentPoints(r))
                             .destinationPoint(buildRouteNode(r, destinationPoint))
-                            .manufacturerName(r.get(PRODUCERS))
+                            .manufacturers(buildManufacturers(r))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
                             .routeTelegramNumbers(routeTelegram)
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
@@ -447,8 +448,17 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .id(routeNodeId)
                     .code(record.get(routeNodes.CODE))
                     .name(record.get(routeNodes.NAME))
+                    .englishName(record.get(routeNodes.ENGLISH_NAME))
                     .build();
         }
         return null;
+    }
+
+    private MaterialTechnicalResourceDto buildMaterialTechnicalResource(Record record) {
+        return MaterialTechnicalResourceDto.builder()
+                .id(record.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .name(record.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .englishName(record.get(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
+                .build();
     }
 }

@@ -8,7 +8,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsRe
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -100,6 +102,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         SHIPMENTS.WEIGHT,
                         SHIPMENTS.WEIGHT_WITH_IMPURITIES,
                         SHIPMENTS.CCD,
@@ -107,10 +110,13 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         destinationPoint.ID,
                         destinationPoint.CODE,
                         destinationPoint.NAME,
+                        destinationPoint.ENGLISH_NAME,
                         departurePoint.ID,
                         departurePoint.CODE,
                         departurePoint.NAME,
+                        departurePoint.ENGLISH_NAME,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         receiptInfo.field(RECEIPT_VALUE),
                         childDocumentsDataField,
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
@@ -166,16 +172,15 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .date(r.get(SHIPMENTS.SHIPMENT_DATE))
                             .arrivalDate(r.get(SHIPMENTS.ARRIVAL_DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
-                            .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
-                            .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                            .materialTechnicalResource(buildMaterialTechnicalResource(r))
                             .operation(Operation.DISPATCH)
                             .volume(volume)
                             .grossVolume(r.get(SHIPMENTS.WEIGHT_WITH_IMPURITIES))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, departurePoint))
-                            .shipmentPoint(buildRouteNode(r, departurePoint))
+                            .shipmentPoints(List.of(buildRouteNode(r, departurePoint)))
                             .destinationPoint(buildRouteNode(r, destinationPoint))
-                            .manufacturerName(r.get(COUNTERPARTIES.NAME))
+                            .manufacturers(List.of(buildManufacturer(r)))
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
                             .routeTelegramNumbers(routeTelegram)
                             .childDocumentsReport(childDocumentsReport)
@@ -207,6 +212,22 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .id(record.get(routeNodes.ID))
                 .code(record.get(routeNodes.CODE))
                 .name(record.get(routeNodes.NAME))
+                .englishName(record.get(routeNodes.ENGLISH_NAME))
+                .build();
+    }
+
+    private MaterialTechnicalResourceDto buildMaterialTechnicalResource(Record record) {
+        return MaterialTechnicalResourceDto.builder()
+                .id(record.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .name(record.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .englishName(record.get(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
+                .build();
+    }
+
+    private CounterpartyDto buildManufacturer(Record record) {
+        return CounterpartyDto.builder()
+                .name(record.get(COUNTERPARTIES.NAME))
+                .englishName(record.get(COUNTERPARTIES.ENGLISH_NAME))
                 .build();
     }
 }

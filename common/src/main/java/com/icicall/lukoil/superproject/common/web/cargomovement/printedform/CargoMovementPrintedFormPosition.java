@@ -4,9 +4,11 @@ import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import lombok.Builder;
 import lombok.Value;
@@ -121,9 +123,9 @@ public class CargoMovementPrintedFormPosition {
     String ccdNumber;
 
     /**
-     * Пункт отгрузки.
+     * Пункты отгрузки.
      */
-    String shipmentPointName;
+    List<RouteNodeDto> shipmentPoints;
 
     /**
      * Узел операции.
@@ -306,9 +308,9 @@ public class CargoMovementPrintedFormPosition {
     List<DocumentInfo> routeTelegrams;
 
     /**
-     * Производитель.
+     * Производители.
      */
-    String producer;
+    List<CounterpartyDto> producers;
 
     /**
      * Поле отображает остаток для приема на узле <br/>

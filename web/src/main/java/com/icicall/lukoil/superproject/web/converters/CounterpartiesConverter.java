@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.converters;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import lombok.val;
 
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
@@ -20,10 +21,11 @@ public class CounterpartiesConverter implements Converter {
     @Override
     @SuppressWarnings("unchecked")
     public String getAsString(FacesContext context, UIComponent component, Object value) {
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
         List<CounterpartyDto> counterparties = (List<CounterpartyDto>) value;
 
         return counterparties.stream()
-                .map(CounterpartyDto::getName)
+                .map(counterparty -> counterparty.getLocalizedName(locale))
                 .collect(Collectors.joining(", "));
     }
 }

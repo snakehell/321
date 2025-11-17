@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -55,17 +53,17 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     boolean deleted;
     boolean primaryPosition;
 
-    public String resolveProducer() {
+    public CounterpartyDto getProducer() {
         if (shipment != null) {
-            return extractField(shipment.getRefinery(), CounterpartyDto::getName);
+            return shipment.getRefinery();
         }
 
         if (planBatch != null) {
-            return extractField(planBatch.getProducer(), CounterpartyDto::getName);
+            return planBatch.getProducer();
         }
 
         if (inventoryPositionSurplus != null) {
-            return extractField(inventoryPositionSurplus.getRefinery(), CounterpartyDto::getName);
+            return inventoryPositionSurplus.getRefinery();
         }
 
         return null;

@@ -61,11 +61,11 @@
                                                    styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
-                                 value="#{position.planBatch.producer.name}"
+                                 value="#{position.planBatch.producer.getLocalizedName(localeController.locale)}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText value="#{position.planBatch.consignee.name}"
+                    <i:inputText value="#{position.planBatch.consignee.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['consignee']}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>

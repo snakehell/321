@@ -141,13 +141,13 @@
 
                     <i:inputText label="#{applicationBundle['producer']}"
                                                value="#{empty position.planBatch
-                                                        ? position.shipment.refinery.name
-                                                        : position.planBatch.producer.name}"
+                                                        ? position.shipment.refinery.getLocalizedName(localeController.locale)
+                                                        : position.planBatch.producer.getLocalizedName(localeController.locale)}"
                                                disabled="true"
                                                styleClass="col s12 m3"/>
 
                     <i:inputText label="#{applicationBundle['salesPlace']}"
-                                 value="#{position.planBatch.salesPlace.name}"
+                                 value="#{position.planBatch.salesPlace.getLocalizedName(localeController.locale)}"
                                  disabled="true"
                                  styleClass="col s12 m3"/>
 

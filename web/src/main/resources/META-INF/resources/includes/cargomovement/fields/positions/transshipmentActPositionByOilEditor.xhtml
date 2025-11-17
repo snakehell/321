@@ -82,7 +82,7 @@
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
-                    <i:inputText value="#{position.planBatch.oilType.name}"
+                    <i:inputText value="#{position.planBatch.oilType.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['oilType']}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>
@@ -98,19 +98,19 @@
                                 partialSubmit="true"/>
                     </i:inputText>
 
-                    <i:inputText value="#{position.planBatch.consignee.name}"
+                    <i:inputText value="#{position.planBatch.consignee.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['consignee']}"
                                  disabled="true"
                                  styleClass="col s12 #{cargoMovementEditor.seaShipment ? 'm3' : 'm6'}"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
                                  value="#{empty position.planBatch
-                                            ? position.shipment.refinery.name
-                                            : position.planBatch.producer.name}"
+                                            ? position.shipment.refinery.getLocalizedName(localeController.locale)
+                                            : position.planBatch.producer.getLocalizedName(localeController.locale)}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText value="#{position.planBatch.salesPlace.name}"
+                    <i:inputText value="#{position.planBatch.salesPlace.getLocalizedName(localeController.locale)}"
                                  label="#{applicationBundle['salesPlace']}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>

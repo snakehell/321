@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution;
 
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.FieldDefaults;
@@ -17,7 +18,7 @@ public class ActsDistributionInfo {
     Integer planBatchId;
     String routeTelegramNumber;
     BigDecimal lossCoefficient;
-    String producerName;
+    NameHolder producer;
     BigDecimal headMass;
     BigDecimal tailMass;
     BigDecimal routeTelegramRemains;
@@ -36,7 +37,7 @@ public class ActsDistributionInfo {
 
     public ActsDistributionInfo(String routeTelegramNumber,
                                 Integer planBatchId,
-                                String producerName,
+                                NameHolder producer,
                                 BigDecimal lossCoefficient,
                                 BigDecimal headMass,
                                 BigDecimal tailMass,
@@ -62,7 +63,7 @@ public class ActsDistributionInfo {
 
         this.routeTelegramNumber = routeTelegramNumber;
         this.planBatchId = planBatchId;
-        this.producerName = producerName;
+        this.producer = producer;
         this.lossCoefficient = lossCoefficient;
         this.headMass = headMass;
         this.tailMass = tailMass;

@@ -12,10 +12,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonSt
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
@@ -40,6 +42,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -99,10 +102,12 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildIntegrationRequestStatuses;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildManufacturers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildNominationPositions;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPositionsInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPreviousShoulderDeviation;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPreviousShoulderDeviationForPosition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildShipmentPoints;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTankerloadData;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.resolveMassComparisonStatus;
@@ -291,6 +296,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         TRANSSHIPMENT_ACT_POSITIONS.DELETED,
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION,
                         ROUTE_NODES.NAME,
+                        ROUTE_NODES.ENGLISH_NAME,
                         OPERATION_STATIONS.NAME,
                         DESTINATION_STATIONS.NAME,
                         PREVIOUS_ACTS.NUMBER,
@@ -336,6 +342,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         SALES_PLACES.NAME,
                         CONSIGNEES.NAME,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         SHIPMENTS.SHIPMENT_REQUEST,
                         coalesce(TRANSSHIPMENT_ACT_POSITIONS.ROUTE_CHANGE_INDICATOR, false).as(ROUTE_CHANGE_INDICATOR),
                         TRANSSHIPMENT_ACT_POSITIONS.PRIMARY_POSITION,
@@ -464,6 +471,22 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     ? calculateDrainDeviationPercent(remains, volume)
                     : null;
 
+            val shipmentPoints = Optional.ofNullable(r.get(ROUTE_NODES.NAME))
+                    .map(name -> RouteNodeDto.builder()
+                            .name(name)
+                            .englishName(r.get(ROUTE_NODES.ENGLISH_NAME))
+                            .build())
+                    .map(List::of)
+                    .orElseGet(Collections::emptyList);
+
+            val producer = Optional.ofNullable(r.get(COUNTERPARTIES.NAME))
+                    .map(name -> CounterpartyDto.builder()
+                            .name(name)
+                            .englishName(r.get(COUNTERPARTIES.ENGLISH_NAME))
+                            .build())
+                    .map(List::of)
+                    .orElseGet(Collections::emptyList);
+
             return CargoMovementPrintedFormPosition.builder()
                     .cargoMovementId(r.get(TRANSSHIPMENT_ACTS.ID))
                     .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
@@ -482,7 +505,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .tankerloadData(buildTankerloadData(r))
                     .ccdNumber(r.get(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION))
-                    .shipmentPointName(r.get(ROUTE_NODES.NAME))
+                    .shipmentPoints(shipmentPoints)
                     .operationPointName(r.get(OPERATION_STATIONS.NAME))
                     .destinationPointName(r.get(DESTINATION_STATIONS.NAME))
                     .productName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
@@ -530,7 +553,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .salesOrder(r.get(CONTRACT_REGISTRY_NUMBER))
                     .salesPlace(r.get(SALES_PLACES.NAME))
                     .consignee(r.get(CONSIGNEES.NAME))
-                    .producer(r.get(COUNTERPARTIES.NAME))
+                    .producers(producer)
                     .shipmentRequest(r.get(SHIPMENTS.SHIPMENT_REQUEST))
                     .routeChangeIndicator(r.get(ROUTE_CHANGE_INDICATOR))
                     .primaryPosition(r.get(TRANSSHIPMENT_ACT_POSITIONS.PRIMARY_POSITION))
@@ -571,6 +594,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         tankerName.field(TANKER_NAME_ENGLISH),
                         SHIPMENTS.CCD,
                         SHIPMENT_STATIONS.NAME,
+                        SHIPMENT_STATIONS.ENGLISH_NAME,
                         DESTINATION_STATIONS.NAME,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.WEIGHT,
@@ -599,6 +623,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         SHIPMENTS.ORDER_POSITION_LUKOIL,
                         SHIPMENTS.MOVE_CATEGORY,
                         COUNTERPARTIES.NAME,
+                        COUNTERPARTIES.ENGLISH_NAME,
                         FORWARDERS.NAME,
                         CONSIGNEES.NAME,
                         SHIPPERS.NAME,
@@ -665,6 +690,16 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
             }
 
+            val shipmentPoint = RouteNodeDto.builder()
+                    .name(r.get(SHIPMENT_STATIONS.NAME))
+                    .englishName(r.get(SHIPMENT_STATIONS.ENGLISH_NAME))
+                    .build();
+
+            val producer = CounterpartyDto.builder()
+                    .name(r.get(COUNTERPARTIES.NAME))
+                    .englishName(r.get(COUNTERPARTIES.ENGLISH_NAME))
+                    .build();
+
             return CargoMovementPrintedFormPosition.builder()
                     .cargoMovementId(r.get(SHIPMENTS.ID))
                     .transportEventDatesStatus(r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
@@ -674,11 +709,11 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .documentDate(DateUtils.convertToDate(r.get(SHIPMENTS.SHIPMENT_DATE)))
                     .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
-                    .shipmentPointName(r.get(SHIPMENT_STATIONS.NAME))
+                    .shipmentPoints(List.of(shipmentPoint))
                     .operationPointName(r.get(SHIPMENT_STATIONS.NAME))
                     .destinationPointName(r.get(DESTINATION_STATIONS.NAME))
                     .productName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
-                    .producer(r.get(COUNTERPARTIES.NAME))
+                    .producers(List.of(producer))
                     .netMassInTons(volume)
                     .grossMassInTons(r.get(SHIPMENTS.WEIGHT_WITH_IMPURITIES))
                     .ccdNumber(r.get(SHIPMENTS.CCD))
@@ -906,8 +941,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                             .map(List::of)
                             .orElse(null))
                     .arrivalDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.ARRIVAL_DATE)))
-                    .shipmentPointName(r.get(DEPARTURE_POINTS))
-                    .producer(r.get(PRODUCERS))
+                    .shipmentPoints(buildShipmentPoints(r))
+                    .producers(buildManufacturers(r))
                     .netMassInTons(volume)
                     .uomCode(uomCode)
                     .netMassInTonsByGost(r.get(additionalVolumes.field(MASS_GOST)))

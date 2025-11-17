@@ -4,8 +4,10 @@ import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AllArgsConstructor;
@@ -17,6 +19,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -40,16 +43,14 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID>,
     LocalDate date;
     LocalDate arrivalDate;
     CargoType cargoType;
-    UUID mtrId;
-    String mtrName;
+    MaterialTechnicalResourceDto materialTechnicalResource;
     Operation operation;
     BigDecimal volume;
     String vehicleNumber;
     RouteNodeDto operationPoint;
     RouteNodeDto destinationPoint;
-    RouteNodeDto shipmentPoint;
-    String shipmentPointName;
-    String manufacturerName;
+    List<RouteNodeDto> shipmentPoints;
+    List<CounterpartyDto> manufacturers;
     ContractDto salesOrder;
     UUID salesOrderPositionsId;
     boolean additionalDocumentsExist;

@@ -12,7 +12,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
@@ -103,7 +105,6 @@ import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -132,10 +133,8 @@ public class TransshipmentActQueriesUtils {
     static final Field<String> POSITION_INTEGRATION_STATUS = field("POSITION_INTEGRATION_STATUS", String.class);
     static final Field<String> POSITION_INTEGRATION_MESSAGE = field("POSITION_INTEGRATION_MESSAGE", String.class);
     static final Field<String> ACT_INTEGRATION_STATUS = field("ACT_INTEGRATION_STATUS", String.class);
-    static final Field<Integer> PRODUCERS_COUNT = field("producer_count", Integer.class);
-    static final Field<String> PRODUCERS = field("producers", String.class);
-    static final Field<Integer> DEPARTURE_POINTS_COUNT = field("departure_points_count", Integer.class);
-    static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
+    static final Field<JSONB[]> PRODUCERS = field("producers", JSONB[].class);
+    static final Field<JSONB[]> DEPARTURE_POINTS = field("departure_points", JSONB[].class);
     static final Field<String> MIN_ROUTE_TELEGRAM_NUMBER = field("min_route_telegram_number", String.class);
     static final Field<String> MAX_ROUTE_TELEGRAM_NUMBER = field("max_route_telegram_number", String.class);
     static final Field<String> MARKETS = field("markets", String.class);
@@ -832,10 +831,21 @@ public class TransshipmentActQueriesUtils {
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
                 INVENTORIES.TRANSSHIPMENT_POINT_ID);
 
-        return select(countDistinct(COUNTERPARTIES.ID).as(PRODUCERS_COUNT),
-                groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
-                countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
-                groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
+        return select(
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(IdentifiedName.Fields.id).value(COUNTERPARTIES.ID),
+                                key(IdentifiedName.Fields.name).value(COUNTERPARTIES.NAME),
+                                key(IdentifiedName.Fields.englishName).value(COUNTERPARTIES.ENGLISH_NAME)
+                        )
+                ).as(PRODUCERS),
+                arrayAggDistinct(
+                        jsonbObject(
+                                key(IdentifiedName.Fields.id).value(ROUTE_NODES.ID),
+                                key(IdentifiedName.Fields.name).value(ROUTE_NODES.NAME),
+                                key(IdentifiedName.Fields.englishName).value(ROUTE_NODES.ENGLISH_NAME)
+                        )
+                ).as(DEPARTURE_POINTS),
                 groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
                 min(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
                 max(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MAX_ROUTE_TELEGRAM_NUMBER),
@@ -964,6 +974,42 @@ public class TransshipmentActQueriesUtils {
                 row.get(TANKERLOAD_LOADING_ORDER_POSITION));
     }
 
+    static List<RouteNodeDto> buildShipmentPoints(Record record) {
+        IdentifiedName[] identifiedNames = record.get(DEPARTURE_POINTS, IdentifiedName[].class);
+
+        if (identifiedNames == null || identifiedNames.length == 0) {
+            return List.of();
+        }
+
+        return Arrays.stream(identifiedNames)
+                .filter(item -> StringUtils.hasText(item.name()))
+                .map(item ->
+                        RouteNodeDto.builder()
+                                .id(item.id())
+                                .name(item.name())
+                                .englishName(item.englishName())
+                                .build())
+                .toList();
+    }
+
+    static List<CounterpartyDto> buildManufacturers(Record record) {
+        IdentifiedName[] identifiedNames = record.get(PRODUCERS, IdentifiedName[].class);
+
+        if (identifiedNames == null || identifiedNames.length == 0) {
+            return List.of();
+        }
+
+        return Arrays.stream(identifiedNames)
+                .filter(item -> StringUtils.hasText(item.name()))
+                .map(item ->
+                        CounterpartyDto.builder()
+                                .id(item.id())
+                                .name(item.name())
+                                .englishName(item.englishName())
+                                .build())
+                .toList();
+    }
+
     @Value
     private static class TankerloadInfo {
         UUID id;
@@ -997,4 +1043,7 @@ public class TransshipmentActQueriesUtils {
             return DateUtils.parse(routeTelegramDate);
         }
     }
+
+    @FieldNameConstants
+    private record IdentifiedName(UUID id, String name, String englishName) {}
 }

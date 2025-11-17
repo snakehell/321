@@ -462,7 +462,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .tankerName(row.get(TANKER_NAME))
                 .tankerloadData(buildTankerloadData(row))
                 .ccdNumber(row.get(CCD_NUMBER))
-                .shipmentPointName(row.get(SHIPMENT_POINT))
                 .operationPointName(row.get(OPERATION_POINT))
                 .destinationPointName(row.get(DESTINATION_POINT))
                 .productName(row.get(PRODUCT_NAME))
