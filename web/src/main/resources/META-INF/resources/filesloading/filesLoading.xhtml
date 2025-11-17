@@ -225,7 +225,7 @@
                         <p:column headerText="#{applicationBundle['uploaded']}"
                                   styleClass="short-text preformatted"
                                   sortBy="#{item.uploadTimestamp}">
-                            <h:outputText value="#{if:formatDateTime(item.uploadTimestamp, 'dd.MM.yyyy HH:mm')}"/>
+                            <h:outputText value="#{if:formatDateTime(item.uploadTimestamp, 'dd.MM.yyyy HH:mm:ss')}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['processed']}"

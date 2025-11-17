@@ -76,6 +76,12 @@ public class ShippingDocument {
     String orderNumber;
 
     /**
+     * Дата заказа.
+     */
+    @Column(name = "order_date")
+    LocalDate orderDate;
+
+    /**
      * Статус (код справочника ТН «Статусы»).
      */
     @ManyToOne
