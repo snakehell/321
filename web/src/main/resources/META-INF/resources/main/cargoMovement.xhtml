@@ -117,7 +117,7 @@
                                      jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
                                     <h:outputText value="#{applicationBundle['product']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.mtrNode.name}"
+                                    <h:outputText value="#{cargoMovementManager.filters.mtrNode.getLocalizedName(localeController.locale)}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -126,7 +126,7 @@
                                      jsf:rendered="#{not empty cargoMovementManager.filters.oilType}">
                                     <h:outputText value="#{applicationBundle['oilType']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.oilType.name}"
+                                    <h:outputText value="#{cargoMovementManager.filters.oilType.getLocalizedName(localeController.locale)}"
                                                   styleClass="value"/>
                                 </div>
 
@@ -1432,8 +1432,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
                                   style="#{columnWidthController.getWidthStyle('product')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.mtrName}">
-                            <h:outputText value="#{item.mtrName}"/>
+                                  sortBy="#{item.materialTechnicalResource.getLocalizedName(localeController.locale)}">
+                            <h:outputText value="#{item.materialTechnicalResource.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column id="volumeInTons"
@@ -1498,8 +1498,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('operationPoint')}"
                                   style="#{columnWidthController.getWidthStyle('operationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.operationPoint.name}">
-                            <h:outputText value="#{item.operationPoint.name}"/>
+                                  sortBy="#{item.operationPoint.getLocalizedName(localeController.locale)}">
+                            <h:outputText value="#{item.operationPoint.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column id="shipmentPoint"
@@ -1507,12 +1507,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentPoint')}"
                                   style="#{columnWidthController.getWidthStyle('shipmentPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{filters.reportDataType == ReportDataType.SHIPMENT
-                                                ? item.shipmentPoint.name
-                                                : item.shipmentPointName}">
-                            <h:outputText value="#{filters.reportDataType == ReportDataType.SHIPMENT
-                                                ? item.shipmentPoint.name
-                                                : item.shipmentPointName}"/>
+                                  sortBy="#{localizedNamesFormatter.format(item.shipmentPoints, ', ')}">
+                            <h:outputText value="#{localizedNamesFormatter.format(item.shipmentPoints, ', ')}"/>
                         </p:column>
 
                         <p:column id="destinationPoint"
@@ -1520,8 +1516,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
                                   style="#{columnWidthController.getWidthStyle('destinationPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.destinationPoint.name}">
-                            <h:outputText value="#{item.destinationPoint.name}"/>
+                                  sortBy="#{item.destinationPoint.getLocalizedName(localeController.locale)}">
+                            <h:outputText value="#{item.destinationPoint.getLocalizedName(localeController.locale)}"/>
                         </p:column>
 
                         <p:column id="manufacturer"
@@ -1529,8 +1525,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('manufacturer')}"
                                   style="#{columnWidthController.getWidthStyle('manufacturer')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.manufacturerName}">
-                            <h:outputText value="#{item.manufacturerName}"/>
+                                  sortBy="#{localizedNamesFormatter.format(item.manufacturers, ', ')}">
+                            <h:outputText value="#{localizedNamesFormatter.format(item.manufacturers, ', ')}"/>
                         </p:column>
 
                         <p:column id="routeTelegramNumber"

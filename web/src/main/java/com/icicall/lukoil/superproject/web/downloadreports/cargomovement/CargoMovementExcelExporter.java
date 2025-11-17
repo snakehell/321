@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.Carg
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.TankerloadNamingUtils;
+import com.icicall.lukoil.superproject.web.cargomovement.LocalizedNamesFormatter;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.ChildDocumentNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
@@ -55,6 +56,7 @@ public class CargoMovementExcelExporter {
     ShippingDocumentNamingHelper shippingDocumentNamingHelper;
     MassComparisonNamingHelper massComparisonNamingHelper;
     EnumsNamingHelper enumsNamingHelper;
+    LocalizedNamesFormatter localizedNamesFormatter;
 
     public void downloadReport(CargoMovementPrintedForm printedForm) throws IOException {
         downloadReport(printedForm,
@@ -86,6 +88,7 @@ public class CargoMovementExcelExporter {
         data.put("massComparisonNamingHelper", massComparisonNamingHelper);
         data.put("enumsNamingHelper", enumsNamingHelper);
         data.put("uomLabelNamingHelper", uomLabelNamingHelper);
+        data.put("localizedNamesFormatter", localizedNamesFormatter);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(templatePath);
         excelProcessor.addPrintArea(0, printedForm.getRowsCount(), columnsCount - excludedColumns.size());

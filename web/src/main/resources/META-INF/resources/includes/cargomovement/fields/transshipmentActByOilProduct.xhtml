@@ -271,7 +271,7 @@
 
                     <p:column headerText="#{applicationBundle['producer']}"
                               styleClass="short-text">
-                        <h:outputText value="#{position.resolveProducer()}"/>
+                        <h:outputText value="#{position.producer.getLocalizedName(localeController.locale)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['vehicleNumber']}"

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.AvailableDistribution;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -187,6 +188,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .select(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                         PLAN_BATCHES.ID,
                         coalesce(COUNTERPARTIES.SHORT_NAME, COUNTERPARTIES.NAME).as(COUNTERPARTY_NAME),
+                        COUNTERPARTIES.ENGLISH_NAME,
                         LOSS_COEFFICIENT,
                         HEAD_VALUE,
                         TAIL_VALUE,
@@ -238,6 +240,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                 PLAN_BATCHES.ID,
                 COUNTERPARTY_NAME,
+                COUNTERPARTIES.ENGLISH_NAME,
                 LOSS_COEFFICIENT,
                 HEAD_VALUE,
                 TAIL_VALUE,
@@ -593,7 +596,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
 
         return new ActsDistributionInfo(key.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER),
                 key.get(PLAN_BATCHES.ID),
-                key.get(COUNTERPARTY_NAME),
+                new NameHolder(key.get(COUNTERPARTY_NAME), key.get(COUNTERPARTIES.ENGLISH_NAME)),
                 key.get(LOSS_COEFFICIENT),
                 key.get(HEAD_VALUE),
                 key.get(TAIL_VALUE),

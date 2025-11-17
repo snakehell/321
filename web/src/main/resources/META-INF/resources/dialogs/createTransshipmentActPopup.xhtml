@@ -75,7 +75,7 @@
 
                     <i:inputText id="productChooser"
                                  label="#{applicationBundle['product']}"
-                                 value="#{createTransshipmentActPopup.mtr.name}"
+                                 value="#{createTransshipmentActPopup.mtr.getLocalizedName(localeController.locale)}"
                                  disabled="true"
                                  rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
                                  styleClass="col s12">

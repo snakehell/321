@@ -138,7 +138,7 @@
 
                     <p:column headerText="#{applicationBundle['producer']}"
                               styleClass="short-text">
-                        <h:outputText value="#{position.planBatch.producer.shortName}"/>
+                        <h:outputText value="#{position.planBatch.producer.getLocalizedName(localeController.locale)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shippingPeriod']}"
