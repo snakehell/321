@@ -1,39 +1,39 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
+import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA_LINE_SEPARATOR;
 
 @Component
 @ViewScoped
+@RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 public class TankerloadPrintedFormConverter {
 
     ResourceBundle applicationBundle;
     TransshipmentActNamingHelper transshipmentActNamingHelper;
-
-    public TankerloadPrintedFormConverter(TransshipmentActNamingHelper transshipmentActNamingHelper) {
-        final String applicationRu = "com.icicall.lukoil.superproject.web.Application";
-        applicationBundle = ResourceBundle.getBundle(applicationRu, new Locale("ru"));
-
-        this.transshipmentActNamingHelper = transshipmentActNamingHelper;
-    }
+    EnumsNamingHelper enumsNamingHelper;
+    LocaleController localeController;
+    CargoNameFormatter cargoNameFormatter;
 
     public List<TankerloadPrintedForm> convert(List<TankerloadPrintedFormDto> items) {
         return items.stream()
@@ -44,10 +44,12 @@ public class TankerloadPrintedFormConverter {
     private TankerloadPrintedForm build(TankerloadPrintedFormDto item) {
         return TankerloadPrintedForm.builder()
                 .tankerloadId(item.getTankerloadId())
-                .cargoType(item.getCargoType())
-                .deleted(item.isDeleted())
-                .loadingStatus(item.getLoadingStatus())
-                .departurePointName(item.getDeparturePointName())
+                .cargoType(enumsNamingHelper.translateEnum(item.getCargoType()))
+                .deleted(item.isDeleted()
+                        ? applicationBundle.getString("deleted")
+                        : applicationBundle.getString("notDeleted"))
+                .loadingStatus(enumsNamingHelper.translateEnum(item.getLoadingStatus()))
+                .departurePointName(item.getDeparturePoint().getLocalizedName(localeController.getLocale()))
                 .loadingOrderPosition(item.getLoadingOrderPosition())
                 .berth(item.getBerth())
                 .shippingDateSince(item.getShippingDateSince())
@@ -63,10 +65,11 @@ public class TankerloadPrintedFormConverter {
                 .unloadPoint(buildUnloadPoint(item))
                 .loadingInstructionCustomerNames(buildLoadingInstructionCustomerNames(item))
                 .loadingInstructionDocumentNumbers(buildLoadingInstructionDocumentNumbers(item))
-                .cargo(item.getCargo())
+                .cargo(cargoNameFormatter.format(item.getCargoNames()))
                 .linkedPlanBatches(buildLinkedPlanBatches(item))
                 .linkedTransshipmentActs(buildLinkedTransshipmentActs(item))
-                .surveyorName(item.getSurveyorName())
+                .surveyorName(extractField(item.getSurveyor(),
+                        surveyor -> surveyor.getLocalizedName(localeController.getLocale())))
                 .charterPartyDates(buildCharterPartyDates(item))
                 .contracts(buildContracts(item))
                 .build();
@@ -90,7 +93,8 @@ public class TankerloadPrintedFormConverter {
     private String buildLoadingInstructionCustomerNames(TankerloadPrintedFormDto item) {
         return item.getInstructions()
                 .stream()
-                .map(TankerloadPrintedFormDto.InstructionData::getBuyerName)
+                .map(TankerloadPrintedFormDto.InstructionData::getBuyer)
+                .map(buyer -> buyer.getLocalizedName(localeController.getLocale()))
                 .collect(Collectors.joining(COMMA_LINE_SEPARATOR));
     }
 

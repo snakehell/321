@@ -5,8 +5,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.SessionScope;
 
+import javax.faces.view.ViewScoped;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -18,7 +18,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 
 @Component
-@SessionScope
+@ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PrintedFormHelper {

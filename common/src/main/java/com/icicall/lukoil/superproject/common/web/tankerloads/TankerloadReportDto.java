@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -53,7 +54,7 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     String destination;
     BigDecimal loadingInstructionVolume;
     String tankerFlag;
-    NameHolder cargo;
+    List<NameHolder> cargoNames;
 
     public boolean canBeDeleted() {
         return !deleted && !hasLinkedPositions;

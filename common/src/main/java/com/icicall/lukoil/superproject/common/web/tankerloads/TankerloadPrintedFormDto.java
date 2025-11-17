@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.Builder;
 import lombok.Value;
 
@@ -18,7 +19,7 @@ public class TankerloadPrintedFormDto {
     CargoType cargoType;
     boolean deleted;
     LoadingStatus loadingStatus;
-    String departurePointName;
+    NameHolder departurePoint;
     String loadingOrderPosition;
     String berth;
     Date shippingDateSince;
@@ -31,8 +32,8 @@ public class TankerloadPrintedFormDto {
     BigDecimal shippedGrossVolume;
     BigDecimal shippedNetVolume;
     BigDecimal shippedBarrels;
-    String surveyorName;
-    String cargo;
+    NameHolder surveyor;
+    List<NameHolder> cargoNames;
     List<DocumentInfo> transshipmentActs;
     List<PlanBatchData> planBatches;
     List<InstructionData> instructions;
@@ -51,7 +52,7 @@ public class TankerloadPrintedFormDto {
     public static class InstructionData {
         String number;
         LocalDate charterPartyDate;
-        String buyerName;
+        NameHolder buyer;
         List<String> unloadPoints;
     }
 }
