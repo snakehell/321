@@ -401,7 +401,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryVolumeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['plan']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.volume}"
                                                   styleClass="value">
@@ -446,7 +446,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryVolumeBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryVolumeBySelectedItemsSubtotalId')}">
-                                    <h:outputText value="#{applicationBundle['plan']} #{applicationBundle['byChosenItems']}, #{applicationBundle['tonnShort']}: "
+                                    <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['byChosenItems']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.volume}"
                                                   styleClass="value">
@@ -1597,7 +1597,7 @@
                         </p:column>
 
                         <p:column id="volume"
-                                  headerText="#{applicationBundle['plan']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volume')}"
                                   style="#{columnWidthController.getWidthStyle('volume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
