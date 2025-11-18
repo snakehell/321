@@ -42,6 +42,18 @@ public class TnRouteTelegramCorrectionDocument extends UploadDocumentContent {
     String createDate;
 
     /**
+     * Номер МП.
+     */
+    @Column(name = "route_telegram_number")
+    String routeTelegramNumber;
+
+    /**
+     * Дата МП.
+     */
+    @Column(name = "route_telegram_date")
+    String routeTelegramDate;
+
+    /**
      * Текст документа.
      * Данные txt.
      */

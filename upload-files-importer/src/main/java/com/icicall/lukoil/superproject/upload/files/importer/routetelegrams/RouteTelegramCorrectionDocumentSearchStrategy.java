@@ -18,7 +18,6 @@ import lombok.val;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -48,7 +47,7 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
         Optional<ShippingDocument> found = routeTelegramNumber.flatMap(d -> {
             ShippingDocumentSearchCriteria searchCriteria = ShippingDocumentSearchCriteria.builder()
                     .routeTelegramNumber(d.getNumber())
-                    .routeTelegramPeriod(Year.from(d.getDate()))
+                    .routeTelegramDate(d.getDate())
                     .deleted(deletedEntity)
                     .build();
             return shippingDocumentService.find(searchCriteria);
@@ -95,8 +94,8 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
         LocalDate date;
 
         RouteTelegramData(RouteTelegramCorrectionDocumentDto dto) {
-            this.number = dto.getNumber().split("-")[0];
-            this.date = ConversionUtils.convertUploadedToDate(dto.getCreateDate());
+            this.number = StringUtils.strip(dto.getRouteTelegramNumber());
+            this.date = ConversionUtils.convertUploadedToDate(dto.getRouteTelegramDate());
         }
 
         boolean isValid() {
