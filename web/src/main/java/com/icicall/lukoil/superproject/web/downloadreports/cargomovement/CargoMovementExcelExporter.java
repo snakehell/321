@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.cargomovement;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
@@ -9,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.utils.TankerloadNamingUtils;
 import com.icicall.lukoil.superproject.web.cargomovement.LocalizedNamesFormatter;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.ChildDocumentNamingHelper;
+import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.InventoryPositionNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.MassComparisonNamingHelper;
@@ -31,6 +33,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper.getFormattedDate;
@@ -57,6 +60,9 @@ public class CargoMovementExcelExporter {
     MassComparisonNamingHelper massComparisonNamingHelper;
     EnumsNamingHelper enumsNamingHelper;
     LocalizedNamesFormatter localizedNamesFormatter;
+    ResourceBundle cargoMovementBundle;
+    LocaleController localeController;
+    DocumentInfoNamingHelper documentInfoNamingHelper;
 
     public void downloadReport(CargoMovementPrintedForm printedForm) throws IOException {
         downloadReport(printedForm,
@@ -89,6 +95,9 @@ public class CargoMovementExcelExporter {
         data.put("enumsNamingHelper", enumsNamingHelper);
         data.put("uomLabelNamingHelper", uomLabelNamingHelper);
         data.put("localizedNamesFormatter", localizedNamesFormatter);
+        data.put("cargoMovementBundle", cargoMovementBundle);
+        data.put("localeController", localeController);
+        data.put("documentInfoNamingHelper", documentInfoNamingHelper);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(templatePath);
         excelProcessor.addPrintArea(0, printedForm.getRowsCount(), columnsCount - excludedColumns.size());

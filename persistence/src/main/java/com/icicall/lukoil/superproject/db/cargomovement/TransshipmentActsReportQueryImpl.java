@@ -66,6 +66,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfo
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.MAX_LOADING_ORDER_DATE;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.MIN_LOADING_ORDER_DATE;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.buildLoadingOrdersInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.collectLoadingOrdersInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.MAX_STAMP_DATE;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.MIN_STAMP_DATE;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.STAMP_DATES;
@@ -327,7 +328,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .build();
 
                     LoadingOrdersReportDto loadingOrders = LoadingOrdersReportDto.builder()
-                            .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
+                            .loadingOrdersInfo(collectLoadingOrdersInfo(r))
                             .minOrderDate(r.get(loadingOrdersInfo.field(MIN_LOADING_ORDER_DATE)))
                             .maxOrderDate(r.get(loadingOrdersInfo.field(MAX_LOADING_ORDER_DATE)))
                             .build();

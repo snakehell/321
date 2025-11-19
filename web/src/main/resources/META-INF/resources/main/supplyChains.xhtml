@@ -874,7 +874,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingOrder')}"
                                   style="#{columnWidthController.getWidthStyle('loadingOrder')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.loadingOrdersInfo}"/>
+                            <h:outputText value="#{documentInfoNamingHelper.getName(item.loadingOrdersInfo, '; ')}"/>
                         </p:column>
 
                         <p:column id="stampDate"

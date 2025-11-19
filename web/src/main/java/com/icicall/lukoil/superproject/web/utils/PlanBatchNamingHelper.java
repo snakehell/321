@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
@@ -15,7 +16,6 @@ import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collection;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
@@ -31,6 +31,7 @@ import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalized
 public class PlanBatchNamingHelper {
 
     ResourceBundle applicationBundle;
+    LocaleController localeController;
 
     public String getName(Collection<DocumentInfo> planBatches) {
         if (CollectionUtils.isEmpty(planBatches)) {
@@ -50,7 +51,7 @@ public class PlanBatchNamingHelper {
 
     public String getFormattedDate(LocalDate date) {
         return Optional.ofNullable(date)
-                .map(d -> getLocalizedYearMonth(YearMonth.from(d), new Locale("ru")))
+                .map(d -> getLocalizedYearMonth(YearMonth.from(d), localeController.getLocale()))
                 .orElse(null);
     }
 

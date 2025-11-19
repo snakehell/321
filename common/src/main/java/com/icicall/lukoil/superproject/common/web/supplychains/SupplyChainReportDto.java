@@ -11,6 +11,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -40,7 +41,7 @@ public class SupplyChainReportDto {
     String customsCargoDeclaration;
     ShipmentConditionDto shipmentCondition;
     TransshipmentActTypeDto actType;
-    String loadingOrdersInfo;
+    List<DocumentInfo> loadingOrdersInfo;
     String stampDatesInfo;
     String routeTelegramNumber;
     DocumentInfo previousDocument;
