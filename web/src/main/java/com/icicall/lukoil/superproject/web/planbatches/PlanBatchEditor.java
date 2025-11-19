@@ -2275,6 +2275,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .orElse(null);
 
         planBatch.setCustomCargoDeclaration(fullDeclaration);
+
+        if (planBatch.getTemporaryCustomCargoDeclaration() != null) {
+            planBatch.setMissCustomCargoDeclarationNote(null);
+        }
     }
 
     public boolean isShippingDocumentReceived() {
