@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.db.utils;
 
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.NonNull;
 import lombok.experimental.UtilityClass;
 import org.jooq.DatePart;
@@ -8,6 +9,7 @@ import org.jooq.Record;
 import org.jooq.Table;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.localDateAdd;
@@ -38,5 +40,11 @@ public final class QueryUtils {
      */
     public static Field<LocalDate> getLastDayOfMonthForYearMonth(Field<LocalDate> date) {
         return localDateSub(localDateAdd(date, 1, DatePart.MONTH), 1, DatePart.DAY);
+    }
+
+    public static NameHolder buildNameHolder(Record row, Field<String> name, Field<String> englishName) {
+        return Optional.ofNullable(row.get(name))
+                .map(n -> new NameHolder(n, row.get(englishName)))
+                .orElse(null);
     }
 }

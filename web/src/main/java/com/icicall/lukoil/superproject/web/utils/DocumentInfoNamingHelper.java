@@ -7,10 +7,13 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
+import java.util.Collection;
 import java.util.ResourceBundle;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import static java.text.MessageFormat.format;
 
@@ -21,6 +24,16 @@ import static java.text.MessageFormat.format;
 public class DocumentInfoNamingHelper {
 
     ResourceBundle applicationBundle;
+
+    public String getName(Collection<DocumentInfo> items, String delimiter) {
+        if (CollectionUtils.isEmpty(items)) {
+            return "";
+        }
+
+        return items.stream()
+                .map(this::getName)
+                .collect(Collectors.joining(delimiter));
+    }
 
     public String getName(DocumentInfo documentInfo) {
         return getName(documentInfo, applicationBundle, () -> null);

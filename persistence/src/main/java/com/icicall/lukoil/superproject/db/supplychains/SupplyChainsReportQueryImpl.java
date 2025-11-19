@@ -58,6 +58,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.LOADING_ORDERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.buildLoadingOrdersInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.collectLoadingOrdersInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.STAMP_DATES;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
@@ -672,7 +673,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .customsCargoDeclaration(record.get(CUSTOM_CARGO_DECLARATION))
                 .shipmentCondition(shipmentCondition)
                 .actType(actType)
-                .loadingOrdersInfo(record.get(LOADING_ORDERS))
+                .loadingOrdersInfo(collectLoadingOrdersInfo(record))
                 .stampDatesInfo(record.get(STAMP_DATES))
                 .routeTelegramNumber(record.get(ROUTE_TELEGRAM_NUMBER))
                 .previousDocument(previousDocument)

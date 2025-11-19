@@ -19,7 +19,9 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionD
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.SalesMarketConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
@@ -75,6 +77,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.extractChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.LOADING_ORDERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.buildLoadingOrdersInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.LoadingOrdersInfoView.collectLoadingOrdersInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
@@ -125,6 +128,7 @@ import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.Tr
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
+import static com.icicall.lukoil.superproject.db.utils.QueryUtils.buildNameHolder;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.CONTRACT_REGISTRY_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -266,6 +270,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
 
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
+        val approvalStatusConverter = new ApprovalStatusConverter();
         val recalculationParams = buildVolumeWeightRecalcParams();
 
         var query = jooq.create()
@@ -292,13 +297,16 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         TANKERLOADS.SHIPPING_DATE_TILL.as(TANKERLOAD_SHIPPING_DATE_TILL),
                         TANKERLOADS.LOADING_ORDER_POSITION.as(TANKERLOAD_LOADING_ORDER_POSITION),
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         TRANSSHIPMENT_ACT_POSITIONS.ID,
                         TRANSSHIPMENT_ACT_POSITIONS.DELETED,
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION,
                         ROUTE_NODES.NAME,
                         ROUTE_NODES.ENGLISH_NAME,
                         OPERATION_STATIONS.NAME,
+                        OPERATION_STATIONS.ENGLISH_NAME,
                         DESTINATION_STATIONS.NAME,
+                        DESTINATION_STATIONS.ENGLISH_NAME,
                         PREVIOUS_ACTS.NUMBER,
                         PREVIOUS_ACTS.DATE,
                         PREVIOUS_ACTS.VEHICLE_NUMBER,
@@ -330,17 +338,23 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         TRANSSHIPMENT_ACTS.ARRIVAL_DATE,
                         TRANSSHIPMENT_ACT_POSITIONS.CONTAINER_NUMBER,
                         OIL_TYPES.NAME,
+                        OIL_TYPES.ENGLISH_NAME,
                         previousShoulderDeviation.field(VALUE),
                         BORDER_CROSSING_POINTS.NAME,
+                        BORDER_CROSSING_POINTS.ENGLISH_NAME,
                         TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE,
                         ARRIVAL_POINTS.NAME,
+                        ARRIVAL_POINTS.ENGLISH_NAME,
                         TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
+                        FORWARDING_TERMINATION_POINTS.ENGLISH_NAME,
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
                         getContractNumberField(CONTRACTS).as(CONTRACT_REGISTRY_NUMBER),
                         SALES_PLACES.NAME,
+                        SALES_PLACES.ENGLISH_NAME,
                         CONSIGNEES.NAME,
+                        CONSIGNEES.ENGLISH_NAME,
                         COUNTERPARTIES.NAME,
                         COUNTERPARTIES.ENGLISH_NAME,
                         SHIPMENTS.SHIPMENT_REQUEST,
@@ -496,7 +510,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                             r.get(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS, transferStatusConverter))
                     .massComparisonStatus(massComparisonStatus)
                     .lastResponseMessageFromLukoil(r.get(currentRequestStatus.field(POSITION_INTEGRATION_MESSAGE)))
-                    .status(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS))
+                    .status(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
                     .documentType(r.get(TRANSSHIPMENT_ACT_TYPES.NAME))
                     .documentNumber(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                     .documentDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.DATE)))
@@ -506,9 +520,11 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .tankerloadData(buildTankerloadData(r))
                     .ccdNumber(r.get(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION))
                     .shipmentPoints(shipmentPoints)
-                    .operationPointName(r.get(OPERATION_STATIONS.NAME))
-                    .destinationPointName(r.get(DESTINATION_STATIONS.NAME))
-                    .productName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                    .operationPoint(buildNameHolder(r, OPERATION_STATIONS.NAME, OPERATION_STATIONS.ENGLISH_NAME))
+                    .destinationPoint(buildNameHolder(r, DESTINATION_STATIONS.NAME, DESTINATION_STATIONS.ENGLISH_NAME))
+                    .product(buildNameHolder(r,
+                            MATERIAL_TECHNICAL_RESOURCES.NAME,
+                            MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
                     .deleted(r.get(TRANSSHIPMENT_ACT_POSITIONS.DELETED))
                     .previousActNumber(r.get(PREVIOUS_ACTS.NUMBER))
                     .previousActDate(DateUtils.convertToDate(r.get(PREVIOUS_ACTS.DATE)))
@@ -539,20 +555,24 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .positionId(r.get(TRANSSHIPMENT_ACT_POSITIONS.ID))
                     .deliveryDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.DELIVERY_DATE)))
                     .containerNumber(r.get(TRANSSHIPMENT_ACT_POSITIONS.CONTAINER_NUMBER))
-                    .oilType(r.get(OIL_TYPES.NAME))
+                    .oilType(buildNameHolder(r, OIL_TYPES.NAME, OIL_TYPES.ENGLISH_NAME))
                     .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
                     .arrivalDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.ARRIVAL_DATE)))
-                    .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .arrivalPoint(buildNameHolder(r, ARRIVAL_POINTS.NAME, ARRIVAL_POINTS.ENGLISH_NAME))
                     .borderCrossingDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE)))
-                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
+                    .borderCrossingPoint(buildNameHolder(r,
+                            BORDER_CROSSING_POINTS.NAME,
+                            BORDER_CROSSING_POINTS.ENGLISH_NAME))
                     .forwardingTerminationDate(
                             DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE)))
-                    .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
-                    .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
+                    .forwardingTerminationPoint(buildNameHolder(r,
+                            FORWARDING_TERMINATION_POINTS.NAME,
+                            FORWARDING_TERMINATION_POINTS.ENGLISH_NAME))
+                    .loadingOrdersInfo(collectLoadingOrdersInfo(r))
                     .stampDatesInfo(r.get(stampDatesInfo.field(STAMP_DATES)))
                     .salesOrder(r.get(CONTRACT_REGISTRY_NUMBER))
-                    .salesPlace(r.get(SALES_PLACES.NAME))
-                    .consignee(r.get(CONSIGNEES.NAME))
+                    .salesPlace(buildNameHolder(r, SALES_PLACES.NAME, SALES_PLACES.ENGLISH_NAME))
+                    .consignee(buildNameHolder(r, CONSIGNEES.NAME, CONSIGNEES.ENGLISH_NAME))
                     .producers(producer)
                     .shipmentRequest(r.get(SHIPMENTS.SHIPMENT_REQUEST))
                     .routeChangeIndicator(r.get(ROUTE_CHANGE_INDICATOR))
@@ -581,6 +601,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
 
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
+        val salesMarketConverter = new SalesMarketConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -596,7 +617,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         SHIPMENT_STATIONS.NAME,
                         SHIPMENT_STATIONS.ENGLISH_NAME,
                         DESTINATION_STATIONS.NAME,
+                        DESTINATION_STATIONS.ENGLISH_NAME,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         SHIPMENTS.WEIGHT,
                         SHIPMENTS.WEIGHT_WITH_IMPURITIES,
                         SHIPMENTS.ROUTE_TELEGRAM_NUMBER,
@@ -604,10 +627,13 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         childDocumentsDataField,
                         transportEventDatesTransferStatus.field(STATUS).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
                         ARRIVAL_POINTS.NAME,
+                        ARRIVAL_POINTS.ENGLISH_NAME,
                         SHIPMENTS.BORDER_CROSSING_DATE,
                         BORDER_CROSSING_POINTS.NAME,
+                        BORDER_CROSSING_POINTS.ENGLISH_NAME,
                         SHIPMENTS.FORWARDING_TERMINATION_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
+                        FORWARDING_TERMINATION_POINTS.ENGLISH_NAME,
                         SHIPMENTS.CONTRACT_NUMBER,
                         SHIPMENTS.DELETED,
                         SHIPMENTS.CONFIRMED,
@@ -625,11 +651,17 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         COUNTERPARTIES.NAME,
                         COUNTERPARTIES.ENGLISH_NAME,
                         FORWARDERS.NAME,
+                        FORWARDERS.ENGLISH_NAME,
                         CONSIGNEES.NAME,
+                        CONSIGNEES.ENGLISH_NAME,
                         SHIPPERS.NAME,
+                        SHIPPERS.ENGLISH_NAME,
                         PAYERS.NAME,
+                        PAYERS.ENGLISH_NAME,
                         RESOURCE_OWNERS.NAME,
+                        RESOURCE_OWNERS.ENGLISH_NAME,
                         BORDER_CROSSING_STATIONS.NAME,
+                        BORDER_CROSSING_STATIONS.ENGLISH_NAME,
                         SHIPMENTS.NET_WEIGHT,
                         SHIPMENTS.QUANTITY,
                         SHIPMENTS.CERTIFICATE_OF_QUALITY,
@@ -710,20 +742,26 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .shipmentPoints(List.of(shipmentPoint))
-                    .operationPointName(r.get(SHIPMENT_STATIONS.NAME))
-                    .destinationPointName(r.get(DESTINATION_STATIONS.NAME))
-                    .productName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                    .operationPoint(buildNameHolder(r, SHIPMENT_STATIONS.NAME, SHIPMENT_STATIONS.ENGLISH_NAME))
+                    .destinationPoint(buildNameHolder(r, DESTINATION_STATIONS.NAME, DESTINATION_STATIONS.ENGLISH_NAME))
+                    .product(buildNameHolder(r,
+                            MATERIAL_TECHNICAL_RESOURCES.NAME,
+                            MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
                     .producers(List.of(producer))
                     .netMassInTons(volume)
                     .grossMassInTons(r.get(SHIPMENTS.WEIGHT_WITH_IMPURITIES))
                     .ccdNumber(r.get(SHIPMENTS.CCD))
                     .childDocuments(extractChildDocuments(r, childDocumentsDataField).getChildDocuments())
                     .arrivalDate(DateUtils.convertToDate(r.get(SHIPMENTS.ARRIVAL_DATE)))
-                    .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .arrivalPoint(buildNameHolder(r, ARRIVAL_POINTS.NAME, ARRIVAL_POINTS.ENGLISH_NAME))
                     .borderCrossingDate(DateUtils.convertToDate(r.get(SHIPMENTS.BORDER_CROSSING_DATE)))
-                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
+                    .borderCrossingPoint(buildNameHolder(r,
+                            BORDER_CROSSING_POINTS.NAME,
+                            BORDER_CROSSING_POINTS.ENGLISH_NAME))
                     .forwardingTerminationDate(DateUtils.convertToDate(r.get(SHIPMENTS.FORWARDING_TERMINATION_DATE)))
-                    .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
+                    .forwardingTerminationPoint(buildNameHolder(r,
+                            FORWARDING_TERMINATION_POINTS.NAME,
+                            FORWARDING_TERMINATION_POINTS.ENGLISH_NAME))
                     .salesContractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
                     .routeTelegrams(shippingDocumentInfoDto)
                     .drainDeviation(drainDeviation)
@@ -733,20 +771,22 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .code(r.get(SHIPMENTS.CODE))
                     .systemSender(r.get(SHIPMENTS.SYSTEM_SENDER))
                     .ticketCode(r.get(SHIPMENTS.TICKET_CODE))
-                    .salesMarket(r.get(SHIPMENTS.SALES_MARKET))
+                    .salesMarket(r.get(SHIPMENTS.SALES_MARKET, salesMarketConverter))
                     .shipmentOrder(r.get(SHIPMENTS.SHIPMENT_ORDER))
                     .shipmentRequest(r.get(SHIPMENTS.SHIPMENT_REQUEST))
                     .shipmentOrderPosition(r.get(SHIPMENTS.POSITION_NUMBER))
                     .shipmentRequestPosition(r.get(SHIPMENTS.SHIPMENT_REQUEST_POSITION))
                     .orderNumberLukoil(r.get(SHIPMENTS.ORDER_NUMBER_LUKOIL))
                     .orderPositionLukoil(r.get(SHIPMENTS.ORDER_POSITION_LUKOIL))
-                    .borderCrossingStation(r.get(BORDER_CROSSING_STATIONS.NAME))
+                    .borderCrossingStation(buildNameHolder(r,
+                            BORDER_CROSSING_STATIONS.NAME,
+                            BORDER_CROSSING_STATIONS.ENGLISH_NAME))
                     .moveCategory(r.get(SHIPMENTS.MOVE_CATEGORY))
-                    .shipper(r.get(SHIPPERS.NAME))
-                    .forwarder(r.get(FORWARDERS.NAME))
-                    .payer(r.get(PAYERS.NAME))
-                    .consignee(r.get(CONSIGNEES.NAME))
-                    .resourceOwner(r.get(RESOURCE_OWNERS.NAME))
+                    .shipper(buildNameHolder(r, SHIPPERS.NAME, SHIPPERS.ENGLISH_NAME))
+                    .forwarder(buildNameHolder(r, FORWARDERS.NAME, FORWARDERS.ENGLISH_NAME))
+                    .payer(buildNameHolder(r, PAYERS.NAME, PAYERS.ENGLISH_NAME))
+                    .consignee(buildNameHolder(r, CONSIGNEES.NAME, CONSIGNEES.ENGLISH_NAME))
+                    .resourceOwner(buildNameHolder(r, RESOURCE_OWNERS.NAME, RESOURCE_OWNERS.ENGLISH_NAME))
                     .netWeight(r.get(SHIPMENTS.NET_WEIGHT))
                     .quantity(r.get(SHIPMENTS.QUANTITY))
                     .certificateOfQuality(r.get(SHIPMENTS.CERTIFICATE_OF_QUALITY))
@@ -793,6 +833,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
 
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
+        val approvalStatusConverter = new ApprovalStatusConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -810,8 +851,11 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME),
                         tankerName.field(TANKER_NAME_ENGLISH),
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME,
                         OPERATION_STATIONS.NAME,
+                        OPERATION_STATIONS.ENGLISH_NAME,
                         DESTINATION_STATIONS.NAME,
+                        DESTINATION_STATIONS.ENGLISH_NAME,
                         subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
                         transportEventDatesTransferStatus.field(STATUS).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
                         additionalDocumentsRequestStatus.field(STATUS).as(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS),
@@ -830,9 +874,12 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         stampDatesInfo.field(STAMP_DATES),
                         ARRIVAL_POINTS.NAME,
+                        ARRIVAL_POINTS.ENGLISH_NAME,
                         BORDER_CROSSING_POINTS.NAME,
+                        BORDER_CROSSING_POINTS.ENGLISH_NAME,
                         TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE,
                         FORWARDING_TERMINATION_POINTS.NAME,
+                        FORWARDING_TERMINATION_POINTS.ENGLISH_NAME,
                         TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE,
                         actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA),
                         positionsInfo.field(PURCHASE_CONTRACTS),
@@ -919,7 +966,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .cargoMovementId(r.get(TRANSSHIPMENT_ACTS.ID))
                     .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
                     .transferStatus(r.get(STATUS, transferStatusConverter))
-                    .status(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS))
+                    .status(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
                     .transportEventDatesStatus(r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
                     .additionalDocumentsTransferStatus(
                             r.get(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS, transferStatusConverter))
@@ -931,9 +978,11 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .vehicleNumber(r.get(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER))
                     .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .shipmentCondition(r.get(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME)))
-                    .productName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
-                    .operationPointName(r.get(OPERATION_STATIONS.NAME))
-                    .destinationPointName(r.get(DESTINATION_STATIONS.NAME))
+                    .product(buildNameHolder(r,
+                            MATERIAL_TECHNICAL_RESOURCES.NAME,
+                            MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
+                    .operationPoint(buildNameHolder(r, OPERATION_STATIONS.NAME, OPERATION_STATIONS.ENGLISH_NAME))
+                    .destinationPoint(buildNameHolder(r, DESTINATION_STATIONS.NAME, DESTINATION_STATIONS.ENGLISH_NAME))
                     .subsoilTracts(
                             Optional.ofNullable(
                                     r.get(subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
@@ -953,14 +1002,18 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .drainDeviationPercent(drainDeviationPercent)
                     .previousShoulderDeviation(r.get(previousShoulderDeviation.field(VALUE)))
                     .childDocuments(extractChildDocuments(r, childDocumentsDataField).getChildDocuments())
-                    .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
+                    .loadingOrdersInfo(collectLoadingOrdersInfo(r))
                     .stampDatesInfo(r.get(stampDatesInfo.field(STAMP_DATES)))
-                    .arrivalPoint(r.get(ARRIVAL_POINTS.NAME))
+                    .arrivalPoint(buildNameHolder(r, ARRIVAL_POINTS.NAME, ARRIVAL_POINTS.ENGLISH_NAME))
                     .borderCrossingDate(DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.BORDER_CROSSING_DATE)))
-                    .borderCrossingPoint(r.get(BORDER_CROSSING_POINTS.NAME))
+                    .borderCrossingPoint(buildNameHolder(r,
+                            BORDER_CROSSING_POINTS.NAME,
+                            BORDER_CROSSING_POINTS.ENGLISH_NAME))
                     .forwardingTerminationDate(
                             DateUtils.convertToDate(r.get(TRANSSHIPMENT_ACTS.FORWARDING_TERMINATION_DATE)))
-                    .forwardingTerminationPoint(r.get(FORWARDING_TERMINATION_POINTS.NAME))
+                    .forwardingTerminationPoint(buildNameHolder(r,
+                            FORWARDING_TERMINATION_POINTS.NAME,
+                            FORWARDING_TERMINATION_POINTS.ENGLISH_NAME))
                     .nominationPositionsInfo(buildNominationPositions(r).getInfo())
                     .salesContractNumber(r.get(SALES_CONTRACTS))
                     .purchaseContractNumber(r.get(positionsInfo.field(PURCHASE_CONTRACTS)))

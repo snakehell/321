@@ -5,11 +5,14 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.MassComparisonStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import lombok.Builder;
 import lombok.Value;
 
@@ -70,7 +73,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Статус.
      */
-    String status;
+    ApprovalStatus status;
 
     /**
      * Тип документа.
@@ -130,17 +133,17 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Узел операции.
      */
-    String operationPointName;
+    NameHolder operationPoint;
 
     /**
      * Пункт назначения.
      */
-    String destinationPointName;
+    NameHolder destinationPoint;
 
     /**
      * Продукт.
      */
-    String productName;
+    NameHolder product;
 
     /**
      * Признак удаления позиции.
@@ -346,7 +349,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Пункт прибытия.
      */
-    String arrivalPoint;
+    NameHolder arrivalPoint;
 
     /**
      * Дата пересечения границы РФ.
@@ -356,12 +359,12 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Пункт пересечения границы РФ.
      */
-    String borderCrossingPoint;
+    NameHolder borderCrossingPoint;
 
     /**
      * Пункт окончания экспедирования.
      */
-    String forwardingTerminationPoint;
+    NameHolder forwardingTerminationPoint;
 
     /**
      * Дата окончания экспедирования.
@@ -386,7 +389,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Рынок.
      */
-    String salesMarket;
+    SalesMarket salesMarket;
 
     /**
      * Разнарядка на отгрузку.
@@ -426,27 +429,27 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Грузополучатель.
      */
-    String consignee;
+    NameHolder consignee;
 
     /**
      * Грузоотправитель.
      */
-    String shipper;
+    NameHolder shipper;
 
     /**
      * Экспедитор.
      */
-    String forwarder;
+    NameHolder forwarder;
 
     /**
      * Владелец ресурса.
      */
-    String resourceOwner;
+    NameHolder resourceOwner;
 
     /**
      * Плательщик.
      */
-    String payer;
+    NameHolder payer;
 
     /**
      * Паспорт качества.
@@ -466,7 +469,7 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Станция перехода границы.
      */
-    String borderCrossingStation;
+    NameHolder borderCrossingStation;
 
     /**
      * Код категории движения средств.
@@ -474,9 +477,9 @@ public class CargoMovementPrintedFormPosition {
     String moveCategory;
 
     /**
-     * Поручение на погрузку.
+     * Поручения на погрузку.
      */
-    String loadingOrdersInfo;
+    List<DocumentInfo> loadingOrdersInfo;
 
     /**
      * Дата штампа CM.
@@ -496,12 +499,12 @@ public class CargoMovementPrintedFormPosition {
     /**
      * Сорт нефти.
      */
-    String oilType;
+    NameHolder oilType;
 
     /**
      * Район сбыта.
      */
-    String salesPlace;
+    NameHolder salesPlace;
 
     /**
      * Данные излишка.

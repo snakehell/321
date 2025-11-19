@@ -111,4 +111,11 @@ public class ApplicationResourceBundleConfig {
         final String tankerloadsBundleName = "com.icicall.lukoil.superproject.web.Tankerloads";
         return ResourceBundle.getBundle(tankerloadsBundleName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle cargoMovementBundle(LocaleController localeController) {
+        final String cargoMovementBundleName = "com.icicall.lukoil.superproject.web.CargoMovement";
+        return ResourceBundle.getBundle(cargoMovementBundleName, localeController.getLocale());
+    }
 }
