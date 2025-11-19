@@ -1,13 +1,10 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts.in.loadingacts;
 
-import com.icicall.ideal.integrator.importer.api.Config;
-import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
-import com.icicall.lukoil.superproject.integration.importer.IntegrationDataFlow;
-import com.icicall.lukoil.superproject.integration.importer.Monitored;
+import com.icicall.lukoil.superproject.integration.monitoring.ImportStatusHandler;
+import com.icicall.lukoil.superproject.integration.monitoring.MonitoringService;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.ImportSetting;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.in.ImportSettingUtils;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.in.TransshipmentActsWrapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -22,20 +19,20 @@ import static com.icicall.lukoil.superproject.integration.monitoring.Integration
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@IntegrationDataFlow(SUPER_LOADING_ACTS)
 public class LoadingActImporter {
-    Config<LoadingActDtoWrapper, TransshipmentActsWrapper> importConfiguration;
-
+    LoadingActImportService loadingActImportService;
+    MonitoringService monitoringService;
     @Qualifier("loadingActsImportSettings")
     Collection<ImportSetting> importSettings;
-
-    @Monitored
-    Importer importer;
 
     @RabbitListener(queues = RabbitConfig.LOADING_ACTS_QUEUE, exclusive = true, concurrency = "1")
     public void doImport(LoadingActDto dto) {
         ImportSetting importSetting = ImportSettingUtils.findAppropriateImportSetting(importSettings, dto)
                 .orElse(null);
-        importer.importData(new LoadingActDtoWrapper(dto, importSetting), importConfiguration);
+        LoadingActDtoWrapper wrappedDto = new LoadingActDtoWrapper(dto, importSetting);
+
+        monitoringService.process(dto,
+                SUPER_LOADING_ACTS,
+                () -> ImportStatusHandler.handle(loadingActImportService.importData(wrappedDto)));
     }
 }

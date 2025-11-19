@@ -1,11 +1,16 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts.in;
 
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodes;
 import com.icicall.lukoil.superproject.application.tankers.Tankers;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.Uoms;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.utils.Cache;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
@@ -37,6 +42,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.LTSM;
@@ -46,6 +52,7 @@ import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Qual
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_SEDIMENTS;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_SULFUR;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.QualityIndicator.MASS_FRACTION_WATER;
+import static java.text.MessageFormat.format;
 import static java.util.stream.Collectors.toCollection;
 
 @UtilityClass
@@ -273,6 +280,7 @@ public class ImportUtils {
             @NonNull Collection<TransshipmentActPosition> existedPositions,
             CargoType cargoType,
             Shipment shipment,
+            String containerNumber,
             PlanBatch planBatch,
             TransshipmentAct previousAct,
             boolean primaryPosition,
@@ -284,12 +292,17 @@ public class ImportUtils {
             BigDecimal amountTon,
             BigDecimal barrelAmount,
             Cache<String, Uom> uomCache) {
-        TransshipmentActPosition position =
-                getTransshipmentActPosition(existedPositions, cargoType, previousAct, shipment, planBatch);
+        TransshipmentActPosition position = getTransshipmentActPosition(existedPositions,
+                cargoType,
+                previousAct,
+                shipment,
+                containerNumber,
+                planBatch);
 
         position.setPrimaryPosition(primaryPosition);
         position.setPreviousTransshipmentAct(previousAct);
         position.setShipment(shipment);
+        position.setContainerNumber(containerNumber);
 
         if (planBatch != null) {
             position.setPlanBatch(planBatch);
@@ -344,17 +357,53 @@ public class ImportUtils {
             CargoType cargoType,
             TransshipmentAct previousAct,
             Shipment shipment,
+            String containerNumber,
             PlanBatch planBatch) {
         return existedPositions.stream()
                 .filter(p -> !p.isDeleted())
-                .filter(p -> p.getContainerNumber() == null)
                 .filter(p -> ((cargoType == CargoType.OIL
                                     && (planBatch == null || Objects.equals(p.getPlanBatch(), planBatch)))
                                 || (Objects.equals(p.getShipment().getId(), shipment.getId())
-                                        && p.getContainerNumber() == null))
+                                        && Objects.equals(p.getContainerNumber(), containerNumber)))
                         && (previousAct == null
                                 || Objects.equals(p.getPreviousTransshipmentAct().getId(), previousAct.getId())))
                 .findFirst()
                 .orElseGet(TransshipmentActPosition::new);
+    }
+
+    public void deleteActs(Collection<TransshipmentAct> actsToDelete,
+                           Status.Builder<TransshipmentActsWrapper> status,
+                           TransshipmentActService service,
+                           TransshipmentActMapper mapper,
+                           ResourceBundle messagesBundle) {
+        for (TransshipmentAct act : actsToDelete) {
+            if (service.hasLinkedDocuments(act.getId())) {
+                String fieldName = format(messagesBundle.getString("transshipmentActData"),
+                        act.getNumber(),
+                        act.getDate(),
+                        ", id " + act.getId().toString());
+                status.addValidationError(
+                        fieldName, messagesBundle.getString("unableToDeleteActWithLinkedDocument"));
+                continue;
+            }
+
+            TransshipmentActDto actDto = mapper.mapToDto(act);
+            actDto.getPositions().forEach(p -> p.setDeleted(true));
+
+            RequestResult<TransshipmentActDto> requestResult =
+                    service.save(actDto, KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
+            if (requestResult.isFailure()) {
+                String message = requestResult.getMessages()
+                        .stream()
+                        .filter(StringUtils::hasText)
+                        .map(messagesBundle::getString)
+                        .collect(Collectors.joining("; "));
+                String fieldName = format(messagesBundle.getString("transshipmentActData"),
+                        act.getNumber(),
+                        act.getDate(),
+                        ", id " + act.getId().toString());
+                status.addValidationError(fieldName, message);
+            }
+        }
     }
 }
