@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsByExternalCodeFindQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActCreator;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
@@ -34,15 +33,13 @@ public class TransshipmentActsByExternalCodeFindQueryImpl implements Transshipme
     @Override
     public Collection<TransshipmentAct> perform(@NonNull String externalCode,
                                                 @NonNull String codeType,
-                                                ActionType actionType,
-                                                TransshipmentActCreator creator) {
+                                                ActionType actionType) {
         val query = jooq.create()
                 .select(TRANSSHIPMENT_ACTS.asterisk())
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .where(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name())
-                        .and(TRANSSHIPMENT_ACTS.CREATOR.eq(creator.name()))
                         .and(buildCondition(externalCode, codeType)));
         return jooq.fetch(query, TransshipmentAct.class);
     }

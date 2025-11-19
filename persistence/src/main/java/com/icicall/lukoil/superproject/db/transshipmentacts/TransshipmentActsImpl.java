@@ -581,17 +581,27 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
     }
 
+    @Override
+    public TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId, UUID shipmentId) {
+        return getNextStageAmounts(transshipmentActId, null, shipmentId);
+    }
+
     /**
      * Метод позволяет получить объем последующих документов, относящихся к акту:
      * - объем последующих актов перевалки по отгрузке;
      * - объем списаний по инвентаризации к позициям акта.
      */
     @Override
-    public TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId, UUID shipmentId) {
+    public TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId,
+                                                               UUID excludedNextTransshipmentActId,
+                                                               UUID shipmentId) {
         Field<UUID> shipmentIdField = shipmentId == null
                 ? null
                 : inline(shipmentId);
-        val nextActs = buildNextActsInfo(shipmentIdField);
+        Field<UUID> excludedNextTransshipmentActIdField = excludedNextTransshipmentActId == null
+                ? null
+                : inline(excludedNextTransshipmentActId);
+        val nextActs = buildNextActsInfo(shipmentIdField, excludedNextTransshipmentActIdField);
         val nextActsAmount = coalesce(nextActs.field(VALUE), BigDecimal.ZERO);
         //TODO: refactor - rework as common view
         val nextShortageAllocations = buildShortageAllocationsInfo(TRANSSHIPMENT_ACTS.ID, shipmentIdField);

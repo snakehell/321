@@ -63,6 +63,10 @@ public interface TransshipmentActs {
 
     TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId, UUID shipmentId);
 
+    TransshipmentActNextStageAmount getNextStageAmounts(@NonNull UUID transshipmentActId,
+                                                        UUID excludedNextTransshipmentActId,
+                                                        UUID shipmentId);
+
     Collection<TransshipmentActDto> getTransshipmentActsWithNoShipmentAndSurplus(Collection<UUID> ids);
 
     Collection<TransshipmentActDto> getActsWithDeletedShipments(@NonNull Collection<UUID> ids);

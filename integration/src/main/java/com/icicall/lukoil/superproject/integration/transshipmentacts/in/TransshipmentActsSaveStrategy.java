@@ -84,35 +84,7 @@ public class TransshipmentActsSaveStrategy implements EntitySaveStrategy<Transsh
         }
 
         if (!entity.getActsToDelete().isEmpty()) {
-            for (TransshipmentAct act : entity.getActsToDelete()) {
-                if (service.hasLinkedDocuments(act.getId())) {
-                    String fieldName = format(messagesBundle.getString("transshipmentActData"),
-                            act.getNumber(),
-                            act.getDate(),
-                            ", id " + act.getId().toString());
-                    status.addValidationError(
-                            fieldName, messagesBundle.getString("unableToDeleteActWithLinkedDocument"));
-                    continue;
-                }
-
-                TransshipmentActDto actDto = mapper.mapToDto(act);
-                actDto.getPositions().forEach(p -> p.setDeleted(true));
-
-                RequestResult<TransshipmentActDto> requestResult =
-                        service.save(actDto, KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
-                if (requestResult.isFailure()) {
-                    String message = requestResult.getMessages()
-                            .stream()
-                            .filter(StringUtils::hasText)
-                            .map(messagesBundle::getString)
-                            .collect(Collectors.joining("; "));
-                    String fieldName = format(messagesBundle.getString("transshipmentActData"),
-                            act.getNumber(),
-                            act.getDate(),
-                            ", id " + act.getId().toString());
-                    status.addValidationError(fieldName, message);
-                }
-            }
+            ImportUtils.deleteActs(entity.getActsToDelete(), status, service, mapper, messagesBundle);
         }
 
         return Optional.empty();

@@ -43,10 +43,6 @@ public class TransshipmentActsWrapper {
                 .findFirst();
     }
 
-    public List<TransshipmentAct> findAll(@NonNull ActData actData) {
-        return transshipmentActs.getOrDefault(actData, List.of());
-    }
-
     public Collection<TransshipmentAct> getTransshipmentActs() {
         return transshipmentActs.values()
                 .stream()

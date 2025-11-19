@@ -32,6 +32,11 @@ public class NextTransshipmentActsInfoView {
     }
 
     public static Select<? extends Record> buildNextActsInfo(Field<UUID> positionShipmentId) {
+        return buildNextActsInfo(positionShipmentId, null);
+    }
+
+    public static Select<? extends Record> buildNextActsInfo(Field<UUID> positionShipmentId,
+                                                             Field<UUID> excludedNextTransshipmentActId) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
@@ -48,12 +53,14 @@ public class NextTransshipmentActsInfoView {
                     .on(nextActTypes.ID.eq(nextActs.TRANSSHIPMENT_ACT_TYPE_ID))
                 .join(UOMS)
                     .on(nextActPositions.UOM_ID.eq(UOMS.ID))
-                .where(buildCondition(nextActPositions, nextActTypes, positionShipmentId));
+                .where(buildCondition(
+                        nextActPositions, nextActTypes, positionShipmentId, excludedNextTransshipmentActId));
     }
 
     private static Condition buildCondition(TransshipmentActPositions nextActPositions,
                                             TransshipmentActTypes nextActTypes,
-                                            Field<UUID> positionShipmentId) {
+                                            Field<UUID> positionShipmentId,
+                                            Field<UUID> excludedNextTransshipmentActId) {
         Condition condition = nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                 .and(nextActPositions.DELETED.isFalse())
                 .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
@@ -62,6 +69,10 @@ public class NextTransshipmentActsInfoView {
 
         if (positionShipmentId != null) {
             condition = condition.and(nextActPositions.SHIPMENT_ID.eq(positionShipmentId));
+        }
+
+        if (excludedNextTransshipmentActId != null) {
+            condition = condition.and(nextActPositions.ACT_ID.notEqual(excludedNextTransshipmentActId));
         }
 
         return condition;
