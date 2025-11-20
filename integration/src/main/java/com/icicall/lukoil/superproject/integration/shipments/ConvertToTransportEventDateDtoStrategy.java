@@ -10,9 +10,9 @@ import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 
 import java.util.Collection;
 import java.util.Optional;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.integration.utils.Constants.PIPE_VEHICLE_NUMBER;
 
 public class ConvertToTransportEventDateDtoStrategy implements ConvertEntityToRequestDtoStrategy<
         Collection<TransportEventDatesInfoContent>, Collection<TransportEventDateDto>> {
@@ -28,16 +28,20 @@ public class ConvertToTransportEventDateDtoStrategy implements ConvertEntityToRe
                     transportEventDate.setActNumber(entity.getActNumber());
                     transportEventDate.setActDate(entity.getActDate());
                     transportEventDate.setActId(entity.getActId());
-                    transportEventDate.setVehicleNumber(entity.getVehicleNumber());
 
-                    Optional.ofNullable(entity.getTanker())
-                            .flatMap(t -> TankerNameByDateMatcher.findByDate(t.getTankerNames(),
-                                    TankerName::getSinceDate,
-                                    TankerName::getTillDate,
-                                    entity.getActDate()))
-                            .map(TankerName::getId)
-                            .map(UUID::toString)
-                            .ifPresent(transportEventDate::setVehicleNameId);
+                    switch (entity.getShipmentCondition().getTransportationType()) {
+                        case PIPE -> transportEventDate.setVehicleNumber(PIPE_VEHICLE_NUMBER);
+                        case WATER -> Optional.ofNullable(entity.getTanker())
+                                .flatMap(t -> TankerNameByDateMatcher.findByDate(t.getTankerNames(),
+                                        TankerName::getSinceDate,
+                                        TankerName::getTillDate,
+                                        entity.getActDate()))
+                                .ifPresent(tankerName -> {
+                                    transportEventDate.setVehicleNumber(tankerName.getName());
+                                    transportEventDate.setVehicleNameId(tankerName.getId().toString());
+                                });
+                        default -> transportEventDate.setVehicleNumber(entity.getVehicleNumber());
+                    }
 
                     transportEventDate.setInitialShipmentId(entity.getInitialShipmentId());
 
