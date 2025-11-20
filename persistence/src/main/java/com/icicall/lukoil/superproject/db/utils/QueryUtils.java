@@ -1,8 +1,9 @@
 package com.icicall.lukoil.superproject.db.utils;
 
 import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import lombok.experimental.UtilityClass;
 import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
@@ -17,10 +18,10 @@ import static org.jooq.impl.DSL.localDateSub;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.table;
 
-@UtilityClass
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QueryUtils {
 
-    public String getPatternToLikeCondition(@NonNull String value) {
+    public static String getPatternToLikeCondition(@NonNull String value) {
         return "%".concat(value).concat("%");
     }
 
