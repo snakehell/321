@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -33,6 +34,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFi
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
@@ -110,8 +112,8 @@ public class SupplyChainsManager implements Serializable {
         filters.save();
     }
 
-    public TransshipmentActDto get(UUID id) {
-        return transshipmentActService.get(id);
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> get(SupplyChainReportDto item) {
+        return EditableData.of(transshipmentActService.get(item.getActId()), item.getPositionId());
     }
 
     private Stream<SupplyChainReportDto> getSelectedStream() {

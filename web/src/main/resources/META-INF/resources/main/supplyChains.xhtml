@@ -704,7 +704,7 @@
                                   toggleable="false">
 
                             <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
-                                            object="#{supplyChainsManager.get(item.actId)}"
+                                            object="#{supplyChainsManager.get(item)}"
                                             parentComponent="supplyChainsContainer"
                                             afterSave="#{supplyChainsManager.update()}"
                                             rendered="#{item.actPosition}"

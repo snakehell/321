@@ -47,6 +47,7 @@ import com.icicall.lukoil.superproject.web.cargomovement.validation.Transshipmen
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -98,7 +99,9 @@ import static java.util.Comparator.nullsLast;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
+public class CargoMovementEditor
+        implements EditorController<EditableData<TransshipmentActDto, TransshipmentActPositionDto>> {
+
     final TransshipmentActService transshipmentActService;
     final TransshipmentActDataProvider actDataProvider;
     final TransshipmentActValidator transshipmentActValidator;
@@ -224,8 +227,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     @Override
-    public void prepare(TransshipmentActDto transshipmentAct) {
-        this.transshipmentAct = transshipmentAct;
+    public void prepare(EditableData<TransshipmentActDto, TransshipmentActPositionDto> actData) {
+        this.transshipmentAct = actData.getEntity();
         this.previousStatus = transshipmentAct.getApprovalStatus();
         this.toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
         this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
@@ -243,6 +246,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillAvailableAdditionalDocumentTypes();
         fillLinkedCustomCargoDeclarations();
         positionEditor.close();
+
+        actData.attemptPositionSelection(transshipmentAct.getPositions(),
+                position -> {
+                    positionEditor.prepare(position);
+                    positionEditor.open();
+                },
+                () -> ToastAssistant.showError(messagesBundle.getString("positionRecordNotFound")));
 
         if (activeTabIndex != null) {
             activeTabIndex = 0;
