@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -42,6 +43,7 @@ import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
@@ -180,16 +182,16 @@ public class CargoMovementManager implements Serializable {
                 .filter(CargoMovementReportDto::isSelected);
     }
 
-    public TransshipmentActDto get(UUID id) {
-        return transshipmentActService.get(id);
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> get(UUID id) {
+        return EditableData.of(transshipmentActService.get(id));
     }
 
     public ShipmentDto getShipment(UUID id) {
         return shipmentService.get(id);
     }
 
-    public TransshipmentActDto copy(UUID id) {
-        return copyStrategy.copy(transshipmentActService.get(id));
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> copy(UUID id) {
+        return EditableData.of(copyStrategy.copy(transshipmentActService.get(id)));
     }
 
     public void onReportTypeChange() {

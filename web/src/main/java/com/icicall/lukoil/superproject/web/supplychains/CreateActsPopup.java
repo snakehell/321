@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.transshipmentactpositions.Transshi
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -26,6 +27,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.ActCreationValidationHelper;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -550,7 +552,7 @@ public class CreateActsPopup {
         }
     }
 
-    public TransshipmentActDto createAct() {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAct() {
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createActsPopup')).close();");
 
         draft.setActType(actType);
@@ -570,6 +572,6 @@ public class CreateActsPopup {
         positions.forEach(p -> p.setTransshipmentAct(draft));
         draft.setPositions(positions);
 
-        return draft;
+        return EditableData.of(draft);
     }
 }

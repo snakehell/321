@@ -121,6 +121,7 @@ import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentAc
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -2904,7 +2905,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     : shipmentConditions.getByCode(PIPE);
     }
 
-    public TransshipmentActDto createAcceptanceAct() {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAcceptanceAct() {
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
 
@@ -2945,12 +2946,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 destinationPoint,
                 null);
 
-        return chosenTransshipmentAct;
+        return EditableData.of(chosenTransshipmentAct);
     }
 
-    public TransshipmentActDto getTransshipmentAct(UUID transshipmentActId) {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> getTransshipmentAct(UUID transshipmentActId) {
         chosenTransshipmentAct = transshipmentActService.get(transshipmentActId);
-        return chosenTransshipmentAct;
+        return EditableData.of(chosenTransshipmentAct);
     }
 
     public void addChosenAcceptanceAct() {
@@ -2993,7 +2994,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return result;
     }
 
-    public TransshipmentActDto getActByTankerloadPosition(@NonNull TankerloadPositionTransshipmentActDto position) {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> getActByTankerloadPosition(
+            @NonNull TankerloadPositionTransshipmentActDto position) {
         chosenTankerloadPosition = position;
 
         if (chosenTankerloadPosition.getTransshipmentAct() != null) {
@@ -3006,7 +3008,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 chosenTransshipmentAct.getPositions().add(transshipmentActPosition);
             }
 
-            return chosenTransshipmentAct;
+            return EditableData.of(chosenTransshipmentAct);
         }
 
         ShipmentConditionDto seaShipmentCondition = shipmentConditions.getByCode(SEA);
@@ -3031,7 +3033,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 null,
                 position.getTankerloadPosition());
 
-        return chosenTransshipmentAct;
+        return EditableData.of(chosenTransshipmentAct);
     }
 
     public void updateTankerloadPositionAct() {
@@ -3060,7 +3062,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updatePlanBatchLinkedActPositionPostStatus(chosenTankerloadPosition.getTransshipmentAct());
     }
 
-    public TransshipmentActDto createShipmentAct() {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createShipmentAct() {
         var actType = transshipmentActTypes.getByActionTypeAndShipmentCondition(
                 ActionType.DISPATCH,
                 planBatch.getShipmentCondition());
@@ -3081,7 +3083,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 destinationPoint,
                 null);
 
-        return chosenTransshipmentAct;
+        return EditableData.of(chosenTransshipmentAct);
     }
 
     public void addChosenShipmentAct() {
@@ -3094,7 +3096,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
-    public TransshipmentActDto createAcceptanceToCommissionAct() {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAcceptanceToCommissionAct() {
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
         RouteNodeDto destinationPoint = null;
 
@@ -3120,7 +3122,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 destinationPoint,
                 null);
 
-        return chosenTransshipmentAct;
+        return EditableData.of(chosenTransshipmentAct);
     }
 
     public void addChosenAcceptanceToCommissionAct() {

@@ -35,6 +35,7 @@ import com.icicall.lukoil.superproject.web.cargomovement.validation.ActCreationV
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.utils.Constants;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -666,7 +667,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         return preset && actType.getActionType() == ActionType.DISPATCH && shipmentCondition.isSea();
     }
 
-    public TransshipmentActDto createAct() {
+    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAct() {
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createTransshipmentActPopup')).close();");
 
         if (preset) {
@@ -723,13 +724,13 @@ public class CreateTransshipmentActPopup implements Serializable {
                         transshipmentActResult.getFormattedActsLeft()));
             }
 
-            return draft;
+            return EditableData.of(draft);
         } else {
-            return TransshipmentActDto.builder()
+            return EditableData.of(TransshipmentActDto.builder()
                     .actType(actType)
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
-                    .build();
+                    .build());
         }
     }
 
