@@ -10,6 +10,7 @@ import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.ideal.integrator.importer.impl.Transactional;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsByExternalCodeFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsExistedFindQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -41,6 +42,7 @@ public class LoadingActImportService {
     TransshipmentActsExistedFindQuery transshipmentActsExistedFindQuery;
     TransshipmentActMapper mapper;
     TransshipmentActService service;
+    TransshipmentActs transshipmentActs;
     DtoMergeStrategy<ActDataWrapper, TransshipmentActsWrapper> mergeStrategy;
     EntitySaveStrategy<TransshipmentActsWrapper> entitySaveStrategy;
     Importer importer;
@@ -51,6 +53,7 @@ public class LoadingActImportService {
                                    TransshipmentActsExistedFindQuery transshipmentActsExistedFindQuery,
                                    TransshipmentActMapper mapper,
                                    TransshipmentActService service,
+                                   TransshipmentActs transshipmentActs,
                                    DtoMergeStrategy<ActDataWrapper, TransshipmentActsWrapper> mergeStrategy,
                                    EntitySaveStrategy<TransshipmentActsWrapper> entitySaveStrategy,
                                    @Transactional Importer importer) {
@@ -60,6 +63,7 @@ public class LoadingActImportService {
         this.transshipmentActsExistedFindQuery = transshipmentActsExistedFindQuery;
         this.mapper = mapper;
         this.service = service;
+        this.transshipmentActs = transshipmentActs;
         this.mergeStrategy = mergeStrategy;
         this.entitySaveStrategy = entitySaveStrategy;
         this.importer = importer;
@@ -114,7 +118,8 @@ public class LoadingActImportService {
     private Config<ActDataWrapper, TransshipmentActsWrapper> buildImportConfiguration(
             Collection<TransshipmentAct> existedActs) {
         return new Config<>((d, s) -> {},
-                new LoadingActSearchStrategy(transshipmentActsExistedFindQuery, messagesBundle, existedActs),
+                new LoadingActSearchStrategy(
+                        transshipmentActsExistedFindQuery, transshipmentActs, messagesBundle, existedActs),
                 () -> null,
                 mergeStrategy,
                 entitySaveStrategy);

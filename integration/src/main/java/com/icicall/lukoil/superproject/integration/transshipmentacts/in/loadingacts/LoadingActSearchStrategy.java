@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.integration.transshipmentacts.in.loading
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsExistedFindQuery;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentActExistedSearchCriteria;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentActExistedSearchCriteria.PositionFilter;
@@ -32,6 +33,7 @@ import static java.text.MessageFormat.format;
 @Slf4j
 public class LoadingActSearchStrategy implements EntitySearchStrategy<ActDataWrapper, TransshipmentActsWrapper> {
     TransshipmentActsExistedFindQuery transshipmentActsExistedFindQuery;
+    TransshipmentActs transshipmentActs;
     ResourceBundle messagesBundle;
     Collection<TransshipmentAct> acts;
 
@@ -99,7 +101,7 @@ public class LoadingActSearchStrategy implements EntitySearchStrategy<ActDataWra
         } else {
             TransshipmentAct act = found.iterator().next();
 
-            entity.add(actData, act);
+            entity.add(actData, transshipmentActs.get(act.getId()));
             acts.remove(act);
         }
 

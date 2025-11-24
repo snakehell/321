@@ -109,7 +109,7 @@ public class PostingDocumentImportService {
             Collection<TransshipmentAct> existedActs) {
         return new Config<>((d, s) -> {},
                 new PostingDocumentSearchStrategy(
-                        transshipmentActsExistedFindQuery, messagesBundle, existedActs, transshipmentActs),
+                        transshipmentActsExistedFindQuery, transshipmentActs, messagesBundle, existedActs),
                 () -> null,
                 mergeStrategy,
                 entitySaveStrategy);
