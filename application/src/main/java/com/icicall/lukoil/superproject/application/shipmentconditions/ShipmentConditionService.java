@@ -40,13 +40,6 @@ public class ShipmentConditionService {
                 .collect(toList());
     }
 
-    public List<ShipmentConditionDto> getAvailableShipmentCondition(String username) {
-        return shipmentConditions.getAllWithRestrictions(username)
-                .stream()
-                .map(mapper::mapToDto)
-                .collect(toList());
-    }
-
     public ShipmentConditionDto getByCode(String code) {
         return findByCode(code)
                 .map(mapper::mapToDto)

@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -39,7 +38,6 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsShipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -112,9 +110,6 @@ class ShipmentsInfoView {
                 UUID.class,
                 UserRestrictionType.PRODUCER);
 
-        condition = condition.and(permittedRouteNodeCondition(searchCriteria.getUsername(),
-                SHIPMENTS.DEPARTURE_STATION_ID, SHIPMENTS.DESTINATION_STATION_ID));
-
         if (searchCriteria.getUserCompanyId() != null) {
             condition = condition.and(buildExistsShipmentInspectorPermissionCondition(
                     inspectorPermissions,
@@ -129,16 +124,6 @@ class ShipmentsInfoView {
         if (searchCriteria.getCargoType() != null) {
             condition =
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
-        }
-
-        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
-            val mtrRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    MATERIAL_TECHNICAL_RESOURCES.ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCT);
-
-            condition = condition.and(mtrRestriction);
         }
 
         if (searchCriteria.getMtrNode() != null) {

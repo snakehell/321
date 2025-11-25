@@ -21,9 +21,5 @@ public class EmptyTankerShipmentCreationEvent {
     String ccd;
     String vehicleNumber;
     CargoType cargoType;
-    UUID departurePointId;
-    UUID destinationPointId;
-    UUID productId;
     UUID producerId;
-    UUID shipmentConditionId;
 }

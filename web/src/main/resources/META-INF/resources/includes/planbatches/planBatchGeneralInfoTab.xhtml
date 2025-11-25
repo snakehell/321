@@ -28,8 +28,6 @@
                        var="DeclarationTermType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
                        var="TradeDocumentType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
-                       var="RouteNodePointType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -387,7 +385,6 @@
             <super:routeNodeChooser id="departurePoint"
                                     value="#{planBatch.departurePoint}"
                                     label="#{applicationBundle['departurePoint']}"
-                                    pointType="#{RouteNodePointType.DEPARTURE_POINT}"
                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                     required="#{planBatchEditor.complete}"
                                     disabled="true"

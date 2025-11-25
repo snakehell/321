@@ -12,9 +12,7 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.ShipmentConditions;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -31,7 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
@@ -55,10 +52,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
-import static org.jooq.impl.DSL.coalesce;
 
 @Repository
 @Transactional(readOnly = true)
@@ -69,7 +63,6 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
     private static final Counterparties PRODUCERS = COUNTERPARTIES.as("producers");
     private static final ShipmentConditions ACT_SHIPMENT_CONDITIONS = SHIPMENT_CONDITIONS.as("act_shipment_conditions");
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
-    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     Jooq jooq;
 
@@ -144,8 +137,6 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                     .on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCERS.ID))
                 .join(PURCHASE_CONTRACTS)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
-                .leftJoin(PREVIOUS_ACTS)
-                    .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
                 .join(availableMtrClasses)
                     .on(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(availableMtrClasses.field(CARGO_TYPE)))
                 .outerApply(additionalVolumes)
@@ -183,7 +174,6 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                                      @NonNull Table<? extends Record> availableMtrClasses) {
         LocalDate dateSince = searchCriteria.getMonth().atDay(1);
         LocalDate dateTill = searchCriteria.getMonth().atEndOfMonth();
-        String username = searchCriteria.getUsername();
 
         Condition condition = TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill)
                 .and(PRODUCERS.ID.eq(searchCriteria.getProducer().getId()))
@@ -192,17 +182,9 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
                 .and(ACT_SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
                 .and(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
-                .and(buildUserRestrictionCondition(username,
-                        SHIPMENT_CONDITIONS.ID,
-                        UUID.class,
-                        UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildProducerSalesPlaceRestriction(username,
+                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                         PRODUCERS.ID,
-                        SALES_PLACES.ID))
-                .and(permittedRouteNodeCondition(username,
-                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                                PLAN_BATCHES.DEPARTURE_POINT_ID),
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
+                        SALES_PLACES.ID));
 
         var transneftParticipation = searchCriteria.getTransneftParticipation();
         switch (transneftParticipation) {

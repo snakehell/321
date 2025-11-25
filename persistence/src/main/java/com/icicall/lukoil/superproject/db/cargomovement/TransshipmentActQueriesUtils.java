@@ -21,7 +21,6 @@ import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -90,8 +89,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER;
@@ -341,16 +338,6 @@ public class TransshipmentActQueriesUtils {
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
 
-        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
-            val mtrRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    MATERIAL_TECHNICAL_RESOURCES.ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCT);
-
-            condition = condition.and(mtrRestriction);
-        }
-
         if (searchCriteria.getSalesMarket() != null) {
             condition = condition.and(marketInfo.contains(searchCriteria.getSalesMarket().name()));
         }
@@ -563,16 +550,6 @@ public class TransshipmentActQueriesUtils {
                         coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
                         PLAN_BATCHES.SALES_PLACE_ID));
 
-        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
-        condition = condition.and(permittedRouteNodeCondition(
-                searchCriteria.getUsername(),
-                coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
-                        SHIPMENTS.DEPARTURE_STATION_ID,
-                        PLAN_BATCHES.DEPARTURE_POINT_ID,
-                        INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID
-                ));
-
         if (searchCriteria.getOilType() != null) {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
         }
@@ -628,6 +605,7 @@ public class TransshipmentActQueriesUtils {
             condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(shipmentVehicleNumbers));
         }
 
+        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         if (!CollectionUtils.isEmpty(searchCriteria.getDeparturePointIds())) {
             condition = condition.and(
                     coalesce(previousAct.TRANSSHIPMENT_POINT_ID,

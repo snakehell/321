@@ -62,11 +62,7 @@ public class ShipmentDeletionNotificationEventListener {
             private UserRestrictionsDocumentParams build(TransshipmentActData act) {
                 return UserRestrictionsDocumentParams.builder()
                         .cargoType(act.getCargoType())
-                        .departurePointId(act.getDeparturePointId())
-                        .destinationPointId(act.getDestinationPointId())
-                        .productId(act.getProductId())
                         .producerId(act.getProducerId())
-                        .shipmentConditionId(act.getShipmentConditionId())
                         .build();
             }
         };

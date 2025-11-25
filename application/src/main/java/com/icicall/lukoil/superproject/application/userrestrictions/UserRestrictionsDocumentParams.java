@@ -10,9 +10,5 @@ import java.util.UUID;
 @Builder
 public class UserRestrictionsDocumentParams {
     UUID producerId;
-    UUID shipmentConditionId;
     CargoType cargoType;
-    UUID departurePointId;
-    UUID destinationPointId;
-    UUID productId;
 }

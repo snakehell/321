@@ -98,7 +98,7 @@
                                      disabled="#{not empty cc.attrs.shipmentCondition}"
                                      styleClass="col s12 m4">
                         <f:selectItem itemLabel=""/>
-                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                        <f:selectItems value="#{shipmentConditions.visibleValues}"
                                        var="shipmentCondition"
                                        itemLabel="#{shipmentCondition.name}"/>
                     </i:selectOneMenu>

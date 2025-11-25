@@ -17,7 +17,6 @@
         <i:editor id="editor"
                   controller="#{userRestrictionEditor}"
                   editable="#{accessLevels.canWrite()}"
-                  validator="#{userRestrictionEditor.validate()}"
                   title="#{applicationBundle['userRestriction']}"
                   styleClass="container">
 
@@ -43,14 +42,6 @@
                     <f:selectItems value="#{CargoType.values()}"
                                    var="cargoType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-                </i:selectManyMenu>
-
-                <i:selectManyMenu value="#{userRestriction.permittedShipmentConditions}"
-                                  label="#{applicationBundle['shipmentCondition']}"
-                                  styleClass="col s12 m6">
-                    <f:selectItems value="#{shipmentConditions.allVisibleValues}"
-                                   var="shipmentCondition"
-                                   itemLabel="#{shipmentCondition.name}"/>
                 </i:selectManyMenu>
             </div>
 
@@ -154,103 +145,6 @@
                         <p:column headerText="#{applicationBundle['ksssCode']}"
                                   styleClass="code">
                             <h:outputText value="#{salesPlace.code}"/>
-                        </p:column>
-                    </p:dataTable>
-                </div>
-
-                <div class="row">
-                    <h:outputText value="#{applicationBundle['product']}"
-                                  styleClass="editor-block-title"/>
-                </div>
-
-                <div class="row">
-                    <!--@elvariable id="product" type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"-->
-                    <p:dataTable id="productsTable"
-                                 value="#{userRestriction.permittedProducts}"
-                                 var="product"
-                                 emptyMessage="#{dataTableBundle['noData']}"
-                                 tableStyleClass="if-data-table highlight user-restriction-product-table">
-                        <p:column styleClass="action">
-                            <f:facet name="header">
-                                <super:materialTechnicalResourceTreeSingleInlineChooser id="productInlineChooser"
-                                                                                        value="#{userRestrictionEditor.chosenProduct}"
-                                                                                        linkStyleClass="btn-flat"
-                                                                                        icon="fa fa-plus-circle"
-                                                                                        selectOnlyFinalProduct="true"
-                                                                                        onChange="onProductChosen()"
-                                                                                        restricted="false"
-                                                                                        title="#{portalBundle['add']}"
-                                                                                        cargoType="#{CargoType.OIL_PRODUCT}"/>
-
-                                <p:remoteCommand name="onProductChosen"
-                                                 process="@this productInlineChooser"
-                                                 update="productsTable"
-                                                 actionListener="#{userRestrictionEditor.addChosenProduct()}"
-                                                 partialSubmit="true"/>
-                            </f:facet>
-
-                            <p:commandLink action="#{userRestrictionEditor.removeProduct(product)}"
-                                           process="@this"
-                                           update="productsTable"
-                                           styleClass="btn-flat">
-                                <p:confirm header="#{portalBundle['deleteRecord']}"
-                                           message="#{portalBundle['deleteConfirmation']}"/>
-                                <i class="fa fa-trash-o"/>
-                            </p:commandLink>
-                        </p:column>
-
-                        <p:column headerText="#{portalBundle['name']}"
-                                  styleClass="long-text">
-                            <h:outputText value="#{product.name}"/>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['ksssCode']}"
-                                  styleClass="code">
-                            <h:outputText value="#{product.code}"/>
-                        </p:column>
-                    </p:dataTable>
-                </div>
-
-                <div class="row">
-                    <h:outputText value="#{applicationBundle['routeNodes']}"
-                                  styleClass="editor-block-title"/>
-                </div>
-
-                <div class="row">
-                    <!--@elvariable id="routeNodes" type="com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto"-->
-                    <p:dataTable id="routeNodesTable"
-                                 value="#{userRestriction.permittedRouteNodes}"
-                                 var="routeNodes"
-                                 emptyMessage="#{dataTableBundle['noData']}"
-                                 tableStyleClass="if-data-table highlight">
-                        <p:column styleClass="action">
-                            <f:facet name="header">
-                                <p:commandLink action="#{userRestrictionEditor.createEmptyRouteNodes()}"
-                                               process="@this routeNodesTable"
-                                               update="routeNodesTable"
-                                               partialSubmit="true"
-                                               styleClass="btn-flat"
-                                               title="#{portalBundle['add']}">
-                                    <i class="fa fa-plus-circle"/>
-                                </p:commandLink>
-                            </f:facet>
-
-                            <p:commandLink action="#{userRestrictionEditor.removeRouteNodes(routeNodes)}"
-                                           process="@this"
-                                           update="routeNodesTable"
-                                           styleClass="btn-flat">
-                                <p:confirm header="#{portalBundle['deleteRecord']}"
-                                           message="#{portalBundle['deleteConfirmation']}"/>
-                                <i class="fa fa-trash-o"/>
-                            </p:commandLink>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['departurePoint']}">
-                            <super:routeNodeChooser value="#{routeNodes.departurePoint}"/>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['destinationPoint']}">
-                            <super:routeNodeChooser value="#{routeNodes.destinationPoint}"/>
                         </p:column>
                     </p:dataTable>
                 </div>

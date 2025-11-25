@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentFlatRow;
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -37,9 +36,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
-import static org.jooq.impl.DSL.coalesce;
 
 @Repository
 @Transactional(readOnly = true)
@@ -47,7 +44,6 @@ import static org.jooq.impl.DSL.coalesce;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerShipmentsPrintedFormQueryImpl implements TankerShipmentsPrintedFormQuery {
 
-    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
     Jooq jooq;
 
     @Override
@@ -79,8 +75,6 @@ public class TankerShipmentsPrintedFormQueryImpl implements TankerShipmentsPrint
                     .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .leftJoin(PREVIOUS_ACTS)
-                    .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
         return query.fetch(record -> TankerShipmentFlatRow.builder()
@@ -105,22 +99,9 @@ public class TankerShipmentsPrintedFormQueryImpl implements TankerShipmentsPrint
                 .and(TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill))
                 .and(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL_PRODUCT.name()))
                 .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        SHIPMENT_CONDITIONS.ID,
-                        UUID.class,
-                        UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
                         SHIPMENTS.REFINERY_ID,
                         UUID.class,
-                        UserRestrictionType.PRODUCER))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        MATERIAL_TECHNICAL_RESOURCES.ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCT))
-                .and(permittedRouteNodeCondition(
-                        searchCriteria.getUsername(),
-                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                                SHIPMENTS.DEPARTURE_STATION_ID),
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
+                        UserRestrictionType.PRODUCER));
 
         if (searchCriteria.getTerminalId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTerminalId()));

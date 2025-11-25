@@ -40,15 +40,12 @@ import static org.jooq.impl.DSL.selectDistinct;
 public class ShipmentsDeletionDataQueryImpl implements ShipmentsDeletionDataQuery {
     Jooq jooq;
     private static final Field<UUID> PRODUCER_ID = field("act_producer_id", UUID.class);
-    private static final Field<UUID> DEPARTURE_POINT_ID = field("act_departure_point_id", UUID.class);
 
     @Override
     public List<TransshipmentActData> perform(@NonNull UUID shipmentId) {
         val cargoTypeConverter = new CargoTypeConverter();
 
         val operationPoint = ROUTE_NODES.as("operation_point");
-        val materialId = field("material_id", UUID.class);
-        val destinationPointId = field("destination_point_id", UUID.class);
 
         val positionsInfo = buildPositionsInfo();
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
@@ -61,11 +58,7 @@ public class ShipmentsDeletionDataQueryImpl implements ShipmentsDeletionDataQuer
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER)
                                 .as(VEHICLE_NUMBER),
                         TRANSSHIPMENT_ACTS.CARGO_TYPE,
-                        TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
-                        positionsInfo.field(PRODUCER_ID).as(PRODUCER_ID),
-                        positionsInfo.field(DEPARTURE_POINT_ID).as(DEPARTURE_POINT_ID),
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.as(destinationPointId),
-                        TRANSSHIPMENT_ACTS.MATERIAL_ID.as(materialId))
+                        positionsInfo.field(PRODUCER_ID).as(PRODUCER_ID))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
@@ -84,11 +77,7 @@ public class ShipmentsDeletionDataQueryImpl implements ShipmentsDeletionDataQuer
                         .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                         .vehicleNumber(r.get(VEHICLE_NUMBER))
                         .producerId(r.get(PRODUCER_ID))
-                        .shipmentConditionId(r.get(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID))
                         .cargoType(r.get(TRANSSHIPMENT_ACTS.CARGO_TYPE, cargoTypeConverter))
-                        .departurePointId(r.get(DEPARTURE_POINT_ID))
-                        .destinationPointId(r.get(destinationPointId))
-                        .productId(r.get(materialId))
                         .build()
                 );
     }
@@ -105,19 +94,10 @@ public class ShipmentsDeletionDataQueryImpl implements ShipmentsDeletionDataQuer
     }
 
     private Select<? extends Record> buildPositionsInfo() {
-        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
-        val positionDeparturePointId = coalesce(
-                previousAct.TRANSSHIPMENT_POINT_ID, SHIPMENTS.DEPARTURE_STATION_ID);
-
-        return selectDistinct(coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID).as(PRODUCER_ID),
-                    ROUTE_NODES.ID.as(DEPARTURE_POINT_ID))
+        return selectDistinct(coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID).as(PRODUCER_ID))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                .leftJoin(previousAct)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
-                .leftJoin(ROUTE_NODES)
-                    .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(INVENTORY_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)

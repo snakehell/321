@@ -55,10 +55,6 @@ public class EmptyTankerShipmentCreationEventListener {
             private UserRestrictionsDocumentParams buildDocumentParams(EmptyTankerShipmentCreationEvent event) {
                 return UserRestrictionsDocumentParams.builder()
                         .cargoType(event.getCargoType())
-                        .departurePointId(event.getDeparturePointId())
-                        .destinationPointId(event.getDestinationPointId())
-                        .productId(event.getProductId())
-                        .shipmentConditionId(event.getShipmentConditionId())
                         .producerId(event.getProducerId())
                         .build();
             }

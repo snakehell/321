@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionsDataQuery;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionSearchCriteria;
@@ -9,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -55,9 +53,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_EN
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.lower;
@@ -75,8 +71,6 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
     @Override
     public List<TransshipmentActPositionDataDto> perform(
             @NonNull TransshipmentActPositionSearchCriteria searchCriteria) {
-
-        val previousActs = TRANSSHIPMENT_ACTS.as("previous_acts");
 
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val shipmentTankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
@@ -133,14 +127,11 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .leftJoin(COUNTERPARTIES)
                     .on(coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
                         .eq(COUNTERPARTIES.ID))
-                .leftJoin(previousActs)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
                 .outerApply(shipmentTankerName)
                 .outerApply(shipped)
                 .outerApply(remainsInfo)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
-                        previousActs.TRANSSHIPMENT_POINT_ID,
                         remainsField));
 
         return query.fetch(this::convert);
@@ -148,7 +139,6 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
 
     private static Condition buildCondition(@NonNull TransshipmentActPositionSearchCriteria searchCriteria,
                                             @NonNull Table<? extends Record> availableMtrClasses,
-                                            Field<UUID> previousTransshipmentPoint,
                                             Field<BigDecimal> remainsField) {
 
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
@@ -156,23 +146,10 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                         .or(remainsField.isNull()));
 
         if (searchCriteria.isRestricted()) {
-            val producerSalesPlaceRestriction = buildProducerSalesPlaceRestriction(
+            condition = condition.and(buildProducerSalesPlaceRestriction(
                     searchCriteria.getUsername(),
                     COUNTERPARTIES.ID,
-                    PLAN_BATCHES.SALES_PLACE_ID);
-
-            val routeNodeRestriction = condition = condition.and(permittedRouteNodeCondition(
-                    searchCriteria.getUsername(),
-                    coalesce(previousTransshipmentPoint,
-                            SHIPMENTS.DEPARTURE_STATION_ID,
-                            PLAN_BATCHES.DEPARTURE_POINT_ID,
-                            INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID
-            ));
-
-            condition = condition
-                    .and(producerSalesPlaceRestriction)
-                    .and(routeNodeRestriction);
+                    PLAN_BATCHES.SALES_PLACE_ID));
         }
 
         if (searchCriteria.getSinceDate() != null) {
@@ -268,16 +245,6 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
             condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern)
                     .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern))
                     .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern)));
-        }
-
-        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
-            val mtrRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    MATERIAL_TECHNICAL_RESOURCES.ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCT);
-
-            condition = condition.and(mtrRestriction);
         }
 
         if (StringUtils.hasText(searchCriteria.getContractNumber())) {

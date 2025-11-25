@@ -19,11 +19,8 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.PRODUCER;
-import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.PRODUCT;
-import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.SHIPMENT_CONDITION;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
@@ -63,15 +60,7 @@ public class UserRestrictionsByDocumentParamsQueryImpl implements UserRestrictio
     }
 
     private Condition buildParamsCondition(UserRestrictionsDocumentParams param) {
-        val routeNodeCondition = permittedRouteNodeCondition(
-                USER_RESTRICTIONS.USERNAME,
-                cast(param.getDeparturePointId(), UUID.class),
-                cast(param.getDestinationPointId(), UUID.class));
-
-        return routeNodeCondition
-                .and(buildUserRestrictionsCondition(SHIPMENT_CONDITION, param.getShipmentConditionId()))
-                .and(buildUserRestrictionsCondition(PRODUCT, param.getProductId()))
-                .and(buildUserRestrictionsCondition(PRODUCER, param.getProducerId()))
+        return buildUserRestrictionsCondition(PRODUCER, param.getProducerId())
                 .and(buildUserCargoTypeRestrictions(param.getCargoType()));
     }
 

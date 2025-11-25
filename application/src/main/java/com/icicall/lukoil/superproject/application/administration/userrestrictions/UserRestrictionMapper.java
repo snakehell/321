@@ -3,19 +3,13 @@ package com.icicall.lukoil.superproject.application.administration.userrestricti
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.FullMapping;
-import com.icicall.lukoil.superproject.application.administration.userrestrictions.routenodepairs.UserRestrictionRouteNodesService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
-import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
-import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionElementDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestriction;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionElement;
@@ -37,16 +31,10 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_CARGO_TYPES;
 import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_PRODUCERS;
-import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_PRODUCT;
-import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_ROUTE_NODES;
 import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_SALES_PLACES;
-import static com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionMapper.MethodNames.EXTRACT_SHIPMENT_CONDITION;
 import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.PRODUCER;
-import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.PRODUCT;
-import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.SALES_PLACE;
-import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.SHIPMENT_CONDITION;
 import static java.util.stream.Collectors.toList;
 
 @Mapper(uses = {UserRestrictionElementMapper.class})
@@ -58,20 +46,11 @@ public abstract class UserRestrictionMapper
     CounterpartyService counterpartyService;
     @Autowired
     SalesPlaceService salesPlaceService;
-    @Autowired
-    MaterialTechnicalResourceNodeService mtrService;
-    @Autowired
-    UserRestrictionRouteNodesService routeNodesService;
-    @Autowired
-    ShipmentConditionService shipmentConditionService;
 
     @Override
     @Mapping(target = "permittedCargoTypes", source = "elements", qualifiedByName = EXTRACT_CARGO_TYPES)
     @Mapping(target = "permittedProducers", source = "elements", qualifiedByName = EXTRACT_PRODUCERS)
     @Mapping(target = "permittedSalesPlaces", source = "elements", qualifiedByName = EXTRACT_SALES_PLACES)
-    @Mapping(target = "permittedProducts", source = "elements", qualifiedByName = EXTRACT_PRODUCT)
-    @Mapping(target = "permittedRouteNodes", source = "elements", qualifiedByName = EXTRACT_ROUTE_NODES)
-    @Mapping(target = "permittedShipmentConditions", source = "elements", qualifiedByName = EXTRACT_SHIPMENT_CONDITION)
     public abstract UserRestrictionDto mapToDto(UserRestriction userRestriction);
 
     @Override
@@ -102,24 +81,6 @@ public abstract class UserRestrictionMapper
                 userRestriction,
                 UserRestrictionDto::getPermittedSalesPlaces,
                 salesPlace -> salesPlace.getId().toString());
-
-        updateRestrictionElements(
-                UserRestrictionType.PRODUCT,
-                userRestriction,
-                UserRestrictionDto::getPermittedProducts,
-                mtr -> mtr.getId().toString());
-
-        updateRestrictionElements(
-                UserRestrictionType.ROUTE_NODES,
-                userRestriction,
-                UserRestrictionDto::getPermittedRouteNodes,
-                rnp -> rnp.getId().toString());
-
-        updateRestrictionElements(
-                UserRestrictionType.SHIPMENT_CONDITION,
-                userRestriction,
-                UserRestrictionDto::getPermittedShipmentConditions,
-                sc -> sc.getId().toString());
     }
 
     private <T> void updateRestrictionElements(UserRestrictionType type,
@@ -197,30 +158,6 @@ public abstract class UserRestrictionMapper
                 str -> salesPlaceService.get(UUID.fromString(str)));
     }
 
-    @Named(EXTRACT_PRODUCT)
-    List<MaterialTechnicalResourceNodeDto> extractProduct(List<UserRestrictionElement> elements) {
-        return extractValueFromElement(
-                elements,
-                element -> element.getType() == PRODUCT,
-                str -> mtrService.get(UUID.fromString(str)));
-    }
-
-    @Named(EXTRACT_ROUTE_NODES)
-    List<UserRestrictionRouteNodesDto> extractRouteNodePair(List<UserRestrictionElement> elements) {
-        return extractValueFromElement(
-                elements,
-                element -> element.getType() == ROUTE_NODES,
-                str -> routeNodesService.get(UUID.fromString(str)));
-    }
-
-    @Named(EXTRACT_SHIPMENT_CONDITION)
-    List<ShipmentConditionDto> extractShipmentCondition(List<UserRestrictionElement> elements) {
-        return extractValueFromElement(
-                elements,
-                element -> element.getType() == SHIPMENT_CONDITION,
-                str -> shipmentConditionService.get(UUID.fromString(str)));
-    }
-
     private <T> List<T> extractValueFromElement(Collection<UserRestrictionElement> elements,
                                                 Predicate<UserRestrictionElement> filter,
                                                 Function<String, T> valueConverter) {
@@ -237,8 +174,5 @@ public abstract class UserRestrictionMapper
         static final String EXTRACT_CARGO_TYPES = "extractCargoTypes";
         static final String EXTRACT_PRODUCERS = "extractProducers";
         static final String EXTRACT_SALES_PLACES = "extractSalesPlaces";
-        static final String EXTRACT_PRODUCT = "extractProduct";
-        static final String EXTRACT_ROUTE_NODES = "extractRouteNodes";
-        static final String EXTRACT_SHIPMENT_CONDITION = "extractShipmentCondition";
     }
 }

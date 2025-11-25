@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -34,7 +32,6 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
-import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -60,8 +57,6 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -88,7 +83,6 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
         val positionsPlanBatch = getPositionsPlanBatch(availableMtrClasses, searchCriteria);
         val gostAmount = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gost_amount");
         val grossAmount = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("gross_amount");
-        val prevAct = TRANSSHIPMENT_ACTS.as("prev_act");
 
         val acts = buildActs(searchCriteria);
 
@@ -108,14 +102,10 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .join(positionsPlanBatch)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(positionsPlanBatch.field(PLAN_BATCHES.ID)))
-                .leftJoin(prevAct)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(prevAct.ID))
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
-                .leftJoin(INVENTORIES)
-                    .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
                 .leftJoin(gostAmount)
                     .on(gostAmount.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
                             .and(gostAmount.UOM_ID.eq(select(UOMS.ID)
@@ -127,10 +117,7 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                                     .from(UOMS)
                                     .where(UOMS.CODE.eq(TON_GROSS)))))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                        .and(buildPositionsUserRestrictionCondition(searchCriteria,
-                                positionsPlanBatch,
-                                prevAct.TRANSSHIPMENT_POINT_ID,
-                                acts.field(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))))
+                        .and(buildPositionsUserRestrictionCondition(searchCriteria, positionsPlanBatch)))
                 .fetchOne(r -> {
                     BigDecimal volumeNet = Optional.ofNullable(r.get(SOLD_NET))
                             .orElse(BigDecimal.ZERO);
@@ -165,23 +152,13 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
     }
 
     private Condition buildPositionsUserRestrictionCondition(PlanBatchSearchCriteria searchCriteria,
-                                                             Select<? extends Record> planBatch,
-                                                             Field<UUID> prevTransshipmentPoint,
-                                                             Field<UUID> actDestinationPoint) {
+                                                             Select<? extends Record> planBatch) {
         return buildProducerSalesPlaceRestriction(
                 searchCriteria.getUsername(),
                 coalesce(SHIPMENTS.REFINERY_ID,
                         planBatch.field(PLAN_BATCHES.PRODUCER_ID),
                         INVENTORY_POSITIONS.REFINERY_ID),
-                planBatch.field(PLAN_BATCHES.SALES_PLACE_ID))
-                .and(permittedRouteNodeCondition(
-                        searchCriteria.getUsername(),
-                        coalesce(prevTransshipmentPoint,
-                                SHIPMENTS.DEPARTURE_STATION_ID,
-                                planBatch.field(PLAN_BATCHES.DEPARTURE_POINT_ID),
-                                INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                        actDestinationPoint
-                ));
+                planBatch.field(PLAN_BATCHES.SALES_PLACE_ID));
     }
 
     private Select<? extends Record> getPositionsPlanBatch(Table<? extends Record> availableMtrClasses,
@@ -245,8 +222,7 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
     }
 
     private Select<? extends Record> buildActs(@NonNull PlanBatchSearchCriteria searchCriteria) {
-        return select(TRANSSHIPMENT_ACTS.ID,
-                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
+        return select(TRANSSHIPMENT_ACTS.ID)
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -254,10 +230,6 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
                         .and(buildDateCondition(searchCriteria))
-                        .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                                TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
-                                UUID.class,
-                                UserRestrictionType.SHIPMENT_CONDITION))
                         .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID))));
     }
 }

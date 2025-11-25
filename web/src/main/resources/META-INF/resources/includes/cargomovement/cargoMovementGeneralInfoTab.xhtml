@@ -14,8 +14,6 @@
                        var="ApprovalStatus"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                        var="ContractType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
-                       var="RouteNodePointType"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -103,7 +101,6 @@
             <super:routeNodeChooser id="destinationPoint"
                                     label="#{applicationBundle['destinationPoint']}"
                                     value="#{transshipmentAct.destinationPoint}"
-                                    pointType="#{RouteNodePointType.DESTINATION_POINT}"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
                                     disabled="#{cargoMovementEditor.approved}"

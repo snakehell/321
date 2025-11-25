@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.val;
 import org.jooq.Condition;
@@ -18,7 +17,6 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -28,7 +26,6 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -45,7 +42,6 @@ public class TankerloadActualLoadingDataView {
     public static final Field<LocalDate> LOADING_DATE = field("loading_date", LocalDate.class);
     public static final Field<LocalDate> MAX_ACT_DATE = field("max_act_date", LocalDate.class);
     public static final Field<BigDecimal> SHIPPED_VOLUME = field("shipped_volume", BigDecimal.class);
-    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     /**
      * Select, содержащий данные по отгрузке танкера для танкерной номинации.
@@ -64,16 +60,12 @@ public class TankerloadActualLoadingDataView {
             Field<UUID> tankerloadId, String username) {
 
         return buildActualLoadingDataSelect()
-                .leftJoin(PREVIOUS_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(PREVIOUS_ACTS.ID))
                 .leftJoin(SHIPMENTS)
                     .on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
                 .leftJoin(PLAN_BATCHES)
                     .on(PLAN_BATCHES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID))
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(INVENTORY_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID))
-                .leftJoin(INVENTORIES)
-                    .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
                 .where(buildCondition(tankerloadId)
                         .and(buildUserRestrictionsCondition(username)));
     }
@@ -108,18 +100,8 @@ public class TankerloadActualLoadingDataView {
 
     private static Condition buildUserRestrictionsCondition(String username) {
         return buildUserRestrictionCondition(username,
-                SHIPMENT_CONDITIONS.ID,
-                UUID.class,
-                UserRestrictionType.SHIPMENT_CONDITION)
-                .and(buildUserRestrictionCondition(username,
                         coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
                         UUID.class,
-                        UserRestrictionType.PRODUCER))
-                .and(permittedRouteNodeCondition(username,
-                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                                SHIPMENTS.DEPARTURE_STATION_ID,
-                                PLAN_BATCHES.DEPARTURE_POINT_ID,
-                                INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
+                        UserRestrictionType.PRODUCER);
     }
 }

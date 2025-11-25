@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipme
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.ShipmentConditions;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
@@ -57,7 +56,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.RouteNodesViews.getRouteNodesAvailableInTransportHub;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
@@ -103,7 +101,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
             = field("receipt_acts_positions_head_value", BigDecimal.class);
 
     private static final ShipmentConditions SH_SHIPMENT_CONDITIONS = SHIPMENT_CONDITIONS.as("sh_shipment_conditions");
-    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     Jooq jooq;
 
@@ -198,8 +195,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                     .on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
                 .join(TRANSSHIPMENT_ACTS)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
-                .join(PREVIOUS_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(PREVIOUS_ACTS.ID))
                 .join(ROUTE_NODES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
                 .join(TRANSSHIPMENT_ACT_TYPES)
@@ -238,11 +233,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
                 .and(buildRestrictionsCondition(
                         searchCriteria,
-                        PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID,
-                        SHIPMENT_CONDITIONS.ID,
-                        SHIPMENTS.REFINERY_ID,
-                        MATERIAL_TECHNICAL_RESOURCES.ID))
+                        SHIPMENTS.REFINERY_ID))
                 .and(buildRefineryCondition(searchCriteria, SHIPMENTS.REFINERY_ID));
     }
 
@@ -320,11 +311,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                 .and(buildRefineryCondition(searchCriteria, SHIPMENTS.REFINERY_ID))
                 .and(buildRestrictionsCondition(
                         searchCriteria,
-                        SHIPMENTS.DEPARTURE_STATION_ID,
-                        SHIPMENTS.DESTINATION_STATION_ID,
-                        SHIPMENTS.SHIPMENT_CONDITION_ID,
-                        SHIPMENTS.REFINERY_ID,
-                        MATERIAL_TECHNICAL_RESOURCES.ID));
+                        SHIPMENTS.REFINERY_ID));
     }
 
     /**
@@ -408,8 +395,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .leftJoin(PREVIOUS_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(PREVIOUS_ACTS.ID))
                 .join(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .join(availableRouteNodes)
@@ -426,12 +411,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                         .and(buildRefineryCondition(searchCriteria, SHIPMENTS.REFINERY_ID))
                         .and(buildRestrictionsCondition(
                                 searchCriteria,
-                                coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                                        SHIPMENTS.DEPARTURE_STATION_ID),
-                                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID,
-                                TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
-                                SHIPMENTS.REFINERY_ID,
-                                TRANSSHIPMENT_ACTS.MATERIAL_ID)))
+                                SHIPMENTS.REFINERY_ID)))
                 .groupBy(SHIPMENT_ID,
                          REFINERY_ID,
                          CONTRACT_NUMBER,
@@ -524,8 +504,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
         val currentReceiptTypes = TRANSSHIPMENT_ACT_TYPES.as("current_types");
         val currentReceiptActs = TRANSSHIPMENT_ACTS.as("current_act");
         val previousReceiptActs = TRANSSHIPMENT_ACTS.as("previous_act");
-        val currentReceiptPriorActs = TRANSSHIPMENT_ACTS.as("current_prior_acts");
-        val previousReceiptPriorActs = TRANSSHIPMENT_ACTS.as("previous_prior_acts");
         val previousReceiptPositions = TRANSSHIPMENT_ACT_POSITIONS.as("previous_positions");
         val currentReceiptPositions = TRANSSHIPMENT_ACT_POSITIONS.as("current_positions");
         val previousReceiptShipments = SHIPMENTS.as("previous_shipments");
@@ -548,8 +526,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                             .on(currentReceiptActs.MATERIAL_ID.eq(currentReceiptProducts.ID))
                         .join(availableMtrClasses)
                             .on(currentReceiptProducts.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                        .leftJoin(currentReceiptPriorActs)
-                            .on(currentReceiptPositions.PREVIOUS_ACT_ID.eq(currentReceiptPriorActs.ID))
                         .join(availableRouteNodes)
                             .on(currentReceiptActs.TRANSSHIPMENT_POINT_ID.eq(availableRouteNodes.field(ROUTE_NODE_ID)))
                         .where(currentReceiptPositions.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
@@ -562,12 +538,7 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                             .and(currentReceiptTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
                             .and(buildRestrictionsCondition(
                                     searchCriteria,
-                                    coalesce(currentReceiptPriorActs.TRANSSHIPMENT_POINT_ID,
-                                            currentReceiptShipments.DEPARTURE_STATION_ID),
-                                    currentReceiptActs.DESTINATION_POINT_ID,
-                                    currentReceiptActs.SHIPMENT_CONDITION_ID,
-                                    currentReceiptShipments.REFINERY_ID,
-                                    currentReceiptActs.MATERIAL_ID))
+                                    currentReceiptShipments.REFINERY_ID))
                             .and(buildRefineryCondition(searchCriteria, currentReceiptShipments.REFINERY_ID))))))
                         .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
                             .and(exists(selectOne()
@@ -578,8 +549,6 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                                     .on(previousReceiptActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousReceiptTypes.ID))
                                 .join(previousReceiptShipments)
                                     .on(previousReceiptShipments.ID.eq(previousReceiptPositions.SHIPMENT_ID))
-                                .leftJoin(previousReceiptPriorActs)
-                                    .on(previousReceiptPositions.PREVIOUS_ACT_ID.eq(previousReceiptPriorActs.ID))
                                 .join(previousReceiptProducts)
                                     .on(previousReceiptActs.MATERIAL_ID.eq(previousReceiptProducts.ID))
                                 .join(availableMtrClasses)
@@ -603,39 +572,18 @@ public class RefineryShipmentsBalancePrintedFormQueryImpl implements RefineryShi
                                         .and(previousReceiptPositions.INVENTORY_POSITION_ID.isNull())
                                         .and(buildRestrictionsCondition(
                                                 searchCriteria,
-                                                coalesce(previousReceiptPriorActs.TRANSSHIPMENT_POINT_ID,
-                                                        previousReceiptShipments.DEPARTURE_STATION_ID),
-                                                previousReceiptActs.DESTINATION_POINT_ID,
-                                                previousReceiptActs.SHIPMENT_CONDITION_ID,
-                                                previousReceiptShipments.REFINERY_ID,
-                                                previousReceiptActs.MATERIAL_ID))
+                                                previousReceiptShipments.REFINERY_ID))
                                         .and(buildRefineryCondition(
                                                 searchCriteria, previousReceiptShipments.REFINERY_ID)))))));
     }
 
     private Condition buildRestrictionsCondition(@NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria,
-                                                 Field<UUID> departurePointId,
-                                                 Field<UUID> destinationPointId,
-                                                 Field<UUID> shipmentConditionId,
-                                                 Field<UUID> refineryId,
-                                                 Field<UUID> mtrId) {
+                                                 Field<UUID> refineryId) {
 
-        return permittedRouteNodeCondition(
-                searchCriteria.getUsername(),
-                departurePointId,
-                destinationPointId)
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        shipmentConditionId,
-                        UUID.class,
-                        UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        refineryId,
-                        UUID.class,
-                        UserRestrictionType.PRODUCER))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        mtrId,
-                        UUID.class,
-                        UserRestrictionType.PRODUCT));
+        return buildUserRestrictionCondition(searchCriteria.getUsername(),
+                refineryId,
+                UUID.class,
+                UserRestrictionType.PRODUCER);
     }
 
     private Condition buildRefineryCondition(@NonNull RefineryShipmentsBalanceSearchCriteria searchCriteria,

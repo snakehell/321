@@ -19,7 +19,6 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 
 @Repository
 @Transactional(readOnly = true)
@@ -58,15 +57,6 @@ public class ShipmentConditionsImpl implements ShipmentConditions {
         val query = jooq.create()
                 .select()
                 .from(SHIPMENT_CONDITIONS);
-        return jooq.fetch(query, ShipmentCondition.class);
-    }
-
-    @Override
-    public Collection<ShipmentCondition> getAllWithRestrictions(String username) {
-        val shipmentConditionWithRestriction = buildShipmentRestriction(username);
-        val query = jooq.create()
-                .select()
-                .from(shipmentConditionWithRestriction);
         return jooq.fetch(query, ShipmentCondition.class);
     }
 

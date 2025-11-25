@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.routenodes;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import lombok.Builder;
 import lombok.Value;
@@ -33,12 +32,6 @@ public class RouteNodeSearchCriteria {
      */
     String name;
     Boolean onlyActive;
-
-    /**
-     *  Используется для применения ограничения пользователя по пунктам отправления/назначения.
-     */
-    RouteNodePointType pointType;
-    String username;
     /**
      * Используется для поиска по id.
      */

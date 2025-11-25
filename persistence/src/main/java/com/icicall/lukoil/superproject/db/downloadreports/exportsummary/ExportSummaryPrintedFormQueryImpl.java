@@ -9,10 +9,8 @@ import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
-import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -30,13 +28,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -58,8 +54,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.min;
@@ -79,7 +73,6 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
     private static final Field<Integer> TANKER_IMO = field("tanker_imo", Integer.class);
     private static final RouteNodes BILL_OF_LADING_ROUTE_NODES = ROUTE_NODES.as("consignment_route_nodes");
     private static final RouteNodes TANKERLOAD_ROUTE_NODES = ROUTE_NODES.as("tankerload_route_nodes");
-    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     Jooq jooq;
 
@@ -134,12 +127,8 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                     .on(PLAN_BATCHES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID))
                 .leftJoin(BILL_OF_LADING_ROUTE_NODES)
                     .on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(BILL_OF_LADING_ROUTE_NODES.ID))
-                .leftJoin(PREVIOUS_ACTS)
-                    .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(INVENTORY_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID))
-                .leftJoin(INVENTORIES)
-                    .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
                 .outerApply(tankerName)
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .groupBy(TANKERLOADS.ID,
@@ -166,24 +155,9 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                 .andNot(TANKERLOAD_POSITIONS.DELETED)
                 .and(TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()))
                 .and(availableMtrClasses.field(CARGO_TYPE).in(CargoType.OIL.name(), CargoType.OIL_PRODUCT.name()))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        SHIPMENT_CONDITIONS.ID,
-                        UUID.class,
-                        UserRestrictionType.SHIPMENT_CONDITION))
                 .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                         coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
                         PLAN_BATCHES.SALES_PLACE_ID))
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        MATERIAL_TECHNICAL_RESOURCES.ID,
-                        UUID.class,
-                        UserRestrictionType.PRODUCT))
-                .and(permittedRouteNodeCondition(
-                        searchCriteria.getUsername(),
-                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
-                                PLAN_BATCHES.DEPARTURE_POINT_ID,
-                                SHIPMENTS.DEPARTURE_STATION_ID,
-                                INVENTORIES.TRANSSHIPMENT_POINT_ID),
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))

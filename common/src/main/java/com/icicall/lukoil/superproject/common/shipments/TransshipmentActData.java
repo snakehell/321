@@ -16,9 +16,5 @@ public class TransshipmentActData {
     String operationPoint;
     String vehicleNumber;
     UUID producerId;
-    UUID shipmentConditionId;
     CargoType cargoType;
-    UUID departurePointId;
-    UUID destinationPointId;
-    UUID productId;
 }

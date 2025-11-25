@@ -18,10 +18,6 @@ import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
-/**
- * Для ограничений по транспортным узлам используется отдельный класс.
- * {@link RouteNodeRestrictionConditionBuilder}
- */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserRestrictionConditionBuilder {
 

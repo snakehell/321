@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.operationsumma
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.LoadingStatusConverter;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -76,8 +75,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TO
 import static com.icicall.lukoil.superproject.db.views.JooqFields.STATUS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -106,7 +103,6 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     private static final Field<String> SHIPMENT_CONDITION_CODE = field("shipment_condition_code", String.class);
     private static final Field<String> PB_SHIPMENT_CONDITION_CODE = field("pb_shipment_condition_code", String.class);
     private static final Field<UUID> SHIPPING_DOCUMENT_ID = field("pb_shipping_document_id", UUID.class);
-    private static final Field<UUID> DEPARTURE_POINT_ID = field("pb_departure_point_id", UUID.class);
     private static final Field<String> TANKER_NAME = field("tanker_name", String.class);
     private static final Field<String> PLAN_BATCH_TYPE = field("pb_plan_batch_type", String.class);
     private static final Field<BigDecimal> PB_QUANTITY = field("pb_quantity", BigDecimal.class);
@@ -117,7 +113,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     public OperationSummaryPrintedForm perform(@NonNull OperationSummarySearchCriteria searchCriteria) {
         val loadingStatusConverter = new LoadingStatusConverter();
         val basePlanBatches = buildBasePlanBatches(searchCriteria);
-        val commercialDocuments = buildActsQuery(searchCriteria, basePlanBatches);
+        val commercialDocuments = buildActsQuery(basePlanBatches);
         val planBatches = buildPlanBatchesQuery(basePlanBatches, commercialDocuments);
 
         val query = jooq.create()
@@ -164,7 +160,6 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
         final String basePlanBatches = "base_plan_batches";
         return name(basePlanBatches)
                 .as(select(PLAN_BATCHES.ID.as(PLAN_BATCH_ID),
-                        PLAN_BATCHES.DEPARTURE_POINT_ID.as(DEPARTURE_POINT_ID),
                         SALES_PLACES.ID.as(SALES_PLACE_ID),
                         SALES_PLACES.NAME.as(SALES_PLACE_NAME),
                         COUNTERPARTIES.ID.as(COUNTERPARTY_ID),
@@ -198,17 +193,12 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                                 .andNot(PLAN_BATCHES.DELETED)
                                 .and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.in(COMMISSION_OIL_WITH_TRANSPORTATION.name(),
                                         COMMISSION_OIL_WITHOUT_TRANSPORTATION.name()))
-                                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                                        SHIPMENT_CONDITIONS.ID,
-                                        UUID.class,
-                                        UserRestrictionType.SHIPMENT_CONDITION))
                                 .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                                         PLAN_BATCHES.PRODUCER_ID,
                                         PLAN_BATCHES.SALES_PLACE_ID))));
     }
 
     private CommonTableExpression<? extends Record> buildActsQuery(
-            @NonNull OperationSummarySearchCriteria searchCriteria,
             CommonTableExpression<? extends Record> basePlanBatches) {
 
         val tankerName = getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
@@ -255,15 +245,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                                 .and(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(OIL.name())
                                         .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID)))
                                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(COMMISSION_ACCEPTANCE.name()))
-                                        .andNot(TRANSSHIPMENT_ACT_TYPES.OUTSIDE))
-                                .and(permittedRouteNodeCondition(
-                                        searchCriteria.getUsername(),
-                                        basePlanBatches.field(DEPARTURE_POINT_ID),
-                                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))
-                                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                                        SHIPMENT_CONDITIONS.ID,
-                                        UUID.class,
-                                        UserRestrictionType.SHIPMENT_CONDITION)))
+                                        .andNot(TRANSSHIPMENT_ACT_TYPES.OUTSIDE)))
                         .groupBy(PLAN_BATCH_ID,
                                 SALES_PLACE_ID,
                                 SALES_PLACE_NAME,
