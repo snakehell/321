@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -30,7 +29,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -66,8 +64,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.max;
@@ -160,17 +156,9 @@ public class BriefRegisterDataPrintedFormQueryImpl implements BriefRegisterShipm
     }
 
     private Condition buildRestrictionsCondition(@NonNull BriefRegisterShipmentDataSearchCriteria searchCriteria) {
-        return permittedRouteNodeCondition(
-            searchCriteria.getUsername(),
-            PLAN_BATCHES.DEPARTURE_POINT_ID,
-            TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
-            .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                SHIPMENT_CONDITIONS.ID,
-                UUID.class,
-                UserRestrictionType.SHIPMENT_CONDITION))
-            .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+        return buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                 PLAN_BATCHES.PRODUCER_ID,
-                PLAN_BATCHES.SALES_PLACE_ID));
+                PLAN_BATCHES.SALES_PLACE_ID);
     }
 
     private Select<? extends Record> buildAdditionalVolume() {

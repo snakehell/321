@@ -78,19 +78,13 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
         Condition condition = INVENTORY_POSITIONS.DELETED.isFalse();
 
         if (searchCriteria.isRestricted()) {
-            val mtrRestriction = buildUserRestrictionCondition(
-                    searchCriteria.getUsername(),
-                    MATERIAL_TECHNICAL_RESOURCES.ID,
-                    UUID.class,
-                    UserRestrictionType.PRODUCT);
-
             val producerRestriction = buildUserRestrictionCondition(
                     searchCriteria.getUsername(),
                     INVENTORY_POSITIONS.REFINERY_ID,
                     UUID.class,
                     UserRestrictionType.PRODUCER);
 
-            condition = condition.and(mtrRestriction).and(producerRestriction);
+            condition = condition.and(producerRestriction);
         }
 
         if (!StringUtils.isBlank(searchCriteria.getNumberTemplate())) {

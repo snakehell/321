@@ -100,7 +100,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PE
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
-import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -167,7 +166,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
-        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
         val receiptInfo = buildReceiptInfo();
         val receiptValue = getReceiptValue(receiptInfo);
@@ -186,7 +184,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(String.class).as(DOCUMENT_TYPE),
                         SHIPMENTS.WAYBILL_NUMBER.as(DOCUMENT_NUMBER),
                         SHIPMENTS.SHIPMENT_DATE.as(DOCUMENT_DATE),
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME).as(SHIPMENT_CONDITION),
+                        SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
                         SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
                         tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
                         castNull(UUID.class).as(TANKERLOAD_ID),
@@ -226,8 +224,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(String.class).as(PURCHASE_CONTRACT_NUMBER),
                         SHIPMENTS.ARRIVAL_DATE.as(ARRIVAL_DATE))
                 .from(SHIPMENTS)
-                .join(shipmentConditionsRestriction)
-                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
@@ -255,7 +253,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
-        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
 
         val currentRequestStatus = buildIntegrationRequestStatuses(TRANSSHIPMENT_ACTS.ID,
                 TRANSSHIPMENT_ACT_POSITIONS.ID);
@@ -312,7 +309,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
                         TRANSSHIPMENT_ACTS.DATE.as(DOCUMENT_DATE),
                         TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME).as(SHIPMENT_CONDITION),
+                        SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
                         tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
                         TANKERLOADS.ID.as(TANKERLOAD_ID),
                         TANKERLOADS.SHIPPING_DATE_SINCE.as(TANKERLOAD_SHIPPING_DATE_SINCE),
@@ -359,9 +356,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
-                .join(shipmentConditionsRestriction)
-                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID
-                            .eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)

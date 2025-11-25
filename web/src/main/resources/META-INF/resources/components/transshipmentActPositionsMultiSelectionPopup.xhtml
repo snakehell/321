@@ -71,7 +71,7 @@
                             <f:selectItem itemLabel=""/>
                             <f:selectItems value="#{not empty cc.attrs.shipmentCondition
                                                     ? [cc.attrs.shipmentCondition]
-                                                    : shipmentConditions.availableVisibleValues}"
+                                                    : shipmentConditions.visibleValues}"
                                            var="shipmentCondition"
                                            itemLabel="#{shipmentCondition.name}"/>
                         </i:selectOneMenu>

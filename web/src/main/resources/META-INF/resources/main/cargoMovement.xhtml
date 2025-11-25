@@ -34,8 +34,6 @@
                            var="TransshipmentStatus"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus"
                            var="ShipmentStatus"/>
-        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
-                           var="RouteNodePointType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExcelExportType"
                            var="ExcelExportType"/>
 
@@ -564,7 +562,7 @@
                                                      converter="#{selectItemsIdentifiableConverter}"
                                                      styleClass="col s12 m6 xl12">
                                         <f:selectItem itemLabel=""/>
-                                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                                        <f:selectItems value="#{shipmentConditions.visibleValues}"
                                                        var="shipmentCondition"
                                                        itemLabel="#{shipmentCondition.name}"/>
                                         <p:ajax event="change"
@@ -629,7 +627,6 @@
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
                                     <super:routeNodeMultiChooser label="#{applicationBundle['departurePoint']}"
-                                                                 pointType="#{RouteNodePointType.DEPARTURE_POINT}"
                                                                  value="#{filters.departurePoints}"
                                                                  styleClass="col s12 m6 xl12"/>
                                 </div>
@@ -641,7 +638,6 @@
                                      styleClass="dashboard-panel">
                                 <div class="filter-div">
                                     <super:routeNodeMultiChooser label="#{applicationBundle['destinationPoint']}"
-                                                                 pointType="#{RouteNodePointType.DESTINATION_POINT}"
                                                                  value="#{filters.destinationPoints}"
                                                                  styleClass="col s12 m6 xl12"/>
                                 </div>

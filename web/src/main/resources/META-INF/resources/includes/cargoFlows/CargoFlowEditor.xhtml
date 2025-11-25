@@ -17,8 +17,6 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
                        var="Role"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
-                       var="RouteNodePointType"/>
 
     <c:set var="cargoFlow"
            value="#{cargoFlowEditor.cargoFlow}"/>
@@ -44,13 +42,11 @@
 
                 <super:routeNodeChooser value="#{cargoFlow.departurePoint}"
                                         label="#{applicationBundle['departurePoint']}"
-                                        pointType="#{RouteNodePointType.DEPARTURE_POINT}"
                                         required="true"
                                         styleClass="col s12 m6"/>
 
                 <super:routeNodeChooser value="#{cargoFlow.destinationPoint}"
                                         label="#{applicationBundle['destinationPoint']}"
-                                        pointType="#{RouteNodePointType.DESTINATION_POINT}"
                                         styleClass="col s12 m6"/>
 
                 <super:salesPlaceChooser value="#{cargoFlow.salesPlace}"

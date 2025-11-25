@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.shipmentconditions;
 
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -21,16 +20,11 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentConditions {
     List<ShipmentConditionDto> allValues;
-    List<ShipmentConditionDto> allVisibleValues;
-    List<ShipmentConditionDto> availableVisibleValues;
+    List<ShipmentConditionDto> visibleValues;
 
-    public ShipmentConditions(ShipmentConditionService service, User currentUser) {
-        List<ShipmentConditionDto> allAvailableValues = service
-                .getAvailableShipmentCondition(currentUser.getUsername());
+    public ShipmentConditions(ShipmentConditionService service) {
         this.allValues = service.getAll();
-
-        this.allVisibleValues = buildVisibleFromValues(this.allValues);
-        this.availableVisibleValues = buildVisibleFromValues(allAvailableValues);
+        this.visibleValues = buildVisibleFromValues(this.allValues);
     }
 
     private List<ShipmentConditionDto> buildVisibleFromValues(List<ShipmentConditionDto> values) {
@@ -44,12 +38,8 @@ public class ShipmentConditions {
         return Collections.unmodifiableList(allValues);
     }
 
-    public List<ShipmentConditionDto> getAvailableVisibleValues() {
-        return Collections.unmodifiableList(availableVisibleValues);
-    }
-
-    public List<ShipmentConditionDto> getAllVisibleValues() {
-        return Collections.unmodifiableList(allVisibleValues);
+    public List<ShipmentConditionDto> getVisibleValues() {
+        return Collections.unmodifiableList(visibleValues);
     }
 
     public ShipmentConditionDto getByCode(String code) {
@@ -64,7 +54,7 @@ public class ShipmentConditions {
             return Collections.emptyList();
         }
 
-        return availableVisibleValues.stream()
+        return visibleValues.stream()
                 .filter(s -> actType.getShipmentConditions().contains(s))
                 .collect(Collectors.toUnmodifiableList());
     }

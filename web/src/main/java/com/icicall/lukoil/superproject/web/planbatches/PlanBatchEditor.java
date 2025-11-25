@@ -1197,7 +1197,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
-        if (shipmentConditions.getAllVisibleValues().contains(shipmentCondition)) {
+        if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
             planBatch.setShipmentCondition(shipmentCondition);
         } else {
             planBatch.setShipmentCondition(null);

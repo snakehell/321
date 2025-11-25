@@ -101,7 +101,7 @@
                                              hideNoSelectionOption="true">
                                 <f:selectItem itemLabel=""
                                               noSelectionOption="true"/>
-                                <f:selectItems value="#{shipmentConditions.allVisibleValues}"
+                                <f:selectItems value="#{shipmentConditions.visibleValues}"
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
                                 <p:ajax event="change"

@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +29,6 @@ import org.springframework.util.CollectionUtils;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
@@ -69,8 +67,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.PRODUCER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.notExists;
@@ -225,21 +221,9 @@ public class FullRegisterShipmentsDataPrintedFormQueryImpl implements FullRegist
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.COMMISSION_ACCEPTANCE.name()))
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()));
 
-        String username = searchCriteria.getUsername();
-
-        condition = condition.and(buildUserRestrictionCondition(
-                    username,
-                    TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID,
-                    UUID.class,
-                    UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildProducerSalesPlaceRestriction(
-                        username,
-                        PLAN_BATCHES.PRODUCER_ID,
-                        PLAN_BATCHES.SALES_PLACE_ID))
-                .and(permittedRouteNodeCondition(
-                        username,
-                        PLAN_BATCHES.DEPARTURE_POINT_ID,
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
+        condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                PLAN_BATCHES.PRODUCER_ID,
+                PLAN_BATCHES.SALES_PLACE_ID));
 
         if (searchCriteria.getSincePeriod() != null && searchCriteria.getTillPeriod() != null) {
             LocalDate dateSince = searchCriteria.getSincePeriod().atDay(1);

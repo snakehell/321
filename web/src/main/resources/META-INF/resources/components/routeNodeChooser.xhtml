@@ -13,7 +13,6 @@
         <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
-        <cc:attribute name="pointType" type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"/>
         <cc:attribute name="onChange"
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
@@ -29,7 +28,7 @@
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
                        clearSearchResultBeforePopupOpen="true"
-                       searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
@@ -70,7 +69,7 @@
                                      disabled="#{not empty cc.configuredShipmentCondition}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel=""/>
-                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                        <f:selectItems value="#{shipmentConditions.visibleValues}"
                                        var="shipmentCondition"
                                        itemLabel="#{shipmentCondition.name}"/>
                         <p:ajax event="change"

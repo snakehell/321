@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforc
 import com.icicall.lukoil.superproject.common.web.downloadreports.contractenforcement.ContractEnforcementSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.Routines;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -26,7 +25,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
@@ -63,8 +61,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.DAF_CODE;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_DESCRIPTION;
 import static com.icicall.lukoil.superproject.domain.main.settings.reportsettings.ContractEnforcementReportSettings.Type.MISSING_MINENERGO_PORT_EXTERNAL_CODE;
@@ -328,17 +324,9 @@ public class ContractEnforcementPrintedFormQueryImpl implements ContractEnforcem
     }
 
     private Condition buildRestrictionsCondition(@NonNull ContractEnforcementSearchCriteria searchCriteria) {
-        return permittedRouteNodeCondition(
-                searchCriteria.getUsername(),
-                PLAN_BATCHES.DEPARTURE_POINT_ID,
-                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
-                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
-                        SHIPMENT_CONDITIONS.ID,
-                        UUID.class,
-                        UserRestrictionType.SHIPMENT_CONDITION))
-                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+        return buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
                         PLAN_BATCHES.PRODUCER_ID,
-                        PLAN_BATCHES.SALES_PLACE_ID));
+                        PLAN_BATCHES.SALES_PLACE_ID);
     }
 
     private ContractEnforcementPrintedForm convert(Select<? extends Record> contractInfoQuery,

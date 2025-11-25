@@ -196,11 +196,7 @@ public class ShipmentService {
                 .productName(shipment.getMaterialTechnicalResource().getName())
                 .destinationPointName(extractField(shipment.getDestinationStation(), RouteNode::getName))
                 .cargoType(CargoType.OIL_PRODUCT)
-                .departurePointId(extractField(shipment.getDepartureStation(), RouteNode::getId))
-                .destinationPointId(extractField(shipment.getDestinationStation(), RouteNode::getId))
-                .productId(shipment.getMaterialTechnicalResource().getId())
                 .producerId(shipment.getRefinery().getId())
-                .shipmentConditionId(shipment.getShipmentCondition().getId())
                 .build();
     }
 

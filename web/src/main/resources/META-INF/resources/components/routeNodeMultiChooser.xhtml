@@ -11,7 +11,6 @@
         <cc:attribute name="popupTitle" type="java.lang.String" default="#{cc.attrs.label}"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
-        <cc:attribute name="pointType" type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"/>
         <cc:attribute name="onChange" type="java.lang.String"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="addableCounterpartyFilter" type="java.util.UUID"/>
@@ -24,7 +23,7 @@
             <i:multichooser id="chooser"
                             value="#{cc.attrs.value}"
                             label="#{cc.attrs.label}"
-                            searchAction="#{routeNodeMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                            searchAction="#{routeNodeMultiChooserManager.search(cc.getSearchCriteria())}"
                             popupTitle="#{cc.attrs.popupTitle}"
                             eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
                             required="#{cc.attrs.required}"
@@ -55,7 +54,7 @@
                                      disabled="#{not empty cc.configuredShipmentCondition}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel=""/>
-                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                        <f:selectItems value="#{shipmentConditions.visibleValues}"
                                        var="shipmentCondition"
                                        itemLabel="#{shipmentCondition.name}"/>
                         <p:ajax event="change"

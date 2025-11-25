@@ -16,7 +16,5 @@ public interface ShipmentConditions {
 
     Collection<ShipmentCondition> getAll();
 
-    Collection<ShipmentCondition> getAllWithRestrictions(String username);
-
     ShipmentCondition get(UUID id);
 }

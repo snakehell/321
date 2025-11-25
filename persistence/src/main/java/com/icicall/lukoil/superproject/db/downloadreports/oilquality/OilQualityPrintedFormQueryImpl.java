@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.oilquality.Oil
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.OilQualityTypeConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +24,6 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
@@ -68,8 +66,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.SULFUR_MASS_PE
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.WATER_MASS_PERCENTAGE;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL;
 import static com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType.AGENT_OIL;
 import static com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
@@ -317,16 +313,9 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.in(searchCriteria.getTankerIds()));
         }
 
-        String username = searchCriteria.getUsername();
-
-        condition = condition.and(buildPositionsCondition(username));
+        condition = condition.and(buildPositionsCondition(searchCriteria.getUsername()));
 
         condition = condition.and(buildPlanBatchCondition(searchCriteria));
-
-        condition = condition.and(buildUserRestrictionCondition(username,
-                SHIPMENT_CONDITIONS.ID,
-                UUID.class,
-                UserRestrictionType.SHIPMENT_CONDITION));
 
         // Проверка, что документ не указан в поле Номер документа предыдущего плеча
         // не удаленной позиции не стороннего акта
@@ -344,12 +333,7 @@ public class OilQualityPrintedFormQueryImpl implements OilQualityPrintedFormQuer
         condition = condition.and(buildProducerSalesPlaceRestriction(
                         username,
                         PLAN_BATCHES.PRODUCER_ID,
-                        PLAN_BATCHES.SALES_PLACE_ID))
-                .and(permittedRouteNodeCondition(
-                        username,
-                        PLAN_BATCHES.DEPARTURE_POINT_ID,
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
-                );
+                        PLAN_BATCHES.SALES_PLACE_ID));
 
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)

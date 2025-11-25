@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparamete
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.BarrelParametersPrintedFormTypeConverter;
-import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
@@ -51,8 +49,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TO
 import static com.icicall.lukoil.superproject.db.views.JooqFields.OIL_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.SALES_PLACE;
 import static com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction;
-import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
-import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType.COMMISSION_ACCEPTANCE;
 import static org.jooq.impl.DSL.field;
@@ -156,22 +152,9 @@ public class BarrelParametersPrintedFormQueryImpl implements BarrelParametersPri
                 .and(shipmentCondition)
                 .and(commissionOil);
 
-        String username = searchCriteria.getUsername();
-
-        condition = condition.and(buildProducerSalesPlaceRestriction(
-                        username,
-                        PLAN_BATCHES.PRODUCER_ID,
-                        PLAN_BATCHES.SALES_PLACE_ID))
-                .and(permittedRouteNodeCondition(
-                        username,
-                        PLAN_BATCHES.DEPARTURE_POINT_ID,
-                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID)
-                );
-
-        condition = condition.and(buildUserRestrictionCondition(username,
-                SHIPMENT_CONDITIONS.ID,
-                UUID.class,
-                UserRestrictionType.SHIPMENT_CONDITION));
+        condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                PLAN_BATCHES.PRODUCER_ID,
+                PLAN_BATCHES.SALES_PLACE_ID));
 
         condition = condition.and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID)));
 

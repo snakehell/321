@@ -26,7 +26,6 @@ import lombok.val;
 import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Record;
-import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +52,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VEHICLE_NUMBER;
-import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -81,7 +79,6 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val transportationTypeConverter = new TransportationTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
-        val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val transportEventDatesTransferStatus = buildCurrentRequestStatus(SHIPMENTS.ID.cast(String.class),
                 inline(null, LocalDateTime.class),
                 SHIPMENT_INTEGRATION_REQUEST_STATUSES,
@@ -92,10 +89,10 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .with(inspectorPermissions)
                 .select(SHIPMENTS.ID,
                         SHIPMENTS.TANKER_ID,
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID),
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.CODE),
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME),
-                        shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE),
+                        SHIPMENT_CONDITIONS.ID,
+                        SHIPMENT_CONDITIONS.CODE,
+                        SHIPMENT_CONDITIONS.NAME,
+                        SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.CONTRACT_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
@@ -126,8 +123,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                                 inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
                         SHIPMENTS.CODE)
                 .from(SHIPMENTS)
-                .join(shipmentConditionsRestriction)
-                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
@@ -165,8 +162,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     return CargoMovementReportDto.builder()
                             .id(r.get(SHIPMENTS.ID))
                             .dataType(ReportDataType.SHIPMENT)
-                            .shipmentCondition(buildShipmentCondition(r,
-                                    transportationTypeConverter, shipmentConditionsRestriction))
+                            .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
                             .tankerId(r.get(SHIPMENTS.TANKER_ID))
                             .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                             .date(r.get(SHIPMENTS.SHIPMENT_DATE))
@@ -196,14 +192,12 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
     }
 
     private ShipmentConditionDto buildShipmentCondition(Record record,
-                                                        TransportationTypeConverter converter,
-                                                        Select<? extends Record> shipmentConditionsRestriction) {
+                                                        TransportationTypeConverter converter) {
         return ShipmentConditionDto.builder()
-                .id(record.get(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID)))
-                .code(record.get(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.CODE)))
-                .name(record.get(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME)))
-                .transportationType(record
-                        .get(shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE), converter))
+                .id(record.get(SHIPMENT_CONDITIONS.ID))
+                .code(record.get(SHIPMENT_CONDITIONS.CODE))
+                .name(record.get(SHIPMENT_CONDITIONS.NAME))
+                .transportationType(record.get(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE, converter))
                 .build();
     }
 
