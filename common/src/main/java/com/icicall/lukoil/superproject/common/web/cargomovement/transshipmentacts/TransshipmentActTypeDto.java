@@ -46,8 +46,7 @@ public class TransshipmentActTypeDto implements Serializable, Identifiable<UUID>
     }
 
     public boolean isPipeDispatch() {
-        return ActionType.DISPATCH.equals(actionType)
-                && isShipmentConditionPresent(PIPE);
+        return isDispatch() && isShipmentConditionPresent(PIPE);
     }
 
     public boolean isDispatch() {

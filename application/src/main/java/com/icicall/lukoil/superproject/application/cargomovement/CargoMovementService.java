@@ -13,7 +13,6 @@ import com.icicall.lukoil.superproject.common.transshipmentactpositions.Transshi
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExcelExportType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
@@ -187,7 +186,7 @@ public class CargoMovementService {
                 .build();
         List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
-        return parameters.getActType().getActionType().equals(ActionType.DISPATCH)
+        return parameters.getActType().isDispatch()
                 ? buildPositionsWithVolumes(acts, parameters)
                 : buildFilteredPositionsWithInitialVolumes(acts, parameters);
     }
@@ -314,7 +313,7 @@ public class CargoMovementService {
                 .previousTransshipmentAct(previousAct)
                 .shipment(position.getShipment())
                 .planBatch(!parameters.getShipmentCondition().isPipe()
-                        && parameters.getActType().getActionType() == ActionType.DISPATCH
+                        && parameters.getActType().isDispatch()
                             ? null
                             : position.getPlanBatch())
                 .inventorySurplus(position.getInventorySurplus())

@@ -223,7 +223,7 @@ public class TransshipmentActPlacementService {
                 ShippingDocumentDto::getRouteTelegramNumber,
                 "");
 
-        String numberTemplate = actType.getActionType() == ActionType.RECEIPT
+        String numberTemplate = actType.isReceipt()
                 ? "R/%s"
                 : "D/%s";
 

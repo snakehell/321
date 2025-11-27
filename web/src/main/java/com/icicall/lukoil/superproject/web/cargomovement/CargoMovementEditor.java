@@ -1005,7 +1005,7 @@ public class CargoMovementEditor
 
     public boolean isSeaShipment() {
         return transshipmentAct != null
-                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getActType().isDispatch()
                 && transshipmentAct.getShipmentCondition().isSea();
     }
 
@@ -1015,7 +1015,7 @@ public class CargoMovementEditor
     }
 
     public ShipmentConditionDto getPreviousActShipmentCondition() {
-        if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
+        if (transshipmentAct.getActType().isReceipt()) {
             return transshipmentAct.getShipmentCondition();
         }
         return null;
