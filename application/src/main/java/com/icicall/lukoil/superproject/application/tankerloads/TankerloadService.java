@@ -52,6 +52,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS;
 import static java.util.stream.Collectors.minBy;
@@ -450,11 +451,13 @@ public class TankerloadService {
     }
 
     private boolean hasInactiveUnloadPoints(TankerloadDto tankerload) {
-        Set<UUID> ids = tankerload.getLoadingInstructions()
-                .stream()
-                .flatMap(li -> li.getUnloadPoints().stream())
-                .map(LoadingInstructionUnloadPointDto::getUnloadPoint)
-                .map(UnloadPointDto::getId)
+        Set<UUID> ids = Stream.concat(tankerload.getLoadingInstructions()
+                                .stream()
+                                .flatMap(li -> li.getUnloadPoints().stream())
+                                .map(LoadingInstructionUnloadPointDto::getUnloadPoint)
+                                .map(UnloadPointDto::getId),
+                        Stream.ofNullable(tankerload.getUnloadPoint())
+                                .map(UnloadPointDto::getId))
                 .collect(Collectors.toSet());
 
         if (ids.isEmpty()) {
