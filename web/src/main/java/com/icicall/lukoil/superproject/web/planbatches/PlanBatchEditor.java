@@ -149,7 +149,6 @@ import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -161,6 +160,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -199,6 +199,7 @@ import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.reducing;
 import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @ViewScoped
@@ -960,39 +961,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .endDate(planBatch.getShippingPeriod().atEndOfMonth())
                     .build();
 
-            var contracts = contractService.getContractData(searchCriteria);
+            updateContractData(contractService.getContractData(searchCriteria),
+                    purchaseContractData,
+                    messagesBundle.getString("moreThanOnePurchaseContractFound"),
+                    c -> true,
+                    c -> {
+                        purchaseContractData = c;
+                        onPurchaseContractDataChange();
+                    },
+                    () -> {
+                        resetPurchaseContractData();
 
-            if (contracts.size() == 1) {
-                purchaseContractData = contracts.get(0);
-                onPurchaseContractDataChange();
-                return;
-            }
-            if (contracts.size() > 1) {
-                ToastAssistant.showInfo(messagesBundle.getString("moreThanOnePurchaseContractFound"));
-                if (purchaseContractData != null) {
-                    UUID contractPositionId = purchaseContractData.getContractPositionId();
+                        if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
 
-                    Predicate<ContractDataDto> predicate = c -> contractPositionId.equals(c.getContractPositionId());
+                            if (planBatch.getCargoType() == CargoType.OIL) {
+                                planBatch.setOilType(null);
+                            }
 
-                    if (containsMatchingElement(contracts, predicate)) {
-                        return;
-                    }
-                }
-            }
-            purchaseContractData = null;
-            planBatch.setPurchaseContract(null);
-            planBatch.setPurchaseContractPosition(null);
-
-            if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
-
-                if (planBatch.getCargoType() == CargoType.OIL) {
-                    planBatch.setOilType(null);
-                }
-
-                if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
-                    planBatch.setMaterial(null);
-                }
-            }
+                            if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
+                                planBatch.setMaterial(null);
+                            }
+                        }
+                    });
         }
     }
 
@@ -1017,41 +1007,73 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .preferredMtrCode(getMtrCodeForSalesContractData())
                     .build();
 
-            var contracts = contractService.getContractData(searchCriteria);
+            Predicate<ContractDataDto> salesContractPredicate = c -> isAgentPlanBatch()
+                    || Objects.equals(salesContractData.getSupplyConditionId(), c.getSupplyConditionId())
+                        && Objects.equals(salesContractData.getSupplyDirection(), c.getSupplyDirection());
+
+            updateContractData(contractService.getContractData(searchCriteria),
+                    salesContractData,
+                    messagesBundle.getString("moreThanOneSalesContractFound"),
+                    salesContractPredicate,
+                    c -> {
+                        salesContractData = c;
+                        onSalesContractDataChange();
+                    },
+                    () -> {
+                        resetSalesContractData();
+
+                        if (planBatch.isCommissionOilPlanBatch()) {
+                            updateSalesPlaces();
+                            fillSearchBySupplyDirection();
+                        }
+
+                        if (planBatch.getCargoType() == CargoType.OIL) {
+                            planBatch.setOilType(null);
+                            updateTankerloadPositionsSalesContract(null);
+                        }
+                    });
+        }
+    }
+
+    private void updateContractData(List<ContractDataDto> contracts,
+                                    ContractDataDto currentContract,
+                                    String tooManyMessage,
+                                    Predicate<ContractDataDto> matcher,
+                                    Consumer<ContractDataDto> onSuccessUpdater,
+                                    Runnable noMatchesAction) {
+
+        if (!CollectionUtils.isEmpty(contracts)) {
+            Optional<ContractDataDto> foundContract = Optional.empty();
 
             if (contracts.size() == 1) {
-                salesContractData = contracts.get(0);
-                onSalesContractDataChange();
-                return;
-            }
-            if (contracts.size() > 1) {
-                ToastAssistant.showInfo(messagesBundle.getString("moreThanOneSalesContractFound"));
-                if (salesContractData != null) {
-                    UUID contractPositionId = salesContractData.getContractPositionId();
-                    UUID supplyConditionId = salesContractData.getSupplyConditionId();
-                    SupplyDirectionDto supplyDirection = salesContractData.getSupplyDirection();
+                foundContract = Optional.of(contracts.get(0));
+            } else {
+                ToastAssistant.showInfo(tooManyMessage);
 
-                    Predicate<ContractDataDto> predicate = c -> contractPositionId.equals(c.getContractPositionId())
-                            && (isAgentPlanBatch() || Objects.equals(supplyConditionId, c.getSupplyConditionId())
-                                && Objects.equals(supplyDirection, c.getSupplyDirection()));
-
-                    if (containsMatchingElement(contracts, predicate)) {
-                        return;
-                    }
+                if (currentContract != null) {
+                    foundContract = contracts.stream()
+                            .filter(c -> currentContract.getMasterContractNumber().equals(c.getMasterContractNumber()))
+                            .filter(matcher)
+                            .limit(2)
+                            .collect(reducing((a, b) -> null));
                 }
             }
-            resetSalesContractData();
 
-            if (planBatch.isCommissionOilPlanBatch()) {
-                updateSalesPlaces();
-                fillSearchBySupplyDirection();
-            }
+            if (foundContract.isPresent()) {
+                ContractDataDto contract = foundContract.get();
 
-            if (planBatch.getCargoType() == CargoType.OIL) {
-                planBatch.setOilType(null);
-                updateTankerloadPositionsSalesContract(null);
+                if (currentContract == null
+                        || !(currentContract.getContractPositionId().equals(contract.getContractPositionId())
+                                && matcher.test(contract))) {
+
+                    onSuccessUpdater.accept(contract);
+                }
+
+                return;
             }
         }
+
+        noMatchesAction.run();
     }
 
     private void updateTankerloadPositionsSalesContract(ContractDto salesContract) {
@@ -1205,15 +1227,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSalesContractData() {
-        if (planBatch.getSalesContract() == null) {
+        ContractDto salesContract = planBatch.getSalesContract();
+        if (salesContract == null) {
             salesContractData = null;
             return;
         }
 
         salesContractData = ContractDataDto.builder()
-                .registryNumber(planBatch.getSalesContract().getRegistryNumber())
-                .fullNumber(planBatch.getSalesContract().getFullNumber())
-                .additionalAgreementNumber(planBatch.getSalesContract().getAdditionalAgreementNumber())
+                .registryNumber(salesContract.getRegistryNumber())
+                .fullNumber(salesContract.getFullNumber())
+                .additionalAgreementNumber(salesContract.getAdditionalAgreementNumber())
+                .parentContractNumber(salesContract.getParentContractNumber())
                 .supplyConditionId(planBatch.getSupplyCondition() != null
                         ? planBatch.getSupplyCondition().getId()
                         : null)
@@ -1226,15 +1250,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillPurchaseContractData() {
-        if (planBatch.getPurchaseContract() == null) {
+        ContractDto purchaseContract = planBatch.getPurchaseContract();
+        if (purchaseContract == null) {
             purchaseContractData = null;
             return;
         }
 
         purchaseContractData = ContractDataDto.builder()
-                .registryNumber(planBatch.getPurchaseContract().getRegistryNumber())
-                .fullNumber(planBatch.getPurchaseContract().getFullNumber())
-                .additionalAgreementNumber(planBatch.getPurchaseContract().getAdditionalAgreementNumber())
+                .registryNumber(purchaseContract.getRegistryNumber())
+                .fullNumber(purchaseContract.getFullNumber())
+                .additionalAgreementNumber(purchaseContract.getAdditionalAgreementNumber())
+                .parentContractNumber(purchaseContract.getParentContractNumber())
                 .contractPositionId(planBatch.getPurchaseContractPosition().getId())
                 .build();
     }
@@ -1881,9 +1907,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setDeparturePoint(null);
         planBatch.setDestinationPoint(null);
         planBatch.setSalesPlace(null);
-        purchaseContractData = null;
-        planBatch.setPurchaseContract(null);
-        planBatch.setPurchaseContractPosition(null);
+        resetPurchaseContractData();
         resetSalesContractData();
         planBatch.setMaterial(null);
         planBatch.setOilType(null);
@@ -2020,10 +2044,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (producerChanged) {
             if (isPurchaseContractFieldAvailable()) {
-                purchaseContractData = null;
-                planBatch.setPurchaseContract(null);
-                planBatch.setPurchaseContractPosition(null);
-
+                resetPurchaseContractData();
                 updateSeller();
             }
 
@@ -2059,10 +2080,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSeller(null);
 
         if (isPurchaseContractFieldAvailable()) {
-            purchaseContractData = null;
-            planBatch.setPurchaseContract(null);
-            planBatch.setPurchaseContractPosition(null);
-
+            resetPurchaseContractData();
             updateSeller();
             updatePurchaseContractData();
         }
@@ -2133,6 +2151,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     || businessOperation.getShipmentCondition().isPipe();
             default -> false;
         };
+    }
+
+    private void resetPurchaseContractData() {
+        planBatch.setPurchaseContract(null);
+        planBatch.setPurchaseContractPosition(null);
+        purchaseContractData = null;
     }
 
     private void resetSalesContractData() {
@@ -3319,11 +3343,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return position.isInitial()
                 ? "initial-row"
                 : "";
-    }
-
-    private <T> boolean containsMatchingElement(Collection<T> collection, Predicate<T> predicate) {
-        return collection.stream()
-            .anyMatch(predicate);
     }
 
     public boolean isRenderedExportScheduleFields() {
