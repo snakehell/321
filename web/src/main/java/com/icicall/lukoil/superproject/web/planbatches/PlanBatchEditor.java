@@ -2846,13 +2846,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         LocalDate date = planBatch.getShippingPeriod().atEndOfMonth();
 
         if (routeTelegramNumber != null) {
-            number = actType.getActionType() == ActionType.DISPATCH
+            number = actType.isDispatch()
                     ? String.format("D/%s", routeTelegramNumber)
                     : String.format("R/%s", routeTelegramNumber);
         }
 
         MaterialTechnicalResourceNodeDto material = planBatch.getMaterial();
-        BigDecimal volumeAmount = actType.getActionType() == ActionType.DISPATCH
+        BigDecimal volumeAmount = actType.isDispatch()
                 ? extractField(shippingDocument, ShippingDocumentDto::getQuantityIn)
                 : extractField(shippingDocument, ShippingDocumentDto::getQuantityOut);
 

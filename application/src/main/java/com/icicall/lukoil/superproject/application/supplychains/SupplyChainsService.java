@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
@@ -161,7 +160,7 @@ public class SupplyChainsService {
                         .map(position -> TransshipmentActPositionDto.builder()
                                 .previousTransshipmentAct(act)
                                 .planBatch(!parameters.getShipmentCondition().isPipe()
-                                        && parameters.getActType().getActionType() == ActionType.DISPATCH
+                                        && parameters.getActType().isDispatch()
                                             ? null
                                             : position.getPlanBatch())
                                 .shipment(position.getShipment())

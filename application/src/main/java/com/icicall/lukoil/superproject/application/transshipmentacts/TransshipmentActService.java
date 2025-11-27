@@ -342,7 +342,7 @@ public class TransshipmentActService {
             return "actsVolumeBarrelIsNotEqualToPositionsVolumeBarrelSum";
         }
 
-        if (transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
+        if (!transshipmentAct.getActType().isReceipt()) {
             return null;
         }
 
@@ -507,7 +507,7 @@ public class TransshipmentActService {
 
     private boolean isBillOfLadingDocumentType(TransshipmentActDto transshipmentAct) {
         return transshipmentAct != null
-                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getActType().isDispatch()
                 && !transshipmentAct.getActType().isOutside()
                 && transshipmentAct.getShipmentCondition().isSea();
     }

@@ -663,7 +663,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         if (actType == null || shipmentCondition == null) {
             return false;
         }
-        return preset && actType.getActionType() == ActionType.DISPATCH && shipmentCondition.isSea();
+        return preset && actType.isDispatch() && shipmentCondition.isSea();
     }
 
     public TransshipmentActDto createAct() {
@@ -672,7 +672,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         if (preset) {
             List<TransshipmentActPositionDto> positions;
 
-            if (actType.getActionType().equals(ActionType.DISPATCH)) {
+            if (actType.isDispatch()) {
                 if (shipmentCondition.isSea()) {
                     draft.setMaterial(mtr);
                     draft.setDate(date);

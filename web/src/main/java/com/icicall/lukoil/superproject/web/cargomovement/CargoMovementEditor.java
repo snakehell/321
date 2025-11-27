@@ -995,7 +995,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public boolean isSeaShipment() {
         return transshipmentAct != null
-                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getActType().isDispatch()
                 && transshipmentAct.getShipmentCondition().isSea();
     }
 
@@ -1005,7 +1005,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public ShipmentConditionDto getPreviousActShipmentCondition() {
-        if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
+        if (transshipmentAct.getActType().isReceipt()) {
             return transshipmentAct.getShipmentCondition();
         }
         return null;

@@ -202,7 +202,7 @@ public class TransshipmentActValidator {
                     return messages;
                 }
 
-                if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT
+                if (transshipmentAct.getActType().isReceipt()
                         && hasAnySurplusPositionWithoutPreviousDocument(activePositions)) {
 
                     messages.add(buildErrorMessage("needToFillActNumberPreviousForAllPositionsWithSurplus"));
@@ -538,7 +538,7 @@ public class TransshipmentActValidator {
 
     private boolean isSeaShipment(TransshipmentActDto transshipmentAct) {
         return transshipmentAct != null
-                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getActType().isDispatch()
                 && transshipmentAct.getShipmentCondition().isSea();
     }
 
@@ -1113,12 +1113,12 @@ public class TransshipmentActValidator {
     }
 
     private boolean isAcceptanceActOfFirstShoulder(TransshipmentActTypeDto actType, TransshipmentActDto previousAct) {
-        return ActionType.RECEIPT.equals(actType.getActionType()) && previousAct == null;
+        return actType.isReceipt() && previousAct == null;
     }
 
     private boolean isAcceptanceActWithPreviousActAndSeaCondition(TransshipmentActTypeDto actType,
                                                                   TransshipmentActDto previousAct) {
-        return ActionType.RECEIPT.equals(actType.getActionType())
+        return actType.isReceipt()
                 && previousAct != null
                 && actType.isShipmentConditionPresent(SEA);
     }
@@ -1153,14 +1153,14 @@ public class TransshipmentActValidator {
 
     private boolean isNeedToFillTanker(TransshipmentActDto act) {
         return act.getShipmentCondition().getTransportationType() == TransportationType.WATER
-                && act.getActType().getActionType() != ActionType.RECEIPT
+                && !act.getActType().isReceipt()
                 && act.getTanker() == null;
     }
 
     private boolean isNeedToFillVehicleNumber(TransshipmentActDto act) {
         return act.getShipmentCondition().getTransportationType() != TransportationType.WATER
                 && !act.getShipmentCondition().isPipe()
-                && act.getActType().getActionType() != ActionType.RECEIPT
+                && !act.getActType().isReceipt()
                 && StringUtils.isBlank(act.getVehicleNumber());
     }
 
@@ -1199,7 +1199,7 @@ public class TransshipmentActValidator {
 
     private boolean isNeedToValidateTransshipmentPoint(TransshipmentActDto act,
                                                        List<TransshipmentActPositionDto> activePositions) {
-        if (act.getActType().getActionType() != ActionType.DISPATCH) {
+        if (!act.getActType().isDispatch()) {
             return false;
         }
 

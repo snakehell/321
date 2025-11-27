@@ -56,7 +56,7 @@ public class TransshipmentActTypes {
         if (prevActionType == ActionType.RECEIPT) {
             return getValues()
                     .stream()
-                    .filter(t -> t.getActionType() == ActionType.DISPATCH)
+                    .filter(TransshipmentActTypeDto::isDispatch)
                     .filter(t -> !t.isOutside())
                     .filter(t -> t.getShipmentConditions().contains(prevShipmentCondition))
                     .collect(Collectors.toList());

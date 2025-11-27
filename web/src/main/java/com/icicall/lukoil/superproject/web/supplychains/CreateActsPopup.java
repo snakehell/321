@@ -382,7 +382,7 @@ public class CreateActsPopup {
                 boolean basedOnDispatch = getNonSurplusItems()
                         .stream()
                         .allMatch(i -> i.isShipment()
-                                || (i.isActPosition() && i.getActType().getActionType() == ActionType.DISPATCH));
+                                || (i.isActPosition() && i.getActType().isDispatch()));
 
                 if (basedOnDispatch) {
                     if (destinationPointIds.size() > 1) {
@@ -411,7 +411,7 @@ public class CreateActsPopup {
             }
 
             boolean basedOnSurplusAndReceiptActs = isAllMatching(s -> s.isSurplus()
-                    || (s.isActPosition() && s.getActType().getActionType() == ActionType.RECEIPT));
+                    || (s.isActPosition() && s.getActType().isReceipt()));
 
             if (basedOnSurplusAndReceiptActs && transshipmentPointIds.size() > 1) {
                 Set<TransportationRouteNodeData> transportHubs =
@@ -556,7 +556,7 @@ public class CreateActsPopup {
         draft.setActType(actType);
         draft.setShipmentCondition(shipmentCondition);
 
-        if (actType.getActionType().equals(ActionType.DISPATCH) && operationPoint != null) {
+        if (actType.isDispatch() && operationPoint != null) {
             draft.setTransshipmentPoint(operationPoint);
         }
 

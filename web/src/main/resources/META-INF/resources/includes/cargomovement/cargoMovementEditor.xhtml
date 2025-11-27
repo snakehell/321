@@ -48,7 +48,7 @@
 
                 <p:tab id="cargoMovementTransportEventsTab"
                        title="#{applicationBundle['transportEvents']}"
-                       rendered="#{transshipmentAct.actType.actionType == ActionType.DISPATCH
+                       rendered="#{transshipmentAct.actType.dispatch
                                     or transshipmentAct.actType.actionType == ActionType.COMMISSION_ACCEPTANCE}"
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementTransportEventsTab.xhtml"/>

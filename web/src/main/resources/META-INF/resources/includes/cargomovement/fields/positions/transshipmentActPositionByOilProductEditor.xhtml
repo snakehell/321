@@ -84,7 +84,7 @@
                                                    availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    materialTechnicalResource="#{position.transshipmentAct.material}"
-                                                   required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH
+                                                   required="#{position.transshipmentAct.actType.dispatch
                                                                 and not position.transshipmentAct.actType.outside
                                                                 and empty position.inventoryPositionSurplus
                                                                 and not position.transshipmentAct.transshipmentFromShipment}"
