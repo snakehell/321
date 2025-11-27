@@ -61,6 +61,7 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                         CONTRACTS.REGISTRY_NUMBER,
                         CONTRACTS.FULL_NUMBER,
                         CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
+                        CONTRACTS.PARENT_CONTRACT_NUMBER,
                         CONTRACT_POSITIONS.ID,
                         COUNTERPARTIES.ID,
                         COUNTERPARTIES.NAME,
@@ -125,6 +126,7 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                             .registryNumber(r.get(CONTRACTS.REGISTRY_NUMBER))
                             .fullNumber(r.get(CONTRACTS.FULL_NUMBER))
                             .additionalAgreementNumber(r.get(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER))
+                            .parentContractNumber(r.get(CONTRACTS.PARENT_CONTRACT_NUMBER))
                             .contractPositionId(r.get(CONTRACT_POSITIONS.ID))
                             .customer(CounterpartyDto.builder()
                                     .id(r.get(COUNTERPARTIES.ID))

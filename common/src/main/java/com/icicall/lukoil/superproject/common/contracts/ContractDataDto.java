@@ -17,6 +17,7 @@ public class ContractDataDto implements Serializable, ContractContentDto {
     String registryNumber;
     String fullNumber;
     String additionalAgreementNumber;
+    String parentContractNumber;
     UUID contractPositionId;
     CounterpartyDto customer;
     MaterialTechnicalResourceDto material;
@@ -25,4 +26,8 @@ public class ContractDataDto implements Serializable, ContractContentDto {
     SupplyDirectionDto supplyDirection;
     LocalDate startDate;
     LocalDate endDate;
+
+    public String getMasterContractNumber() {
+        return parentContractNumber != null ? parentContractNumber : fullNumber;
+    }
 }
