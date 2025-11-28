@@ -120,7 +120,9 @@ public class TransshipmentActChooserSearchQueryImpl implements TransshipmentActC
             condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMaterialId()));
         }
 
-        condition = condition.and(addPositionCondition(searchCriteria));
+        if (searchCriteria.isRestricted() || searchCriteria.isOnlyActive()) {
+            condition = condition.and(addPositionCondition(searchCriteria));
+        }
 
         return condition;
     }
