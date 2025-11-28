@@ -286,7 +286,8 @@
                         </i:toolbarItem>
                     </f:facet>
 
-                    <p:columnToggler datasource="riverloadsTable"
+                    <p:columnToggler id="riverloadsColumnToggler"
+                                     datasource="riverloadsTable"
                                      trigger="columnToggler:columnTogglerButton">
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
@@ -333,7 +334,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
-                                update="@form"/>
+                                update="riverloadsForm:riverloadsWrapper:riverloadsTable
+                                        riverloadsForm:riverloadsWrapper:riverloadsColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort"
                                 oncomplete="initDropdowns()"/>
