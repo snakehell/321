@@ -57,4 +57,6 @@ public class CargoMovementSearchCriteria {
     String contractNumberTemplate;
     String salesContractNumberTemplate;
     String purchaseContractNumberTemplate;
+    @Builder.Default
+    boolean restricted = true;
 }

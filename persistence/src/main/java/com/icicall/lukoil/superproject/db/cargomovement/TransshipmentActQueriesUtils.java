@@ -481,7 +481,9 @@ public class TransshipmentActQueriesUtils {
                     : hasDeviation.not());
         }
 
-        condition = condition.and(addPositionCondition(searchCriteria, deleted));
+        if (needToAddPositionCondition(searchCriteria)) {
+            condition = condition.and(addPositionCondition(searchCriteria, deleted));
+        }
 
         return condition;
     }
@@ -542,13 +544,34 @@ public class TransshipmentActQueriesUtils {
         return condition;
     }
 
+    private static boolean needToAddPositionCondition(CargoMovementSearchCriteria searchCriteria) {
+        return searchCriteria.isRestricted()
+                || searchCriteria.getOilType() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getManufacturerIds())
+                || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
+                || !CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())
+                || !CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())
+                || !CollectionUtils.isEmpty(searchCriteria.getDeparturePointIds())
+                || !CollectionUtils.isEmpty(searchCriteria.getPlanBatches())
+                || StringUtils.hasText(searchCriteria.getNominationPosition())
+                || StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())
+                || searchCriteria.getShipmentDateSince() != null
+                || searchCriteria.getShipmentDateTill() != null
+                || searchCriteria.getContractNumberTemplate() != null
+                || searchCriteria.getSalesContractNumberTemplate() != null
+                || searchCriteria.getPurchaseContractNumberTemplate() != null;
+    }
+
     private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria,
                                                   Field<Boolean> deleted) {
 
-        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                .and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
-                        coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
-                        PLAN_BATCHES.SALES_PLACE_ID));
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+
+        if (searchCriteria.isRestricted()) {
+            condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
+                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
+                    PLAN_BATCHES.SALES_PLACE_ID));
+        }
 
         if (searchCriteria.getOilType() != null) {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));

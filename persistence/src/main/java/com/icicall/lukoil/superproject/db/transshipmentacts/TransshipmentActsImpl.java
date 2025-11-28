@@ -271,7 +271,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 || !CollectionUtils.isEmpty(searchCriteria.getPositionIds())
                 || searchCriteria.getShipmentFilter() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())
-                || searchCriteria.getProducerId() != null;
+                || searchCriteria.getProducerId() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getPreviousActIds());
     }
 
     private Condition buildActPositionsCondition(TransshipmentActSearchCriteria searchCriteria) {
@@ -336,7 +337,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                             .eq(searchCriteria.getProducerId()));
         }
 
-        if (searchCriteria.getPreviousActIds() != null) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getPreviousActIds())) {
             condition = condition.and(
                     TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(searchCriteria.getPreviousActIds()));
         }
