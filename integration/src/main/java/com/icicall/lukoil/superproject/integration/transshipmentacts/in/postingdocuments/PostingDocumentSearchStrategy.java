@@ -39,9 +39,9 @@ import static java.text.MessageFormat.format;
 @Slf4j
 public class PostingDocumentSearchStrategy implements EntitySearchStrategy<ActDataWrapper, TransshipmentActsWrapper> {
     TransshipmentActsExistedFindQuery transshipmentActsExistedFindQuery;
+    TransshipmentActs transshipmentActs;
     ResourceBundle messagesBundle;
     Collection<TransshipmentAct> acts;
-    TransshipmentActs transshipmentActs;
 
     @Override
     public TransshipmentActsWrapper findCorrespondingEntity(ActDataWrapper dto,
@@ -128,7 +128,7 @@ public class PostingDocumentSearchStrategy implements EntitySearchStrategy<ActDa
         } else {
             TransshipmentAct act = found.iterator().next();
 
-            entity.add(actData, act);
+            entity.add(actData, transshipmentActs.get(act.getId()));
             acts.remove(act);
         }
 
