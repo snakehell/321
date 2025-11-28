@@ -475,7 +475,7 @@
                                                        var="reportDataType"
                                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, reportDataType)}"/>
                                         <p:ajax event="change"
-                                                process="@this"
+                                                process="cargoMovementForm:cargoMovementWrapper:filtersBoard"
                                                 listener="#{cargoMovementManager.onReportTypeChange()}"
                                                 update="cargoMovementForm:cargoMovementWrapper:documentTypeFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
