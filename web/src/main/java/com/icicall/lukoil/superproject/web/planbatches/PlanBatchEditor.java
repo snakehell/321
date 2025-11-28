@@ -1433,6 +1433,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                             .planBatchId(planBatch.getId())
                             .tankerloadPositionId(p.getId())
+                            .onlyActive(true)
                             .build();
 
                     TransshipmentActDto transshipmentAct = transshipmentActService.getActs(searchCriteria)
@@ -1446,6 +1447,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                 .loadingInstructionId(extractField(p.getLoadingInstruction(),
                                         LoadingInstructionDto::getId))
                                 .billOfLadingPlanNumber(p.getBillOfLadingPlanNumber())
+                                .planBatchId(p.getPlanBatch().getId())
+                                .onlyActive(true)
                                 .build();
 
                         transshipmentAct = transshipmentActService.getActs(searchCriteria)
@@ -3041,25 +3044,46 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        chosenTankerloadPosition.setTransshipmentAct(chosenTransshipmentAct);
-        chosenTankerloadPosition.setVolume(getPositionVolume(chosenTransshipmentAct));
+        List<TransshipmentActPositionDto> positionsFromSavedAct = chosenTransshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> Objects.equals(pos.getPlanBatch(), planBatch))
+                .toList();
+
+        tankerloadPositionActs.stream()
+                .filter(tpa -> positionsFromSavedAct.stream()
+                        .anyMatch(t -> Objects.equals(t.getTankerloadPosition(), tpa.getTankerloadPosition())))
+                .forEach(this::updateTankerloadPositionAct);
+
+        if (!CollectionUtils.isEmpty(positionsFromSavedAct)) {
+            updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
+        }
+    }
+
+    private void updateTankerloadPositionAct(TankerloadPositionTransshipmentActDto tankerloadPositionWrapper) {
+        TankerloadPositionDto tankerloadPosition = tankerloadPositionWrapper.getTankerloadPosition();
+
+        boolean presentActivePosition = chosenTransshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .anyMatch(p -> Objects.equals(p, tankerloadPosition));
 
         if (planBatch.getCargoType() == CargoType.OIL) {
-            // Проверка, что после сохранения акта позиция номинации присутствует в неудаленных позициях акта
-            var status = chosenTransshipmentAct.getPositions()
-                    .stream()
-                    .filter(p -> !p.isDeleted())
-                    .map(TransshipmentActPositionDto::getTankerloadPosition)
-                    .filter(Objects::nonNull)
-                    .anyMatch(p -> Objects.equals(p, chosenTankerloadPosition.getTankerloadPosition()))
-                        ? TankerloadPositionShipmentStatus.LOADED
-                        : TankerloadPositionShipmentStatus.UNSPECIFIED;
+            var status = presentActivePosition
+                    ? TankerloadPositionShipmentStatus.LOADED
+                    : TankerloadPositionShipmentStatus.UNSPECIFIED;
 
-            chosenTankerloadPosition.getTankerloadPosition()
-                    .setTankerloadPositionShipmentStatus(status);
+            tankerloadPosition.setTankerloadPositionShipmentStatus(status);
         }
 
-        updatePlanBatchLinkedActPositionPostStatus(chosenTankerloadPosition.getTransshipmentAct());
+        if (presentActivePosition) {
+            tankerloadPositionWrapper.setTransshipmentAct(chosenTransshipmentAct);
+            tankerloadPositionWrapper.setVolume(getPositionVolume(chosenTransshipmentAct));
+        } else {
+            tankerloadPositionWrapper.setTransshipmentAct(null);
+            tankerloadPositionWrapper.setVolume(getPositionVolume(null));
+        }
     }
 
     public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createShipmentAct() {
