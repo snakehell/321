@@ -599,7 +599,8 @@
                         </i:toolbarItem>
                     </f:facet>
 
-                    <p:columnToggler datasource="tankerloadsTable"
+                    <p:columnToggler id="tankerloadsColumnToggler"
+                                     datasource="tankerloadsTable"
                                      trigger="columnToggler:columnTogglerButton">
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
@@ -639,7 +640,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
-                                update="@form"/>
+                                update="tankerloadsForm:tankerloadsWrapper:tankerloadsTable
+                                        tankerloadsForm:tankerloadsWrapper:tankerloadsColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort"
                                 oncomplete="initDropdowns()"/>

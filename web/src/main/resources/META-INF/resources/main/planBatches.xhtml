@@ -1181,7 +1181,8 @@
                         </i:toolbarItem>
                     </f:facet>
 
-                    <p:columnToggler datasource="planBatchesTable"
+                    <p:columnToggler id="planBatchesColumnToggler"
+                                     datasource="planBatchesTable"
                                      trigger="columnToggler:columnTogglerButton">
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
@@ -1227,7 +1228,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
-                                update="@form"/>
+                                update="planBatchesForm:planBatchesWrapper:planBatchesTable
+                                        planBatchesForm:planBatchesWrapper:planBatchesColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
 
                         <p:column id="select"

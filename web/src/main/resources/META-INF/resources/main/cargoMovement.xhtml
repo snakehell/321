@@ -1118,7 +1118,8 @@
                         </i:dropdown>
                     </f:facet>
 
-                    <p:columnToggler datasource="cargoMovementTable"
+                    <p:columnToggler id="cargoMovementColumnToggler"
+                                     datasource="cargoMovementTable"
                                      trigger="columnToggler:columnTogglerButton">
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
@@ -1170,7 +1171,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
-                                update="@form"/>
+                                update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
+                                        cargoMovementForm:cargoMovementWrapper:cargoMovementColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
 
                         <p:column id="select"
