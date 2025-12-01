@@ -626,6 +626,11 @@
                         partialSubmit="true"/>
             </i:inputText>
 
+            <p:remoteCommand name="updateMissCcdNote"
+                             process="@this missCcdNote"
+                             update="missCcdNote"
+                             partialSubmit="true"/>
+
             <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
                                                  label="#{applicationBundle['temporary']} #{applicationBundle['ccd']}"
                                                  value="#{planBatch.temporaryCustomCargoDeclaration}"
@@ -647,8 +652,8 @@
                              actionListener="#{planBatchEditor.onTemporaryCustomCargoDeclarationChange()}"
                              update="temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate
-                                     missCcdNote"
+                                     fullCustomCargoDeclarationRegistrationDate"
+                             oncomplete="updateMissCcdNote();"
                              partialSubmit="true"/>
 
             <i:datepicker id="temporaryCustomCargoDeclarationRegistrationDate"
@@ -840,8 +845,8 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:missCcdNote"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:contractServiceRecipient"
+                        oncomplete="updateMissCcdNote();"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
