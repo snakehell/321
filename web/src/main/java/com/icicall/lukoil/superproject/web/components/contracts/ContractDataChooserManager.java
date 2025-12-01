@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -34,7 +35,9 @@ public class ContractDataChooserManager {
                 && (!StringUtils.hasText(searchCriteria.getNumberTemplate())
                         || searchCriteria.getNumberTemplate().length() < 3)) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return new ArrayList<>();
         }
 

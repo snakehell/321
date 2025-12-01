@@ -10,6 +10,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Messages;
 
 import javax.faces.component.UINamingContainer;
 import java.util.ArrayList;
@@ -36,7 +37,9 @@ public class AbstractSalesPlaceChooserManager extends UINamingContainer {
                 && StringUtils.isBlank(searchCriteria.getCode())
                 && (StringUtils.isBlank(countryNameTemplate) || countryNameTemplate.length() < 3)) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return new ArrayList<>();
         }
         return service.getAll(searchCriteria);

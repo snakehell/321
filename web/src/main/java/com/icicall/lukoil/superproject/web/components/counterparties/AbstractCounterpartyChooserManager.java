@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -31,7 +32,9 @@ public abstract class AbstractCounterpartyChooserManager {
                 && !StringUtils.hasText(searchCriteria.getCode())
                 && CollectionUtils.isEmpty(searchCriteria.getRoles())) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             onSearchFailure(searchCriteria);
             return new ArrayList<>();
         }

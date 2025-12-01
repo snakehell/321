@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -33,7 +34,9 @@ public class TransshipmentActChooserManager {
                 && searchCriteria.getShipmentConditionId() == null
                 && !StringUtils.hasText(searchCriteria.getNumber())) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return Collections.emptyList();
         }
 
