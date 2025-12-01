@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -26,7 +27,9 @@ public class CountryChooserManager {
     public List<CountryDto> search(CountrySearchCriteria searchCriteria) {
         if ((!StringUtils.hasText(searchCriteria.getNameTemplate()) || searchCriteria.getNameTemplate().length() < 3)
                 && !StringUtils.hasText(searchCriteria.getCode())) {
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return Collections.emptyList();
         }
         return service.getAll(searchCriteria);

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,7 +33,9 @@ public abstract class AbstractRouteNodeChooserManager {
                 && searchCriteria.getTransportationType() == null
                 && searchCriteria.getCargoType() == null) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return new ArrayList<>();
         }
 

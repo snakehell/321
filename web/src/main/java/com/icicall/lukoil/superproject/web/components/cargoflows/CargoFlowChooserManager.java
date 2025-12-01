@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -35,7 +36,9 @@ public class CargoFlowChooserManager {
                 && (!StringUtils.hasText(destinationPoint) || destinationPoint.length() < 3)
                 && (!StringUtils.hasText(salesPlaceName) || salesPlaceName.length() < 3)) {
 
-            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
+            ToastAssistant.showError(message);
+            Messages.addGlobalError(message);
             return Collections.emptyList();
         }
 
