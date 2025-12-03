@@ -34,10 +34,12 @@ public class SuperDatabaseConfiguration {
     @Bean
     @Primary
     public HikariDataSource dataSource() {
-        return dataSourceProperties()
-                .initializeDataSourceBuilder()
+        HikariDataSource hikariDataSource = dataSourceProperties().initializeDataSourceBuilder()
                 .type(HikariDataSource.class)
                 .build();
+        hikariDataSource.setMinimumIdle(5);
+        hikariDataSource.setMaximumPoolSize(30);
+        return hikariDataSource;
     }
 
     @Bean(name = "superEntityManagerFactory")
