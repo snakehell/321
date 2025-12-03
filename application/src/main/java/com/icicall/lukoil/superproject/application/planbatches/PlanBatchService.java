@@ -64,6 +64,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.INTEGRATION_DELAY_STEP;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
 
@@ -337,7 +338,7 @@ public class PlanBatchService {
         }
 
         Duration delay = Duration.ZERO;
-        Duration step = Duration.ofMinutes(3L);
+        Duration step = Duration.ofMinutes(INTEGRATION_DELAY_STEP);
 
         for (Consumer<Duration> delayedExporter : delayedExporters) {
             delayedExporter.accept(delay);

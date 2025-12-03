@@ -7,6 +7,7 @@ import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -74,6 +75,8 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.transportevents.TransportEventDatesRelation.SHIPMENT;
+import static com.icicall.lukoil.superproject.common.transportevents.TransportEventDatesRelation.TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
@@ -91,6 +94,7 @@ public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final TransshipmentActService transshipmentActService;
     final ShipmentService shipmentService;
+    final TransportEventDatesIntegrationService transportEventDatesIntegrationService;
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
@@ -299,9 +303,10 @@ public class CargoMovementManager implements Serializable {
 
         RequestStatus requestStatus;
         if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
-            requestStatus = shipmentService.exportTransportEventDates(ids);
+            requestStatus = transportEventDatesIntegrationService.tryToExportTransportEventDates(ids, SHIPMENT);
         } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
-            requestStatus = transshipmentActService.exportTransportEventDates(ids);
+            requestStatus =
+                    transportEventDatesIntegrationService.tryToExportTransportEventDates(ids, TRANSSHIPMENT_ACT);
         } else {
             return;
         }

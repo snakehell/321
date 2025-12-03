@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.utils;
+package com.icicall.lukoil.superproject.common.transportevents;
 
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 

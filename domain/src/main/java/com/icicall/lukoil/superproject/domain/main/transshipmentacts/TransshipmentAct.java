@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
-import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.domain.main.utils.TransportEventDatesInfoContent;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -63,7 +62,7 @@ import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Tran
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @BatchSize(size = DEFAULT_BATCH_SIZE)
-public class TransshipmentAct implements ArrivalInfoContent, TransportEventDatesInfoContent {
+public class TransshipmentAct implements TransportEventDatesInfoContent {
 
     static final int DEFAULT_BATCH_SIZE = 5;
 

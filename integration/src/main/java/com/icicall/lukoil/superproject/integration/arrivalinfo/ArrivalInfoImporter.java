@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.arrivalinfo;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
+import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.importer.IntegrationDataFlow;
 import com.icicall.lukoil.superproject.integration.importer.Monitored;
