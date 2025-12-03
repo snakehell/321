@@ -41,6 +41,7 @@ import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.INTEGRATION_DELAY_STEP;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.text.MessageFormat.format;
@@ -206,7 +207,8 @@ public class TransshipmentActPlacementService {
                 uom,
                 quantityOut);
 
-        return transshipmentActService.save(acceptanceAct, ExecutionContext.of(userCompanyId, Duration.ofMinutes(3L)));
+        return transshipmentActService.save(acceptanceAct,
+                ExecutionContext.of(userCompanyId, Duration.ofMinutes(INTEGRATION_DELAY_STEP)));
     }
 
     private TransshipmentActDto buildAgentTransshipmentAct(@NonNull PlanBatchDto planBatch,

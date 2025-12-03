@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
@@ -12,9 +13,6 @@ import com.icicall.lukoil.superproject.common.shipments.EmptyTankerShipmentCreat
 import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
 import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.utils.RequestStatus;
-import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
@@ -23,7 +21,6 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.shipments.ShipmentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.utils.TransportEventDatesInfoContent;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -36,8 +33,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.validation.constraints.NotNull;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -51,6 +46,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.EMPTY_TANKER_SHIPMENT_CREATION;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.SHIPMENT_DELETED;
+import static com.icicall.lukoil.superproject.common.transportevents.TransportEventDatesRelation.SHIPMENT;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
 
@@ -69,6 +65,7 @@ public class ShipmentService {
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Shipment> requestedEntitiesFindQuery;
     IntegrationRequestHistoryQuery<Shipment> integrationRequestHistoryQuery;
+    TransportEventDatesIntegrationService transportEventDatesIntegrationService;
 
     public Optional<Shipment> findByCode(String code) {
         return shipments.findByCode(code);
@@ -129,6 +126,13 @@ public class ShipmentService {
 
             return RequestResult.buildFailureRequestResult(shipmentDto,
                     "unableToSaveChangesThereAreRelatedDocuments");
+        }
+
+        Shipment stored = shipments.get(shipmentDto.getId());
+
+        if (transportEventDatesIntegrationService.isTransportEventDatesChanged(stored, shipmentDto)
+                && transportEventDatesIntegrationService.isValidTransportEventDates(shipmentDto)) {
+            transportEventDatesIntegrationService.exportTransportEventDates(List.of(shipmentDto.getId()), SHIPMENT);
         }
 
         shipments.add(mapper.mapToEntity(shipmentDto));
@@ -222,44 +226,6 @@ public class ShipmentService {
 
     public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment) {
         return transshipmentActs.oppositeActPositionsExist(shipmentIds, transshipmentFromShipment);
-    }
-
-    @Transactional
-    public RequestStatus exportTransportEventDates(@NotNull Collection<UUID> shipmentIds) {
-        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
-        try {
-            Collection<ShipmentDto> invalidShipments = shipments.getInvalidTransportEventDates(shipmentIds);
-            Set<UUID> invalidShipmentIds = invalidShipments.stream()
-                    .map(ShipmentDto::getId)
-                    .collect(Collectors.toSet());
-            val entities = shipmentIds.stream()
-                    .filter(id -> !invalidShipmentIds.contains(id))
-                    .map(entityId ->
-                            new ExportEntity() {
-                                @Override
-                                public String getEntityId() {
-                                    return String.valueOf(entityId);
-                                }
-
-                                @Override
-                                public Instant getEntityIntegrationVersion() {
-                                    return null;
-                                }
-                            })
-                    .toList();
-            if (!CollectionUtils.isEmpty(entities)) {
-                integrationRequestService.post(DataFlow.TRANSPORT_EVENT_DATES,
-                        entities,
-                        ShipmentIntegrationRequestStatus::new);
-            }
-            invalidShipments.forEach(shipment -> requestStatusBuilder.withMessage(
-                    "transportEventDatesFieldsAreNotFilledInShipment",
-                    List.of(shipment.getWaybillNumber(),
-                            DateUtils.getDateFormatter().format(shipment.getShipmentDate()))));
-        } catch (Exception e) {
-            log.error("Failed to post integration request of shipment transport events with ids = " + shipmentIds, e);
-        }
-        return requestStatusBuilder.build();
     }
 
     public Collection<TransportEventDatesInfoContent> getTransportEventDatesInfoDatesRequestedEntities(

@@ -1,10 +1,13 @@
 package com.icicall.lukoil.superproject.db.arrivalinfo;
 
-import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivaInfoForUpdateQuery;
+import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivalInfoContent;
+import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivalInfoForUpdateQuery;
+import com.icicall.lukoil.superproject.application.arrivalinfo.ShipmentArrivalInfoContentImpl;
+import com.icicall.lukoil.superproject.application.arrivalinfo.TransshipmentActArrivalInfoContentImpl;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -23,13 +26,14 @@ import static com.icicall.lukoil.superproject.db.Constants.SYSTEM_SENDER_S4CORP;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.domain.main.enums.SalesMarket.EXPORT;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class ArrivaInfoForUpdateQueryImpl implements ArrivaInfoForUpdateQuery {
+public class ArrivalInfoForUpdateQueryImpl implements ArrivalInfoForUpdateQuery {
     Jooq jooq;
 
     public List<ArrivalInfoContent> perform(@NonNull LocalDate waybillDate,
@@ -56,13 +60,23 @@ public class ArrivaInfoForUpdateQueryImpl implements ArrivaInfoForUpdateQuery {
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENT_CONDITIONS.ID.eq(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
                 .where(TRANSSHIPMENT_ACTS.DATE.eq(waybillDate)
                         .and(TRANSSHIPMENT_ACTS.NUMBER.eq(waybillNumber))
                         .and(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.eq(vehicleNumber))
-                        .and(SHIPMENT_CONDITIONS.CODE.eq(RAILWAY)));
+                        .and(SHIPMENT_CONDITIONS.CODE.eq(RAILWAY))
+                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())));
 
-        arrivalInfoContents.addAll(jooq.fetch(queryShipments, Shipment.class));
-        arrivalInfoContents.addAll(jooq.fetch(queryTransshipmentActs, TransshipmentAct.class));
+        arrivalInfoContents.addAll(jooq.fetch(queryShipments, Shipment.class)
+                .stream()
+                .map(ShipmentArrivalInfoContentImpl::new)
+                .toList());
+
+        arrivalInfoContents.addAll(jooq.fetch(queryTransshipmentActs, TransshipmentAct.class)
+                .stream()
+                .map(TransshipmentActArrivalInfoContentImpl::new)
+                .toList());
 
         return arrivalInfoContents;
     }

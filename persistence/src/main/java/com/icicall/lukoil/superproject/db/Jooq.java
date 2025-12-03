@@ -39,9 +39,14 @@ public class Jooq {
                 .get("hibernate.connection.datasource");
     }
 
+    public <E> List<E> fetch(org.jooq.Query query) {
+        return fetch(query, null);
+    }
 
     public <E> List<E> fetch(org.jooq.Query query, Class<E> type) {
-        javax.persistence.Query jpaQuery = entityManager.createNativeQuery(query.getSQL(), type);
+        javax.persistence.Query jpaQuery = type == null
+                ? entityManager.createNativeQuery(query.getSQL())
+                : entityManager.createNativeQuery(query.getSQL(), type);
 
         List<Object> values = query.getBindValues();
         for (int i = 0; i < values.size(); i++) {

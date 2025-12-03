@@ -76,4 +76,6 @@ public interface TransshipmentActs {
     boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId);
 
     Collection<TransshipmentActDto> getInvalidTransportEventDates(@NonNull Collection<UUID> ids);
+
+    Collection<UUID> getEverBeenIntegrated(@NonNull Collection<UUID> ids);
 }

@@ -2,9 +2,10 @@ package com.icicall.lukoil.superproject.integration.arrivalinfo;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.utils.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -24,6 +25,7 @@ import static java.text.MessageFormat.format;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto, Collection<ArrivalInfoContent>> {
     RouteNodeService routeNodeService;
+    TransportEventDatesIntegrationService transportEventDatesIntegrationService;
     ResourceBundle messagesBundle;
 
     @Override
@@ -69,12 +71,24 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
         }
 
         entities.forEach(entity -> {
-            entity.setArrivalDate(dto.getArrivalDate());
-            entity.setArrivalPoint(found.getArrivalPoint());
-            entity.setForwardingTerminationDate(dto.getExpDate());
-            entity.setForwardingTerminationPoint(found.getForwardingTerminationPoint());
-            entity.setBorderCrossingDate(dto.getBorderCrossingDate());
-            entity.setBorderCrossingPoint(found.getBorderCrossingPoint());
+            boolean arrivalDateUpdated = entity.updateArrivalDate(dto.getArrivalDate());
+            boolean arrivalPointUpdated = entity.updateArrivalPoint(found.getArrivalPoint());
+            boolean forwardingTerminationDateUpdated = entity.updateForwardingTerminationDate(dto.getExpDate());
+            boolean forwardingTerminationPointUpdated =
+                    entity.updateForwardingTerminationPoint(found.getForwardingTerminationPoint());
+            boolean borderCrossingDateUpdated = entity.updateBorderCrossingDate(dto.getBorderCrossingDate());
+            boolean borderCrossingPointUpdated = entity.updateBorderCrossingPoint(found.getBorderCrossingPoint());
+
+            boolean transportEventsUpdated = arrivalDateUpdated
+                    || arrivalPointUpdated
+                    || forwardingTerminationDateUpdated
+                    || forwardingTerminationPointUpdated
+                    || borderCrossingDateUpdated
+                    || borderCrossingPointUpdated;
+
+            if (transportEventsUpdated && transportEventDatesIntegrationService.isValidTransportEventDates(entity)) {
+                entity.requestTransportEventDatesExport();
+            }
         });
     }
 

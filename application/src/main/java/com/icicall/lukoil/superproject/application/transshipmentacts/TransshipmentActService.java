@@ -16,7 +16,6 @@ import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
@@ -80,7 +79,9 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.INTEGRATION_DELAY_STEP;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.transportevents.TransportEventDatesRelation.TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
@@ -94,6 +95,7 @@ public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     TankerloadPositions tankerloadPositions;
     InspectorPermissionsService inspectorPermissionsService;
+    TransportEventDatesIntegrationService transportEventDatesIntegrationService;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
     IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
@@ -230,7 +232,7 @@ public class TransshipmentActService {
         }
 
         TransshipmentActDto stored = get(transshipmentActDto.getId());
-        boolean needToUpAdditionalDocumentsVersion = transshipmentActAdditionalDocumentsChangesTracker.isModified(
+        val needToUpAdditionalDocumentsVersion = transshipmentActAdditionalDocumentsChangesTracker.isModified(
                 transshipmentActAdditionalDocumentsChangesTracker.get(transshipmentActDto),
                 transshipmentActAdditionalDocumentsChangesTracker.get(stored));
 
@@ -238,15 +240,16 @@ public class TransshipmentActService {
             transshipmentActDto.setAdditionalDocumentsVersion(Instant.now());
         }
 
-        if (isActDeleted(transshipmentActDto) && !isActDeleted(stored)
-                && hasEverBeenIntegrated(transshipmentActDto.getId())) {
+        val integrated = hasEverBeenIntegrated(transshipmentActDto.getId());
+        val deleted = isActDeleted(transshipmentActDto);
 
+        if (deleted && !isActDeleted(stored) && integrated) {
             transshipmentActDto.setApprovalStatus(ApprovalStatus.APPROVED);
         }
 
-        ApprovalStatus currentApprovalStatus = extractField(stored, TransshipmentActDto::getApprovalStatus);
-        ApprovalStatus changedApprovalStatus = transshipmentActDto.getApprovalStatus();
-        boolean statusChanged = currentApprovalStatus != changedApprovalStatus;
+        val currentApprovalStatus = extractField(stored, TransshipmentActDto::getApprovalStatus);
+        val changedApprovalStatus = transshipmentActDto.getApprovalStatus();
+        val statusChanged = currentApprovalStatus != changedApprovalStatus;
 
         if (statusChanged) {
             Instant currentTimestamp = Instant.now();
@@ -254,8 +257,10 @@ public class TransshipmentActService {
             transshipmentActDto.setAdditionalDocumentsVersion(currentTimestamp);
         }
 
-        boolean statusChangedToApproval = statusChanged && changedApprovalStatus == ApprovalStatus.APPROVED;
-        boolean everBeenApproved = hasEverBeenApproved(transshipmentActDto.getId());
+        val statusChangedToApproval = statusChanged && changedApprovalStatus == ApprovalStatus.APPROVED;
+        val everBeenApproved = hasEverBeenApproved(transshipmentActDto.getId());
+        val transportDatesChanged =
+                transportEventDatesIntegrationService.isTransportEventDatesChanged(stored, transshipmentActDto);
 
         transshipmentActDto.setOperation(actDataProvider.getTransshipmentActOperation(transshipmentActDto));
 
@@ -299,7 +304,7 @@ public class TransshipmentActService {
                     || transshipmentActDto.getShipmentCondition().isSea()
                     || transshipmentActDto.getShipmentCondition().isPipe())
                     && transshipmentActDto.getOperation() == Operation.RECEIPT
-                    && !isActDeleted(transshipmentActDto)
+                    && !deleted
                     && isAllPositionsMatchPredicate(transshipmentActDto,
                                                     TransshipmentActPositionDto::getPlanBatch,
                                                     this::isCommissionOilWithoutTransportation)) {
@@ -317,6 +322,19 @@ public class TransshipmentActService {
                 }
             }
         }
+
+        if (transportDatesChanged
+                && transportEventDatesIntegrationService.isValidTransportEventDates(transshipmentActDto)
+                && !deleted
+                && (statusChangedToApproval || integrated)) {
+            Duration delay = statusChangedToApproval
+                    ? executionContext.getExportDelay().plusMinutes(INTEGRATION_DELAY_STEP)
+                    : executionContext.getExportDelay();
+
+            transportEventDatesIntegrationService.exportTransportEventDates(
+                    List.of(transshipmentActDto.getId()), TRANSSHIPMENT_ACT, false, delay);
+        }
+
         return RequestResult.buildSuccessRequestResult(saved);
     }
 
@@ -811,43 +829,6 @@ public class TransshipmentActService {
     @Transactional
     public RequestStatus markDeleted(@NonNull UUID id, @NonNull String userCompanyId) {
         return markDeleted(List.of(id), userCompanyId);
-    }
-
-    @Transactional
-    public RequestStatus exportTransportEventDates(@NotNull Collection<UUID> ids) {
-        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
-        try {
-            Collection<TransshipmentActDto> invalidActs = transshipmentActs.getInvalidTransportEventDates(ids);
-            Set<UUID> invalidActIds = invalidActs.stream()
-                    .map(TransshipmentActDto::getId)
-                    .collect(Collectors.toSet());
-            val entities = ids.stream()
-                    .filter(id -> !invalidActIds.contains(id))
-                    .map(entityId ->
-                            new ExportEntity() {
-                                @Override
-                                public String getEntityId() {
-                                    return String.valueOf(entityId);
-                                }
-
-                                @Override
-                                public Instant getEntityIntegrationVersion() {
-                                    return null;
-                                }
-                            })
-                    .toList();
-            if (!CollectionUtils.isEmpty(entities)) {
-                integrationRequestService.post(DataFlow.ACT_TRANSPORT_EVENT_DATES,
-                        entities,
-                        TransshipmentActIntegrationRequestStatus::new);
-            }
-            invalidActs.forEach(act -> requestStatusBuilder.withMessage(
-                    "transportEventDatesFieldsAreNotFilledInAct",
-                    List.of(act.getNumber(), DateUtils.getDateFormatter().format(act.getDate()))));
-        } catch (Exception e) {
-            log.error("Failed to post integration request of shipment transport events with ids = " + ids, e);
-        }
-        return requestStatusBuilder.build();
     }
 
     /**

@@ -769,4 +769,30 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                 .build());
     }
+
+    @Override
+    public Collection<UUID> getEverBeenIntegrated(@NonNull Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        val entityIds = ids.stream()
+                .map(String::valueOf)
+                .toList();
+
+        val query = jooq.create()
+                .selectDistinct(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID)
+                .from(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES)
+                .join(INTEGRATION_REQUESTS)
+                    .on(INTEGRATION_REQUESTS.ID
+                            .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
+                .where(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.in(entityIds)
+                        .and(INTEGRATION_REQUESTS.DATA_FLOW.eq(ACTS.name()))
+                        .and(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.STATUS.eq(POSTED.name())));
+
+        return jooq.<String>fetch(query)
+                .stream()
+                .map(UUID::fromString)
+                .collect(Collectors.toSet());
+    }
 }
