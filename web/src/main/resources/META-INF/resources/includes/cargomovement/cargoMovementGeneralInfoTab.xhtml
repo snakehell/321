@@ -105,7 +105,13 @@
                                     cargoType="#{transshipmentAct.cargoType}"
                                     disabled="#{cargoMovementEditor.approved}"
                                     required="#{cargoMovementEditor.destinationPointRequired}"
+                                    onChange="onDestinationPointChange()"
                                     styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onDestinationPointChange"
+                             process="destinationPoint"
+                             update="destinationPoint"
+                             partialSubmit="true"/>
 
             <super:contractChooser label="#{applicationBundle['salesOrder']}"
                                    contractType="#{ContractType.SO}"
