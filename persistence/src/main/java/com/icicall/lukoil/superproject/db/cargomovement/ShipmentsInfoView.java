@@ -39,7 +39,6 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUti
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsShipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
-import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
@@ -50,10 +49,6 @@ import static org.jooq.impl.DSL.when;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 class ShipmentsInfoView {
     static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
-
-    static Select<? extends Record> buildReceiptInfo() {
-        return buildReceiptInfo(null);
-    }
 
     static Select<? extends Record> buildReceiptInfo(Field<JSONB[]> childDocumentsDataField) {
         val convertedPositionAmount =
@@ -86,10 +81,6 @@ class ShipmentsInfoView {
                                 .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
                                         .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue()))))
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID);
-    }
-
-    static Field<BigDecimal> getReceiptValue(Select<? extends Record> receiptInfo) {
-        return coalesce(receiptInfo.field(RECEIPT_VALUE), BigDecimal.ZERO);
     }
 
     private static Function<Field<String>, Condition> buildContractCondition() {

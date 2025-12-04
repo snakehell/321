@@ -1094,12 +1094,6 @@
                                     constrainWidth="false"
                                     styleClass="toolbar-item"
                                     handleStyleClass="btn-flat waves-effect">
-                            <li jsf:rendered="false">
-                                <p:commandLink id="prepareDownloadButton"
-                                               action="#{cargoMovementManager.prepareReport()}"
-                                               value="#{applicationBundle['unloadExtendedPositionRegistry']}"/>
-                            </li>
-
                             <li>
                                 <i:popupHandle popup=":cargoMovementExcelExporterPopup"
                                                listener="#{cargoMovementCustomizableExcelExporterManager.prepare(cargoMovementManager.filters, ExcelExportType.DOCUMENTS)}"
@@ -1143,12 +1137,6 @@
                                      update="cargoMovementTable:allSelectedCheckbox
                                              cargoMovementForm:cargoMovementWrapper:info"
                                      partialSubmit="true"/>
-
-                    <p:commandLink id="hiddenCargoMovementDownloadButton"
-                                   style="display: none"
-                                   immediate="true"
-                                   ajax="false"
-                                   action="#{cargoMovementManager.downloadReport()}"/>
 
                     <i:stickyTableHeader for="cargoMovementTable"/>
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto"-->

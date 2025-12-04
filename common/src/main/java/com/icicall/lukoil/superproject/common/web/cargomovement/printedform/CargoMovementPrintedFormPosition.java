@@ -510,4 +510,9 @@ public class CargoMovementPrintedFormPosition {
      * Данные излишка.
      */
     InventoryPositionDataDto surplus;
+
+    @SuppressWarnings("unused")
+    public boolean isOilProduct() {
+        return cargoType == CargoType.OIL_PRODUCT;
+    }
 }

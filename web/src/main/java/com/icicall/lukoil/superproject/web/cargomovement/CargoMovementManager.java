@@ -19,7 +19,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -39,7 +38,6 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNode
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
-import com.icicall.lukoil.superproject.web.downloadreports.cargomovement.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -53,13 +51,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
-import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -98,7 +94,6 @@ public class CargoMovementManager implements Serializable {
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
-    final CargoMovementExcelExporter excelExporter;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
     final UserService userService;
 
@@ -123,7 +118,6 @@ public class CargoMovementManager implements Serializable {
 
     boolean viewIsCreated = false;
 
-    CargoMovementPrintedForm printedForm;
     User userWithEnclosedInformation;
 
     @PostConstruct
@@ -388,43 +382,6 @@ public class CargoMovementManager implements Serializable {
         transshipmentActApprovalStatusChanger.change(selectedIds, approvalStatus);
 
         update();
-    }
-
-    public void prepareReport() {
-        String validateMessage = filters.validateFilters();
-
-        if (!StringUtils.isBlank(validateMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(validateMessage));
-            return;
-        }
-
-        printedForm = cargoMovementService.getPrintedForms(filters.toSearchCriteria());
-
-        if (CollectionUtils.isEmpty(printedForm.getPositions())) {
-            String message = messagesBundle.getString("resultsNotFound");
-            ToastAssistant.showError(message);
-            return;
-        }
-
-        if (printedForm.getPositions().size() > 15000) {
-            String message = messagesBundle.getString("excelFileContainsTooManyRows");
-            ToastAssistant.showInfo(message);
-        }
-
-        clickHiddenDownloadButton();
-    }
-
-    private void clickHiddenDownloadButton() {
-        String query = "document.getElementById('cargoMovementForm:cargoMovementWrapper:"
-                + "hiddenCargoMovementDownloadButton').click()";
-        Ajax.oncomplete(query);
-    }
-
-    public void downloadReport() throws IOException {
-        if (printedForm != null) {
-            excelExporter.downloadReport(printedForm);
-        }
-        printedForm = null;
     }
 
     private void displayErrorMessageIfFailureRequestStatus(RequestStatus requestStatus) {

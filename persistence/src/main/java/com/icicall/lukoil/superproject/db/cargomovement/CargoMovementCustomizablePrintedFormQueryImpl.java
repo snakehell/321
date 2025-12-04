@@ -196,7 +196,6 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 .sinceDate(searchCriteria.getSinceDate())
                 .tillDate(searchCriteria.getTillDate())
                 .reportDataType(searchCriteria.getReportDataType())
-                .cargoType(searchCriteria.getCargoType())
                 .positions(positions)
                 .build();
     }
