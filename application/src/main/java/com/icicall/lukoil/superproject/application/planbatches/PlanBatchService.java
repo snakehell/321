@@ -209,7 +209,7 @@ public class PlanBatchService {
         }
 
         List<TankerloadPositionDto> newPositions = positions.stream()
-                .filter(p -> !p.isDeleted() && p.isCopyOrNew())
+                .filter(TankerloadPositionDto::isCopyOrNew)
                 .toList();
 
         if (newPositions.isEmpty()) {
