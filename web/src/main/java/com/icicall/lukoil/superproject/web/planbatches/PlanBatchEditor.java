@@ -2720,7 +2720,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void removeTankerloadPosition(TankerloadPositionWrapper positionToRemove) {
-        positionToRemove.deletePosition();
+        if (positionToRemove.isNewPosition()) {
+            planBatchTankerloadPositions.remove(positionToRemove);
+        } else {
+            positionToRemove.deletePosition();
+        }
+
         if (positionToRemove.getTankerloadPosition().isInitial()) {
             tankerloadService.findInitialPosition(extractElementFieldsToCollection(planBatchTankerloadPositions,
                             TankerloadPositionWrapper::getTankerloadPosition, ArrayList::new))
