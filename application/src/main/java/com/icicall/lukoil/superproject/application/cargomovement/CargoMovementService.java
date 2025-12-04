@@ -53,16 +53,11 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 public class CargoMovementService {
     TransshipmentActsReportQuery transshipmentActsReportQuery;
     ShipmentActsReportQuery shipmentActsReportQuery;
-    CargoMovementPrintedFormQuery cargoMovementPrintedFormQuery;
     CargoMovementCustomizablePrintedFormQuery cargoMovementCustomizablePrintedFormQuery;
     ShipmentService shipmentService;
     TransshipmentActService transshipmentActService;
     UomService uomService;
     InventoryService inventoryService;
-
-    public CargoMovementPrintedForm getPrintedForms(@NotNull CargoMovementSearchCriteria searchCriteria) {
-        return cargoMovementPrintedFormQuery.perform(searchCriteria);
-    }
 
     public CargoMovementPrintedForm getCustomizablePrintedForm(@NonNull CargoMovementSearchCriteria searchCriteria,
                                                                @NonNull CargoMovementExcelExportType exportType) {

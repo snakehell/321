@@ -28,7 +28,6 @@ import processor.ExcelProcessor;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -46,10 +45,6 @@ import static java.util.Comparator.reverseOrder;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CargoMovementExcelExporter {
-    private static final String CARGO_MOVEMENT_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/cargoMovementTemplate.xlsx";
-    private static final String FILE_NAME_BUNDLE = "cargoMovementExtendedDataRegisterReport";
-
     UomLabelNamingHelper uomLabelNamingHelper;
     SubsoilTractNamingHelper subsoilTractNamingHelper;
     InventoryPositionNamingHelper inventoryPositionNamingHelper;
@@ -63,14 +58,6 @@ public class CargoMovementExcelExporter {
     ResourceBundle cargoMovementBundle;
     LocaleController localeController;
     DocumentInfoNamingHelper documentInfoNamingHelper;
-
-    public void downloadReport(CargoMovementPrintedForm printedForm) throws IOException {
-        downloadReport(printedForm,
-                CARGO_MOVEMENT_TEMPLATE_PATH,
-                FILE_NAME_BUNDLE,
-                Collections.emptyList(),
-                printedForm.getColumnsCount());
-    }
 
     public void downloadReport(CargoMovementPrintedForm printedForm,
                                String templatePath,
