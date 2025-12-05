@@ -33,6 +33,18 @@ public class RouteTelegramCorrectionDocumentDto extends AbstractUploadDocumentCo
     String createDate;
 
     /**
+     * Номер МП.
+     */
+    @TemplateField(Fields.routeTelegramNumber)
+    String routeTelegramNumber;
+
+    /**
+     * Дата МП.
+     */
+    @TemplateField(value = Fields.routeTelegramDate, type = FieldType.LOCAL_DATE)
+    String routeTelegramDate;
+
+    /**
      * Текст документа.
      * Данные txt.
      */
