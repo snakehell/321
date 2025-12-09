@@ -419,11 +419,9 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
         Iterator<ShipmentDto> shipmentIterator = uploadActPosition.getShipments().iterator();
         BigDecimal positionUploadAmount;
 
-        if (!uploadActPosition.isEnabledFullDrain() && uploadAct.getOperation() == Operation.RECEIPT) {
-            positionUploadAmount = Optionals.firstNonEmpty(
-                    () -> Optional.ofNullable(uploadActPosition.getAmount()),
-                    uploadActPosition::findNextStageAmount)
-                    .orElseThrow(() -> new IllegalStateException("Empty amount"));
+        if (uploadActPosition.isEnabledFullDrain() && uploadAct.getOperation() == Operation.RECEIPT) {
+            positionUploadAmount = uploadActPosition.findNextStageAmount()
+                    .orElse(uploadActPosition.getAmount());
         } else {
             positionUploadAmount = uploadActPosition.getAmount();
         }
@@ -436,9 +434,12 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
             ShipmentDto shipment = shipmentIterator.next();
             BigDecimal shipmentFreeVolume = shipmentsHandler.getFreeShipmentAmount(shipment, uploadAct.getOperation());
 
-            if ((shipmentFreeVolume != null && shipmentFreeVolume.signum() < 1)
-                    || (positionUploadAmount != null && positionUploadAmount.signum() < 1)) {
+            if (shipmentFreeVolume != null && shipmentFreeVolume.signum() < 1) {
                 continue;
+            }
+
+            if (positionUploadAmount != null && positionUploadAmount.signum() < 1) {
+                break;
             }
 
             BigDecimal positionAmount;
@@ -448,7 +449,13 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                         && shipmentFreeVolume.compareTo(positionUploadAmount) < 0)) {
                 positionAmount = shipmentFreeVolume;
             } else {
-                positionAmount = positionUploadAmount;
+                if (uploadActPosition.getAmount() == null
+                        && uploadAct.getOperation() == Operation.RECEIPT
+                        && uploadActPosition.isEnabledFullDrain()) {
+                    positionAmount = shipment.getWeight();
+                } else {
+                    positionAmount = positionUploadAmount;
+                }
             }
 
             ProcessingPosition processingPosition = buildProcessingPosition(uploadAct,
