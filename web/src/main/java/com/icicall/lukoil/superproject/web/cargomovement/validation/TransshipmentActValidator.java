@@ -1153,15 +1153,20 @@ public class TransshipmentActValidator {
 
     private boolean isNeedToFillTanker(TransshipmentActDto act) {
         return act.getShipmentCondition().getTransportationType() == TransportationType.WATER
-                && !act.getActType().isReceipt()
+                && (!act.getActType().isReceipt() || hasPositionWithoutPreviousStageData(act))
                 && act.getTanker() == null;
     }
 
     private boolean isNeedToFillVehicleNumber(TransshipmentActDto act) {
         return act.getShipmentCondition().getTransportationType() != TransportationType.WATER
                 && !act.getShipmentCondition().isPipe()
-                && !act.getActType().isReceipt()
+                && (!act.getActType().isReceipt() || hasPositionWithoutPreviousStageData(act))
                 && StringUtils.isBlank(act.getVehicleNumber());
+    }
+
+    private boolean hasPositionWithoutPreviousStageData(TransshipmentActDto act) {
+        return act.getPositions().stream()
+                .anyMatch(position -> position.getPreviousTransshipmentAct() == null && position.getShipment() == null);
     }
 
     /**
