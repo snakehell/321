@@ -49,9 +49,9 @@ public class TransshipmentActSearchCriteria {
     UUID materialId;
     /**
      * Признак необходимости поиска актов отгрузки, созданных на основе отгрузки (то есть у которых ActionType=Dispatch,
-     * transshipmentFromShipment=true), который явялется дополнением к указываемым actionTypes.
+     * technicalTransshipmentShift=true), который является дополнением к указываемым actionTypes.
      */
-    Boolean transshipmentFromShipment;
+    Boolean technicalTransshipmentShift;
     String username;
     Collection<UUID> previousActIds;
     @Singular

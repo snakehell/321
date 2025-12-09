@@ -281,10 +281,11 @@ public class TransshipmentAct implements TransportEventDatesInfoContent {
     Instant additionalDocumentsVersion;
 
     /**
-     * Признак создания акта перевалки с типом действия "Отгрузка" на основе документа первичной отгрузки.
+     * Признак технической смены перевалки:
+     * Создание акта перевалки с типом действия "Отгрузка" на основе первичной отгрузки.
      */
-    @Column(name = "transshipment_from_shipment", nullable = false)
-    boolean transshipmentFromShipment = false;
+    @Column(name = "technical_transshipment_shift", nullable = false)
+    boolean technicalTransshipmentShift = false;
 
     /**
      * Позиция сбытового/агентского контракта.

@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHi
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
-import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionHasLinkedActPositionsQuery;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
@@ -110,7 +109,6 @@ public class TransshipmentActService {
     TankerloadPositionHasLinkedActPositionsQuery tankerloadPositionHasLinkedActPositionsQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
-    ShipmentService shipmentService;
     TransshipmentActAdditionalDocumentsChangesTracker transshipmentActAdditionalDocumentsChangesTracker;
     TransshipmentActDataProvider actDataProvider;
     LinkedCustomCargoDeclarationQuery linkedCustomCargoDeclarationQuery;
@@ -422,7 +420,7 @@ public class TransshipmentActService {
             return false;
         }
 
-        return shipmentService.oppositeActPositionsExist(shipmentIds, false);
+        return oppositeActPositionsExist(shipmentIds, false);
     }
 
     /**
@@ -446,7 +444,7 @@ public class TransshipmentActService {
         }
 
         var searchCriteria = TransshipmentActSearchCriteria.builder()
-                .transshipmentFromShipment(true)
+                .technicalTransshipmentShift(true)
                 .actionType(ActionType.RECEIPT)
                 .cargoType(CargoType.OIL_PRODUCT)
                 .shipmentIds(shipmentIds)
@@ -699,6 +697,16 @@ public class TransshipmentActService {
                 .collect(Collectors.toList());
     }
 
+    public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActsPositions(
+            Collection<UUID> shipmentIds,
+            boolean technicalTransshipmentShift) {
+
+        return transshipmentActs.getNextActsPositions(shipmentIds, technicalTransshipmentShift)
+                .stream()
+                .map(positionMapper::mapToDto)
+                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getShipment, toList()));
+    }
+
     public List<VolumeWeightRecalculationParamDto> findVolumeWeightRecalcParamsByAdditionalDocument(
             UUID excludedActId,
             AdditionalDocumentDto additionalDocument) {
@@ -906,5 +914,9 @@ public class TransshipmentActService {
 
     public boolean checkIfActFromRemoteTerminal(@NonNull UUID transshipmentActId) {
         return transshipmentActs.checkIfActFromRemoteTerminal(transshipmentActId);
+    }
+
+    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean technicalTransshipmentShift) {
+        return transshipmentActs.oppositeActPositionsExist(shipmentIds, technicalTransshipmentShift);
     }
 }

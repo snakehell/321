@@ -52,9 +52,9 @@ public interface TransshipmentActs {
     Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds);
 
     Collection<TransshipmentActPosition> getNextActsPositions(Collection<UUID> shipmentIds,
-                                                              boolean transshipmentFromShipment);
+                                                              boolean technicalTransshipmentShift);
 
-    boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment);
+    boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean technicalTransshipmentShift);
 
     Collection<TransshipmentActPosition> getPositionsBy(UUID actTypeId,
                                                         UUID operationPointId,

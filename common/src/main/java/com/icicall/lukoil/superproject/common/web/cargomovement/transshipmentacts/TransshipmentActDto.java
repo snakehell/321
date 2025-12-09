@@ -60,7 +60,7 @@ public class TransshipmentActDto
     String vehicleNumber;
     Instant lastChangeTimestamp;
     BigDecimal documentValue;
-    boolean transshipmentFromShipment;
+    boolean technicalTransshipmentShift;
     ContractDto salesContract;
     ContractPositionDto salesContractPosition;
     SupplyConditionDto salesContractSupplyCondition;
