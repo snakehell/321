@@ -34,7 +34,7 @@ public class TransshipmentActPositionBuildingParameters {
     /**
      * Признак формирования акта отгрузки на основании отгрузки с НПЗ.
      */
-    boolean transshipmentFromShipment;
+    boolean technicalTransshipmentShift;
 
     /**
      * Текущий режим отчета.

@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
-import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActDataProvider;
@@ -83,7 +82,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TransportHubService transportHubService;
     final TankerService tankerService;
     final ContractService contractService;
-    final ShipmentService shipmentService;
     final TransshipmentActService transshipmentActService;
     final TransshipmentActDataProvider actDataProvider;
     final InventoryService inventoryService;
@@ -142,7 +140,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     boolean shipmentConditionPreset;
 
     @Getter
-    boolean transshipmentFromShipment;
+    boolean technicalTransshipmentShift;
 
     @Getter
     List<ShipmentConditionDto> shipmentConditions;
@@ -192,7 +190,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
         currentReportDataType = null;
-        transshipmentFromShipment = false;
+        technicalTransshipmentShift = false;
 
         fillShipmentVehicleNumbers(null);
         fillFifoInfo();
@@ -201,7 +199,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
     public boolean preparePreset(List<CargoMovementReportDto> selected,
                                  String shipmentVehicleNumber) {
-        transshipmentFromShipment = false;
+        technicalTransshipmentShift = false;
         selectedItems = selected;
         StringJoiner messages = validateSelectedActs(selectedItems);
 
@@ -284,8 +282,8 @@ public class CreateTransshipmentActPopup implements Serializable {
         return true;
     }
 
-    public boolean prepareTransshipmentFromShipmentPreset(List<CargoMovementReportDto> selected) {
-        transshipmentFromShipment = true;
+    public boolean prepareTechnicalTransshipmentShiftPreset(List<CargoMovementReportDto> selected) {
+        technicalTransshipmentShift = true;
         selectedItems = selected;
 
         StringJoiner messages = validateSelectedActs(selectedItems);
@@ -331,7 +329,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .transshipmentFromShipment(true)
+                .technicalTransshipmentShift(true)
                 .build();
 
         return true;
@@ -538,8 +536,8 @@ public class CreateTransshipmentActPopup implements Serializable {
                             receivedShipmentsValidationResult));
                 }
 
-                boolean oppositeActsExist = shipmentService.oppositeActPositionsExist(
-                        actIds, transshipmentFromShipment);
+                boolean oppositeActsExist = transshipmentActService.oppositeActPositionsExist(
+                        actIds, technicalTransshipmentShift);
                 if (oppositeActsExist) {
                     messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
                 }
@@ -592,12 +590,12 @@ public class CreateTransshipmentActPopup implements Serializable {
                 }
 
                 if (actionType == ActionType.DISPATCH) {
-                    if (reportDataType != ReportDataType.SHIPMENT && transshipmentFromShipment) {
+                    if (reportDataType != ReportDataType.SHIPMENT && technicalTransshipmentShift) {
                         messages.add(messagesBundle.getString("selectedPositionsWithWrongReportDataType"));
                     }
 
                     if (cargoTypes.size() == 1 && cargoTypes.iterator().next() != CargoType.OIL_PRODUCT
-                            && transshipmentFromShipment) {
+                            && technicalTransshipmentShift) {
                         messages.add(messagesBundle.getString("selectedPositionsWithWrongCargoType"));
                     }
 
@@ -698,7 +696,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                     .ids(ids)
                     .actType(actType)
                     .shipmentCondition(shipmentCondition)
-                    .transshipmentFromShipment(transshipmentFromShipment)
+                    .technicalTransshipmentShift(technicalTransshipmentShift)
                     .currentReportDataType(currentReportDataType)
                     .fifoGroups(fifoGroups)
                     .shipmentVehicleNumbers(shipmentVehicleNumbers)

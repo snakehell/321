@@ -129,8 +129,8 @@ public class CargoMovementService {
             TransshipmentActPositionBuildingParameters parameters) {
 
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
-        val shipmentsRelatedPositions =
-                shipmentService.getNextActsPositions(parameters.getIds(), parameters.isTransshipmentFromShipment());
+        val shipmentsRelatedPositions = transshipmentActService.getNextActsPositions(
+                        parameters.getIds(), parameters.isTechnicalTransshipmentShift());
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                 .ids(parameters.getIds())
                 .build();

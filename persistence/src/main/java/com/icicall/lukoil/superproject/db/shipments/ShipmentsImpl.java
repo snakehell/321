@@ -428,8 +428,8 @@ public class ShipmentsImpl implements Shipments {
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
                             .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
-                                    .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())))
-                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()));
+                                    .and(TRANSSHIPMENT_ACTS.TECHNICAL_TRANSSHIPMENT_SHIFT.isTrue())
+                                    .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()))));
     }
 
     @Override

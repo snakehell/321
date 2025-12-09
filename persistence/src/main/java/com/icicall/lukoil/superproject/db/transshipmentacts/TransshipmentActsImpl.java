@@ -149,11 +149,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             Condition actionTypeCondition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(
                     searchCriteria.getActionType().name());
 
-            if (searchCriteria.getTransshipmentFromShipment() != null
-                    && searchCriteria.getTransshipmentFromShipment()) {
+            if (searchCriteria.getTechnicalTransshipmentShift() != null
+                    && searchCriteria.getTechnicalTransshipmentShift()) {
                 condition = condition.and(actionTypeCondition
                         .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
-                                .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())));
+                                .and(TRANSSHIPMENT_ACTS.TECHNICAL_TRANSSHIPMENT_SHIFT.isTrue())
+                                .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())));
             } else {
                 condition = condition.and(actionTypeCondition);
             }
@@ -474,11 +475,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
     @Override
     public Collection<TransshipmentActPosition> getNextActsPositions(Collection<UUID> shipmentIds,
-                                                                     boolean transshipmentFromShipment) {
+                                                                     boolean technicalTransshipmentShift) {
         Condition condition;
 
-        if (transshipmentFromShipment) {
-            condition = buildTransshipmentFromShipmentCondition();
+        if (technicalTransshipmentShift) {
+            condition = buildTechnicalTransshipmentShiftCondition();
         } else {
             condition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name());
         }
@@ -544,17 +545,17 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     /**
      * Данный метод используется в рамках создания актов первого плеча с целью валидации на наличие в первом плече актов
      * с типом действия(ActionType), отличным от типа действия акта, который планируется создать.
-     * То есть, если необходимо создать акт отгрузки на основе отгрузки (transshipmentFromShipment), необходимо
+     * То есть, если необходимо создать акт отгрузки на основе отгрузки (technicalTransshipmentShift), необходимо
      * проверить наличие актов, где ActionType = RECEIPT.
      */
     @Override
-    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment) {
+    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean technicalTransshipmentShift) {
         Condition condition;
 
-        if (transshipmentFromShipment) {
+        if (technicalTransshipmentShift) {
             condition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name());
         } else {
-            condition = buildTransshipmentFromShipmentCondition();
+            condition = buildTechnicalTransshipmentShiftCondition();
         }
 
         val query = buildNextActPositionsRequest(shipmentIds, condition);
@@ -576,9 +577,9 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     .and(condition);
     }
 
-    private Condition buildTransshipmentFromShipmentCondition() {
+    private Condition buildTechnicalTransshipmentShiftCondition() {
         return TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
-                .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())
+                .and(TRANSSHIPMENT_ACTS.TECHNICAL_TRANSSHIPMENT_SHIFT.isTrue())
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
     }
 

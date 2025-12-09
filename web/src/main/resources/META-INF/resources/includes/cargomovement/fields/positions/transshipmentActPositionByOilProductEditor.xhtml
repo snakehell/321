@@ -79,7 +79,7 @@
                                                    disabled="#{position.deleted
                                                         or cargoMovementEditor.approved
                                                         or position.transshipmentAct.actType.outside
-                                                        or position.transshipmentAct.transshipmentFromShipment}"
+                                                        or position.transshipmentAct.technicalTransshipmentShift}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
@@ -87,7 +87,7 @@
                                                    required="#{position.transshipmentAct.actType.dispatch
                                                                 and not position.transshipmentAct.actType.outside
                                                                 and empty position.inventoryPositionSurplus
-                                                                and not position.transshipmentAct.transshipmentFromShipment}"
+                                                                and not position.transshipmentAct.technicalTransshipmentShift}"
                                                    onChange="onPreviousActChange()"
                                                    styleClass="col s12 m3"/>
 

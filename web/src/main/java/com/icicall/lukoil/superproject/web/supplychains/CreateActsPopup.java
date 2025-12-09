@@ -3,10 +3,10 @@ package com.icicall.lukoil.superproject.web.supplychains;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
-import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -69,10 +69,10 @@ public class CreateActsPopup {
     final ContractService contractService;
     final TankerService tankerService;
     final TransportHubService transportHubService;
-    final ShipmentService shipmentService;
     final SupplyChainsService supplyChainsService;
     final RouteNodeService routeNodeService;
     final ActCreationValidationHelper validationHelper;
+    final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -94,7 +94,7 @@ public class CreateActsPopup {
     List<SupplyChainReportDto> items;
     List<RouteNodeDto> operationPoints;
     RouteNodeDto operationPoint;
-    boolean transshipmentFromShipment;
+    boolean technicalTransshipmentShift;
     TransshipmentActDto draft;
 
     public boolean prepareTransshipment(List<SupplyChainReportDto> selected) {
@@ -114,7 +114,7 @@ public class CreateActsPopup {
 
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
 
-        transshipmentFromShipment = false;
+        technicalTransshipmentShift = false;
 
         shipmentConditionPreset = false;
         shipmentCondition = null;
@@ -138,7 +138,7 @@ public class CreateActsPopup {
                     ? contractService.getPosition(nonSurplusItem.getSalesOrderPositionsId())
                     : null;
 
-            if (isTransshipmentFromShipment()) {
+            if (isTechnicalTransshipmentShift()) {
                 shipmentCondition = getNonSurplusItems()
                         .stream()
                         .map(SupplyChainReportDto::getShipmentCondition)
@@ -152,7 +152,7 @@ public class CreateActsPopup {
                         .orElseThrow(() -> new NoSuchElementException(
                                 "Act type not found by shipment condition with code: " + shipmentCondition.getCode()));
 
-                transshipmentFromShipment = true;
+                technicalTransshipmentShift = true;
                 destinationPoint = nonSurplusItem.getDestinationPoint();
             }
         }
@@ -173,7 +173,7 @@ public class CreateActsPopup {
                 .salesOrderPosition(salesOrderPosition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .transshipmentFromShipment(transshipmentFromShipment)
+                .technicalTransshipmentShift(technicalTransshipmentShift)
                 .build();
 
         return true;
@@ -186,7 +186,7 @@ public class CreateActsPopup {
         items = selected;
         cargoType = CargoType.OIL_PRODUCT;
         ActionType actionType = ActionType.RECEIPT;
-        transshipmentFromShipment = false;
+        technicalTransshipmentShift = false;
 
         StringJoiner messages = validateSelectedItems(actionType);
 
@@ -340,7 +340,7 @@ public class CreateActsPopup {
                                 receivedShipmentsValidationResult));
                     }
 
-                    boolean oppositeActsExist = shipmentService.oppositeActPositionsExist(
+                    boolean oppositeActsExist = transshipmentActService.oppositeActPositionsExist(
                             shipmentIds, actionType == ActionType.DISPATCH);
                     if (oppositeActsExist) {
                         messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
@@ -482,7 +482,7 @@ public class CreateActsPopup {
                 .collect(Collectors.joining(", "));
     }
 
-    private boolean isTransshipmentFromShipment() {
+    private boolean isTechnicalTransshipmentShift() {
         return getNonSurplusItems()
                 .stream()
                 .allMatch(SupplyChainReportDto::isShipment);

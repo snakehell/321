@@ -5,8 +5,6 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHi
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.DocumentInfo;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.shipments.EmptyTankerShipmentCreationEvent;
@@ -14,7 +12,6 @@ import com.icicall.lukoil.superproject.common.shipments.ShipmentDeletionEvent;
 import com.icicall.lukoil.superproject.common.shipments.TransshipmentActData;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -36,12 +33,10 @@ import org.springframework.util.CollectionUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.EMPTY_TANKER_SHIPMENT_CREATION;
@@ -57,9 +52,7 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentService {
     Shipments shipments;
-    TransshipmentActs transshipmentActs;
     ShipmentMapper mapper;
-    TransshipmentActPositionMapper transshipmentActPositionMapper;
     ApplicationEventPublisher eventPublisher;
     ShipmentsDeletionDataQuery shipmentsDeletionDataQuery;
     IntegrationRequestService integrationRequestService;
@@ -92,7 +85,7 @@ public class ShipmentService {
         return shipments.getAll(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 
     public List<DocumentInfo> getDocumentInfo(@NonNull ShipmentSearchCriteria searchCriteria) {
@@ -214,18 +207,6 @@ public class ShipmentService {
 
     public Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids) {
         return shipments.getDeletedShipments(ids);
-    }
-
-    public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActsPositions(Collection<UUID> shipmentIds,
-                                                                                    boolean transshipmentFromShipment) {
-        return transshipmentActs.getNextActsPositions(shipmentIds, transshipmentFromShipment)
-                .stream()
-                .map(transshipmentActPositionMapper::mapToDto)
-                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getShipment, toList()));
-    }
-
-    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment) {
-        return transshipmentActs.oppositeActPositionsExist(shipmentIds, transshipmentFromShipment);
     }
 
     public Collection<TransportEventDatesInfoContent> getTransportEventDatesInfoDatesRequestedEntities(
