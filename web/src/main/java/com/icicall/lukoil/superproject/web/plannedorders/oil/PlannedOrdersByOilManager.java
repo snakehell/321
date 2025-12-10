@@ -768,7 +768,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getFormalizedBy(producer, p -> true);
     }
 
-    public BigDecimal getFormalizedBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getFormalizedBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         return getSumByProducer(producer, PlannedOrderReportDto::getPlanBatchVolume, predicate);
     }
 
@@ -784,7 +784,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getAvailableResourcesBy(producer, p -> true);
     }
 
-    public BigDecimal getAvailableResourcesBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getAvailableResourcesBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         return getSumByProducer(producer, PlannedOrderReportDto::getAvailableResources, predicate);
     }
 
@@ -800,7 +800,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getMobileOilStyleClass(null, p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getMobileOilStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private String getMobileOilStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getMobileOilBy(producer, predicate),
                 () -> getAmountByProducer(producer,
@@ -823,7 +823,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getMobileOilBy(producer, p -> true);
     }
 
-    public BigDecimal getMobileOilBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getMobileOilBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         return getAmountByProducer(producer,
                 PlannedOrderReportDto::getMobileOil,
                 UnaryOperator.identity(),
@@ -843,8 +843,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getStartOfThePeriodRemainsStyleClass(CounterpartyDto producer,
-                                                       Predicate<PlannedOrderReportDto> predicate) {
+    private String getStartOfThePeriodRemainsStyleClass(CounterpartyDto producer,
+                                                        Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getStartOfThePeriodRemainsBy(producer, predicate),
                 () -> getAmountByProducer(producer,
@@ -867,8 +867,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getStartOfThePeriodRemainsBy(producer, p -> true);
     }
 
-    public BigDecimal getStartOfThePeriodRemainsBy(CounterpartyDto producer,
-                                                   Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getStartOfThePeriodRemainsBy(CounterpartyDto producer,
+                                                    Predicate<PlannedOrderReportDto> predicate) {
         return getAmountByProducer(producer,
                 PlannedOrderReportDto::getStartOfThePeriodRemains,
                 UnaryOperator.identity(),
@@ -887,7 +887,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getDeliveryStyleClass(null, p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getDeliveryStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private String getDeliveryStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getDeliveryBy(producer, predicate),
                 () -> getAmountByProducer(producer,
@@ -910,7 +910,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getDeliveryBy(producer, p -> true);
     }
 
-    public BigDecimal getDeliveryBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getDeliveryBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         return getAmountByProducer(producer, PlannedOrderReportDto::getDelivery, UnaryOperator.identity(), predicate);
     }
 
@@ -957,8 +957,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getEndOfThePeriodRemainsStyleClass(null, p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getEndOfThePeriodRemainsStyleClass(CounterpartyDto producer,
-                                                     Predicate<PlannedOrderReportDto> predicate) {
+    private String getEndOfThePeriodRemainsStyleClass(CounterpartyDto producer,
+                                                      Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getEndOfThePeriodRemainsBy(producer, predicate),
                 () -> getSumByProducer(producer,
@@ -979,7 +979,8 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getEndOfThePeriodRemainsBy(producer, p -> true);
     }
 
-    public BigDecimal getEndOfThePeriodRemainsBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getEndOfThePeriodRemainsBy(CounterpartyDto producer,
+                                                  Predicate<PlannedOrderReportDto> predicate) {
         return getSumByProducer(producer, PlannedOrderReportDto::getEndOfThePeriodRemains, predicate);
     }
 
@@ -1014,7 +1015,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getDistributedStyleClass(null, p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getDistributedStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private String getDistributedStyleClass(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getDistributedBy(producer, predicate),
                 () -> getSumByProducer(producer, item -> item.getDistributed(OrderItem::getPreviousItem), predicate));
@@ -1034,7 +1035,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getDistributedBy(producer, p -> true);
     }
 
-    public BigDecimal getDistributedBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getDistributedBy(CounterpartyDto producer, Predicate<PlannedOrderReportDto> predicate) {
         return getSumByProducer(producer, PlannedOrderReportDto::getDistributed, predicate);
     }
 
@@ -1068,10 +1069,10 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public String getSalesPlaceColumnStyleClass(CounterpartyDto producer,
-                                                SalesPlaceDirection direction,
-                                                String salesPlaceId,
-                                                Predicate<PlannedOrderReportDto> predicate) {
+    private String getSalesPlaceColumnStyleClass(CounterpartyDto producer,
+                                                 SalesPlaceDirection direction,
+                                                 String salesPlaceId,
+                                                 Predicate<PlannedOrderReportDto> predicate) {
 
         BooleanSupplier changeSupplier = createChangeSupplier(
                 () -> getSalesPlaceColumnSum(producer, direction, salesPlaceId, predicate),
@@ -1107,8 +1108,7 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
     }
 
     public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction) {
-        return getSalesPlaceColumnSum(direction,
-                p -> !p.getProducerRouteNode().getProducer().isThirdParty());
+        return getSalesPlaceColumnSum(direction, p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
     public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction, String salesPlaceId) {
@@ -1116,14 +1116,14 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
                 p -> !p.getProducerRouteNode().getProducer().isThirdParty());
     }
 
-    public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction,
-                                             Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction,
+                                              Predicate<PlannedOrderReportDto> predicate) {
         return getSalesPlaceColumnSum(null, direction, null, UnaryOperator.identity(), predicate);
     }
 
-    public BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction,
-                                             String salesPlaceId,
-                                             Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getSalesPlaceColumnSum(SalesPlaceDirection direction,
+                                              String salesPlaceId,
+                                              Predicate<PlannedOrderReportDto> predicate) {
         return getSalesPlaceColumnSum(null, direction, salesPlaceId, UnaryOperator.identity(), predicate);
     }
 
@@ -1131,31 +1131,23 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
         return getSalesPlaceColumnSum(producer, direction, p -> true);
     }
 
-    public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
-                                             SalesPlaceDirection direction,
-                                             Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
+                                              SalesPlaceDirection direction,
+                                              Predicate<PlannedOrderReportDto> predicate) {
         return getSalesPlaceColumnSum(producer, direction, null, UnaryOperator.identity(), predicate);
     }
 
     public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
                                              SalesPlaceDirection direction,
                                              String salesPlaceId) {
-
         return getSalesPlaceColumnSum(producer, direction, salesPlaceId, UnaryOperator.identity(), p -> true);
     }
 
-    public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
-                                             SalesPlaceDirection direction,
-                                             String salesPlaceId,
-                                             Predicate<PlannedOrderReportDto> predicate) {
+    private BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
+                                              SalesPlaceDirection direction,
+                                              String salesPlaceId,
+                                              Predicate<PlannedOrderReportDto> predicate) {
         return getSalesPlaceColumnSum(producer, direction, salesPlaceId, UnaryOperator.identity(), predicate);
-    }
-
-    public BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
-                                             SalesPlaceDirection direction,
-                                             String salesPlaceId,
-                                             UnaryOperator<OrderItem> itemExtractor) {
-        return getSalesPlaceColumnSum(producer, direction, salesPlaceId, itemExtractor, p -> true);
     }
 
     private BigDecimal getSalesPlaceColumnSum(CounterpartyDto producer,
