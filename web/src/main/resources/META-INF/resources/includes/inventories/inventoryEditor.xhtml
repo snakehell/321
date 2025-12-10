@@ -87,7 +87,7 @@
                                     <f:facet name="header">
                                         <p:commandLink styleClass="btn-flat"
                                                        title="#{portalBundle['create']}"
-                                                       action="#{inventoryPositionEditor.prepare(inventoryEditor.createPosition())}"
+                                                       action="#{inventoryPositionEditor.prepare(inventoryEditor.createPosition(), inventoryEditor.approved)}"
                                                        process="inventoryEditorForm:inventoryEditor:content"
                                                        update="inventoryEditorForm:inventoryEditor:content"
                                                        partialSubmit="true"
@@ -98,13 +98,12 @@
                                     </f:facet>
 
                                     <p:commandLink styleClass="btn-flat"
-                                                   title="#{portalBundle[(accessLevels.canWrite() and not inventoryEditor.approved) ? 'edit' : 'view']}"
-                                                   action="#{inventoryPositionEditor.prepare(position)}"
-                                                   rendered="#{not position.deleted}"
+                                                   title="#{portalBundle[accessLevels.canWrite() and not inventoryEditor.approved and not position.deleted ? 'edit' : 'view']}"
+                                                   action="#{inventoryPositionEditor.prepare(position, inventoryEditor.approved)}"
                                                    process="inventoryEditorForm:inventoryEditor:content"
                                                    update="inventoryEditorForm:inventoryEditor:content"
                                                    partialSubmit="true">
-                                        <i class="fa #{(accessLevels.canWrite() and not inventoryEditor.approved ? 'fa-pencil' : 'fa-info-circle')}"/>
+                                        <i class="fa #{accessLevels.canWrite() and not inventoryEditor.approved and not position.deleted ? 'fa-pencil' : 'fa-info-circle'}"/>
                                         <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
                                     </p:commandLink>
                                 </p:column>

@@ -24,6 +24,8 @@ public class SupplyChainReportDto {
     UUID actId;
     UUID positionId;
     UUID shortageId;
+    UUID inventoryId;
+    UUID inventoryPositionId;
     Integer shoulderNumber;
     String shoulderNumberString;
     ChainOperation chainOperation;

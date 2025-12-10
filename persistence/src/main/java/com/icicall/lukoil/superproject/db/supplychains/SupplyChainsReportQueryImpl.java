@@ -81,6 +81,7 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.DESTINATION_POINT_NAME;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.DOC_VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.GROUP_NUMBER;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.INVENTORY_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.INVENTORY_POSITION_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.INV_MTR;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.INV_REFINERY;
@@ -100,6 +101,7 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHIPMENT_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_INV;
+import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_INVENTORY_POSITION_ID;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHORTAGE_INV_POS;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHOULDER_NUMBER;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.SHOULDER_NUMBER_STRING;
@@ -143,6 +145,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
@@ -351,7 +354,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 actsChain.field(ACT_SALES_ORDER_ID),
                 actsChain.field(ACT_SALES_ORDER_POSITION_ID),
                 actsChain.field(TRANSSHIPMENT_ACTS.TANKER_ID).as(SC_TANKER_ID),
-                actsChain.field(DELETED).as(DELETED))
+                actsChain.field(DELETED).as(DELETED),
+                inline((UUID) null).as(INVENTORY_ID),
+                inline((UUID) null).as(SHORTAGE_INVENTORY_POSITION_ID))
                 .from(actsChain)
                 .join(positions)
                     .on(actsChain.field(POSITION_ID).eq(positions.field(POSITION_ID)))
@@ -490,7 +495,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 inline((UUID) null),
                 inline((UUID) null),
                 initialRows.field(SC_TANKER_ID),
-                initialRows.field(DELETED))
+                initialRows.field(DELETED),
+                initialRows.field(INVENTORY_ID).as(INVENTORY_ID),
+                castNull(UUID.class))
                 .from(initialRows)
                 .where(buildCondition(searchCriteria, defaultShoulderNumberField)
                         .and(buildChainLinkTypesCondition(searchCriteria.getChainLinks(),
@@ -548,7 +555,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 inline((UUID) null),
                 inline((UUID) null),
                 inline((UUID) null),
-                shortagesChain.field(DELETED).as(DELETED))
+                shortagesChain.field(DELETED).as(DELETED),
+                shortagesChain.field(INVENTORY_ID).as(INVENTORY_ID),
+                shortagesChain.field(SHORTAGE_INVENTORY_POSITION_ID).as(SHORTAGE_INVENTORY_POSITION_ID))
                 .from(shortagesChain)
                 .join(shortages)
                     .on(shortagesChain.field(SHORTAGE_ID).eq(shortages.field(SHORTAGE_ID)))
@@ -595,7 +604,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         DOCUMENT_DATE,
                         PREV_NUMBER,
                         PREV_DATE,
-                        shortagesChain.field(DELETED))
+                        shortagesChain.field(DELETED),
+                        shortagesChain.field(INVENTORY_ID),
+                        shortagesChain.field(SHORTAGE_INVENTORY_POSITION_ID))
                 .having(buildCondition(searchCriteria,
                         getShoulderNumberField(shortagesChain)));
     }
@@ -650,6 +661,10 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 ? new DocumentInfoImpl(record.get(PREV_NUMBER), previousDocumentDate)
                 : null;
 
+        UUID inventoryPositionId = chainOperation == ChainOperation.SHORTAGE
+                ? record.get(SHORTAGE_INVENTORY_POSITION_ID)
+                : record.get(INVENTORY_POSITION_ID);
+
         return SupplyChainReportDto.builder()
                 .chainGroup(chainGroup)
                 .shoulderNumber(record.get(MAX_SHOULDER_NUMBER))
@@ -662,6 +677,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .actId(record.get(ACT_ID))
                 .positionId(record.get(POSITION_ID))
                 .shortageId(record.get(SHORTAGE_ID))
+                .inventoryPositionId(inventoryPositionId)
+                .inventoryId(record.get(INVENTORY_ID))
                 .documentDate(record.get(DOCUMENT_DATE))
                 .documentNumber(record.get(DOCUMENT_NUMBER))
                 .vehicleNumber(record.get(DOC_VEHICLE_NUMBER))
