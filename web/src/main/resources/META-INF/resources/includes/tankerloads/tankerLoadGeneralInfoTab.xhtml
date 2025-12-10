@@ -317,7 +317,7 @@
                         </p:commandLink>
                     </f:facet>
                     <p:commandLink
-                            action="#{relatedShipment.removeRelatedShipment()}"
+                            action="#{tankerloadEditor.removeRelatedShipment(relatedShipment)}"
                             process="@this"
                             rendered="#{accessLevels.canDelete()
                                         and relatedShipment.canDelete()}"
@@ -355,7 +355,8 @@
                 <p:column headerText="#{applicationBundle['salesContract']}">
                     <super:contractChooser id="salesContract"
                                            popupTitle="#{applicationBundle['salesContract']}"
-                                           disabled="#{tankerload.cargoType eq CargoType.OIL}"
+                                           disabled="#{tankerload.cargoType eq CargoType.OIL
+                                                       or relatedShipment.tankerloadPosition.deleted}"
                                            rendered="#{(relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL_PRODUCT)
                                                     or (!relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL)}"
                                            value="#{relatedShipment.tankerloadPosition.salesContract}"
@@ -376,7 +377,8 @@
                                                                       rendered="#{tankerload.cargoType ne CargoType.GAS_CONDENSATE}"
                                                                       disabled="#{tankerload.cargoType eq CargoType.OIL
                                                                                   or not relatedShipment.manualRow
-                                                                                  or not relatedShipment.onlyOneOutsideAct}"
+                                                                                  or not relatedShipment.onlyOneOutsideAct
+                                                                                  or relatedShipment.tankerloadPosition.deleted}"
                                                                       onChange="onMtrChange();"
                                                                       required="true"/>
 
@@ -391,7 +393,8 @@
                     <i:inputText id="volumeNetTon"
                                  value="#{relatedShipment.tankerloadPosition.netVolume}"
                                  required="true"
-                                 disabled="#{not relatedShipment.manualRow}">
+                                 disabled="#{not relatedShipment.manualRow
+                                             or relatedShipment.tankerloadPosition.deleted}">
                         <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
@@ -407,7 +410,8 @@
                     <i:inputText id="billOfLadingNumber"
                                  value="#{relatedShipment.masterTransshipmentAct.number}"
                                  disabled="#{not relatedShipment.manualRow
-                                             or not relatedShipment.onlyOneOutsideAct}">
+                                             or not relatedShipment.onlyOneOutsideAct
+                                             or relatedShipment.tankerloadPosition.deleted}">
                         <p:ajax event="change"
                                 process="@this"
                                 update="billOfLadingNumber"
@@ -420,7 +424,9 @@
                     <i:datepicker id="billOfLadingDate"
                                   label=""
                                   value="#{relatedShipment.masterTransshipmentAct.date}"
-                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                                  disabled="#{not relatedShipment.manualRow
+                                              or not relatedShipment.onlyOneOutsideAct
+                                              or relatedShipment.tankerloadPosition.deleted}">
                         <p:ajax event="change"
                                 process="@this"
                                 listener="#{relatedShipment.onBillOfLadingDateChange}"
@@ -433,7 +439,9 @@
                           styleClass="amount no-overflow">
                     <i:inputText id="shippedGross"
                                  value="#{relatedShipment.shippedGross}"
-                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                                 disabled="#{not relatedShipment.manualRow
+                                             or not relatedShipment.onlyOneOutsideAct
+                                             or relatedShipment.tankerloadPosition.deleted}">
                         <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
@@ -450,7 +458,9 @@
                           styleClass="amount no-overflow">
                     <i:inputText id="shippedNet"
                                  value="#{relatedShipment.shippedNet}"
-                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                                 disabled="#{not relatedShipment.manualRow
+                                             or not relatedShipment.onlyOneOutsideAct
+                                             or relatedShipment.tankerloadPosition.deleted}">
                         <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
@@ -467,7 +477,9 @@
                           styleClass="amount no-overflow">
                     <i:inputText id="shippedBarrels"
                                  value="#{relatedShipment.shippedBarrels}"
-                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
+                                 disabled="#{not relatedShipment.manualRow
+                                             or not relatedShipment.onlyOneOutsideAct
+                                             or relatedShipment.tankerloadPosition.deleted}">
                         <f:validateDoubleRange for="input" minimum="0"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"

@@ -101,7 +101,8 @@
                                               styleClass="number">
                                         <i:inputText id="blNumber"
                                                      value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
-                                                     required="true">
+                                                     required="true"
+                                                     disabled="#{detail.tankerloadPosition.deleted}">
                                             <f:validateLongRange for="input" minimum="0"/>
                                             <p:ajax event="change"
                                                     process="@this"
@@ -141,7 +142,8 @@
                                               styleClass="amount no-overflow">
                                         <i:inputText id="quantity"
                                                      value="#{detail.tankerloadPosition.netVolume}"
-                                                     disabled="#{detail.tankerloadPosition.planBatch eq null}"
+                                                     disabled="#{detail.tankerloadPosition.planBatch eq null
+                                                                 or detail.tankerloadPosition.deleted}"
                                                      required="true">
                                             <f:validateDoubleRange for="input" minimum="0"/>
                                             <f:converter for="input" converterId="super.amountConverter"/>
