@@ -550,6 +550,11 @@ public class LoadingInstructionEditor {
     }
 
     public void removeDetail(TankerloadPositionWrapper detail) {
+        if (detail.isNewPosition()) {
+            details.remove(detail);
+            return;
+        }
+
         detail.deletePosition();
     }
 

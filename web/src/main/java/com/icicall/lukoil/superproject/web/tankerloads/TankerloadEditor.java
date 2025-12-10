@@ -51,6 +51,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -782,6 +783,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .tankerload(tankerload)
                 .netVolume(plannedNetLoadingVolumeTon)
                 .material(material)
+                .copyOrNew(true)
                 .build();
     }
 
@@ -802,6 +804,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .transshipmentPoint(tankerload.getDeparturePoint())
                 .tanker(tankerload.getTanker())
                 .build();
+    }
+
+    public void removeRelatedShipment(@NonNull RelatedShipment relatedShipment) {
+        if (relatedShipment.getTankerloadPosition().isCopyOrNew()) {
+            relatedShipments.remove(relatedShipment);
+        } else {
+            relatedShipment.removeRelatedShipment();
+        }
     }
 
     @Getter
@@ -948,9 +958,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                             && Objects.equals(p.getTankerloadPosition(), tankerloadPosition));
         }
 
-        public void removeRelatedShipment() {
+        private void removeRelatedShipment() {
             tankerloadPosition.setDeleted(true);
             tankerloadPosition.setBalance(false);
+            masterTransshipmentAct.setNumber(null);
+            masterTransshipmentAct.setDate(null);
+            shippedGross = null;
+            shippedNet = null;
+            shippedBarrels = null;
         }
 
         public boolean canDelete() {
