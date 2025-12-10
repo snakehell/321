@@ -10,12 +10,15 @@
         <ui:include src="/includes/materialtechnicalresources/materialTechnicalResourceEditor.xhtml"/>
         <ui:include src="/includes/materialtechnicalresources/materialTechnicalResourceClassEditor.xhtml"/>
 
+        <h:outputScript library="js" name="fixTreeTableIcons.js"/>
+
         <div id="mtrContainer"
              class="wide-container">
             <h:form id="mtrForm">
                 <i:dataComponentWrapper id="mtrWrapper"
                                         searchAction="#{mtrManager.update}"
                                         styleClass="card">
+                    <!--Do not render info-->
                     <f:facet name="info">
                         <div></div>
                     </f:facet>
@@ -69,6 +72,10 @@
                                  var="mtrNode"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  tableStyleClass="if-data-table">
+                        <p:ajax event="collapse"
+                                partialSubmit="true"
+                                onstart="closeFolder()"/>
+
                         <p:ajax event="select"
                                 update="mtrForm:mtrWrapper:toolbarItems
                                         mtrForm:mtrWrapper:editorBlockItem:mtrEditor:link"/>
