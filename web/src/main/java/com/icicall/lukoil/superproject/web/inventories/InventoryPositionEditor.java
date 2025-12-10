@@ -73,6 +73,9 @@ public class InventoryPositionEditor {
     @Getter
     boolean opened;
 
+    @Getter
+    boolean readOnly;
+
     public void close() {
         opened = false;
     }
@@ -81,9 +84,10 @@ public class InventoryPositionEditor {
         opened = true;
     }
 
-    public void prepare(@NonNull InventoryPositionDto position) {
+    public void prepare(@NonNull InventoryPositionDto position, boolean inventoryApproved) {
         this.position = copyStrategy.copy(position);
         quantityTon = AmountUtils.getVolumeByUomKsssCode(position.getAmount(), KsssCodeConstants.Uom.TON);
+        readOnly = inventoryApproved || position.isDeleted();
 
         fillShortageAllocations();
     }

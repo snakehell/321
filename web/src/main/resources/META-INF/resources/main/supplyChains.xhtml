@@ -14,6 +14,8 @@
 
         <ui:include src="/dialogs/createActsPopup.xhtml"/>
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
+        <ui:include src="/includes/cargomovement/shipmentEditor.xhtml"/>
+        <ui:include src="/includes/inventories/inventoryEditor.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.supplychains.ChainLinkType"
@@ -703,11 +705,14 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
                                   toggleable="false">
 
-                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
-                                            object="#{supplyChainsManager.get(item)}"
+                            <!--@elvariable id="config" type="com.icicall.lukoil.superproject.web.supplychains.SupplyChainsManager.EditorHandleConfig"-->
+                            <c:set var="config" value="#{supplyChainsManager.getEditorConfig(item)}"/>
+
+                            <i:editorHandle editor="#{config.editor}"
+                                            object="#{config.getData(item)}"
                                             parentComponent="supplyChainsContainer"
                                             afterSave="#{supplyChainsManager.update()}"
-                                            rendered="#{item.actPosition}"
+                                            rendered="#{config ne null}"
                                             renderAfterSave="supplyChainsForm"
                                             icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                             title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"

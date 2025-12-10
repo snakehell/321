@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionD
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryValidatorHolder;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,7 +35,7 @@ import static java.text.MessageFormat.format;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class InventoryEditor implements EditorController<InventoryDto> {
+public class InventoryEditor implements EditorController<EditableData<InventoryDto, InventoryPositionDto>> {
     final InventoryService inventoryService;
     final CounterpartyService counterpartyService;
     final ResourceBundle messagesBundle;
@@ -51,12 +52,18 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     InventoryDto inventory;
 
     @Override
-    public void prepare(InventoryDto inventory) {
+    public void prepare(EditableData<InventoryDto, InventoryPositionDto> inventoryData) {
+        inventory = inventoryData.getEntity();
         inventory.sortPositions();
-        this.inventory = inventory;
-        this.previousStatus = inventory.getApprovalStatus();
+        previousStatus = inventory.getApprovalStatus();
 
         positionEditor.close();
+        inventoryData.attemptPositionSelection(inventory.getPositions(),
+                position -> {
+                    positionEditor.prepare(position, isApproved());
+                    positionEditor.open();
+                },
+                () -> ToastAssistant.showError(messagesBundle.getString("positionRecordNotFound")));
     }
 
     @Override

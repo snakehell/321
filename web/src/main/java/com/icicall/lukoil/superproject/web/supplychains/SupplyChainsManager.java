@@ -5,14 +5,14 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.supplychains.SupplyChainsService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -38,7 +38,9 @@ import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActApprovalStatusChanger;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -54,10 +56,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -76,6 +81,8 @@ public class SupplyChainsManager implements Serializable {
 
     final SupplyChainsService service;
     final TransshipmentActService transshipmentActService;
+    final ShipmentService shipmentService;
+    final InventoryService inventoryService;
     final TransshipmentActApprovalStatusChanger transshipmentActApprovalStatusChanger;
     final ResourceBundle messagesBundle;
     final UserService userService;
@@ -83,6 +90,8 @@ public class SupplyChainsManager implements Serializable {
 
     @Getter
     final Filters filters;
+
+    final Map<ChainLinkType, EditorHandleConfig<?>> editorConfigs = new EnumMap<>(ChainLinkType.class);
 
     @Getter
     List<SupplyChainReportDto> items = Collections.emptyList();
@@ -101,6 +110,22 @@ public class SupplyChainsManager implements Serializable {
     @PostConstruct
     private void init() {
         userWithEnclosedInformation = userService.build(currentUser.getId(), true);
+        initEditorConfigs();
+    }
+
+    private void initEditorConfigs() {
+        editorConfigs.put(ChainLinkType.SHIPMENT,
+                new EditorHandleConfig<>("shipmentEditorForm:shipmentEditor",
+                        item -> shipmentService.get(item.getChainGroupId())));
+
+        editorConfigs.put(ChainLinkType.TRANSSHIPMENT_ACT,
+                new EditorHandleConfig<>("cargoMovementEditorForm:cargoMovementEditor",
+                        item -> EditableData.of(transshipmentActService.get(item.getActId()), item.getPositionId())));
+
+        editorConfigs.put(ChainLinkType.INVENTORY_ACT,
+                new EditorHandleConfig<>("inventoryEditorForm:inventoryEditor",
+                        item -> EditableData.of(inventoryService.get(item.getInventoryId()),
+                                item.getInventoryPositionId())));
     }
 
     public void update() {
@@ -112,8 +137,20 @@ public class SupplyChainsManager implements Serializable {
         filters.save();
     }
 
-    public EditableData<TransshipmentActDto, TransshipmentActPositionDto> get(SupplyChainReportDto item) {
-        return EditableData.of(transshipmentActService.get(item.getActId()), item.getPositionId());
+    public EditorHandleConfig<?> getEditorConfig(SupplyChainReportDto item) {
+        return editorConfigs.get(determineChainLinkType(item));
+    }
+
+    private ChainLinkType determineChainLinkType(SupplyChainReportDto item) {
+        if (item.isShipment()) {
+            return ChainLinkType.SHIPMENT;
+        } else if (item.isActPosition()) {
+            return ChainLinkType.TRANSSHIPMENT_ACT;
+        } else if (item.isShortage() || item.isSurplus()) {
+            return ChainLinkType.INVENTORY_ACT;
+        }
+
+        return null;
     }
 
     private Stream<SupplyChainReportDto> getSelectedStream() {
@@ -275,6 +312,20 @@ public class SupplyChainsManager implements Serializable {
         protected void addItem(SupplyChainReportDto item) {
             mass = sum(item, mass, SupplyChainReportDto::getVolume);
             remains = sum(item, remains, SupplyChainReportDto::getRemains);
+        }
+    }
+
+    @AllArgsConstructor
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    public static class EditorHandleConfig<T> {
+        @NonNull
+        @Getter
+        String editor;
+        @NonNull
+        Function<SupplyChainReportDto, T> dataProvider;
+
+        public T getData(SupplyChainReportDto item) {
+            return dataProvider.apply(item);
         }
     }
 

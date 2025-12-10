@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialT
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -93,14 +95,14 @@ public class InventoriesManager implements Serializable {
         dataTableContextSorter.sort(DataTablePath.INVENTORIES, sorter, items, viewIsCreated);
     }
 
-    public InventoryDto create() {
-        return InventoryDto.builder()
+    public EditableData<InventoryDto, InventoryPositionDto> create() {
+        return EditableData.of(InventoryDto.builder()
                 .date(LocalDate.now())
-                .build();
+                .build());
     }
 
-    public InventoryDto get(@NonNull UUID id) {
-        return inventoryService.get(id);
+    public EditableData<InventoryDto, InventoryPositionDto> get(@NonNull UUID id) {
+        return EditableData.of(inventoryService.get(id));
     }
 
     public void delete(UUID inventoryId) {

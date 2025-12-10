@@ -136,6 +136,8 @@ class SupplyChainsInfoView {
     static final Field<UUID> ACT_SALES_ORDER_POSITION_ID = field("act_sales_order_position_id", UUID.class);
     static final Field<Integer> SC_TANKER_ID = field("sc_tanker_id", Integer.class);
     static final Field<UUID> SHORTAGE_ID = field("shortage_id", UUID.class);
+    static final Field<UUID> INVENTORY_ID = field("inventory_id", UUID.class);
+    static final Field<UUID> SHORTAGE_INVENTORY_POSITION_ID = field("shortage_inventory_position_id", UUID.class);
     static final MaterialTechnicalResources INV_MTR = MATERIAL_TECHNICAL_RESOURCES.as("inv_mtr");
     static final RouteNodes OPERATION_POINT = ROUTE_NODES.as("operation_point");
     static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
@@ -412,7 +414,9 @@ class SupplyChainsInfoView {
                         TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(ACT_ID),
                         TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.as(PREV_ACT_ID),
                         TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
-                        TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.as(INVENTORY_POSITION_ID))
+                        TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.as(INVENTORY_POSITION_ID),
+                        INVENTORY_POSITIONS.ID.as(SHORTAGE_INVENTORY_POSITION_ID),
+                        INVENTORIES.ID.as(INVENTORY_ID))
                         .from(SHORTAGE_ALLOCATIONS)
                         .join(INVENTORY_POSITIONS)
                             .on(SHORTAGE_ALLOCATIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
@@ -551,7 +555,8 @@ class SupplyChainsInfoView {
                 SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                 SHIPMENTS.TANKER_ID.as(SC_TANKER_ID),
                 coalesce(SHIPMENTS.DELETED, INVENTORY_POSITIONS.DELETED).as(DELETED),
-                inline(false).as(ADDITIONAL))
+                inline(false).as(ADDITIONAL),
+                INVENTORIES.ID.as(INVENTORY_ID))
                 .from(baseShipmentsAndInventories)
                 .leftJoin(SHIPMENTS)
                     .on(baseShipmentsAndInventories.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
@@ -632,7 +637,8 @@ class SupplyChainsInfoView {
                 SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
                 SHIPMENTS.TANKER_ID.as(SC_TANKER_ID),
                 SHIPMENTS.DELETED.as(DELETED),
-                inline(true).as(ADDITIONAL))
+                inline(true).as(ADDITIONAL),
+                inline((UUID) null))
                 .from(SHIPMENTS)
                 .join(SH_REFINERY)
                     .on(SHIPMENTS.REFINERY_ID.eq(SH_REFINERY.ID))
@@ -700,7 +706,8 @@ class SupplyChainsInfoView {
                 inline((String) null),
                 inline((Integer) null),
                 INVENTORY_POSITIONS.DELETED.as(DELETED),
-                inline(true).as(ADDITIONAL))
+                inline(true).as(ADDITIONAL),
+                INVENTORIES.ID.as(INVENTORY_ID))
                 .from(INVENTORY_POSITIONS)
                 .join(INVENTORIES)
                     .on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
@@ -1182,7 +1189,9 @@ class SupplyChainsInfoView {
                         actsChain.field(STEP).plus(1).as(STEP),
                         actsChain.field(DOCUMENT_NUMBER).as(PREV_NUMBER),
                         actsChain.field(DOCUMENT_DATE).as(PREV_DATE),
-                        INVENTORY_POSITIONS.DELETED.as(DELETED))
+                        INVENTORY_POSITIONS.DELETED.as(DELETED),
+                        INVENTORY_POSITIONS.ID.as(SHORTAGE_INVENTORY_POSITION_ID),
+                        INVENTORY_POSITIONS.INVENTORY_ID.as(INVENTORY_ID))
                         .from(actsChain)
                         .join(SHORTAGE_ALLOCATIONS)
                             .on(SHORTAGE_ALLOCATIONS.TRANSSHIPMENT_ACT_POSITION_ID.eq(actsChain.field(POSITION_ID)))
