@@ -677,7 +677,7 @@
                             <p:row>
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getFormalized()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.formalized}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -685,7 +685,7 @@
 
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getAvailableResources()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.availableResources}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -693,7 +693,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.mobileOilStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getMobileOil()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.mobileOil}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -707,7 +707,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.startOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemains()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.startOfThePeriodRemains}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -715,7 +715,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.deliveryStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getDelivery()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.delivery}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -723,7 +723,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.endOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemains()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.endOfThePeriodRemains}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -731,7 +731,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.distributedStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getDistributed()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.distributed}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -762,7 +762,7 @@
                             <p:row>
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getFormalizedTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.formalizedTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -770,7 +770,7 @@
 
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getAvailableResourcesTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.availableResourcesTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -778,7 +778,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.mobileOilTotalStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getMobileOilTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.mobileOilTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -792,7 +792,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.startOfThePeriodRemainsTotalStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemainsTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.startOfThePeriodRemainsTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -800,7 +800,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.deliveryTotalStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getDeliveryTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.deliveryTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -808,7 +808,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.endOfThePeriodRemainsTotalStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemainsTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.endOfThePeriodRemainsTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
@@ -816,7 +816,7 @@
 
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.distributedTotalStyleClass}">
                                     <f:facet name="footer">
-                                        <h:outputText value="#{plannedOrdersByOilManager.getDistributedTotal()}">
+                                        <h:outputText value="#{plannedOrdersByOilManager.distributedTotal}">
                                             <f:converter converterId="super.tonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
