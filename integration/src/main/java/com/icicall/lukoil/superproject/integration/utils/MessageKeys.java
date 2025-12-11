@@ -20,4 +20,8 @@ public final class MessageKeys {
     public static final String MISSING_PLAN_BATCH = "missingPlanBatch";
     public static final String PAYMENT_ASSIGNMENT_DELETED = "paymentAssignmentDeleted";
     public static final String PLAN_BATCH_DELETED = "planBatchDeleted";
+    public static final String END_DATE_IS_BEFORE_START_DATE_IN_COUNTERPARTY_HISTORY =
+            "endDateIsBeforeStartDateInCounterpartyHistory";
+    public static final String PERIODS_IN_DIFFERENT_HISTORIES_HAVE_INTERSECTIONS_OR_TIME_INTERVALS_BETWEEN_THEM =
+            "periodsInDifferentHistoriesHaveIntersectionsOrTimeIntervalsBetweenThem";
 }

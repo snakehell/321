@@ -11,8 +11,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.END_DATE_IS_BEFORE_START_DATE_IN_COUNTERPARTY_HISTORY;
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.PERIODS_IN_DIFFERENT_HISTORIES_HAVE_INTERSECTIONS_OR_TIME_INTERVALS_BETWEEN_THEM;
+import static java.time.Period.between;
 
 @Component
 @RequiredArgsConstructor
@@ -47,6 +52,9 @@ public class CounterpartyMergeStrategy implements DtoMergeStrategy<CounterpartyD
 
     private List<CounterpartyHistory> buildHistories(List<CounterpartyHistoryDto> dtos,
                                                      Status.Builder<Counterparty> status) {
+
+        validateHistoriesPeriods(dtos, status);
+
         return dtos.stream()
                 .map(dto -> {
                     CounterpartyHistory counterpartyHistory = new CounterpartyHistory();
@@ -72,5 +80,34 @@ public class CounterpartyMergeStrategy implements DtoMergeStrategy<CounterpartyD
                     return counterpartyHistory;
                 })
                 .toList();
+    }
+
+    private void validateHistoriesPeriods(List<CounterpartyHistoryDto> dtos, Status.Builder<Counterparty> status) {
+
+        dtos.forEach(history -> {
+
+            if (history.getEndDate().isBefore(history.getStartDate())) {
+
+                Status.Message.Scope scope = Status.Message.Scope.object(history.getStartDate().toString());
+                status.addValidationError(scope, messagesBundle
+                        .getString(END_DATE_IS_BEFORE_START_DATE_IN_COUNTERPARTY_HISTORY));
+            }
+        });
+
+        dtos.sort(Comparator.comparing(CounterpartyHistoryDto::getStartDate));
+        for (int i = 1; i < dtos.size(); i++) {
+            CounterpartyHistoryDto previousHistory = dtos.get(i - 1);
+            CounterpartyHistoryDto currentHistory = dtos.get(i);
+
+            if ((currentHistory.getStartDate().isBefore(previousHistory.getEndDate())
+                    || currentHistory.getStartDate().isEqual(previousHistory.getEndDate()))
+                    || between(previousHistory.getEndDate(), currentHistory.getStartDate()).getDays() > 1) {
+
+                Status.Message.Scope scope = Status.Message.Scope.object(currentHistory.getStartDate().toString());
+                status.addValidationError(scope, messagesBundle
+                        .getString(PERIODS_IN_DIFFERENT_HISTORIES_HAVE_INTERSECTIONS_OR_TIME_INTERVALS_BETWEEN_THEM));
+                break;
+            }
+        }
     }
 }
