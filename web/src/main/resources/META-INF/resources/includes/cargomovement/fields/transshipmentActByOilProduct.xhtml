@@ -348,9 +348,9 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canDelete() and not cargoMovementEditor.approved and not cargoMovementEditor.hasLinkedDocuments}">
+                              rendered="#{accessLevels.canDelete() and cargoMovementEditor.removable}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
-                                       rendered="#{not position.deleted}"
+                                       rendered="#{cargoMovementEditor.canRemovePosition(position)}"
                                        process="@this"
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:approvalStatus

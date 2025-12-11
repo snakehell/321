@@ -42,6 +42,7 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     String customsCargoDeclaration;
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();
+    boolean newlyCreated;
     /**
      * Поле используется при расчете остатка позиции к распределению при связке актов по трубе Транснефть.
      */

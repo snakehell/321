@@ -131,7 +131,6 @@ public class CargoMovementEditor
     /**
      * Поле показывает есть ли у текущего документа дочерние.
      */
-    @Getter
     boolean hasLinkedDocuments;
 
     @Getter
@@ -822,11 +821,17 @@ public class CargoMovementEditor
                 .transshipmentAct(transshipmentAct)
                 .primaryPosition(transshipmentAct.getCargoType() == CargoType.OIL
                         && activePositionsStream().findAny().isEmpty())
+                .newlyCreated(true)
                 .build();
     }
 
     public void removePosition(TransshipmentActPositionDto position) {
-        position.setDeleted(true);
+        if (position.isNewlyCreated()) {
+            transshipmentAct.getPositions().remove(position);
+        } else {
+            position.setDeleted(true);
+        }
+
         updateActFields();
     }
 
@@ -1474,5 +1479,27 @@ public class CargoMovementEditor
         if (transshipmentAct.getActType().isReceipt()) {
             transshipmentAct.setDestinationPoint(transshipmentAct.getTransshipmentPoint());
         }
+    }
+
+    public boolean isRemovable() {
+        return !isApproved() && !hasLinkedDocuments || hasNewlyCreatedPosition();
+    }
+
+    private boolean hasNewlyCreatedPosition() {
+        if (transshipmentAct == null) {
+            return false;
+        }
+
+        return transshipmentAct.getPositions()
+                .stream()
+                .anyMatch(TransshipmentActPositionDto::isNewlyCreated);
+    }
+
+    public boolean canRemovePosition(TransshipmentActPositionDto position) {
+        if (position.isNewlyCreated()) {
+            return true;
+        }
+
+        return !isApproved() && !hasLinkedDocuments && !position.isDeleted();
     }
 }

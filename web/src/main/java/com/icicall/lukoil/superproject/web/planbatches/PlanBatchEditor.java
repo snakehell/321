@@ -2911,6 +2911,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .transshipmentAct(chosenTransshipmentAct)
                 .planBatch(planBatch)
                 .tankerloadPosition(tankerloadPosition)
+                .newlyCreated(true)
                 .build();
     }
 
@@ -2923,6 +2924,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .tankerloadPosition(tankerloadPosition)
                 .amount(amount)
                 .additionalAmounts(additionalAmounts)
+                .newlyCreated(true)
                 .build();
     }
 
