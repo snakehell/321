@@ -28,10 +28,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDataDto;
@@ -879,10 +881,12 @@ public class TransshipmentActService {
     }
 
     public Map<PlanBatchDto, List<TransshipmentActPositionDto>> getPositionsGroupedByPlanBatch(
-            UUID actTypeId,
-            UUID operationPointId,
+            TransshipmentActTypeDto actType,
+            RouteNodeDto operationPoint,
             List<PlanBatchDto> planBatches,
             List<UUID> positionsIdsToExclude) {
+        UUID actTypeId = extractField(actType, TransshipmentActTypeDto::getId);
+        UUID operationPointId = extractField(operationPoint, RouteNodeDto::getId);
 
         List<Integer> planBatchesIds = planBatches.stream()
                 .map(PlanBatchDto::getId)
