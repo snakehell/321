@@ -1,13 +1,17 @@
 package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.springframework.util.CollectionUtils;
 
+import java.text.MessageFormat;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import static java.util.Collections.emptyList;
 
@@ -63,11 +67,20 @@ public class TransshipmentActValidatorMessage {
         return detailedMessage == null;
     }
 
-    @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     public static class TransshipmentActValidationMessageDetails {
         String message;
         List<String> messageParams;
+
+        public String getFormattedMessage(ResourceBundle messagesBundle) {
+            if (StringUtils.isBlank(message)) {
+                return "";
+            }
+
+            return !CollectionUtils.isEmpty(messageParams)
+                    ? MessageFormat.format(messagesBundle.getString(message), messageParams.toArray())
+                    : messagesBundle.getString(message);
+        }
     }
 }

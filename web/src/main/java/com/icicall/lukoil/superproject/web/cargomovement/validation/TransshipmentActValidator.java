@@ -750,10 +750,7 @@ public class TransshipmentActValidator {
         }
 
         val positionsGroupedByPlanBatch = transshipmentActService.getPositionsGroupedByPlanBatch(
-                extractField(act.getActType(), TransshipmentActTypeDto::getId),
-                extractField(act.getTransshipmentPoint(), RouteNodeDto::getId),
-                planBatches,
-                positionsIdsToExclude);
+                act.getActType(), act.getTransshipmentPoint(), planBatches, positionsIdsToExclude);
 
         StringJoiner joiner = new StringJoiner(", ");
 
