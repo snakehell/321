@@ -40,6 +40,8 @@ public interface ArrivalInfoContent {
 
     boolean updateBorderCrossingPoint(RouteNode borderCrossingPoint);
 
+    boolean isDeleted();
+
     void requestTransportEventDatesExport();
 
     UUID getExportEntityId();

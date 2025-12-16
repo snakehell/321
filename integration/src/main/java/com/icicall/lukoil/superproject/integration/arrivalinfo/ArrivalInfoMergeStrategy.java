@@ -5,6 +5,8 @@ import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.arrivalinfo.ArrivalInfoContent;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
+import com.icicall.lukoil.superproject.common.transportevents.TransportEventDatesRelation;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
@@ -32,6 +34,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
     public void merge(ArrivalInfoDto dto,
                       Collection<ArrivalInfoContent> entities,
                       Status.Builder<Collection<ArrivalInfoContent>> status) {
+        val dateTimeFormatter = DateUtils.getDateFormatter();
         val found = new Found();
 
         EntityUtils.setFieldValue(ArrivalInfoDto.Fields.arrivalLocationCode,
@@ -61,7 +64,7 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
         if (CollectionUtils.isEmpty(entities)) {
             status.addValidationError("entities",
                     format(messagesBundle.getString("missingDataByArrivalInfoParams"),
-                            dto.getWaybillDate(),
+                            dateTimeFormatter.format(dto.getWaybillDate()),
                             dto.getWaybillNumber(),
                             dto.getVehicleNumber()));
         }
@@ -89,7 +92,23 @@ public class ArrivalInfoMergeStrategy implements DtoMergeStrategy<ArrivalInfoDto
             if (transportEventsUpdated && transportEventDatesIntegrationService.isValidTransportEventDates(entity)) {
                 entity.requestTransportEventDatesExport();
             }
+
+            if (entity.isDeleted()) {
+                String message = format(messagesBundle.getString("deletedDataByArrivalInfoParams"),
+                        dateTimeFormatter.format(dto.getWaybillDate()),
+                        dto.getWaybillNumber(),
+                        dto.getVehicleNumber(),
+                        getArrivalInfoContentDescription(entity.getTransportEventDatesRelation()));
+                status.addWarning(message);
+            }
         });
+    }
+
+    private String getArrivalInfoContentDescription(TransportEventDatesRelation transportEventDatesRelation) {
+        return switch (transportEventDatesRelation) {
+            case SHIPMENT -> messagesBundle.getString("shipmentArrivalInfoContent");
+            case TRANSSHIPMENT_ACT -> messagesBundle.getString("transshipmentActArrivalInfoContent");
+        };
     }
 
     @Data

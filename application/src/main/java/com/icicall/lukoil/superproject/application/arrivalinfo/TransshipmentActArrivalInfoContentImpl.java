@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.common.transportevents.TransportEventDate
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -93,6 +95,14 @@ public class TransshipmentActArrivalInfoContentImpl extends AbstractArrivalInfoC
         return update(transshipmentAct.getBorderCrossingPoint(),
                 borderCrossingPoint,
                 transshipmentAct::setBorderCrossingPoint);
+    }
+
+    @Override
+    public boolean isDeleted() {
+        return !CollectionUtils.isEmpty(transshipmentAct.getPositions())
+                && transshipmentAct.getPositions()
+                        .stream()
+                        .allMatch(TransshipmentActPosition::isDeleted);
     }
 
     @Override

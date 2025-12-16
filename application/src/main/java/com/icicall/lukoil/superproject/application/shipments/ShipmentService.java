@@ -123,7 +123,8 @@ public class ShipmentService {
 
         Shipment stored = shipments.get(shipmentDto.getId());
 
-        if (transportEventDatesIntegrationService.isTransportEventDatesChanged(stored, shipmentDto)
+        if (!stored.isDeleted()
+                && transportEventDatesIntegrationService.isTransportEventDatesChanged(stored, shipmentDto)
                 && transportEventDatesIntegrationService.isValidTransportEventDates(shipmentDto)) {
             transportEventDatesIntegrationService.exportTransportEventDates(List.of(shipmentDto.getId()), SHIPMENT);
         }

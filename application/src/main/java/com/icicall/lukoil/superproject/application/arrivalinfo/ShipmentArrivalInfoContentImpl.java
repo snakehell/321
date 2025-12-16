@@ -89,8 +89,13 @@ public class ShipmentArrivalInfoContentImpl extends AbstractArrivalInfoContent {
     }
 
     @Override
+    public boolean isDeleted() {
+        return shipment.isDeleted();
+    }
+
+    @Override
     protected boolean canBeTransportEventDatesExported() {
-        return true;
+        return !shipment.isDeleted();
     }
 
     @Override

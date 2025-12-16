@@ -323,10 +323,10 @@ public class TransshipmentActService {
             }
         }
 
-        if (transportDatesChanged
-                && transportEventDatesIntegrationService.isValidTransportEventDates(transshipmentActDto)
-                && !deleted
-                && (statusChangedToApproval || integrated)) {
+        if (!deleted
+                && (statusChangedToApproval || integrated)
+                && transportDatesChanged
+                && transportEventDatesIntegrationService.isValidTransportEventDates(transshipmentActDto)) {
             Duration delay = statusChangedToApproval
                     ? executionContext.getExportDelay().plusMinutes(INTEGRATION_DELAY_STEP)
                     : executionContext.getExportDelay();
