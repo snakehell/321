@@ -11,5 +11,6 @@ public abstract class TransshipmentActPositionCopyStrategy implements CopyStrate
 
     @CopyAsNew
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "copyOrNew", constant = "true")
     public abstract TransshipmentActPositionDto copyAsNew(TransshipmentActPositionDto source);
 }

@@ -105,6 +105,7 @@ public class CargoMovementService {
     private List<TransshipmentActPositionDto> positionsUnification(TransshipmentActPositionsResultDto result) {
         return new ArrayList<>(result.getPositions()
                 .stream()
+                .peek(position -> position.setCopyOrNew(true))
                 .collect(Collectors.toMap(
                         TransshipmentActPositionGroup::new,
                         Function.identity(),

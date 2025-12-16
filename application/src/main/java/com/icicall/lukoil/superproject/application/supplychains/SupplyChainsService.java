@@ -202,6 +202,7 @@ public class SupplyChainsService {
 
     private List<TransshipmentActPositionDto> positionsUnification(List<TransshipmentActPositionDto> positions) {
         return new ArrayList<>(positions.stream()
+                .peek(position -> position.setCopyOrNew(true))
                 .collect(Collectors.toMap(
                         TransshipmentActPositionGroup::new,
                         Function.identity(),
