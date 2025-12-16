@@ -8,7 +8,6 @@ import lombok.NonNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public interface TransportHubs {
@@ -33,5 +32,5 @@ public interface TransportHubs {
                                               String transshipmentShipmentConditionCode,
                                               @NonNull String cargoTypeName);
 
-    Set<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds);
+    Collection<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds);
 }

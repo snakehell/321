@@ -49,7 +49,7 @@ public interface TransshipmentActs {
 
     boolean isExists(TransshipmentActSearchCriteria searchCriteria);
 
-    Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds);
+    Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> previousActsIds);
 
     Collection<TransshipmentActPosition> getNextActsPositions(Collection<UUID> shipmentIds,
                                                               boolean technicalTransshipmentShift);

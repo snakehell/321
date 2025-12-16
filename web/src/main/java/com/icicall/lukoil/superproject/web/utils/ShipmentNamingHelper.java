@@ -8,10 +8,15 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.text.MessageFormat;
+import java.util.Collection;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
 @Component
 @ViewScoped
@@ -21,6 +26,16 @@ public class ShipmentNamingHelper {
 
     ResourceBundle applicationBundle;
     DocumentInfoNamingHelper documentInfoNamingHelper;
+
+    public String getShipmentName(Collection<ShipmentDto> shipments) {
+        if (CollectionUtils.isEmpty(shipments)) {
+            return null;
+        }
+
+        return shipments.stream()
+                .map(this::getShipmentName)
+                .collect(Collectors.joining(COMMA));
+    }
 
     public String getShipmentName(ShipmentDto shipment) {
         if (shipment == null) {

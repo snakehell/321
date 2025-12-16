@@ -689,11 +689,11 @@ public class TransshipmentActService {
      * плечом в позициях. Далее данная информация используется для расчета объемов позиций создаваемых документов
      * отгрузки на основе позиций актов приема и найденных позиций.
      *
-     * @param actsIds      идентификаторы актов, являющиеся предыдущим плечом
+     * @param previousActsIds      идентификаторы актов, являющиеся предыдущим плечом
      * @return список позиций "следующих" плеч
      */
-    public List<TransshipmentActPositionDto> getNextActsPositions(Set<UUID> actsIds) {
-        return transshipmentActs.getNextActsPositions(actsIds)
+    public List<TransshipmentActPositionDto> getNextActsPositions(Set<UUID> previousActsIds) {
+        return transshipmentActs.getNextActsPositions(previousActsIds)
                 .stream()
                 .map(positionMapper::mapToDto)
                 .collect(Collectors.toList());

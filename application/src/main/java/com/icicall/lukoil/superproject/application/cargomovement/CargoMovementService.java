@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.DocumentInfo;
+import com.icicall.lukoil.superproject.common.DocumentInfoImpl;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.PositionRemainsCalculationGroup;
@@ -219,7 +221,7 @@ public class CargoMovementService {
         var positions = calculatePositionsVolumes(actsIds, preprocessedPositions);
         positions = buildPositionsWithInitialVolumes(positions, parameters);
 
-        List<TransshipmentActDto> leftActs = findLeftTransshipmentActs(positions, acts);
+        List<DocumentInfo> leftActs = findLeftTransshipmentActs(positions, acts);
 
         return TransshipmentActPositionsResultDto.ofTransshipment(positions, leftActs);
     }
@@ -417,7 +419,7 @@ public class CargoMovementService {
                 .collect(Collectors.toList());
     }
 
-    private List<TransshipmentActDto> findLeftTransshipmentActs(
+    private List<DocumentInfo> findLeftTransshipmentActs(
             List<TransshipmentActPositionDto> positionsWithCalculatedVolumes,
             List<TransshipmentActDto> acts) {
 
@@ -427,6 +429,7 @@ public class CargoMovementService {
 
         return acts.stream()
                 .filter(a -> !previousActsIds.contains(a.getId()))
+                .map(act -> new DocumentInfoImpl(act.getNumber(), act.getDate()))
                 .collect(Collectors.toList());
     }
 

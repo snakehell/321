@@ -30,7 +30,7 @@ public interface Shipments {
 
     List<DocumentInfo> getDocumentInfo(@NonNull ShipmentSearchCriteria searchCriteria);
 
-    Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds);
+    List<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> ids);
 
     Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids);
 

@@ -488,12 +488,15 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         return jooq.fetch(query, TransshipmentActPosition.class);
     }
 
+    /**
+     * Ищем позиции следующих актов отгрузки.
+     * @param previousActsIds идентификаторы прошлых актов приема.
+     * @return Позиции следующих актов отгрузки.
+     */
     @Override
-    public Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds) {
-        com.icicall.lukoil.superproject.db.tables.TransshipmentActs previousActs = TRANSSHIPMENT_ACTS
-                .as("previous_acts");
-        com.icicall.lukoil.superproject.db.tables.TransshipmentActs currentActs = TRANSSHIPMENT_ACTS
-                .as("current_acts");
+    public Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> previousActsIds) {
+        val previousActs = TRANSSHIPMENT_ACTS.as("previous_acts");
+        val currentActs = TRANSSHIPMENT_ACTS.as("current_acts");
 
         TransshipmentActTypes previousActsTypes = TRANSSHIPMENT_ACT_TYPES.as("previous_acts_types");
         TransshipmentActTypes currentActsTypes = TRANSSHIPMENT_ACT_TYPES.as("current_acts_types");
@@ -502,14 +505,14 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(currentActs)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(currentActs.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(currentActs.ID))
                 .join(currentActsTypes)
-                .on(currentActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(currentActsTypes.ID))
+                    .on(currentActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(currentActsTypes.ID))
                 .join(previousActs)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
                 .join(previousActsTypes)
-                .on(previousActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousActsTypes.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(actsIds)
+                    .on(previousActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousActsTypes.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(previousActsIds)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
                         .and(currentActsTypes.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
                         .and(currentActsTypes.OUTSIDE.isFalse())

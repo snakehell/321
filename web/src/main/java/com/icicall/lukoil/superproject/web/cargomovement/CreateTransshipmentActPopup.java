@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteN
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionBuildingParameters;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -34,7 +35,9 @@ import com.icicall.lukoil.superproject.web.cargomovement.validation.ActCreationV
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.utils.Constants;
+import com.icicall.lukoil.superproject.web.utils.DocumentInfoNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.EditableData;
+import com.icicall.lukoil.superproject.web.utils.ShipmentNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -66,6 +69,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 
@@ -87,6 +91,8 @@ public class CreateTransshipmentActPopup implements Serializable {
     final InventoryService inventoryService;
     final RouteNodeService routeNodeService;
     final ActCreationValidationHelper validationHelper;
+    final ShipmentNamingHelper shipmentNamingHelper;
+    final DocumentInfoNamingHelper documentInfoNamingHelper;
 
     @Getter
     @Setter
@@ -468,12 +474,10 @@ public class CreateTransshipmentActPopup implements Serializable {
                 shipmentCondition.getCode(),
                 reportDto.getCargoType());
 
-        if (operationPoints.size() == 1) {
-            this.operationPoint = operationPoints.get(0);
-        } else if (operationPoints.isEmpty()) {
+        if (operationPoints.isEmpty()) {
             operationPoints = List.of(operationPoint);
-            this.operationPoint = operationPoints.get(0);
         }
+        this.operationPoint = operationPoints.get(0);
     }
 
     private ActionType extractActionType(CargoMovementReportDto reportDto) {
@@ -510,7 +514,7 @@ public class CreateTransshipmentActPopup implements Serializable {
             Set<UUID> transshipmentPointIds = new HashSet<>();
             Set<UUID> destinationPointIds = new HashSet<>();
             ReportDataType reportDataType = selected.iterator().next().getDataType();
-            Set<UUID> actIds = new HashSet<>();
+            Set<UUID> ids = new HashSet<>();
             Set<UUID> salesOrderPositions = new HashSet<>();
             Set<ContractDto> salesOrders = new HashSet<>();
 
@@ -526,23 +530,23 @@ public class CreateTransshipmentActPopup implements Serializable {
                 if (i.getDestinationPoint() != null) {
                     destinationPointIds.add(i.getDestinationPoint().getId());
                 }
-                actIds.add(i.getId());
+                ids.add(i.getId());
             });
 
             if (reportDataType == ReportDataType.SHIPMENT) {
-                String receivedShipmentsValidationResult = validationHelper.validateReceivedShipments(actIds);
+                String receivedShipmentsValidationResult = validationHelper.validateReceivedShipments(ids);
                 if (!StringUtils.isBlank(receivedShipmentsValidationResult)) {
                     messages.add(format(messagesBundle.getString("shipmentsWereAlreadyReceived"),
                             receivedShipmentsValidationResult));
                 }
 
                 boolean oppositeActsExist = transshipmentActService.oppositeActPositionsExist(
-                        actIds, technicalTransshipmentShift);
+                        ids, technicalTransshipmentShift);
                 if (oppositeActsExist) {
                     messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
                 }
 
-                String deletedShipmentsValidationResult = validationHelper.validateDeletedShipments(actIds);
+                String deletedShipmentsValidationResult = validationHelper.validateDeletedShipments(ids);
                 if (!StringUtils.isBlank(deletedShipmentsValidationResult)) {
                     messages.add(format(messagesBundle.getString("unableToCreateDocumentBasedOnDeletedShipments"),
                             deletedShipmentsValidationResult));
@@ -550,14 +554,14 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             } else {
                 String missingShipmentsOrSurplusValidationResult =
-                        validationHelper.validateMissingShipmentsOrSurplus(actIds);
+                        validationHelper.validateMissingShipmentsOrSurplus(ids);
                 if (!StringUtils.isBlank(missingShipmentsOrSurplusValidationResult)) {
                     messages.add(format(messagesBundle.getString("selectedActsPositionsMustHaveShipmentAndSurplus"),
                             missingShipmentsOrSurplusValidationResult));
                 }
 
                 String actsWithDeletedShipmentsValidationResult =
-                        validationHelper.validateActsWithDeletedShipments(actIds);
+                        validationHelper.validateActsWithDeletedShipments(ids);
                 if (!StringUtils.isBlank(actsWithDeletedShipmentsValidationResult)) {
                     messages.add(format(messagesBundle.getString("unableToCreateDocumentWithDeletedShipments"),
                             actsWithDeletedShipmentsValidationResult));
@@ -574,6 +578,8 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             if (cargoTypes.size() > 1) {
                 messages.add(messagesBundle.getString("selectedPositionsWithDifferentCargoTypes"));
+            } else if (cargoTypes.size() == 1 && cargoTypes.iterator().next() != CargoType.OIL_PRODUCT) {
+                messages.add(messagesBundle.getString("selectedPositionsWithWrongCargoType"));
             }
 
             if (mtrIds.size() > 1) {
@@ -592,11 +598,6 @@ public class CreateTransshipmentActPopup implements Serializable {
                 if (actionType == ActionType.DISPATCH) {
                     if (reportDataType != ReportDataType.SHIPMENT && technicalTransshipmentShift) {
                         messages.add(messagesBundle.getString("selectedPositionsWithWrongReportDataType"));
-                    }
-
-                    if (cargoTypes.size() == 1 && cargoTypes.iterator().next() != CargoType.OIL_PRODUCT
-                            && technicalTransshipmentShift) {
-                        messages.add(messagesBundle.getString("selectedPositionsWithWrongCargoType"));
                     }
 
                     if (destinationPointIds.size() > 1) {
@@ -622,7 +623,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                 }
 
                 if (actionType == ActionType.RECEIPT && transshipmentPointIds.size() > 1) {
-                    Set<TransportationRouteNodeData> transportHubs =
+                    Collection<TransportationRouteNodeData> transportHubs =
                             transportHubService.findTransportRouteNodes(transshipmentPointIds);
                     if (transportHubs.size() > 1) {
                         messages.add(
@@ -659,10 +660,11 @@ public class CreateTransshipmentActPopup implements Serializable {
     }
 
     public boolean isAdditionalPresetFieldsAvailable() {
-        if (actType == null || shipmentCondition == null) {
-            return false;
-        }
-        return preset && actType.isDispatch() && shipmentCondition.isSea();
+        return actType != null
+                && shipmentCondition != null
+                && preset
+                && actType.isDispatch()
+                && shipmentCondition.isSea();
     }
 
     public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAct() {
@@ -702,25 +704,15 @@ public class CreateTransshipmentActPopup implements Serializable {
                     .shipmentVehicleNumbers(shipmentVehicleNumbers)
                     .build();
 
-            val transshipmentActResult = cargoMovementService.buildPositions(parameters);
+            val positionsBuildResult = cargoMovementService.buildPositions(parameters);
 
-            positions = transshipmentActResult.getPositions();
+            positions = positionsBuildResult.getPositions();
 
             draft.setActType(actType);
             draft.setShipmentCondition(shipmentCondition);
             draft.setPositions(positions);
-
             positions.forEach(p -> p.setTransshipmentAct(draft));
-
-            val message = transshipmentActResult.getErrorMessage();
-            if (!StringUtils.isBlank(message)) {
-                ToastAssistant.showError(messagesBundle.getString(message));
-            }
-
-            if (transshipmentActResult.getFormattedActsLeft() != null) {
-                ToastAssistant.showInfo(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
-                        transshipmentActResult.getFormattedActsLeft()));
-            }
+            showShippedDocumentsInfoMessage(positionsBuildResult);
 
             return EditableData.of(draft);
         } else {
@@ -877,5 +869,17 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .map(mapper)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private void showShippedDocumentsInfoMessage(TransshipmentActPositionsResultDto result) {
+        showShippedDocumentsInfoMessage(result.getShipments(), shipmentNamingHelper::getShipmentName);
+        showShippedDocumentsInfoMessage(result.getActs(), acts -> documentInfoNamingHelper.getName(acts, COMMA));
+    }
+
+    private <T> void showShippedDocumentsInfoMessage(Collection<T> items, Function<Collection<T>, String> formatter) {
+        if (!CollectionUtils.isEmpty(items)) {
+            ToastAssistant.showInfo(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
+                    formatter.apply(items)));
+        }
     }
 }

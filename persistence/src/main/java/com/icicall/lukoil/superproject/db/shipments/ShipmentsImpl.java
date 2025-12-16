@@ -395,7 +395,7 @@ public class ShipmentsImpl implements Shipments {
                         .and(condition));
     }
 
-    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
+    public List<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> ids) {
         val query = jooq.create()
                 .select(SHIPMENTS.ID,
                         SHIPMENTS.WAYBILL_NUMBER,
@@ -404,26 +404,26 @@ public class ShipmentsImpl implements Shipments {
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS)
                 .on(SHIPMENT_CONDITIONS.ID.eq(SHIPMENTS.SHIPMENT_CONDITION_ID))
-                .where(SHIPMENTS.ID.in(actIds)
+                .where(SHIPMENTS.ID.in(ids)
                         .andNot(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.PIPE))
                         .and(exists(shipmentReceived())));
 
-        List<ShipmentDto> shipmentReceiptResults = query.fetch(
+        return query.fetch(
                 r -> ShipmentDto.builder()
                         .id(r.get(SHIPMENTS.ID))
                         .waybillNumber(r.get(SHIPMENTS.WAYBILL_NUMBER))
                         .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
                         .shipmentDate(r.get(SHIPMENTS.SHIPMENT_DATE))
                         .build());
-        return Set.copyOf(shipmentReceiptResults);
     }
 
     private Select<? extends Record> shipmentReceived() {
         return selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .leftJoin(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .leftJoin(TRANSSHIPMENT_ACT_TYPES).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID
-                        .eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
