@@ -12,8 +12,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
-import org.jooq.Record;
-import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -22,7 +20,6 @@ import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -31,12 +28,10 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUBS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUB_UNITS;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.denseRank;
-import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -142,30 +137,22 @@ public class TransportHubsImpl implements TransportHubs {
     }
 
     @Override
-    public Set<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds) {
+    public Collection<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds) {
         Field<UUID> transportRouteNodeId = field("transport_route_node_id", UUID.class);
-        Field<Boolean> transportHubExists = field("additional_documents_exists", Boolean.class);
+        Field<Boolean> transportHubExists = field("transport_hub_exists", Boolean.class);
 
         val query = jooq.create()
-                .select(coalesce(TRANSPORT_HUBS.ID, ROUTE_NODES.ID).as(transportRouteNodeId),
-                        field(exists(checkTransportHubExists())).as(transportHubExists))
+                .selectDistinct(coalesce(TRANSPORT_HUBS.ID, ROUTE_NODES.ID).as(transportRouteNodeId),
+                        field(TRANSPORT_HUBS.ID.isNotNull()).as(transportHubExists))
                 .from(TRANSPORT_HUBS)
                 .join(TRANSPORT_HUB_UNITS).on(TRANSPORT_HUBS.ID.eq(TRANSPORT_HUB_UNITS.TRANSPORT_HUB_ID))
                 .rightJoin(ROUTE_NODES).on(TRANSPORT_HUB_UNITS.ROUTE_NODE_ID.eq(ROUTE_NODES.ID))
                 .where(ROUTE_NODES.ID.in(routeNodesIds));
 
-        List<TransportationRouteNodeData> transportHubs = query.fetch(r ->
+        return query.fetch(r ->
                 TransportationRouteNodeData.builder()
                 .id(r.get(transportRouteNodeId))
                 .isRelatedToTransportHub(r.get(transportHubExists))
                 .build());
-        return Set.copyOf(transportHubs);
-    }
-
-    private Select<? extends Record> checkTransportHubExists() {
-        return selectOne()
-                .from(TRANSPORT_HUBS)
-                .join(TRANSPORT_HUB_UNITS).on(TRANSPORT_HUBS.ID.eq(TRANSPORT_HUB_UNITS.TRANSPORT_HUB_ID))
-                .where(TRANSPORT_HUB_UNITS.ROUTE_NODE_ID.eq(ROUTE_NODES.ID));
     }
 }

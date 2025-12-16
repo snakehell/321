@@ -39,6 +39,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -416,7 +417,7 @@ public class CreateActsPopup {
                     || (s.isActPosition() && s.getActType().isReceipt()));
 
             if (basedOnSurplusAndReceiptActs && transshipmentPointIds.size() > 1) {
-                Set<TransportationRouteNodeData> transportHubs =
+                Collection<TransportationRouteNodeData> transportHubs =
                         transportHubService.findTransportRouteNodes(transshipmentPointIds);
                 if (transportHubs.size() > 1) {
                     messages.add(
@@ -544,12 +545,10 @@ public class CreateActsPopup {
                 shipmentCondition.getCode(),
                 cargoType);
 
-        if (operationPoints.size() == 1) {
-            this.operationPoint = operationPoints.get(0);
-        } else if (operationPoints.isEmpty()) {
+        if (operationPoints.isEmpty()) {
             operationPoints = List.of(operationPoint);
-            this.operationPoint = operationPoints.get(0);
         }
+        this.operationPoint = operationPoints.get(0);
     }
 
     public EditableData<TransshipmentActDto, TransshipmentActPositionDto> createAct() {

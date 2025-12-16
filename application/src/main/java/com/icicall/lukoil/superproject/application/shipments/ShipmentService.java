@@ -202,8 +202,8 @@ public class ShipmentService {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.TRANSPORT_EVENT_DATES);
     }
 
-    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
-        return shipments.checkIfShipmentsWereReceived(actIds);
+    public List<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> ids) {
+        return shipments.checkIfShipmentsWereReceived(ids);
     }
 
     public Collection<ShipmentDto> getDeletedShipments(@NonNull Collection<UUID> ids) {
