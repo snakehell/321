@@ -821,12 +821,12 @@ public class CargoMovementEditor
                 .transshipmentAct(transshipmentAct)
                 .primaryPosition(transshipmentAct.getCargoType() == CargoType.OIL
                         && activePositionsStream().findAny().isEmpty())
-                .newlyCreated(true)
+                .copyOrNew(true)
                 .build();
     }
 
     public void removePosition(TransshipmentActPositionDto position) {
-        if (position.isNewlyCreated()) {
+        if (position.isCopyOrNew()) {
             transshipmentAct.getPositions().remove(position);
         } else {
             position.setDeleted(true);
@@ -1492,11 +1492,11 @@ public class CargoMovementEditor
 
         return transshipmentAct.getPositions()
                 .stream()
-                .anyMatch(TransshipmentActPositionDto::isNewlyCreated);
+                .anyMatch(TransshipmentActPositionDto::isCopyOrNew);
     }
 
     public boolean canRemovePosition(TransshipmentActPositionDto position) {
-        if (position.isNewlyCreated()) {
+        if (position.isCopyOrNew()) {
             return true;
         }
 
