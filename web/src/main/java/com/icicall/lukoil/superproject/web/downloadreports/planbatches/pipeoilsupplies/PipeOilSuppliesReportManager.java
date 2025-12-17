@@ -9,9 +9,11 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplie
 import com.icicall.lukoil.superproject.common.web.downloadreports.pipeoilsupplies.PipeOilSuppliesSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlacesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +28,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ResourceBundle;
@@ -67,15 +68,16 @@ public class PipeOilSuppliesReportManager {
     }
 
     private boolean isValid() {
-        if (filters.getMonthSince().isAfter(filters.getMonthTill())) {
-            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            ToastAssistant.showError(message);
+        String periodValidationMessage = PeriodValidator.isAfter(filters.getMonthSince(), filters.getMonthTill());
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
-        if (ChronoUnit.MONTHS.between(filters.getMonthSince(), filters.getMonthTill()) > 11) {
-            String message = messagesBundle.getString("periodCannotBeMoreThanYear");
-            ToastAssistant.showError(message);
+        String periodDurationValidationMessage = PeriodValidator.isPeriodWithinYear(
+                filters.getMonthSince(), filters.getMonthTill());
+        if (!StringUtils.isBlank(periodDurationValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
             return false;
         }
 

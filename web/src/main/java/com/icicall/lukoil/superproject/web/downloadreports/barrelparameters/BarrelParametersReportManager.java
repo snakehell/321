@@ -6,7 +6,9 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparameters.BarrelParametersPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.barrelparameters.BarrelParametersSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +22,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ResourceBundle;
 
 @Component
@@ -57,15 +58,16 @@ public class BarrelParametersReportManager {
     }
 
     private boolean isValid() {
-        if (filters.getSincePeriod().isAfter(filters.getTillPeriod())) {
-            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            ToastAssistant.showError(message);
+        String periodValidationMessage = PeriodValidator.isAfter(filters.getSincePeriod(), filters.getTillPeriod());
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
-        if (ChronoUnit.MONTHS.between(filters.getSincePeriod(), filters.getTillPeriod()) > 11) {
-            String message = messagesBundle.getString("periodCannotBeMoreThanYear");
-            ToastAssistant.showError(message);
+        String periodDurationValidationMessage = PeriodValidator.isPeriodWithinYear(
+                filters.getSincePeriod(), filters.getTillPeriod());
+        if (!StringUtils.isBlank(periodDurationValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
             return false;
         }
 

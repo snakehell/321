@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,6 +31,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isBlank;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 
 @ViewScoped
@@ -155,7 +156,12 @@ public class TankerEditor implements EditorController<TankerDto> {
     }
 
     public void onSinceDateChange(TankerNameDto updatedTankerName) {
-        if (!isValidSinceDate(updatedTankerName)) {
+        String validationMessage = PeriodValidator.isAfter(
+                updatedTankerName.getSinceDate(), updatedTankerName.getTillDate());
+
+        if (!isBlank(validationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validationMessage));
+            updatedTankerName.setSinceDate(null);
             return;
         }
 
@@ -179,25 +185,12 @@ public class TankerEditor implements EditorController<TankerDto> {
         }
     }
 
-    private boolean isValidSinceDate(TankerNameDto updatedTankerName) {
-        LocalDate updatedSinceDate = updatedTankerName.getSinceDate();
-        LocalDate tillDate = updatedTankerName.getTillDate();
+    public void onTillDateChange(TankerNameDto updatedTankerName) {
+        String validationMessage = PeriodValidator.isBefore(
+                updatedTankerName.getTillDate(), updatedTankerName.getSinceDate());
 
-        if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            ToastAssistant.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
-            updatedTankerName.setSinceDate(null);
-            return false;
-        }
-
-        return true;
-    }
-
-    public void isValidTillDate(TankerNameDto updatedTankerName) {
-        LocalDate updatedTillDate = updatedTankerName.getTillDate();
-        LocalDate sinceDate = updatedTankerName.getSinceDate();
-
-        if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            ToastAssistant.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
+        if (!isBlank(validationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validationMessage));
             updatedTankerName.setTillDate(null);
         }
     }

@@ -110,7 +110,7 @@
                                           value="#{document.sinceDate}">
                                 <p:ajax event="change"
                                         process="@this"
-                                        listener="#{authorityEditor.isValidSinceDate(document)}"
+                                        listener="#{authorityEditor.onSinceDateChange(document)}"
                                         update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:startDate"
                                         partialSubmit="true"/>
                             </i:datepicker>
@@ -122,7 +122,7 @@
                                           value="#{document.tillDate}">
                                 <p:ajax event="change"
                                         process="@this"
-                                        listener="#{authorityEditor.isValidTillDate(document)}"
+                                        listener="#{authorityEditor.onTillDateChange(document)}"
                                         update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:endDate"
                                         partialSubmit="true"/>
                             </i:datepicker>

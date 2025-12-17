@@ -8,9 +8,11 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -66,9 +68,9 @@ public class RefineryShipmentsBalanceReportManager {
     }
 
     private boolean isValid() {
-        if (filters.getSinceDate().isAfter(filters.tillDate)) {
-            String message = messagesBundle.getString("invalidSinceDateAfterTill");
-            ToastAssistant.showError(message);
+        String periodValidationMessage = PeriodValidator.isAfter(filters.getSinceDate(), filters.getTillDate());
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 

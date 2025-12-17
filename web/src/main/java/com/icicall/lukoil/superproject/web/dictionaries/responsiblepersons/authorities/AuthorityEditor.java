@@ -4,7 +4,9 @@ import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -16,7 +18,6 @@ import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -111,23 +112,21 @@ public class AuthorityEditor {
                 .anyMatch(t -> t.equals(authority.getPrintedFormAuthority()));
     }
 
-    public void isValidSinceDate(AuthorityDocumentDto document) {
-        LocalDate updatedSinceDate = document.getSinceDate();
-        LocalDate tillDate = document.getTillDate();
+    public void onTillDateChange(AuthorityDocumentDto document) {
+        String validationMessage = PeriodValidator.isBefore(document.getTillDate(), document.getSinceDate());
 
-        if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            ToastAssistant.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
-            document.setSinceDate(null);
+        if (!StringUtils.isBlank(validationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validationMessage));
+            document.setTillDate(null);
         }
     }
 
-    public void isValidTillDate(AuthorityDocumentDto document) {
-        LocalDate updatedTillDate = document.getTillDate();
-        LocalDate sinceDate = document.getSinceDate();
+    public void onSinceDateChange(AuthorityDocumentDto document) {
+        String validationMessage = PeriodValidator.isAfter(document.getSinceDate(), document.getTillDate());
 
-        if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            ToastAssistant.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
-            document.setTillDate(null);
+        if (!StringUtils.isBlank(validationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validationMessage));
+            document.setSinceDate(null);
         }
     }
 

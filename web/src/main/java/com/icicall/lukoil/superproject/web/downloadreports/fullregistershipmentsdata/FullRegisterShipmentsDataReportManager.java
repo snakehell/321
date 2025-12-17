@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.SalesPlac
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ResourceBundle;
@@ -73,15 +73,16 @@ public class FullRegisterShipmentsDataReportManager {
     }
 
     private boolean isValid() {
-        if (filters.getSincePeriod().isAfter(filters.getTillPeriod())) {
-            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            ToastAssistant.showError(message);
+        String periodValidationMessage = PeriodValidator.isAfter(filters.getSincePeriod(), filters.getTillPeriod());
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
-        if (ChronoUnit.MONTHS.between(filters.getSincePeriod(), filters.getTillPeriod()) > 11) {
-            String message = messagesBundle.getString("periodCannotBeMoreThanYear");
-            ToastAssistant.showError(message);
+        String periodDurationValidationMessage = PeriodValidator.isPeriodWithinYear(
+                filters.getSincePeriod(), filters.getTillPeriod());
+        if (!StringUtils.isBlank(periodDurationValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
             return false;
         }
 

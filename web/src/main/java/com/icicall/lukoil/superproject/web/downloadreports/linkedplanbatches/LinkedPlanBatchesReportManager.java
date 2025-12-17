@@ -6,7 +6,9 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.linkedplanbatches.LinkedPlanBatchesPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.linkedplanbatches.LinkedPlanBatchesSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -66,9 +68,9 @@ public class LinkedPlanBatchesReportManager {
     }
 
     private boolean isValid() {
-        if (filters.getMonthSince().isAfter(filters.getMonthTill())) {
-            String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            ToastAssistant.showError(message);
+        String periodValidationMessage = PeriodValidator.isAfter(filters.getMonthSince(), filters.getMonthTill());
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
