@@ -26,6 +26,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
@@ -45,6 +46,7 @@ import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -61,7 +63,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -147,8 +148,9 @@ public class TankerloadsManager implements Serializable {
     }
 
     public void update() {
-        if (filters.isPeriodMoreThanYear()) {
-            ToastAssistant.showError(messagesBundle.getString("shippingPeriodCannotBeMoreThanYear"));
+        String periodValidationMessage = filters.isPeriodMoreThanYear();
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return;
         }
 
@@ -567,9 +569,8 @@ public class TankerloadsManager implements Serializable {
                     .build();
         }
 
-        private boolean isPeriodMoreThanYear() {
-            return periodType == ShippingPeriodType.PERIOD
-                    && ChronoUnit.MONTHS.between(since, till) > 11;
+        private String isPeriodMoreThanYear() {
+            return PeriodValidator.isPeriodWithinYear(since, till, periodType, "shippingPeriodCannotBeMoreThanYear");
         }
     }
 }

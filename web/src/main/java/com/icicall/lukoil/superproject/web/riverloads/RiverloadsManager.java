@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -50,7 +51,6 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -113,8 +113,9 @@ public class RiverloadsManager implements Serializable {
     }
 
     public void update() {
-        if (filters.isPeriodMoreThanYear()) {
-            ToastAssistant.showError(messagesBundle.getString("shippingPeriodCannotBeMoreThanYear"));
+        String periodValidationMessage = filters.isPeriodMoreThanYear();
+        if (!StringUtils.isBlank(periodValidationMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return;
         }
 
@@ -405,9 +406,8 @@ public class RiverloadsManager implements Serializable {
                     .build();
         }
 
-        private boolean isPeriodMoreThanYear() {
-            return periodType == ShippingPeriodType.PERIOD
-                    && ChronoUnit.MONTHS.between(since, till) > 11;
+        private String isPeriodMoreThanYear() {
+            return PeriodValidator.isPeriodWithinYear(since, till, periodType, "shippingPeriodCannotBeMoreThanYear");
         }
     }
 }

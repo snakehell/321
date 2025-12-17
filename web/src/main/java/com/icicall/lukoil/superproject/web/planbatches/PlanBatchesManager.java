@@ -60,6 +60,7 @@ import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.utils.TransportationOrderNamingHelper;
+import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -76,7 +77,6 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -158,7 +158,7 @@ public class PlanBatchesManager implements Serializable {
                 .role(Role.RESOURCE_OWNER)
                 .build());
 
-        if (filters.isCargoTypeFilled() && !filters.isPeriodMoreThanYear()) {
+        if (filters.isCargoTypeFilled() && StringUtils.isBlank(filters.isPeriodMoreThanYear())) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillSoldInfo();
             fillLabelsForTransportationOrders();
@@ -1025,9 +1025,9 @@ public class PlanBatchesManager implements Serializable {
             return !CollectionUtils.isEmpty(cargoTypes);
         }
 
-        boolean isPeriodMoreThanYear() {
-            return shippingPeriodType == ShippingPeriodType.PERIOD
-                    && ChronoUnit.MONTHS.between(shippingMonthSince, shippingMonthTill) > 11;
+        String isPeriodMoreThanYear() {
+            return PeriodValidator.isPeriodWithinYear(
+                    shippingMonthSince, shippingMonthTill, shippingPeriodType, "shippingPeriodCannotBeMoreThanYear");
         }
 
         private CargoTypeClassification getCargoTypeClassificationValue(List<CargoTypeClassification> availableValues) {
@@ -1069,8 +1069,9 @@ public class PlanBatchesManager implements Serializable {
                 return "needChooseCargoType";
             }
 
-            if (isPeriodMoreThanYear()) {
-                return "shippingPeriodCannotBeMoreThanYear";
+            String periodValidationMessage = isPeriodMoreThanYear();
+            if (!StringUtils.isBlank(periodValidationMessage)) {
+                return periodValidationMessage;
             }
 
             return null;

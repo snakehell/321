@@ -215,7 +215,7 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         update="tillDate"
-                                        listener="#{tankerEditor.isValidTillDate(nameRow)}"
+                                        listener="#{tankerEditor.onTillDateChange(nameRow)}"
                                         partialSubmit="true"/>
                             </i:datepicker>
                         </p:column>
