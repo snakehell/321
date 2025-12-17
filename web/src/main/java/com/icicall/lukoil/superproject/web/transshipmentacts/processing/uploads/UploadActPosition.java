@@ -80,9 +80,7 @@ class UploadActPosition {
         Operation operation = uploadAct.getOperation();
         if (operation == Operation.RECEIPT) {
             amount = convertedData.getDrainActAmount();
-            uom = amount == null && enabledFullDrain
-                    ? convertedData.getTonUom()
-                    : convertedData.getUom();
+            uom = convertedData.getUom();
         } else if (operation == Operation.DISPATCH) {
             containerNumber = convertedData.getLoadingContainerNumber();
             amount = convertedData.getLoadingActAmount();
@@ -132,6 +130,7 @@ class UploadActPosition {
     Optional<BigDecimal> findNextStageAmount() {
         return sources.stream()
                 .map(ConvertedData::getLoadingActAmount)
+                .filter(Objects::nonNull)
                 .reduce(BigDecimal::add);
     }
 
