@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.downloadreports.excelutils.Au
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.placements.TransportationOrderRefineryConfirmationHelper;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.plannedorders.PlannedOrderContent;
@@ -246,18 +247,25 @@ public abstract class TransportationOrderPlacementProcessor {
                 : transportationOrderPlacementBundle.getString("oilProductShort");
 
         String lastTwoDigitsOfYear = getDateFormatter(YY).format(planBatch.getShippingPeriod());
-        String contractNumber = planBatch.getTransportationContract().getFullNumber();
-
-        String lastThreeDigitContractNumber = contractNumber.substring(
-                Math.max(0, contractNumber.length() - 3));
+        String contractBasedNumber = buildContractBasedNumber(planBatch.getTransportationContract());
 
         return String.format(
                 "%s%s%s-%05d",
                 cargoType,
                 lastTwoDigitsOfYear,
-                lastThreeDigitContractNumber,
+                contractBasedNumber,
                 transportationOrder.getSerialNumber()
         );
+    }
+
+    private String buildContractBasedNumber(@NonNull ContractDto transportationContract) {
+        String clearedContractNumber = transportationContract.getFullNumber()
+                .replaceFirst("(\\D*)", "");
+
+        if (clearedContractNumber.length() < 5) {
+            return clearedContractNumber;
+        }
+        return clearedContractNumber.substring(4);
     }
 
     protected abstract class TransportationOrderExternalExternalDescriptionsBuilder {
