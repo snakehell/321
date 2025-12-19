@@ -554,6 +554,8 @@
                                            styleClass="btn-flat waves-effect"
                                            update="supplyChainsForm:supplyChainsWrapper:supplyChainsTable"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['transferringRecordsToApprovedStatus']}"
+                                           message="#{messagesBundle['areYouSureToMoveSelectedRecordsToApprovedStatus']}"/>
                                 <i class="fa fa-check-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
@@ -565,6 +567,8 @@
                                            styleClass="btn-flat waves-effect"
                                            update="supplyChainsForm:supplyChainsWrapper:supplyChainsTable"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['transferringRecordsToDraftStatus']}"
+                                           message="#{messagesBundle['areYouSureToMoveSelectedRecordsToDraftStatus']}"/>
                                 <i class="fa fa-pencil-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
@@ -576,6 +580,8 @@
                                            styleClass="btn-flat waves-effect"
                                            oncomplete="updateSupplyChains();"
                                            partialSubmit="true">
+                                <p:confirm header="#{messagesBundle['deletingRecords']}"
+                                           message="#{messagesBundle['areYouSureToDeleteSelectedRecords']}"/>
                                 <i class="fa fa-trash-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
