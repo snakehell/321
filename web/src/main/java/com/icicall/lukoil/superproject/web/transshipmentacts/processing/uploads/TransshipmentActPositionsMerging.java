@@ -477,8 +477,11 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
 
                 TransshipmentActDto updatedAct = processingPosition.getAct();
 
-                shipmentsHandler.writeOffShipmentAmount(
-                        shipment, updatedAct, processingPosition.getPosition(), processingPosition.getPositionAmount());
+                shipmentsHandler.writeOffShipmentAmount(shipment,
+                        updatedAct.getOperation(),
+                        updatedAct,
+                        processingPosition.getPosition(),
+                        processingPosition.getPositionAmount());
             } else {
                 if (positionUploadAmount != null) {
                     positionUploadAmount = positionUploadAmount.subtract(positionAmount);
@@ -861,7 +864,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                         .map(AmountDto::getValue)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                shipmentsHandler.setupAvailableShipmentAmount(shipment, previousActsAmount);
+                shipmentsHandler.setupAvailableShipmentAmount(shipment, operation, previousActsAmount);
 
                 if (previousActsAmount.compareTo(processingPosition.getPositionAmount()) < 0) {
                     processingPosition.setPositionAmount(previousActsAmount);
