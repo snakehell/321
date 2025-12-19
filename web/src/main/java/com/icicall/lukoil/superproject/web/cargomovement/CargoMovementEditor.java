@@ -1496,6 +1496,10 @@ public class CargoMovementEditor
     }
 
     public boolean canRemovePosition(TransshipmentActPositionDto position) {
+        if (position == null) {
+            return false;
+        }
+
         if (position.isCopyOrNew()) {
             return true;
         }
