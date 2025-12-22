@@ -2117,8 +2117,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onConsigneeChange() {
-        if (planBatch.getPlanBatchType().isOilProduct()) {
-            if (isAgentPlanBatch() && planBatch.getConsignee() == null) {
+        if (!planBatch.getPlanBatchType().isOilProduct()) {
+            return;
+        }
+
+        if (isAgentPlanBatch()) {
+            if (planBatch.getConsignee() == null) {
                 if (planBatch.getMarket() == INTERNAL) {
                     planBatch.setContractServiceRecipient(null);
                 }
@@ -2127,9 +2131,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             }
 
             updateSalesContractData();
-            planBatch.setCustomCargoDeclaration(null);
-            planBatch.setTemporaryCustomCargoDeclaration(null);
         }
+
+        planBatch.setCustomCargoDeclaration(null);
+        planBatch.setTemporaryCustomCargoDeclaration(null);
     }
 
     public void onContractServiceRecipientChange() {
