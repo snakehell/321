@@ -185,6 +185,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
+import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.PURCHASING_BATCH;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.OVERWRITE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
@@ -2293,7 +2294,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updatePurchaseContractData();
         }
 
-        if (planBatch.getPlanBatchType() != PURCHASING_BATCH) {
+        if (planBatch.getPlanBatchType() != PURCHASING_BATCH && planBatch.getPlanBatchType() != OIL_PRODUCTS) {
             updateSalesContractData();
         }
     }
