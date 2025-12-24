@@ -2,7 +2,12 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:o="http://omnifaces.org/ui">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.BarrelRoundingMode"
+                       var="BarrelRoundingMode"/>
 
     <div class="editor-block">
         <div class="row">
@@ -10,12 +15,35 @@
                          value="#{cargoMovementEditor.conversionTableNumber}"
                          label="#{applicationBundle['conversionTableNumber']}"
                          disabled="#{cargoMovementEditor.approved}"
-                         styleClass="col s12">
+                         styleClass="col s12 m6">
                 <p:ajax event="change"
                         process="@this"
-                        update="@this conversionTableNumber"
+                        update="conversionTableNumber
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:barrelRoundingModeSelectOneMenu
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
+                        listener="#{cargoMovementEditor.onConversionTableNumberChange()}"
                         partialSubmit="true"/>
             </i:inputText>
+
+            <i:selectOneMenu id="barrelRoundingModeSelectOneMenu"
+                             value="#{cargoMovementEditor.barrelRoundingMode}"
+                             label="#{applicationBundle['roundingMode']}"
+                             disabled="#{cargoMovementEditor.approved}"
+                             styleClass="col s12 m6">
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{BarrelRoundingMode.values()}"
+                               var="barrelRoundingMode"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, barrelRoundingMode)}"/>
+
+                <p:ajax event="change"
+                        listener="#{cargoMovementEditor.onBarrelRoundingModeChange()}"
+                        process="@this"
+                        update="barrelRoundingModeSelectOneMenu
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
 
             <i:inputText id="density15"
                          value="#{cargoMovementEditor.density15}"
@@ -49,9 +77,9 @@
                         listener="#{cargoMovementEditor.onDensity20Change()}"
                         process="@this"
                         update="density20
-                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
-                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
-                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
                         partialSubmit="true"/>
                 <f:converter for="input" converterId="super.densityConverter"/>
             </i:inputText>

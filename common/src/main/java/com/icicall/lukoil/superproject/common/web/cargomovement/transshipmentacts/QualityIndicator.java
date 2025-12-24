@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 
 import java.util.Arrays;
@@ -57,6 +58,11 @@ public enum QualityIndicator {
     MASS_FRACTION_CHLORINE_SALTS_MG(CargoType.OIL),
 
     /**
+     * Метод округления для расчета баррелей.
+     */
+    BARREL_ROUNDING_MODE(CargoType.OIL),
+
+    /**
      * Фактическая влажность.
      */
     ACTUAL_HUMIDITY(CargoType.OIL_PRODUCT),
@@ -68,9 +74,11 @@ public enum QualityIndicator {
 
     CargoType cargoType;
 
-    public static List<QualityIndicator> getIndicatorsBy(CargoType cargoType) {
+    public static List<QualityIndicator> getIndicatorsBy(CargoType cargoType,
+                                                         @NonNull List<QualityIndicator> excludable) {
         return Arrays.stream(values())
-                .filter(qualityIndicator -> qualityIndicator.getCargoType() == cargoType)
+                .filter(qualityIndicator -> !excludable.contains(qualityIndicator)
+                        && qualityIndicator.getCargoType() == cargoType)
                 .toList();
     }
 }
