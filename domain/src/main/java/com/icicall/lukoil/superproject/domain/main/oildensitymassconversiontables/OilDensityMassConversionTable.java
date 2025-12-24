@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.oildensitymassconversiontables;
 
+import com.icicall.lukoil.superproject.domain.main.enums.BarrelRoundingMode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -8,6 +9,8 @@ import lombok.experimental.FieldDefaults;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -43,4 +46,11 @@ public class OilDensityMassConversionTable {
     @Column(name = "code")
     @NotBlank
     String code;
+
+    /**
+     * Метод округления по-умолчанию.
+     */
+    @Column(name = "rounding_mode")
+    @Enumerated(EnumType.STRING)
+    BarrelRoundingMode roundingMode;
 }

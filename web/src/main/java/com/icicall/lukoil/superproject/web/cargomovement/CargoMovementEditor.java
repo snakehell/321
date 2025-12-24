@@ -29,8 +29,10 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.BarrelRoundingMode;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTableDto;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -48,6 +50,7 @@ import com.icicall.lukoil.superproject.web.cargomovement.validation.Transshipmen
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.EditableData;
+import com.icicall.lukoil.superproject.web.utils.OilDensityMassConversionTables;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -114,6 +117,7 @@ public class CargoMovementEditor
     final ContractService contractService;
     final User currentUser;
     final UserService userService;
+    final OilDensityMassConversionTables oilDensityMassConversionTables;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -197,6 +201,9 @@ public class CargoMovementEditor
     @Getter
     @Setter
     BigDecimal reducedHumidity;
+    @Getter
+    @Setter
+    BarrelRoundingMode barrelRoundingMode;
     @Getter
     List<AdditionalDocumentType> availableAdditionalDocumentTypes;
     @Getter
@@ -618,6 +625,14 @@ public class CargoMovementEditor
                     recalculationParams);
         }
 
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            saveRecalculationParam(extractField(barrelRoundingMode, BarrelRoundingMode::name),
+                    VolumeWeightRecalculationParamDto::setStringValue,
+                    QualityIndicator.BARREL_ROUNDING_MODE,
+                    null,
+                    recalculationParams);
+        }
+
         if (actualHumidity != null) {
             saveRecalculationParam(actualHumidity,
                     QualityIndicator.ACTUAL_HUMIDITY,
@@ -753,6 +768,8 @@ public class CargoMovementEditor
             conversionTableNumber = findRecalculationParamValue(recalculationParams,
                     QualityIndicator.CONVERSION_TABLE_NUMBER,
                     VolumeWeightRecalculationParamDto::getStringValue);
+
+            fillBarrelRoundingModeParams(recalculationParams);
         }
 
         density15 = findRecalculationParamValue(recalculationParams,
@@ -773,6 +790,28 @@ public class CargoMovementEditor
         UomDto uom = uoms.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
         density15Uom = findRecalculationParamUom(recalculationParams, QualityIndicator.DENSITY_15, uom);
         density20Uom = findRecalculationParamUom(recalculationParams, QualityIndicator.DENSITY_20, uom);
+    }
+
+    private void fillBarrelRoundingModeParams(List<VolumeWeightRecalculationParamDto> recalculationParams) {
+        VolumeWeightRecalculationParamDto recalculationParamValue = findRecalculationParamValue(recalculationParams,
+                QualityIndicator.BARREL_ROUNDING_MODE,
+                Function.identity());
+
+        if (recalculationParamValue == null) {
+            barrelRoundingMode = BarrelRoundingMode.DOWN;
+            return;
+        }
+
+        barrelRoundingMode = Optional.ofNullable(recalculationParamValue.getStringValue())
+                .map(BarrelRoundingMode::valueOf)
+                .orElse(null);
+    }
+
+    private Optional<BarrelRoundingMode> findBarrelRoundingModeByOilDensityConversionTable() {
+        return Optional.ofNullable(conversionTableNumber)
+                .flatMap(oilDensityMassConversionTables::findByCode)
+                .filter(conversionTable -> conversionTable.getRoundingMode() != null)
+                .map(OilDensityMassConversionTableDto::getRoundingMode);
     }
 
     private void fillVolumeWeightRecalculationHumidityParams(
@@ -861,6 +900,45 @@ public class CargoMovementEditor
         transshipmentAct.getAdditionalDocuments().add(additionalDocument);
     }
 
+    public void onConversionTableNumberChange() {
+        if (conversionTableNumber == null) {
+            toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
+            barrelRoundingMode = BarrelRoundingMode.DOWN;
+            clearVolumeBarrels();
+            return;
+        }
+
+        if (!transshipmentAct.hasPrimaryPosition()) {
+            ToastAssistant.showInfo(
+                    messagesBundle.getString("thereIsNoSelectedPrimaryPositionToMakeCorrectCalculation"));
+        }
+
+        barrelRoundingMode = findBarrelRoundingModeByOilDensityConversionTable()
+                .orElse(BarrelRoundingMode.DOWN);
+
+        updateBarrelsByOilDensityMassConversionTable();
+    }
+
+    public void onBarrelRoundingModeChange() {
+        if (barrelRoundingMode == null) {
+            clearVolumeBarrels();
+            return;
+        }
+
+        if (conversionTableNumber == null) {
+            toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
+            clearVolumeBarrels();
+            return;
+        }
+
+        if (!transshipmentAct.hasPrimaryPosition()) {
+            ToastAssistant.showInfo(
+                    messagesBundle.getString("thereIsNoSelectedPrimaryPositionToMakeCorrectCalculation"));
+        }
+
+        updateBarrelsByOilDensityMassConversionTable();
+    }
+
     public void onDensity20Change() {
         if (density20 == null) {
             clearVolumeBarrels();
@@ -869,6 +947,7 @@ public class CargoMovementEditor
 
         if (conversionTableNumber == null) {
             toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
+            clearVolumeBarrels();
             return;
         }
 
@@ -890,7 +969,11 @@ public class CargoMovementEditor
     }
 
     /**
-     * Вызывается при открытии редактора и обновлении позиции.
+     * Метод инициирует логику расчета объемов баррелей для основного документа и его позиций.<br>
+     * Вызывается в случаях:<br>
+     * При изменении поля Номер таблицы конвертации;<br>
+     * При изменении поля Метод округления;<br>
+     * При обновлении данных позиций (удаление или сохранение позиции);
      */
     private void updateBarrelsByOilDensityMassConversionTable() {
         if (density20 != null) {
@@ -922,14 +1005,19 @@ public class CargoMovementEditor
 
         var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
+        barrelRoundingMode = findBarrelRoundingModeByOilDensityConversionTable()
+                .orElse(BarrelRoundingMode.DOWN);
+
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
     /**
-     * Метод запускает логику расчета объемов баррелей для основного документа и его позиций.
+     * Метод запускает логику расчета объемов баррелей для основного документа и его позиций.<br>
      * Вызывается в случаях:
-     * При изменении поля плотности при 20;
-     * При открытии редактора и обновлении позиции;
+     * <br>
+     * При изменении поля Номер таблицы конвертации;<br>
+     * При изменении поля Метод округления;<br>
+     * При обновлении данных позиций (удаление или сохранение позиции);<br>
      * При выборе Плановой партии в позиции документа
      */
     private void updateDataWithinOilDensityMassConversionTable(
@@ -948,11 +1036,17 @@ public class CargoMovementEditor
             return;
         }
 
+        if (barrelRoundingMode == null) {
+            toastResolver.show(buildErrorMessage("barrelRoundingModeNotSelected"));
+            clearVolumeBarrels();
+            return;
+        }
+
         BigDecimal kbbl = conversionTablePosition.getKbbl();
 
         volumeBarrels = kbbl == null
                 ? BigDecimal.ZERO
-                : volumeTon.multiply(kbbl).setScale(3, RoundingMode.DOWN);
+                : volumeTon.multiply(kbbl).setScale(3, barrelRoundingMode.getRoundingMode());
 
         clearPositionBarrelAmount();
 
@@ -975,7 +1069,7 @@ public class CargoMovementEditor
 
         var barrelVolume = tonAmount.getValue()
                 .multiply(volumeBarrels)
-                .divide(volumeTon, 3, RoundingMode.DOWN);
+                .divide(volumeTon, 3, barrelRoundingMode.getRoundingMode());
 
         position.getAdditionalAmounts().add(buildAmount(barrelVolume, uoms.getByCode(Uom.BARREL)));
     }
@@ -993,8 +1087,7 @@ public class CargoMovementEditor
                 .map(pos -> findAmount(pos.getAdditionalAmounts(), Uom.BARREL, BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions)
-                .setScale(3, RoundingMode.HALF_UP);
+        var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions);
 
         primaryPosition.getAdditionalAmounts()
                 .add(buildAmount(primaryPositionBarrelAmount, uoms.getByCode(Uom.BARREL)));

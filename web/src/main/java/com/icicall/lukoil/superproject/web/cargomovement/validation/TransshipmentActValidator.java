@@ -82,6 +82,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyCon
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.SupplyConditionKsss.FOB;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.QualityIndicator.BARREL_ROUNDING_MODE;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.ACTUAL_VERSION_NOT_SENT;
 import static com.icicall.lukoil.superproject.common.web.enums.TransferStatus.UNAVAILABLE;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractElementFieldsToCollection;
@@ -780,7 +781,9 @@ public class TransshipmentActValidator {
                 .filter(param -> param.getQualityIndicator().getCargoType() == CargoType.OIL)
                 .count();
 
-        return oilIndicatorsCount == 0 || oilIndicatorsCount == QualityIndicator.getIndicatorsBy(CargoType.OIL).size();
+        return oilIndicatorsCount == 0
+                || oilIndicatorsCount == QualityIndicator.getIndicatorsBy(CargoType.OIL, List.of(BARREL_ROUNDING_MODE))
+                .size();
     }
 
     private String validateTransferring(TransshipmentActDto transshipmentAct) {

@@ -45,6 +45,11 @@ public enum QualityIndicator {
     MASS_FRACTION_CHLORINE_SALTS_MG,
 
     /**
+     * Метод округления для расчета баррелей.
+     */
+    BARREL_ROUNDING_MODE,
+
+    /**
      * Фактическая влажность.
      */
     ACTUAL_HUMIDITY,
