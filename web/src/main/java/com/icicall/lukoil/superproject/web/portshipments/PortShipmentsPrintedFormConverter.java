@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -23,9 +22,8 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_SEPARATOR
 @ViewScoped
 public class PortShipmentsPrintedFormConverter extends PortShipmentsConverter<PortShipmentsPrintedForm> {
 
-    public PortShipmentsPrintedFormConverter(ResourceBundle applicationBundle,
-                                             LocaleController localeController) {
-        super(localeController, applicationBundle);
+    public PortShipmentsPrintedFormConverter(LocaleController localeController) {
+        super(localeController);
     }
 
     @Override

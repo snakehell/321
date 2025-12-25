@@ -78,7 +78,7 @@
                             </p:commandLink>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['routeNode']} #{applicationBundle['asterisk']}"
+                        <p:column headerText="#{applicationBundle['routeNode']} #{dataTableBundle['asterisk']}"
                                   styleClass="long-text">
                             <p:remoteCommand name="onRouteNodeChange#{unitIndex}"
                                              process="@this routeNodeChooser"
@@ -92,7 +92,7 @@
                                                     required="true"/>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['shipmentCondition']} #{applicationBundle['asterisk']}"
+                        <p:column headerText="#{applicationBundle['shipmentCondition']} #{dataTableBundle['asterisk']}"
                                   styleClass="short-text">
                             <i:selectOneMenu id="shipmentCondition"
                                              value="#{unit.shipmentCondition}"

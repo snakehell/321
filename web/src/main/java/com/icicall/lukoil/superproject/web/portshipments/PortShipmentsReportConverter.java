@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,9 +29,8 @@ import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecima
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PortShipmentsReportConverter extends PortShipmentsConverter<PortShipmentReportItem> {
 
-    public PortShipmentsReportConverter(ResourceBundle applicationBundle,
-                                        LocaleController localeController) {
-        super(localeController, applicationBundle);
+    public PortShipmentsReportConverter(LocaleController localeController) {
+        super(localeController);
     }
 
     @Override

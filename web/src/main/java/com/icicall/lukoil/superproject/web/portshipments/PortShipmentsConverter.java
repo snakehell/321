@@ -16,12 +16,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.ResourceBundle;
 import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.ASTERISK;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
 @RequiredArgsConstructor
@@ -29,7 +29,6 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 abstract class PortShipmentsConverter<T> {
 
     LocaleController localeController;
-    ResourceBundle applicationBundle;
 
     protected abstract List<T> convert(List<PortShipmentDto> portShipments);
 
@@ -119,7 +118,7 @@ abstract class PortShipmentsConverter<T> {
         if (contracts.size() == 1) {
             return contracts.iterator().next().getFullNumber();
         } else if (contracts.size() > 1) {
-            return applicationBundle.getString("asterisk");
+            return ASTERISK;
         }
 
         return null;
@@ -135,7 +134,7 @@ abstract class PortShipmentsConverter<T> {
         if (oilTypes.size() == 1) {
             return getLocalizedFunction().apply(oilTypes.iterator().next());
         } else if (oilTypes.size() > 1) {
-            return applicationBundle.getString("asterisk");
+            return ASTERISK;
         }
 
         return null;

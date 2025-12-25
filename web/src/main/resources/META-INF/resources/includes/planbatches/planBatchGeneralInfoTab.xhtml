@@ -741,7 +741,7 @@
                     </p:commandLink>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['tankerload']} #{applicationBundle['asterisk']}">
+                <p:column headerText="#{applicationBundle['tankerload']} #{dataTableBundle['asterisk']}">
                     <i:selectOneMenu id="tankerload"
                                      hideNoSelectionOption="true"
                                      required="true"
@@ -763,7 +763,7 @@
                     </i:selectOneMenu>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
+                <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{dataTableBundle['asterisk']}"
                     styleClass="amount no-overflow">
                     <i:inputText id="netVolume"
                                  value="#{tankerloadData.tankerloadPosition.netVolume}"

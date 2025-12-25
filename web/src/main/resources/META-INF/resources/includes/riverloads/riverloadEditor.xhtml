@@ -132,7 +132,7 @@
                             </p:commandLink>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['cargo']} #{applicationBundle['asterisk']}">
+                        <p:column headerText="#{applicationBundle['cargo']} #{dataTableBundle['asterisk']}">
                             <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                               value="#{relatedShipment.material}"
                                                                               selectOnlyFinalProduct="true"
@@ -146,7 +146,7 @@
                                              partialSubmit="true"/>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['cargoMassNet']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
+                        <p:column headerText="#{applicationBundle['cargoMassNet']}, #{applicationBundle['tonnShort']} #{dataTableBundle['asterisk']}"
                                   styleClass="amount no-overflow">
                             <i:inputText value="#{relatedShipment.netVolume}"
                                          disabled="#{relatedShipment.deleted}"
