@@ -68,6 +68,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -101,16 +102,13 @@ public class CargoMovementManager implements Serializable {
     final Filters filters;
 
     @Getter
+    final WorkplaceState workplaceState = new WorkplaceState();
+
+    @Getter
     List<CargoMovementReportDto> items = Collections.emptyList();
 
     @Getter
     List<TransferStatus> actualTransferStatuses = Collections.emptyList();
-
-    @Getter
-    CargoMovementSummaryInfo totalInfo;
-
-    @Getter
-    CargoMovementSummaryInfo selectedInfo;
 
     @Getter
     @Setter
@@ -122,29 +120,36 @@ public class CargoMovementManager implements Serializable {
 
     @PostConstruct
     private void init() {
-        totalInfo = new CargoMovementSummaryInfo(filters);
-        selectedInfo = new CargoMovementSummaryInfo(CargoMovementReportDto::isSelected, filters);
+        workplaceState.update(filters);
         viewIsCreated = true;
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
         userWithEnclosedInformation = userService.build(filters.getCurrentUser().getId(), true);
     }
 
-    public void update() {
-        String validateMessage = filters.validateFilters();
+    public void search() {
+        CargoMovementSearchCriteria searchCriteria = filters.toSearchCriteria();
+        executeUpdate(searchCriteria);
+        workplaceState.update(filters, searchCriteria);
+        workplaceState.reloadSummaryInfo(items);
+        filters.save();
+    }
 
+    public void update() {
+        CargoMovementSearchCriteria searchCriteria = workplaceState.getSearchCriteria();
+        executeUpdate(searchCriteria);
+        workplaceState.reloadSummaryInfo(items);
+    }
+
+    private void executeUpdate(CargoMovementSearchCriteria searchCriteria) {
+        String validateMessage = searchCriteria.validate();
         if (!StringUtils.isBlank(validateMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validateMessage));
             return;
         }
 
-        items = cargoMovementService.getReports(filters.toSearchCriteria());
-
+        items = cargoMovementService.getReports(searchCriteria);
         allSelected = false;
         sortItems();
-
-        selectedInfo.reset();
-        totalInfo.recalculate(items);
-        filters.save();
     }
 
     private void sortItems() {
@@ -161,14 +166,14 @@ public class CargoMovementManager implements Serializable {
     public void onAllSelected() {
         items.forEach(i -> i.setSelected(allSelected));
 
-        selectedInfo.recalculate(items);
+        workplaceState.reloadSelected(items);
     }
 
     public void onItemSelected() {
         allSelected = items.stream()
                 .allMatch(CargoMovementReportDto::isSelected);
 
-        selectedInfo.recalculate(items);
+        workplaceState.reloadSelected(items);
     }
 
     public List<CargoMovementReportDto> getSelectedItems() {
@@ -190,79 +195,6 @@ public class CargoMovementManager implements Serializable {
 
     public EditableData<TransshipmentActDto, TransshipmentActPositionDto> copy(UUID id) {
         return EditableData.of(copyStrategy.copy(transshipmentActService.get(id)));
-    }
-
-    public void onReportTypeChange() {
-        if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
-            filters.setOilType(null);
-            filters.setTankers(new ArrayList<>());
-            filters.setTransshipmentStatuses(null);
-            filters.setSalesContractNumber(null);
-            filters.setPurchaseContractNumber(null);
-            clearOilProductTransshipmentFilters();
-        } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
-            filters.setTransshipmentStatuses(null);
-        } else if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
-            filters.setShipmentStatuses(null);
-            filters.setWithDeviations(null);
-        }
-
-        items = Collections.emptyList();
-        totalInfo.reset();
-        selectedInfo.reset();
-    }
-
-    public void onCargoTypeChange() {
-        filters.setMtrNode(null);
-        filters.setOilType(null);
-        filters.setManufacturers(new ArrayList<>());
-        filters.setMarket(null);
-        filters.setContractNumber(null);
-        if (filters.cargoType == CargoType.OIL_PRODUCT) {
-            filters.setSalesContractNumber(null);
-            filters.setPurchaseContractNumber(null);
-        }
-
-        clearOilProductTransshipmentFilters();
-    }
-
-    private void clearOilProductTransshipmentFilters() {
-        filters.setShipmentDateSince(null);
-        filters.setShipmentDateTill(null);
-        filters.setShipmentVehicleNumber(null);
-        filters.setShipmentDocumentNumber(null);
-    }
-
-    public void onShipmentConditionChange() {
-        filters.setTankers(new ArrayList<>());
-        filters.setVehicleNumber(null);
-    }
-
-    public boolean isShipmentConditionSea() {
-        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isSea();
-    }
-
-    public boolean isShipmentConditionPipe() {
-        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isPipe();
-    }
-
-    public boolean isShipmentConditionRiver() {
-        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isRiver();
-    }
-
-    public boolean isOilProductTransshipment() {
-        return filters.getCargoType() == CargoType.OIL_PRODUCT && isReportDataTypeTransshipment();
-    }
-
-    public boolean isReportDataTypeTransshipment() {
-        return filters.getReportDataType() != ReportDataType.SHIPMENT;
-    }
-
-    public boolean isNeedRenderVehicleNumber() {
-        return !isShipmentConditionSea()
-                && !isShipmentConditionPipe()
-                && !isShipmentConditionRiver()
-                && filters.getShipmentCondition() != null;
     }
 
     public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {
@@ -296,9 +228,9 @@ public class CargoMovementManager implements Serializable {
         }
 
         RequestStatus requestStatus;
-        if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
+        if (workplaceState.getReportDataType() == ReportDataType.SHIPMENT) {
             requestStatus = transportEventDatesIntegrationService.tryToExportTransportEventDates(ids, SHIPMENT);
-        } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
+        } else if (workplaceState.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
             requestStatus =
                     transportEventDatesIntegrationService.tryToExportTransportEventDates(ids, TRANSSHIPMENT_ACT);
         } else {
@@ -392,7 +324,8 @@ public class CargoMovementManager implements Serializable {
 
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class CargoMovementSummaryInfo extends SummaryInfo<CargoMovementReportDto> {
-        final CargoMovementManager.Filters filters;
+        final Supplier<ReportDataType> reportDataTypeSupplier;
+        final Supplier<CargoType> cargoTypeSupplier;
 
         @Getter
         BigDecimal mass = BigDecimal.ZERO;
@@ -407,15 +340,19 @@ public class CargoMovementManager implements Serializable {
         @Getter
         BigDecimal drainDeviation = BigDecimal.ZERO;
 
-        protected CargoMovementSummaryInfo(CargoMovementManager.Filters filters) {
+        CargoMovementSummaryInfo(Supplier<ReportDataType> reportDataTypeSupplier,
+                                 Supplier<CargoType> cargoTypeSupplier) {
             super();
-            this.filters = filters;
+            this.reportDataTypeSupplier = reportDataTypeSupplier;
+            this.cargoTypeSupplier = cargoTypeSupplier;
         }
 
-        public CargoMovementSummaryInfo(Predicate<CargoMovementReportDto> selectedFilter,
-                                        CargoMovementManager.Filters filters) {
+        CargoMovementSummaryInfo(Predicate<CargoMovementReportDto> selectedFilter,
+                                 Supplier<ReportDataType> reportDataTypeSupplier,
+                                 Supplier<CargoType> cargoTypeSupplier) {
             super(selectedFilter);
-            this.filters = filters;
+            this.reportDataTypeSupplier = reportDataTypeSupplier;
+            this.cargoTypeSupplier = cargoTypeSupplier;
         }
 
         @Override
@@ -432,17 +369,99 @@ public class CargoMovementManager implements Serializable {
         protected void addItem(CargoMovementReportDto item) {
             mass = sum(item, mass, CargoMovementReportDto::getVolume);
 
-            if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            if (reportDataTypeSupplier.get() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
                 remains = sum(item, remains, CargoMovementReportDto::getRemains);
             } else {
                 drainDeviation = sum(item, drainDeviation, CargoMovementReportDto::getDrainDeviation);
             }
 
-            if (filters.getCargoType() == CargoType.OIL) {
+            if (cargoTypeSupplier.get() == CargoType.OIL) {
                 massGross = sum(item, massGross, CargoMovementReportDto::getGrossVolume);
                 massGost = sum(item, massGost, CargoMovementReportDto::getGostVolume);
                 barrelVolume = sum(item, barrelVolume, CargoMovementReportDto::getBarrelVolume);
             }
+        }
+    }
+
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class WorkplaceState implements Serializable {
+        final CargoMovementSummaryInfo totalInfo;
+        final CargoMovementSummaryInfo selectedInfo;
+
+        CargoMovementSearchCriteria searchCriteria;
+        LocalDate sinceDate;
+        LocalDate tillDate;
+        ReportDataType reportDataType;
+        CargoType cargoType;
+        List<TransshipmentActTypeDto> transshipmentActTypes;
+        MaterialTechnicalResourceNodeDto mtrNode;
+        OilTypeDto oilType;
+        Collection<CounterpartyDto> manufacturers;
+        ShipmentConditionDto shipmentCondition;
+        String routeTelegram;
+        List<ShipmentStatus> shipmentStatuses;
+        List<TransshipmentStatus> transshipmentStatuses;
+        Collection<TankerDto> tankers;
+        Collection<RouteNodeDto> operationPoints;
+        Collection<RouteNodeDto> departurePoints;
+        Collection<RouteNodeDto> destinationPoints;
+        String contractNumber;
+        String salesContractNumber;
+        String purchaseContractNumber;
+        String shipmentVehicleNumber;
+
+        WorkplaceState() {
+            Supplier<ReportDataType> reportDataTypeSupplier = () -> this.reportDataType;
+            Supplier<CargoType> cargoTypeSupplier = () -> this.cargoType;
+
+            totalInfo = new CargoMovementSummaryInfo(reportDataTypeSupplier, cargoTypeSupplier);
+            selectedInfo = new CargoMovementSummaryInfo(CargoMovementReportDto::isSelected,
+                    reportDataTypeSupplier,
+                    cargoTypeSupplier);
+        }
+
+        void update(CargoMovementManager.Filters filters) {
+            update(filters, filters.toSearchCriteria());
+        }
+
+        void update(CargoMovementManager.Filters filters,
+                    CargoMovementSearchCriteria searchCriteria) {
+
+            this.searchCriteria = searchCriteria;
+            copyFilterValues(filters);
+        }
+
+        private void copyFilterValues(CargoMovementManager.Filters filters) {
+            sinceDate = filters.getSinceDate();
+            tillDate = filters.getTillDate();
+            reportDataType = filters.getReportDataType();
+            cargoType = filters.getCargoType();
+            transshipmentActTypes = filters.getTransshipmentActTypes();
+            mtrNode = filters.getMtrNode();
+            oilType = filters.getOilType();
+            manufacturers = filters.getManufacturers();
+            shipmentCondition = filters.getShipmentCondition();
+            routeTelegram = filters.getRouteTelegram();
+            shipmentStatuses = filters.getShipmentStatuses();
+            transshipmentStatuses = filters.getTransshipmentStatuses();
+            tankers = filters.getTankers();
+            operationPoints = filters.getOperationPoints();
+            departurePoints = filters.getDeparturePoints();
+            destinationPoints = filters.getDestinationPoints();
+            contractNumber = filters.getContractNumber();
+            salesContractNumber = filters.getSalesContractNumber();
+            purchaseContractNumber = filters.getPurchaseContractNumber();
+            shipmentVehicleNumber = filters.getShipmentVehicleNumber();
+        }
+
+        void reloadSummaryInfo(List<CargoMovementReportDto> items) {
+            selectedInfo.reset();
+            totalInfo.recalculate(items);
+        }
+
+        void reloadSelected(List<CargoMovementReportDto> items) {
+            selectedInfo.recalculate(items);
         }
     }
 
@@ -755,12 +774,73 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>());
         }
 
-        public String validateFilters() {
-            if (cargoType == null) {
-                return "needChooseCargoType";
+        public void onReportTypeChange() {
+            if (reportDataType == ReportDataType.SHIPMENT) {
+                setOilType(null);
+                setTankers(new ArrayList<>());
+                setTransshipmentStatuses(null);
+                setSalesContractNumber(null);
+                setPurchaseContractNumber(null);
+                clearOilProductTransshipmentFilters();
+            } else if (reportDataType == ReportDataType.TRANSSHIPMENT) {
+                setTransshipmentStatuses(null);
+            } else if (reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+                setShipmentStatuses(null);
+                setWithDeviations(null);
+            }
+        }
+
+        public void onCargoTypeChange() {
+            setMtrNode(null);
+            setOilType(null);
+            setManufacturers(new ArrayList<>());
+            setMarket(null);
+            setContractNumber(null);
+            if (cargoType == CargoType.OIL_PRODUCT) {
+                setSalesContractNumber(null);
+                setPurchaseContractNumber(null);
             }
 
-            return null;
+            clearOilProductTransshipmentFilters();
+        }
+
+        private void clearOilProductTransshipmentFilters() {
+            setShipmentDateSince(null);
+            setShipmentDateTill(null);
+            setShipmentVehicleNumber(null);
+            setShipmentDocumentNumber(null);
+        }
+
+        public void onShipmentConditionChange() {
+            setTankers(new ArrayList<>());
+            setVehicleNumber(null);
+        }
+
+        public boolean isShipmentConditionSea() {
+            return shipmentCondition != null && shipmentCondition.isSea();
+        }
+
+        private boolean isShipmentConditionPipe() {
+            return shipmentCondition != null && shipmentCondition.isPipe();
+        }
+
+        public boolean isShipmentConditionRiver() {
+            return shipmentCondition != null && shipmentCondition.isRiver();
+        }
+
+        public boolean isOilProductTransshipment() {
+            return cargoType == CargoType.OIL_PRODUCT && isReportDataTypeTransshipment();
+        }
+
+        public boolean isReportDataTypeTransshipment() {
+            return reportDataType != ReportDataType.SHIPMENT;
+        }
+
+        public boolean isNeedRenderVehicleNumber() {
+            return !isShipmentConditionSea()
+                    && !isShipmentConditionPipe()
+                    && !isShipmentConditionRiver()
+                    && shipmentCondition != null;
         }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
