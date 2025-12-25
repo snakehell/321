@@ -59,4 +59,12 @@ public class CargoMovementSearchCriteria {
     String purchaseContractNumberTemplate;
     @Builder.Default
     boolean restricted = true;
+
+    public String validate() {
+        if (cargoType == null) {
+            return "needChooseCargoType";
+        }
+
+        return null;
+    }
 }

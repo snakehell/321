@@ -41,7 +41,7 @@
             <h:form id="cargoMovementForm">
                 <i:dataComponentWrapper id="cargoMovementWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
-                                        searchAction="#{cargoMovementManager.update}"
+                                        searchAction="#{cargoMovementManager.search}"
                                         subtotalsVisibilityController="#{subtotalsVisibilityController}"
                                         showSubtotalsToggler="true"
                                         showColumnToggler="true"
@@ -53,29 +53,31 @@
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
                                         styleClass="card">
 
+                    <c:set var="workplaceState"
+                           value="#{cargoMovementManager.workplaceState}"/>
                     <c:set var="totalInfo"
-                           value="#{cargoMovementManager.totalInfo}"/>
+                           value="#{workplaceState.totalInfo}"/>
                     <c:set var="selectedInfo"
-                           value="#{cargoMovementManager.selectedInfo}"/>
+                           value="#{workplaceState.selectedInfo}"/>
 
                     <f:facet name="info">
                         <div jsf:id="subtotals">
                             <div class="row info-row row-marker">
                                 <div jsf:id="sinceDateSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('sinceDateSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
+                                     jsf:rendered="#{not empty workplaceState.sinceDate}">
                                     <h:outputText value="#{applicationBundle['since']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                    <h:outputText value="#{if:formatDateTime(workplaceState.sinceDate, 'dd.MM.yyyy')}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="tillDateSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tillDateSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
+                                     jsf:rendered="#{not empty workplaceState.tillDate}">
                                     <h:outputText value="#{applicationBundle['till']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                    <h:outputText value="#{if:formatDateTime(workplaceState.tillDate, 'dd.MM.yyyy')}"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -83,28 +85,28 @@
                             <div class="row info-row row-marker">
                                 <div jsf:id="reportDataTypeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reportDataTypeSubtotalId')}"
-                                    jsf:rendered="#{not empty cargoMovementManager.filters.reportDataType}">
+                                    jsf:rendered="#{not empty workplaceState.reportDataType}">
                                     <h:outputText value="#{applicationBundle['reportMode']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, workplaceState.reportDataType)}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="cargoTypeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('cargoTypeSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.cargoType}">
+                                     jsf:rendered="#{not empty workplaceState.cargoType}">
                                     <h:outputText value="#{applicationBundle['cargoType']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.cargoType)}"
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, workplaceState.cargoType)}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="transshipmentActTypesSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('transshipmentActTypesSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentActTypes}">
+                                     jsf:rendered="#{not empty workplaceState.transshipmentActTypes}">
                                     <h:outputText value="#{applicationBundle['documentType']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.transshipmentActTypes}"
+                                    <h:outputText value="#{workplaceState.transshipmentActTypes}"
                                                   styleClass="value">
                                         <f:converter converterId="TransshipmentActTypesConverter"/>
                                     </h:outputText>
@@ -112,56 +114,56 @@
 
                                 <div jsf:id="mtrNodeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('mtrNodeSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
+                                     jsf:rendered="#{not empty workplaceState.mtrNode}">
                                     <h:outputText value="#{applicationBundle['product']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.mtrNode.getLocalizedName(localeController.locale)}"
+                                    <h:outputText value="#{workplaceState.mtrNode.getLocalizedName(localeController.locale)}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="oilTypeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('oilTypeSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.oilType}">
+                                     jsf:rendered="#{not empty workplaceState.oilType}">
                                     <h:outputText value="#{applicationBundle['oilType']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.oilType.getLocalizedName(localeController.locale)}"
+                                    <h:outputText value="#{workplaceState.oilType.getLocalizedName(localeController.locale)}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="manufacturerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('manufacturerSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.manufacturers}">
+                                     jsf:rendered="#{not empty workplaceState.manufacturers}">
                                     <h:outputText value="#{applicationBundle['producer']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.manufacturers}"
+                                    <h:outputText value="#{workplaceState.manufacturers}"
                                                   converter="CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="shipmentConditionSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shipmentConditionSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.shipmentCondition}">
+                                     jsf:rendered="#{not empty workplaceState.shipmentCondition}">
                                     <h:outputText value="#{applicationBundle['shipmentCondition']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.shipmentCondition.name}"
+                                    <h:outputText value="#{workplaceState.shipmentCondition.name}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="routeTelegramSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('routeTelegramSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.routeTelegram}">
+                                     jsf:rendered="#{not empty workplaceState.routeTelegram}">
                                     <h:outputText value="#{applicationBundle['routeTelegram']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.routeTelegram}"
+                                    <h:outputText value="#{workplaceState.routeTelegram}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="shipmentStatusesSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shipmentStatusesSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.shipmentStatuses}">
+                                     jsf:rendered="#{not empty workplaceState.shipmentStatuses}">
                                     <h:outputText value="#{applicationBundle['shipmentStatus']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.shipmentStatuses}"
+                                    <h:outputText value="#{workplaceState.shipmentStatuses}"
                                                   styleClass="value">
                                         <f:converter binding="#{shipmentStatusesConverter}"/>
                                     </h:outputText>
@@ -169,10 +171,10 @@
 
                                 <div jsf:id="transshipmentStatusesSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('transshipmentStatusesSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentStatuses}">
+                                     jsf:rendered="#{not empty workplaceState.transshipmentStatuses}">
                                     <h:outputText value="#{applicationBundle['transshipmentStatus']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.transshipmentStatuses}"
+                                    <h:outputText value="#{workplaceState.transshipmentStatuses}"
                                                   styleClass="value">
                                         <f:converter binding="#{transshipmentStatusesConverter}"/>
                                     </h:outputText>
@@ -180,68 +182,68 @@
 
                                 <div jsf:id="tankerSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tankerSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.tankers}">
+                                     jsf:rendered="#{not empty workplaceState.tankers}">
                                     <h:outputText value="#{applicationBundle['vehicleNumber']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.tankers}"
+                                    <h:outputText value="#{workplaceState.tankers}"
                                                   converter="super.tankersConverter"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="operationPointsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('operationPointsSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.operationPoints}">
+                                     jsf:rendered="#{not empty workplaceState.operationPoints}">
                                     <h:outputText value="#{applicationBundle['operationPoint']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.operationPoints}"
+                                    <h:outputText value="#{workplaceState.operationPoints}"
                                                   converter="super.routeNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="departurePointsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointsSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.departurePoints}">
+                                     jsf:rendered="#{not empty workplaceState.departurePoints}">
                                     <h:outputText value="#{applicationBundle['departurePoint']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.departurePoints}"
+                                    <h:outputText value="#{workplaceState.departurePoints}"
                                                   converter="super.routeNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="destinationPointsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('destinationPointsSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.destinationPoints}">
+                                     jsf:rendered="#{not empty workplaceState.destinationPoints}">
                                     <h:outputText value="#{applicationBundle['destinationPoint']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.destinationPoints}"
+                                    <h:outputText value="#{workplaceState.destinationPoints}"
                                                   converter="super.routeNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="contractNumberSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('contractNumberSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.contractNumber}">
+                                     jsf:rendered="#{not empty workplaceState.contractNumber}">
                                     <h:outputText value="#{applicationBundle['contract']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.contractNumber}"
+                                    <h:outputText value="#{workplaceState.contractNumber}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="salesContractNumberSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('salesContractNumberSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.salesContractNumber}">
+                                     jsf:rendered="#{not empty workplaceState.salesContractNumber}">
                                     <h:outputText value="#{applicationBundle['contract']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.salesContractNumber}"
+                                    <h:outputText value="#{workplaceState.salesContractNumber}"
                                                   styleClass="value"/>
                                 </div>
 
                                 <div jsf:id="purchaseContractNumberSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('purchaseContractNumberSubtotalId')}"
-                                     jsf:rendered="#{not empty cargoMovementManager.filters.purchaseContractNumber}">
+                                     jsf:rendered="#{not empty workplaceState.purchaseContractNumber}">
                                     <h:outputText value="#{applicationBundle['agreement']}: "
                                                   styleClass="label subtotalName"/>
-                                    <h:outputText value="#{cargoMovementManager.filters.purchaseContractNumber}"
+                                    <h:outputText value="#{workplaceState.purchaseContractNumber}"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -267,7 +269,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryMassGrossSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGrossSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.massGross}"
@@ -278,7 +280,7 @@
 
                                 <div jsf:id="summaryMassGrossBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGrossBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.massGross}"
@@ -291,7 +293,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryMassSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType != CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.mass}"
@@ -302,7 +304,7 @@
 
                                 <div jsf:id="summaryMassBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType != CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.mass}"
@@ -313,7 +315,7 @@
 
                                 <div jsf:id="summaryOilMassSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryOilMassSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.mass}"
@@ -324,7 +326,7 @@
 
                                 <div jsf:id="summaryOilMassBySelectedItems2SubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryOilMassBySelectedItems2SubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.mass}"
@@ -337,7 +339,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryMassGostSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGostSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.massGost}"
@@ -348,7 +350,7 @@
 
                                 <div jsf:id="summaryMassGostBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGostBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.massGost}"
@@ -361,7 +363,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryBarrelVolumeSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryBarrelVolumeSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.barrelVolume}"
@@ -372,7 +374,7 @@
 
                                 <div jsf:id="summaryBarrelVolumeBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryBarrelVolumeBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                     jsf:rendered="#{workplaceState.cargoType == CargoType.OIL}">
                                     <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.barrelVolume}"
@@ -385,7 +387,7 @@
                             <div class="row info-row">
                                 <div jsf:id="summaryRemainsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                     jsf:rendered="#{workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
                                     <h:outputText value="#{applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.remains}"
@@ -396,7 +398,7 @@
 
                                 <div jsf:id="summaryRemainsBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                     jsf:rendered="#{workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
                                     <h:outputText value="#{applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.remains}"
@@ -407,8 +409,8 @@
 
                                 <div jsf:id="summaryDrainDeviationSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryDrainDeviationSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                     or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                                     jsf:rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                                     or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}">
                                     <h:outputText value="#{applicationBundle['drainDeviation']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.drainDeviation}"
@@ -419,8 +421,8 @@
 
                                 <div jsf:id="summaryDrainDeviationBySelectedItemsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryDrainDeviationBySelectedItemsSubtotalId')}"
-                                     jsf:rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                     or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                                     jsf:rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                                     or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}">
                                     <h:outputText value="#{applicationBundle['drainDeviation']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.drainDeviation}"
@@ -476,7 +478,7 @@
                                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, reportDataType)}"/>
                                         <p:ajax event="change"
                                                 process="cargoMovementForm:cargoMovementWrapper:filtersBoard"
-                                                listener="#{cargoMovementManager.onReportTypeChange()}"
+                                                listener="#{filters.onReportTypeChange()}"
                                                 update="cargoMovementForm:cargoMovementWrapper:documentTypeFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
@@ -491,11 +493,7 @@
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentActIdFilter
                                                         cargoMovementForm:cargoMovementWrapper:salesOrderNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:salesContractFilter
-                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter
-                                                        cargoMovementForm:cargoMovementWrapper:componentDiv
-                                                        cargoMovementForm:cargoMovementWrapper:info
-                                                        cargoMovementForm:cargoMovementWrapper:toolbarItems
-                                                        cargoMovementForm:cargoMovementWrapper:subtotalsTogglerPanel"
+                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter"
                                                 partialSubmit="true"/>
                                     </i:selectOneMenu>
                                 </div>
@@ -515,23 +513,18 @@
                                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                                         <p:ajax event="change"
                                                 process="@this"
-                                                listener="#{cargoMovementManager.onCargoTypeChange()}"
+                                                listener="#{filters.onCargoTypeChange()}"
                                                 update="cargoMovementForm:cargoMovementWrapper:mtrChooserFilter
                                                         cargoMovementForm:cargoMovementWrapper:oilTypeSelectOneMenuFilter
                                                         cargoMovementForm:cargoMovementWrapper:salesMarketFilter
-                                                        cargoMovementForm:cargoMovementWrapper:toolbarItems
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDateSinceFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDateTillFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentVehicleNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:shipmentDocumentNumberFilter
                                                         cargoMovementForm:cargoMovementWrapper:manufacturersFilter
                                                         cargoMovementForm:cargoMovementWrapper:contractFilter
-                                                        cargoMovementForm:cargoMovementWrapper:info
                                                         cargoMovementForm:cargoMovementWrapper:salesContractFilter
-                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter
-                                                        cargoMovementForm:cargoMovementWrapper:cargoMovementTable
-                                                        cargoMovementForm:cargoMovementWrapper:componentDiv
-                                                        cargoMovementForm:cargoMovementWrapper:subtotalsTogglerPanel"
+                                                        cargoMovementForm:cargoMovementWrapper:purchaseContractFilter"
                                                 partialSubmit="true"/>
                                     </i:selectOneMenu>
                                 </div>
@@ -540,7 +533,7 @@
                             </p:panel>
 
                             <p:panel id="documentTypeFilter"
-                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:selectManyMenu value="#{filters.transshipmentActTypes}"
                                                       label="#{applicationBundle['primaryDocumentTypeShort']}"
@@ -567,7 +560,7 @@
                                                        itemLabel="#{shipmentCondition.name}"/>
                                         <p:ajax event="change"
                                                 process="@this"
-                                                listener="#{cargoMovementManager.onShipmentConditionChange()}"
+                                                listener="#{filters.onShipmentConditionChange()}"
                                                 update="cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
                                                         cargoMovementForm:cargoMovementWrapper:drainDeviationPresenceFilter
@@ -680,9 +673,8 @@
                             </p:panel>
 
                             <p:panel id="salesContractFilter"
-                                     styleClass="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
-                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
-                                                  and cargoMovementManager.isReportDataTypeTransshipment() ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{(filters.cargoType eq CargoType.OIL or filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['contract']}"
                                                  value="#{filters.salesContractNumber}"
@@ -693,9 +685,8 @@
                             </p:panel>
 
                             <p:panel id="purchaseContractFilter"
-                                     styleClass="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
-                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
-                                                  and cargoMovementManager.isReportDataTypeTransshipment() ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{(filters.cargoType eq CargoType.OIL or filters.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['agreement']}"
                                                  value="#{filters.purchaseContractNumber}"
@@ -775,7 +766,7 @@
                             </p:panel>
 
                             <p:panel id="tankersFilter"
-                                     styleClass="#{cargoMovementManager.isShipmentConditionSea() or cargoMovementManager.isShipmentConditionRiver() ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.shipmentConditionSea or filters.shipmentConditionRiver ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <super:tankerMultiChooser label="#{applicationBundle['vehicleNumber']}"
                                                               value="#{filters.tankers}"
@@ -786,7 +777,7 @@
                             </p:panel>
 
                             <p:panel id="vehicleNumberFilter"
-                                     styleClass="#{cargoMovementManager.needRenderVehicleNumber ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.needRenderVehicleNumber ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['vehicleNumber']}"
                                                  value="#{filters.vehicleNumber}"
@@ -797,7 +788,7 @@
                             </p:panel>
 
                             <p:panel id="shipmentDateSinceFilter"
-                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:datepicker value="#{filters.shipmentDateSince}"
                                                   label="#{applicationBundle['shipmentDate']}, #{applicationBundle['sinceLowerCase']}"
@@ -808,7 +799,7 @@
                             </p:panel>
 
                             <p:panel id="shipmentDateTillFilter"
-                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:datepicker value="#{filters.shipmentDateTill}"
                                                   label="#{applicationBundle['shipmentDate']}, #{applicationBundle['tillLowerCase']}"
@@ -819,7 +810,7 @@
                             </p:panel>
 
                             <p:panel id="shipmentVehicleNumberFilter"
-                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['shipmentVehicleNumber']}"
                                                  value="#{filters.shipmentVehicleNumber}"
@@ -830,7 +821,7 @@
                             </p:panel>
 
                             <p:panel id="shipmentDocumentNumberFilter"
-                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['shipmentDocumentNumberShort']}"
                                                  value="#{filters.shipmentDocumentNumber}"
@@ -873,7 +864,7 @@
                             </p:panel>
 
                             <p:panel id="salesOrderNumberFilter"
-                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['salesOrder']}"
                                                  value="#{filters.salesOrderNumber}"
@@ -930,7 +921,7 @@
                             </p:panel>
 
                             <p:panel id="planBatchIdFilter"
-                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{applicationBundle['planBatch']}"
                                                  value="#{filters.planBatch}"
@@ -941,7 +932,7 @@
                             </p:panel>
 
                             <p:panel id="transshipmentActIdFilter"
-                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="#{filters.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
                                 <div class="filter-div">
                                     <i:inputText label="#{portalBundle['id']}"
                                                  value="#{filters.id}"
@@ -966,25 +957,35 @@
                         <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
                     </f:facet>
 
+                    <c:set var="selectedItemsInfo"
+                           value="cargoMovementForm:cargoMovementWrapper:selectedItemsNumberSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryMassGrossBySelectedItemsSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryMassBySelectedItemsSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryOilMassBySelectedItems2SubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryMassGostBySelectedItemsSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryBarrelVolumeBySelectedItemsSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryRemainsBySelectedItemsSubtotalId
+                                  cargoMovementForm:cargoMovementWrapper:summaryDrainDeviationBySelectedItemsSubtotalId"/>
+
                     <f:facet name="toolbarItems">
-                        <i:toolbarItem rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}">
+                        <i:toolbarItem rendered="#{accessLevels.canWrite() and workplaceState.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle id="transshipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
                                            styleClass="btn-flat"
-                                           listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems, filters.shipmentVehicleNumber)}"
+                                           listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems, workplaceState.shipmentVehicleNumber)}"
                                            render="createTransshipmentActPopup:content">
                                 <i class="fa fa-sign-out"
                                    title="#{applicationBundle['createDispatchDocumentBasedOnChosenRecords']}"
-                                   jsf:rendered="#{filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
+                                   jsf:rendered="#{workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
                                 <i class="fa fa-sign-in"
                                    title="#{applicationBundle['createReceiptDocumentBasedOnChosenRecords']}"
-                                   jsf:rendered="#{filters.reportDataType ne ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
+                                   jsf:rendered="#{workplaceState.reportDataType ne ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
                             </i:popupHandle>
                         </i:toolbarItem>
 
                         <i:toolbarItem rendered="#{accessLevels.canWrite()
-                                                        and filters.cargoType == CargoType.OIL_PRODUCT
-                                                        and filters.reportDataType == ReportDataType.SHIPMENT}">
+                                                        and workplaceState.cargoType == CargoType.OIL_PRODUCT
+                                                        and workplaceState.reportDataType == ReportDataType.SHIPMENT}">
                             <i:popupHandle id="shipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
                                            styleClass="btn-flat"
@@ -996,8 +997,8 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem id="sendTransportEventDatesToolbarItem"
-                                       rendered="#{accessLevels.canWrite() and (filters.reportDataType == ReportDataType.SHIPMENT
-                                                        or filters.reportDataType == ReportDataType.TRANSSHIPMENT)}">
+                                       rendered="#{accessLevels.canWrite() and (workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                                        or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT)}">
                             <p:commandLink id="sendTransportEventDatesCommandLink"
                                            action="#{cargoMovementManager.exportTransportEventDates()}"
                                            process="@this"
@@ -1013,14 +1014,14 @@
 
                         <i:toolbarItem id="moveToApprovedToolbarItem"
                                        rendered="#{accessLevels.canWrite()
-                                                        and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                            or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                                                        and (workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                            or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="moveToApprovedCommandLink"
                                            action="#{cargoMovementManager.approveSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['approveAllSelectedRows']}"
                                            styleClass="btn-flat waves-effect"
-                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable #{selectedItemsInfo}"
                                            partialSubmit="true">
                                     <p:confirm header="#{messagesBundle['transferringRecordsToApprovedStatus']}"
                                                message="#{messagesBundle['areYouSureToMoveSelectedRecordsToApprovedStatus']}"/>
@@ -1030,14 +1031,14 @@
 
                         <i:toolbarItem id="moveToDraftToolbarItem"
                                        rendered="#{accessLevels.canWrite()
-                                                        and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                            or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                                                        and (workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                            or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="moveToDraftCommandLink"
                                            action="#{cargoMovementManager.moveSelectedDocumentsToDraft()}"
                                            process="@this"
                                            title="#{applicationBundle['moveSelectedRowsToDraft']}"
                                            styleClass="btn-flat waves-effect"
-                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable #{selectedItemsInfo}"
                                            partialSubmit="true">
                                 <p:confirm header="#{messagesBundle['transferringRecordsToDraftStatus']}"
                                            message="#{messagesBundle['areYouSureToMoveSelectedRecordsToDraftStatus']}"/>
@@ -1047,7 +1048,7 @@
 
                         <i:toolbarItem id="deleteRecordsToolbarItem"
                                        rendered="#{accessLevels.canDelete()
-                                                   and (filters.reportDataType == ReportDataType.TRANSSHIPMENT or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                                                   and (workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="deleteRecordsCommandLink"
                                            action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
                                            process="@this"
@@ -1063,8 +1064,8 @@
 
                         <i:toolbarItem id="requestExternalLinkedDocumentsToolbarItem"
                                        rendered="#{accessLevels.canWrite()
-                                                    and (filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                    or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                                                    and (workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                    or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                             <p:commandLink id="requestExternalLinkedDocumentsCommandLink"
                                            action="#{cargoMovementManager.requestExternalLinkedDocuments()}"
                                            process="@this"
@@ -1078,9 +1079,9 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem rendered="#{accessLevels.canWrite()
-                                                        and filters.cargoType == CargoType.OIL_PRODUCT}">
+                                                        and workplaceState.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle popup=":linkActsPopup"
-                                           listener="#{linkActsPopup.prepare(cargoMovementManager.filters.routeTelegram)}"
+                                           listener="#{linkActsPopup.prepare(workplaceState.routeTelegram)}"
                                            render=":linkActsPopup:content"
                                            styleClass="btn-flat"
                                            title="#{applicationBundle['linkTransneftActs']}">
@@ -1096,17 +1097,15 @@
                                     handleStyleClass="btn-flat waves-effect">
                             <li>
                                 <i:popupHandle popup=":cargoMovementExcelExporterPopup"
-                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(cargoMovementManager.filters, ExcelExportType.DOCUMENTS)}"
+                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(workplaceState.searchCriteria, ExcelExportType.DOCUMENTS)}"
                                                render=":cargoMovementExcelExporterPopup:content"
-                                               execute="cargoMovementForm:cargoMovementWrapper:filtersBoard"
                                                label="#{applicationBundle['setupDocumentExport']}"/>
                             </li>
 
-                            <li jsf:rendered="#{cargoMovementManager.filters.reportDataType != ReportDataType.SHIPMENT}">
+                            <li jsf:rendered="#{workplaceState.reportDataType != ReportDataType.SHIPMENT}">
                                 <i:popupHandle popup=":cargoMovementExcelExporterPopup"
-                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(cargoMovementManager.filters, ExcelExportType.POSITIONS)}"
+                                               listener="#{cargoMovementCustomizableExcelExporterManager.prepare(workplaceState.searchCriteria, ExcelExportType.POSITIONS)}"
                                                render=":cargoMovementExcelExporterPopup:content"
-                                               execute="cargoMovementForm:cargoMovementWrapper:filtersBoard"
                                                label="#{applicationBundle['setupPositionExport']}"/>
                             </li>
                         </i:dropdown>
@@ -1134,8 +1133,7 @@
 
                     <p:remoteCommand name="updateHeader"
                                      process="@this"
-                                     update="cargoMovementTable:allSelectedCheckbox
-                                             cargoMovementForm:cargoMovementWrapper:info"
+                                     update="cargoMovementTable:allSelectedCheckbox #{selectedItemsInfo}"
                                      partialSubmit="true"/>
 
                     <i:stickyTableHeader for="cargoMovementTable"/>
@@ -1176,8 +1174,7 @@
                                             listener="#{cargoMovementManager.onAllSelected}"
                                             process="@this"
                                             onstart="toggleRowsSelection(event)"
-                                            update="cargoMovementForm:cargoMovementWrapper:info
-                                                    @this"
+                                            update="@this #{selectedItemsInfo}"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
@@ -1206,18 +1203,18 @@
                                                listener="#{createTransshipmentActPopup.prepare()}"
                                                render="createTransshipmentActPopup:content"
                                                rendered="#{accessLevels.canWrite() and
-                                               (cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                    or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                                               (workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                    or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
                                     <i class="fa fa-plus-circle"/>
                                 </i:popupHandle>
                             </f:facet>
 
-                            <i:editorHandle editor="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT ? 'shipmentEditorForm:shipmentEditor'
-                                                                                                                             : 'cargoMovementEditorForm:cargoMovementEditor'}"
-                                            object="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT ? cargoMovementManager.getShipment(item.id)
-                                                                                                                             : cargoMovementManager.get(item.id)}"
+                            <i:editorHandle editor="#{workplaceState.reportDataType == ReportDataType.SHIPMENT ? 'shipmentEditorForm:shipmentEditor'
+                                                                                                               : 'cargoMovementEditorForm:cargoMovementEditor'}"
+                                            object="#{workplaceState.reportDataType == ReportDataType.SHIPMENT ? cargoMovementManager.getShipment(item.id)
+                                                                                                               : cargoMovementManager.get(item.id)}"
                                             parentComponent="cargoMovementContainer"
-                                            afterSave="#{cargoMovementManager.update()}"
+                                            afterSave="#{cargoMovementManager.update}"
                                             renderAfterSave="cargoMovementForm"
                                             icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                             title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
@@ -1230,8 +1227,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
                                   styleClass="action column-width-bounded"
                                   toggleable="false"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                        or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
@@ -1242,7 +1239,7 @@
                                             editor="cargoMovementEditorForm:cargoMovementEditor"
                                             object="#{cargoMovementManager.copy(item.id)}"
                                             parentComponent="cargoMovementContainer"
-                                            afterSave="#{cargoMovementManager.update()}"
+                                            afterSave="#{cargoMovementManager.update}"
                                             renderAfterSave="cargoMovementForm"
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
@@ -1281,8 +1278,8 @@
                                   headerText="#{applicationBundle['linkedDocumentShort']}"
                                   style="#{columnWidthController.getWidthStyle('externalLinkedDocument')}"
                                   styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                            or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                            or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   sortBy="#{item.hasExternalLinkedDocuments}">
                             <i:popupHandle popup=":externalLinkedDocumentsPopup"
                                            rendered="#{item.hasExternalLinkedDocuments}"
@@ -1311,8 +1308,8 @@
                         <p:column id="transferStatus"
                                   headerText="#{applicationBundle['primaryDocumentShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('transferStatus')}"
                                   styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.transferStatus.styleClass}"
@@ -1330,8 +1327,8 @@
                         <p:column id="additionalDocumentsTransferStatus"
                                   headerText="#{applicationBundle['additionalDocumentShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('additionalDocumentsTransferStatus')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('additionalDocumentsTransferStatus')}"
                                   styleClass="image column-width-bounded#{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.additionalDocumentsTransferStatus.styleClass}"
@@ -1349,8 +1346,8 @@
                         <p:column id="transportEventDatesTransferStatus"
                                   headerText="#{applicationBundle['transportEventDatesShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transportEventDatesTransferStatus')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('additionalDocumentsTransferStatus')}"
                                   styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.transportEventDatesStatus.styleClass}">
@@ -1367,8 +1364,8 @@
                         <p:column id="transshipmentActType"
                                   headerText="#{applicationBundle['documentTypeShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transshipmentActType')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                        or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('transshipmentActType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.actType.name}">
@@ -1404,8 +1401,8 @@
 
                         <p:column id="arrivalDate"
                                   headerText="#{applicationBundle['arrivalDate']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                                or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('arrivalDate')}"
                                   style="#{columnWidthController.getWidthStyle('arrivalDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
@@ -1435,8 +1432,8 @@
 
                         <p:column id="grossVolumeInTons"
                                   headerText="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                    or cargoMovementManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                                    or workplaceState.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('grossVolumeInTons')}"
                                   style="#{columnWidthController.getWidthStyle('grossVolumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
@@ -1448,7 +1445,7 @@
 
                         <p:column id="gostVolumeInTons"
                                   headerText="#{applicationBundle['massTonGost']}, #{applicationBundle['tonnShort']}"
-                                  rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{workplaceState.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gostVolumeInTons')}"
                                   style="#{columnWidthController.getWidthStyle('gostVolumeInTons')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
@@ -1460,7 +1457,7 @@
 
                         <p:column id="volumeBarrels"
                                   headerText="#{applicationBundle['volumeBarrels']}"
-                                  rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{workplaceState.cargoType == CargoType.OIL}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeBarrels')}"
                                   style="#{columnWidthController.getWidthStyle('volumeBarrels')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
@@ -1541,7 +1538,7 @@
                                   headerText="#{applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
                                   style="#{columnWidthController.getWidthStyle('remains')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.remains}">
                             <h:outputText value="#{item.remains}">
@@ -1551,8 +1548,8 @@
 
                         <p:column id="drainDeviation"
                                   headerText="#{applicationBundle['drainDeviation']},  #{applicationBundle['tonnShort']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('drainDeviation')}"
                                   style="#{columnWidthController.getWidthStyle('drainDeviation')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
@@ -1564,8 +1561,8 @@
 
                         <p:column id="drainDeviationPercent"
                                   headerText="#{applicationBundle['drainDeviation']}, #{applicationBundle['percent']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.SHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('drainDeviationPercent')}"
                                   style="#{columnWidthController.getWidthStyle('drainDeviationPercent')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
@@ -1577,8 +1574,8 @@
 
                         <p:column id="previousShoulderDeviation"
                                   headerText="#{applicationBundle['previousShoulderDeviation']}, #{applicationBundle['tonnShort']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT
-                                              and cargoMovementManager.filters.cargoType == CargoType.OIL_PRODUCT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT
+                                              and workplaceState.cargoType == CargoType.OIL_PRODUCT}"
                                   displayPriority="#{columnOrderController.getColumnNumber('previousShoulderDeviation')}"
                                   style="#{columnWidthController.getWidthStyle('previousShoulderDeviation')}"
                                   styleClass="amount previous-shoulder-deviation #{columnVisibilityHelper.styleColumn}"
@@ -1600,8 +1597,8 @@
                         <p:column id="salesOrder"
                                   headerText="#{applicationBundle['salesOrder']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('salesOrder')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT
+                                              or workplaceState.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortSalesOrders}"
                                   sortBy="#{item.salesOrder}">
@@ -1632,7 +1629,7 @@
                         <p:column id="contract"
                                   headerText="#{applicationBundle['contract']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('contract')}"
-                                  rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                  rendered="#{workplaceState.cargoType eq CargoType.OIL_PRODUCT}"
                                   style="#{columnWidthController.getWidthStyle('contract')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.contractNumber}">
@@ -1642,10 +1639,10 @@
                         <p:column id="salesContract"
                                   headerText="#{applicationBundle['contract']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('salesContract')}"
-                                  rendered="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
-                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
-                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
-                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  rendered="#{(workplaceState.cargoType eq CargoType.OIL
+                                              or workplaceState.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and (workplaceState.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or workplaceState.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
                                   style="#{columnWidthController.getWidthStyle('salesContract')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.salesContractNumbers}">
@@ -1655,10 +1652,10 @@
                         <p:column id="purchaseContract"
                                   headerText="#{applicationBundle['agreement']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('purchaseContract')}"
-                                  rendered="#{(cargoMovementManager.filters.cargoType eq CargoType.OIL
-                                              or cargoMovementManager.filters.cargoType eq CargoType.GAS_CONDENSATE)
-                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
-                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  rendered="#{(workplaceState.cargoType eq CargoType.OIL
+                                              or workplaceState.cargoType eq CargoType.GAS_CONDENSATE)
+                                                  and (workplaceState.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or workplaceState.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
                                   style="#{columnWidthController.getWidthStyle('purchaseContract')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.purchaseContractNumbers}">
@@ -1668,7 +1665,7 @@
                         <p:column id="nominationPositions"
                                   headerText="#{applicationBundle['nominationPosition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('nominationPositions')}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('nominationPositions')}"
                                   styleClass="long-text preformatted #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{cargoMovementSortHelper.sortNominationPositions}"
@@ -1679,9 +1676,9 @@
                         <p:column id="massComparisonStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('massComparisonStatus')}"
                                   headerText="#{applicationBundle['massComparisonStatus']}"
-                                  rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT
-                                                  and (cargoMovementManager.filters.reportDataType eq ReportDataType.TRANSSHIPMENT
-                                                      or cargoMovementManager.filters.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
+                                  rendered="#{workplaceState.cargoType eq CargoType.OIL_PRODUCT
+                                                  and (workplaceState.reportDataType eq ReportDataType.TRANSSHIPMENT
+                                                      or workplaceState.reportDataType eq ReportDataType.RECEIPT_TRANSSHIPMENT)}"
                                   style="#{columnWidthController.getWidthStyle('massComparisonStatus')}"
                                   styleClass="image column-width-bounded #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.massComparisonStatus.priority}">
@@ -1692,7 +1689,7 @@
                         <p:column id="externalCode"
                                   displayPriority="#{columnOrderController.getColumnNumber('externalCode')}"
                                   headerText="#{applicationBundle['externalCode']}"
-                                  rendered="#{cargoMovementManager.filters.reportDataType eq ReportDataType.SHIPMENT}"
+                                  rendered="#{workplaceState.reportDataType eq ReportDataType.SHIPMENT}"
                                   style="#{columnWidthController.getWidthStyle('externalCode')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.externalCode}">

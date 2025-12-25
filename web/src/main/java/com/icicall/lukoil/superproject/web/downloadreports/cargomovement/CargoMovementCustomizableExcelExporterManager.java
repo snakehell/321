@@ -13,7 +13,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementExc
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.cargomovement.CargoMovementManager;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -167,8 +166,8 @@ public class CargoMovementCustomizableExcelExporterManager extends ExcelExporter
         currentConfiguration.setValue(excludedColumnValue, excludedColumnNames);
     }
 
-    public boolean prepare(CargoMovementManager.Filters filters, CargoMovementExcelExportType exportType) {
-        String validateMessage = filters.validateFilters();
+    public boolean prepare(CargoMovementSearchCriteria searchCriteria, CargoMovementExcelExportType exportType) {
+        String validateMessage = searchCriteria.validate();
 
         if (!StringUtils.isBlank(validateMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validateMessage));
@@ -178,9 +177,9 @@ public class CargoMovementCustomizableExcelExporterManager extends ExcelExporter
         excludedColumnValue = new ExcelExporterConfigurationValue<>(EXCLUDED_COLUMNS.getName(),
                 new ExcludedColumnsConverter());
 
+        this.searchCriteria = searchCriteria;
         this.exportType = exportType;
         allSelected = false;
-        searchCriteria = filters.toSearchCriteria();
         excludedColumns = getExcludedColumns(exportType);
         updateConfigurations();
         return true;
