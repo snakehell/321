@@ -163,6 +163,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -387,8 +388,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     String currentExecutiveName;
 
-    ResourceBundle planBatchEditorValidationMessageBundle;
-
     final EnumMap<PlanBatchEditorTab, RequiredFieldsValidator> tabValidators = new EnumMap<>(PlanBatchEditorTab.class) {
         {
             put(PlanBatchEditorTab.EMPTY_VALIDATOR, new EmptyRequiredFieldValidator());
@@ -413,10 +412,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         previousSalesPlace = planBatch.getSalesPlace();
         isCompleteStatusDisabled = planBatch.getId() != null && isComplete();
         previousTabIndex = 0;
-        planBatchEditorValidationMessageBundle = ResourceBundle.getBundle(
-                "com.icicall.lukoil.superproject.web.PlanBatchEditorValidationMessages",
-                localeController.getLocale()
-        );
 
         previousCargoFlow = planBatch.getCargoFlow();
         prepareShippingDocumentData(planBatch);
@@ -3601,130 +3596,76 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         @Override
         public void validate() {
-            if (!isValidProducer()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillProducerField"));
+            validateField(!isValidProducer(), getRequiredFieldMessageSupplier("producer"));
+
+            validateField(!isValidPurchaseContract(), getRequiredFieldMessageSupplier("purchaseContract"));
+
+            validateField(!isValidSalesContract(), getRequiredFieldMessageSupplier("salesAgencyContract"));
+
+            validateField(!isValidSalesPlace(), getRequiredFieldMessageSupplier("salesPlace"));
+
+            validateField(!(isValidOilType() && isValidMtr()), getRequiredFieldMessageSupplier("cargo"));
+
+            validateField(!isValidVolumeTon(),
+                    getRequiredFieldMessageSupplier(() -> applicationBundle.getString("massNet") + ", "
+                            + applicationBundle.getString("tonnShort")));
+
+            validateField(!isValidCargoFlow(), getRequiredFieldMessageSupplier("cargoFlow"));
+
+            validateField(!isValidDeparturePoint(), getRequiredFieldMessageSupplier("departurePoint"));
+
+            validateField(!isValidDeparturePort(), getRequiredFieldMessageSupplier("departurePort"));
+
+            validateField(!isValidCountry(), getRequiredFieldMessageSupplier("country"));
+
+            validateField(!isValidConsignor(), getRequiredFieldMessageSupplier("consignor"));
+
+            validateField(!isValidSubConsignee(), getRequiredFieldMessageSupplier("consignee"));
+
+            validateField(!isValidConsignee(),
+                    getRequiredFieldMessageSupplier(() -> planBatch.getPlanBatchType().isOilProduct()
+                            && planBatch.getMarket() == INTERNAL
+                                ? applicationBundle.getString("consignee")
+                                : "\"" + applicationBundle.getString("forLowerCase") + "\""));
+
+            validateField(!isValidExporter(), getRequiredFieldMessageSupplier("exporter"));
+
+            validateField(!isValidTransportationContract(), getRequiredFieldMessageSupplier("transportationContract"));
+
+            validateField(!isValidTransportationTariffPayer(),
+                    getRequiredFieldMessageSupplier("transportationTariffPayer"));
+
+            validateField(!isValidScheduleOwner(), getRequiredFieldMessageSupplier("scheduleOwner"));
+
+            validateField(!isValidContractServiceRecipient(),
+                    getRequiredFieldMessageSupplier("contractServiceRecipient"));
+
+            validateField(isPresentEmptyTankerloadInTankerloadsTable(),
+                    () -> messagesBundle.getString("needToFillTankerloadFieldInTankerloadsTable"));
+
+            validateField(isPresentEmptyPlannedNetLoadingMassInTankerloadsTable(),
+                    () -> messagesBundle.getString("needToFillPlannedNetLoadingMassInTankerloadsTable"));
+
+            validateField(!isValidMissCcdNote(), getRequiredFieldMessageSupplier("missCustomCargoDeclarationNote"));
+        }
+
+        private void validateField(boolean invalid, @NonNull Supplier<String> messageSupplier) {
+            if (invalid) {
+                ToastAssistant.showError(messageSupplier.get());
                 Faces.validationFailed();
             }
+        }
 
-            if (!isValidPurchaseContract()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillPurchaseContractField"));
-                Faces.validationFailed();
-            }
+        private Supplier<String> getRequiredFieldMessageSupplier(@NonNull String fieldKey) {
+            return () -> formatRequiredFieldMessage(applicationBundle.getString(fieldKey));
+        }
 
-            if (!isValidSalesContract()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillSalesContractField"));
-                Faces.validationFailed();
-            }
+        private Supplier<String> getRequiredFieldMessageSupplier(@NonNull Supplier<String> fieldNameSupplier) {
+            return () -> formatRequiredFieldMessage(fieldNameSupplier.get());
+        }
 
-            if (!isValidSalesPlace()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillSalesPlaceField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidOilType()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidMtr()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidVolumeTon()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillMassNetField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidCargoFlow()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCargoFlowField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidDeparturePoint()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillDeparturePointField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidDeparturePort()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillDeparturePortField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidCountry()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillCountryField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidConsignor()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillConsignorField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidSubConsignee()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillConsigneeField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidConsignee()) {
-                String msgKey = planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == INTERNAL
-                        ? "needToFillConsigneeField"
-                        : "needToFillConsigneeForField";
-
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(msgKey));
-                Faces.validationFailed();
-            }
-
-            if (!isValidExporter()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString("needToFillExporterField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidTransportationContract()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillTransportationContractField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidTransportationTariffPayer()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillTransportationTariffPayerField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidScheduleOwner()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillScheduleOwnerField"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidContractServiceRecipient()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillContractServiceRecipientField"));
-                Faces.validationFailed();
-            }
-
-            if (isPresentEmptyTankerloadInTankerloadsTable()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillTankerloadFieldInTankerloadsTable"));
-                Faces.validationFailed();
-            }
-
-            if (isPresentEmptyPlannedNetLoadingMassInTankerloadsTable()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillPlannedNetLoadingMassInTankerloadsTable"));
-                Faces.validationFailed();
-            }
-
-            if (!isValidMissCcdNote()) {
-                ToastAssistant.showError(planBatchEditorValidationMessageBundle.getString(
-                        "needToFillMissCcdNoteField"));
-                Faces.validationFailed();
-            }
+        private String formatRequiredFieldMessage(@NonNull String fieldName) {
+            return MessageFormat.format(messagesBundle.getString("needToFillField"), fieldName);
         }
 
         private boolean isValidProducer() {
