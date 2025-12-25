@@ -97,7 +97,7 @@
                                                                  disabled="#{detail.tankerloadPosition.deleted}"/>
                                     </p:column>
 
-                                    <p:column headerText="#{loadingInstructionsBundle['blNumber']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['blNumber']} #{dataTableBundle['asterisk']}"
                                               styleClass="number">
                                         <i:inputText id="blNumber"
                                                      value="#{detail.tankerloadPosition.billOfLadingPlanNumber}"
@@ -111,7 +111,7 @@
                                         </i:inputText>
                                     </p:column>
 
-                                    <p:column headerText="#{loadingInstructionsBundle['telegram']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['telegram']} #{dataTableBundle['asterisk']}"
                                               styleClass="long-text">
                                         <i:selectOneMenu id="telegram"
                                                          value="#{detail.tankerloadPosition.planBatch}"
@@ -138,7 +138,7 @@
                                                       value="#{detail.tankerloadPosition.planBatch.producer.englishName}"/>
                                     </p:column>
 
-                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']} #{dataTableBundle['asterisk']}"
                                               styleClass="amount no-overflow">
                                         <i:inputText id="quantity"
                                                      value="#{detail.tankerloadPosition.netVolume}"
@@ -472,7 +472,7 @@
                                         </i:selectOneMenu>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']} #{dataTableBundle['asterisk']}"
                                               styleClass="code">
                                         <i:inputText id="originalsNumber"
                                                      required="true"
@@ -485,7 +485,7 @@
                                         </i:inputText>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']} #{applicationBundle['asterisk']}"
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']} #{dataTableBundle['asterisk']}"
                                               styleClass="number">
                                         <f:facet name="header">
                                             <h:outputText value="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"/>
@@ -561,14 +561,14 @@
                                     </p:commandLink>
                                 </p:column>
 
-                                <p:column headerText="#{applicationBundle['ordinalNumberShort']} #{applicationBundle['asterisk']}"
+                                <p:column headerText="#{applicationBundle['ordinalNumberShort']} #{dataTableBundle['asterisk']}"
                                           styleClass="number">
                                     <i:inputText id="number"
                                                  required="true"
                                                  value="#{additionalBuyerRequirement.number}"/>
                                 </p:column>
 
-                                <p:column headerText="#{applicationBundle['name']} #{applicationBundle['asterisk']}"
+                                <p:column headerText="#{applicationBundle['name']} #{dataTableBundle['asterisk']}"
                                           styleClass="long-text">
                                     <super:buyerRequirementChooser id="buyerRequirement"
                                                                    value="#{additionalBuyerRequirement.buyerRequirement}"

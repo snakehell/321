@@ -16,4 +16,5 @@ public class Constants {
     public static final String WHITESPACE = " ";
     public static final String COLON = ": ";
     public static final String ELLIPSIS = "...";
+    public static final String ASTERISK = "*";
 }

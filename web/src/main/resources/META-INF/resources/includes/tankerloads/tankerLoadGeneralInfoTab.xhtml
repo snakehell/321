@@ -369,7 +369,7 @@
                                      partialSubmit="true"/>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['cargo']} #{applicationBundle['asterisk']}">
+                <p:column headerText="#{applicationBundle['cargo']} #{dataTableBundle['asterisk']}">
                     <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                       value="#{relatedShipment.tankerloadPosition.material}"
                                                                       selectOnlyFinalProduct="true"
@@ -388,7 +388,7 @@
                                      partialSubmit="true"/>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{applicationBundle['asterisk']}"
+                <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']} #{dataTableBundle['asterisk']}"
                           styleClass="amount no-overflow">
                     <i:inputText id="volumeNetTon"
                                  value="#{relatedShipment.tankerloadPosition.netVolume}"
@@ -588,7 +588,7 @@
                     </p:commandLink>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['note']} #{applicationBundle['asterisk']}"
+                <p:column headerText="#{applicationBundle['note']} #{dataTableBundle['asterisk']}"
                           styleClass="text">
                     <i:inputText id="comment"
                                      value="#{tankerloadComment.comment}"
