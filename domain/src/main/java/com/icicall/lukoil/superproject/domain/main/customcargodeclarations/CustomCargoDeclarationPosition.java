@@ -17,6 +17,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -48,13 +49,15 @@ public class CustomCargoDeclarationPosition {
     /**
      * Позиция таможенной декларации.
      */
-    @Column(name = "position_number")
+    @Column(name = "position_number", nullable = false)
+    @NotNull
     Integer positionNumber;
 
     /**
      * Количество.
      */
-    @Column(name = "quantity", precision = 19, scale = 3)
+    @Column(name = "quantity", precision = 19, scale = 3, nullable = false)
+    @NotNull
     BigDecimal quantity;
 
     /**
@@ -68,25 +71,29 @@ public class CustomCargoDeclarationPosition {
     /**
      * Статистический номер товара (ТНВЭД).
      */
-    @Column(name = "statistical_item_number")
+    @Column(name = "statistical_item_number", nullable = false)
+    @NotBlank
     String statisticalItemNumber;
 
     /**
      * Описание.
      */
-    @Column(name = "description")
+    @Column(name = "description", nullable = false)
+    @NotBlank
     String description;
 
     /**
      * Вес брутто.
      */
-    @Column(name = "gross_weight")
+    @Column(name = "gross_weight", nullable = false)
+    @NotNull
     BigDecimal grossWeight;
 
     /**
      * Вес нетто.
      */
-    @Column(name = "net_weight")
+    @Column(name = "net_weight", nullable = false)
+    @NotNull
     BigDecimal netWeight;
 
     /**
