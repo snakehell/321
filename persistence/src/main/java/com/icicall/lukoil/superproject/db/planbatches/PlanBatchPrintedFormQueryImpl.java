@@ -6,8 +6,6 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
-import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
@@ -90,6 +88,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildAcceptanceToCommissionActsInfo;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCompareStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildDefaultStatusValuesJoinCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildNetLeftVolume;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildVolumeQuery;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
@@ -262,6 +261,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(defaultStatusValues)
+                    .on(buildDefaultStatusValuesJoinCondition(defaultStatusValues, PLAN_BATCHES))
                 .leftJoin(TRANSPORTATION_CONTRACTS)
                     .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
                 .leftJoin(customer).on(PLAN_BATCHES.CUSTOMER_ID.eq(customer.ID))
@@ -291,11 +292,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .leftJoin(UNLOAD_POINTS).on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
-                .join(defaultStatusValues).on(
-                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
-                                .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
-                                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
-                                        .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(DESTINATION_POINT)

@@ -5,12 +5,14 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.routines.GetCounterpartyData;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
+import com.icicall.lukoil.superproject.db.tables.PlanBatches;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.NonNull;
@@ -353,6 +355,14 @@ public class PlanBatchesGeneralInfoView {
         return values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
+    }
+
+    protected static Condition buildDefaultStatusValuesJoinCondition(Table<? extends Record> defaultStatusValues,
+                                                                     PlanBatches planBatches) {
+        return defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
+                .and(planBatches.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name()))
+                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                        .and(planBatches.READINESS_STATUS.ne(ReadinessStatus.DRAFT.name())));
     }
 
     protected static Select<? extends Record> buildAcceptanceToCommissionActsInfo() {
