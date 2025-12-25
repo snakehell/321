@@ -176,7 +176,7 @@
                                    headerText="#{partition.getLocalizedName(localeController.locale)}, #{applicationBundle['thousandTons']}">
                             <h:outputText value="#{item.getPartitionAmount(partition.start)}"
                                           styleClass="amount">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:columns>
 
@@ -185,7 +185,7 @@
                                   styleClass="amount">
                             <h:outputText value="#{item.amount}"
                                           styleClass="amount">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
                     </p:dataTable>

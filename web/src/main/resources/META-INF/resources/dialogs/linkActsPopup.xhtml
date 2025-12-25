@@ -76,56 +76,56 @@
                         <p:column headerText="#{applicationBundle['distributedOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.distributedHeadValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['distributedOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.distributedTailValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['unavailableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.unavailableHeadValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['headMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.headMass}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['availableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.availableHeadValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['availableForDistributionOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.availableTailValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['tailMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.tailMass}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['availableForApprovalOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.availableForApprovalTailValue}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
                     </p:dataTable>

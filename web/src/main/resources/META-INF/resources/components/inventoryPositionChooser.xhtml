@@ -53,7 +53,7 @@
                         <h:outputText value=" #{applicationBundle['salesContract']}: #{item.salesContractFullNumber};"/>
                         <h:outputText value=" #{applicationBundle['mass']} #{applicationBundle['tonnShort']}: "/>
                         <h:outputText value="#{item.amount}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </div>
                 </f:facet>

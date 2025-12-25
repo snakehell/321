@@ -158,7 +158,7 @@
                      label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
 
         <i:inputText id="volumeTonDocument"
@@ -167,7 +167,7 @@
                      disabled="#{cargoMovementEditor.approved}"
                      styleClass="col s12 m3">
             <f:validateDoubleRange for="input" minimum="0"/>
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
             <p:ajax event="change"
                     process="@this"
                     update="volumeTonDocument"
@@ -181,7 +181,7 @@
                      disabled="#{cargoMovementEditor.approved}"
                      styleClass="col s12 m3">
             <f:validateDoubleRange for="input" minimum="0"/>
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
             <p:ajax event="change"
                     process="@this"
                     listener="#{cargoMovementEditor.recalculatePositionsTonGross()}"
@@ -212,7 +212,7 @@
                                 <h:outputText value="#{applicationBundle['ccd']} #{groupedCcd.key}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{groupedCcd.value}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                                 <br/>
                             </ui:repeat>
@@ -307,7 +307,7 @@
                     <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                               styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 
@@ -315,14 +315,14 @@
                               rendered="#{transshipmentAct.actType.billOfLading}"
                               styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPositionGrossVolume(position)}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['previousShoulderDeviation']}, #{applicationBundle['tonnShort']}"
                               styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPreviousShoulderDeviation(position)}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 

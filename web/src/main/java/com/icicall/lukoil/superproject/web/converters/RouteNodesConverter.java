@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
-@FacesConverter("super.routeNodesConverter")
+@FacesConverter("super.RouteNodesConverter")
 public class RouteNodesConverter implements Converter<Collection<RouteNodeDto>> {
 
     @Override

@@ -252,14 +252,14 @@
                      value="#{planBatchEditor.shippingDocument.quantityIn}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['tailMassNet']}, #{applicationBundle['tonnShort']}"
                      value="#{planBatchEditor.shippingDocument.quantityOut}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
@@ -278,7 +278,7 @@
                                  or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['reconciliationActualMass']}"
@@ -288,7 +288,7 @@
                                  or planBatch.planBatchType.oilProduct}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
 
         <!--Для добавления поля левее paymentAssignmentStatus убрать или изменить значение offset-->
@@ -360,14 +360,14 @@
                         <p:column headerText="#{applicationBundle['receptionToUmn']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{payment.quantityIn}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['deliveryToUmn']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{payment.quantityOut}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -420,7 +420,7 @@
                                 <p:column styleClass="amount total">
                                     <f:facet name="footer">
                                         <h:outputText value="#{orderServicePayments[0].quantityIn}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -429,7 +429,7 @@
                                     <f:facet name="footer">
                                         <h:outputText
                                                 value="#{orderServicePayments[orderServicePayments.size()-1].quantityOut}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>

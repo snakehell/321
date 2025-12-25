@@ -50,7 +50,7 @@
                          label="#{applicationBundle['oilDensity15']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m3">
-                <f:converter for="input" converterId="super.densityConverter"/>
+                <f:converter for="input" converterId="super.DensityConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="density15"
@@ -81,7 +81,7 @@
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
                         partialSubmit="true"/>
-                <f:converter for="input" converterId="super.densityConverter"/>
+                <f:converter for="input" converterId="super.DensityConverter"/>
             </i:inputText>
 
             <i:selectOneMenu id="density20Uom"
@@ -100,7 +100,7 @@
                          label="#{applicationBundle['massFractionWater']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.percentConverter"/>
+                <f:converter for="input" converterId="super.PercentConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="massFractionWater"
@@ -112,7 +112,7 @@
                          label="#{applicationBundle['massFractionSediments']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.densityConverter"/>
+                <f:converter for="input" converterId="super.DensityConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="massFractionSediments"
@@ -124,7 +124,7 @@
                          label="#{applicationBundle['massFractionSulfur']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.amountConverter"/>
+                <f:converter for="input" converterId="super.AmountConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="massFractionSulfur"
@@ -136,7 +136,7 @@
                          label="#{applicationBundle['massFractionChlorineSalts']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.densityConverter"/>
+                <f:converter for="input" converterId="super.DensityConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="massFractionChlorineSalts"
@@ -148,7 +148,7 @@
                          label="#{applicationBundle['massFractionChlorineSaltsMg']}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.percentConverter"/>
+                <f:converter for="input" converterId="super.PercentConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="massFractionChlorineSaltsMg"

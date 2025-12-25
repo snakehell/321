@@ -3,15 +3,14 @@ package com.icicall.lukoil.superproject.web.converters.bigdecimals;
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.BigDecimalConverter;
-import javax.faces.convert.FacesConverter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
-@FacesConverter("super.percentConverter")
-public class BigDecimalPercentConverter extends BigDecimalConverter {
+public abstract class AbstractBigDecimalConverter extends BigDecimalConverter {
 
     @Override
     public Object getAsObject(FacesContext context, UIComponent component, String value) {
@@ -25,12 +24,33 @@ public class BigDecimalPercentConverter extends BigDecimalConverter {
         BigDecimal decimal = (BigDecimal) super.getAsObject(context, component, formattedValue);
 
         return Optional.ofNullable(decimal)
-                .map(d -> d.setScale(2, RoundingMode.HALF_UP))
+                .map(val -> val.setScale(getScale(), getRoundingMode()))
+                .map(objectBigDecimalMapper())
                 .orElse(null);
     }
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
-        return formatDecimalValue("#,##0.00", (BigDecimal) value);
+        return formatDecimalValue(getPattern(), stringBigDecimalMapper().apply((BigDecimal) value));
+    }
+
+    protected int getScale() {
+        return 5;
+    }
+
+    protected RoundingMode getRoundingMode() {
+        return RoundingMode.HALF_UP;
+    }
+
+    protected String getPattern() {
+        return "#,##0.#####";
+    }
+
+    protected UnaryOperator<BigDecimal> objectBigDecimalMapper() {
+        return UnaryOperator.identity();
+    }
+
+    protected UnaryOperator<BigDecimal> stringBigDecimalMapper() {
+        return UnaryOperator.identity();
     }
 }

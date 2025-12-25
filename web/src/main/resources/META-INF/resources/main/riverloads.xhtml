@@ -84,7 +84,7 @@
                                     <h:outputText value="#{applicationBundle['tanker']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{riverloadsManager.filters.tankers}"
-                                                  converter="super.tankersConverter"
+                                                  converter="super.TankersConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -117,7 +117,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.plannedMassNet}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -581,7 +581,7 @@
                                     <p:cellEditor>
                                         <f:facet name="output">
                                             <h:outputText value="#{position.netVolume}">
-                                                <f:converter converterId="super.amountConverter"/>
+                                                <f:converter converterId="super.AmountConverter"/>
                                             </h:outputText>
                                         </f:facet>
 
@@ -590,7 +590,7 @@
                                                          disabled="#{position.deleted}"
                                                          label="#{applicationBundle['cargoMassNet']}, #{applicationBundle['tonnShort']}"
                                                          required="true">
-                                                <f:converter for="input" converterId="super.amountConverter"/>
+                                                <f:converter for="input" converterId="super.AmountConverter"/>
                                             </i:inputText>
                                         </f:facet>
                                     </p:cellEditor>
@@ -606,7 +606,7 @@
                                   draggable="false"
                                   sortBy="#{reportItem.plannedNetLoadingMass}">
                             <h:outputText value="#{reportItem.plannedNetLoadingMass}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -673,14 +673,14 @@
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('positionCargoMass')}">
                                 <h:outputText value="#{riverloadsManager.getTotalCargoMass(reportItem.portAndBerth)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('plannedNetLoadingMass')}">
                                 <h:outputText value="#{riverloadsManager.getTotalPlannedNetLoadingMass(reportItem.portAndBerth)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 

@@ -11,7 +11,7 @@
                          value="#{cargoMovementEditor.actualHumidity}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.percentConverter"/>
+                <f:converter for="input" converterId="super.PercentConverter"/>
                 <f:validateDoubleRange for="input" minimum="0.01" maximum="99.99"/>
                 <p:ajax event="change"
                         process="@this"
@@ -24,7 +24,7 @@
                          value="#{cargoMovementEditor.reducedHumidity}"
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" converterId="super.percentConverter"/>
+                <f:converter for="input" converterId="super.PercentConverter"/>
                 <f:validateDoubleRange for="input" minimum="0.01" maximum="99.99"/>
                 <p:ajax event="change"
                         process="@this"

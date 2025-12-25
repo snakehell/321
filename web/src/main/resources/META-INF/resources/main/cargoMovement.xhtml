@@ -186,7 +186,7 @@
                                     <h:outputText value="#{applicationBundle['vehicleNumber']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.tankers}"
-                                                  converter="super.tankersConverter"
+                                                  converter="super.TankersConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -196,7 +196,7 @@
                                     <h:outputText value="#{applicationBundle['operationPoint']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.operationPoints}"
-                                                  converter="super.routeNodesConverter"
+                                                  converter="super.RouteNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -206,7 +206,7 @@
                                     <h:outputText value="#{applicationBundle['departurePoint']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.departurePoints}"
-                                                  converter="super.routeNodesConverter"
+                                                  converter="super.RouteNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -216,7 +216,7 @@
                                     <h:outputText value="#{applicationBundle['destinationPoint']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.destinationPoints}"
-                                                  converter="super.routeNodesConverter"
+                                                  converter="super.RouteNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -274,7 +274,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.massGross}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -285,7 +285,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.massGross}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -298,7 +298,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.mass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -309,7 +309,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.mass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -320,7 +320,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.mass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -331,7 +331,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.mass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -344,7 +344,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.massGost}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -355,7 +355,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.massGost}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -368,7 +368,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.barrelVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -379,7 +379,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.barrelVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -392,7 +392,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.remains}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -403,7 +403,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.remains}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -415,7 +415,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.drainDeviation}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -427,7 +427,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.drainDeviation}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -1426,7 +1426,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1439,7 +1439,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.grossVolume}">
                             <h:outputText value="#{item.grossVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1451,7 +1451,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.gostVolume}">
                             <h:outputText value="#{item.gostVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1463,7 +1463,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.barrelVolume}">
                             <h:outputText value="#{item.barrelVolume}">
-                                <f:converter converterId="super.barrelConverter"/>
+                                <f:converter converterId="super.BarrelConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1542,7 +1542,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.remains}">
                             <h:outputText value="#{item.remains}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1555,7 +1555,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.drainDeviation}">
                             <h:outputText value="#{item.drainDeviation}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1568,7 +1568,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.drainDeviationPercent}">
                             <h:outputText value="#{item.drainDeviationPercent}">
-                                <f:converter converterId="super.percentConverter"/>
+                                <f:converter converterId="super.PercentConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1581,7 +1581,7 @@
                                   styleClass="amount previous-shoulder-deviation #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.previousShoulderDeviation}">
                             <h:outputText value="#{item.previousShoulderDeviation}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
