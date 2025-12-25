@@ -340,7 +340,7 @@
 
                                 <p:column styleClass="amount #{plannedOrderHighlighter.getMobileLeftoversUsageCellStyleClass(plannedOrdersByOilProductManager.getMobileLeftoverUsageByProducerRouteNode(item, report.producerRouteNode))}">
                                     <h:outputText value="#{report.mobileLeftoversUsage}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
@@ -361,13 +361,13 @@
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
                                                 partialSubmit="true"/>
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                         <f:validateDoubleRange minimum="0"/>
                                     </p:inputText>
 
                                     <h:outputText value="#{report.startOfThePeriodRemains.amount}"
                                                   rendered="#{not plannedOrdersByOilProductManager.editMode}"
-                                                  converter="super.amountConverter"/>
+                                                  converter="super.AmountConverter"/>
                                 </p:column>
 
                                 <p:column styleClass="amount mobile-leftovers-amount #{plannedOrderHighlighter.getStyleClass(report.mobileLeftovers)}">
@@ -380,19 +380,19 @@
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
                                                 partialSubmit="true"/>
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                         <f:validateDoubleRange minimum="0"/>
                                     </p:inputText>
 
                                     <h:outputText value="#{report.mobileLeftovers.amount}"
                                                   rendered="#{not plannedOrdersByOilProductManager.editMode}"
-                                                  converter="super.amountConverter"/>
+                                                  converter="super.AmountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
                                           styleClass="amount">
                                     <h:outputText value="#{report.acceptanceOgl.getPreviousItemAmount()}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
@@ -406,26 +406,26 @@
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
                                                 partialSubmit="true"/>
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                         <f:validateDoubleRange minimum="0"/>
                                     </p:inputText>
 
                                     <h:outputText value="#{report.acceptanceOgl.amount}"
                                                   rendered="#{not plannedOrdersByOilProductManager.editMode}"
-                                                  converter="super.amountConverter"/>
+                                                  converter="super.AmountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
                                           styleClass="amount">
                                     <h:outputText value="#{report.acceptanceOgl.getAmountDifference()}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
                                           styleClass="amount">
                                     <h:outputText value="#{report.delivery.getPreviousItemAmount()}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
@@ -439,25 +439,25 @@
                                                 process="@this"
                                                 update="@this @([id$=plannedOrdersTable])"
                                                 partialSubmit="true"/>
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                         <f:validateDoubleRange minimum="0"/>
                                     </p:inputText>
 
                                     <h:outputText value="#{report.delivery.amount}"
                                                   rendered="#{not plannedOrdersByOilProductManager.editMode}"
-                                                  converter="super.amountConverter"/>
+                                                  converter="super.AmountConverter"/>
                                 </p:column>
 
                                 <p:column rendered="#{filters.correction}"
                                           styleClass="amount">
                                     <h:outputText value="#{report.delivery.getAmountDifference()}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
                                 <p:column styleClass="amount">
                                     <h:outputText value="#{report.endOfThePeriodRemains}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 
@@ -468,7 +468,7 @@
                                 <p:summaryRow groupBy="#{report.producerRouteNode}">
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoverUsageByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
@@ -478,55 +478,55 @@
 
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getStartOfThePeriodRemainsByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoversByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column rendered="#{filters.correction}" styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglPreviousValueByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column rendered="#{filters.correction}" styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglDifferenceByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column rendered="#{filters.correction}" styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryPreviousValueByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column rendered="#{filters.correction}" styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryDifferenceByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
                                     <p:column styleClass="amount total">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.getEndOfThePeriodRemainsByProducerRouteNode(item, report.producerRouteNode)}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </p:column>
 
@@ -540,7 +540,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoverUsageByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -554,7 +554,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getStartOfThePeriodRemainsByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -562,7 +562,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getMobileLeftoversByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -570,7 +570,7 @@
                                         <p:column rendered="#{filters.correction}" styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglPreviousValueByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -578,7 +578,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -586,7 +586,7 @@
                                         <p:column rendered="#{filters.correction}" styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getAcceptanceOglDifferenceByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -594,7 +594,7 @@
                                         <p:column rendered="#{filters.correction}" styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryPreviousValueByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -602,7 +602,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -610,7 +610,7 @@
                                         <p:column rendered="#{filters.correction}" styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getDeliveryDifferenceByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -618,7 +618,7 @@
                                         <p:column styleClass="amount">
                                             <f:facet name="footer">
                                                 <h:outputText value="#{plannedOrdersByOilProductManager.getEndOfThePeriodRemainsByProduct(item)}">
-                                                    <f:converter converterId="super.amountConverter"/>
+                                                    <f:converter converterId="super.AmountConverter"/>
                                                 </h:outputText>
                                             </f:facet>
                                         </p:column>
@@ -639,7 +639,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.mobileLeftoverUsage}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -653,7 +653,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.startOfThePeriodRemains}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -661,7 +661,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.mobileLeftovers}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -669,7 +669,7 @@
                                 <p:column rendered="#{filters.correction}" styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.acceptanceOglPreviousValue}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -677,7 +677,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.acceptanceOgl}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -685,7 +685,7 @@
                                 <p:column rendered="#{filters.correction}" styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.acceptanceOglDifference}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -693,7 +693,7 @@
                                 <p:column rendered="#{filters.correction}" styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.deliveryPreviousValue}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -701,7 +701,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.delivery}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -709,7 +709,7 @@
                                 <p:column rendered="#{filters.correction}" styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.deliveryDifference}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -717,7 +717,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilProductManager.endOfThePeriodRemains}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>

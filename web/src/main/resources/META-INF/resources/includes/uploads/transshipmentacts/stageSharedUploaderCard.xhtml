@@ -112,7 +112,7 @@
                                         <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                                   styleClass="amount">
                                             <h:outputText value="#{receiptPosition.value}">
-                                                <f:converter converterId="super.amountConverter"/>
+                                                <f:converter converterId="super.AmountConverter"/>
                                             </h:outputText>
                                         </p:column>
 
@@ -194,7 +194,7 @@
                                         <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                                   styleClass="amount">
                                             <h:outputText value="#{dispatchPosition.value}">
-                                                <f:converter converterId="super.amountConverter"/>
+                                                <f:converter converterId="super.AmountConverter"/>
                                             </h:outputText>
                                         </p:column>
 

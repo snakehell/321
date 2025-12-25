@@ -69,7 +69,7 @@
                                     <h:outputText value="#{applicationBundle['port']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{tankerloadsManager.filters.ports}"
-                                                  converter="super.routeNodesConverter"
+                                                  converter="super.RouteNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -122,7 +122,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.plannedMassGross}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.actualMassGross}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -144,7 +144,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.actualMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -154,7 +154,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.actualBarrelVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -814,7 +814,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.plannedGrossVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -829,7 +829,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -844,7 +844,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedGross}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -859,7 +859,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedBarrels}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -927,7 +927,7 @@
                                   style="#{columnWidthController.getWidthStyle('loadingInstructionsQuantity')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 

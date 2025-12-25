@@ -110,7 +110,7 @@
                                     : applicationBundle['tailMassNet']}, #{applicationBundle['tonnShort']}"
                       styleClass="amount">
                 <h:outputText value="#{relatedPlanBatch.quantity}">
-                    <f:converter converterId="super.amountConverter"/>
+                    <f:converter converterId="super.AmountConverter"/>
                 </h:outputText>
             </p:column>
 
@@ -124,7 +124,7 @@
                 <p:column styleClass="total amount">
                     <f:facet name="footer">
                         <h:outputText value="#{planBatchEditor.totalRelatedPlanBatches}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </f:facet>
                 </p:column>

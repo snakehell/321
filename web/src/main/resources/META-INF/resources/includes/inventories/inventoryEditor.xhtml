@@ -132,7 +132,7 @@
                                 <p:column headerText="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
                                           styleClass="amount">
                                     <h:outputText value="#{inventoryEditor.getPositionQuantity(position)}">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </p:column>
 

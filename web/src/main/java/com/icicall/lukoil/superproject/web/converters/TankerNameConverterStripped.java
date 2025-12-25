@@ -4,7 +4,7 @@ import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.FacesConverter;
 
-@FacesConverter("super.tankerNameConverter")
+@FacesConverter("super.TankerNameConverter")
 public class TankerNameConverterStripped extends StrippedStringConverter {
 
     @Override

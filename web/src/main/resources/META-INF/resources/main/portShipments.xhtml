@@ -543,7 +543,7 @@
                                   style="#{columnWidthController.getWidthStyle('plan')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.plannedVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -666,28 +666,28 @@
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('plan')}">
                                 <h:outputText value="#{portShipmentsManager.getTotalPlanValue(item.port)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('factGross')}">
                                 <h:outputText value="#{portShipmentsManager.getTotalFactGrossValue(item.port)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('factNet')}">
                                 <h:outputText value="#{portShipmentsManager.getTotalFactNetValue(item.port)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="amount total"
                                       rendered="#{columnVisibilityController.isVisibleColumn('factBarrel')}">
                                 <h:outputText value="#{portShipmentsManager.getTotalFactBarrelValue(item.port)}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </p:column>
 

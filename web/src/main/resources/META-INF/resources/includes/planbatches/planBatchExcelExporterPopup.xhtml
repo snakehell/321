@@ -13,7 +13,7 @@
             <portal:excelExporterConfiguration controller="#{planBatchCustomizableExcelExporterManager}"
                                                componentId="planBatchExcelExporterConfiguration"
                                                downloadButtonId="hiddenExcelExporterPlanBatchesDownloadButton"
-                                               stringConverterId="super.strippedStringConverter"/>
+                                               stringConverterId="super.StrippedStringConverter"/>
             <p:dataTable id="columnsTable"
                          value="#{planBatchCustomizableExcelExporterManager.excludedColumns}"
                          var="columnWrapper"

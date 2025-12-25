@@ -116,7 +116,7 @@
                                     <h:outputText value="#{applicationBundle['departurePoint']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.departurePoints}"
-                                                  converter="super.routeNodesConverter"
+                                                  converter="super.RouteNodesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -278,7 +278,7 @@
                                     <h:outputText value="#{applicationBundle['tanker']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.tankers}"
-                                                  converter="super.tankersConverter"
+                                                  converter="super.TankersConverter"
                                                   styleClass="value"/>
                                 </div>
                             </div>
@@ -304,7 +304,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedGrossVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -315,7 +315,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedGrossVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -326,7 +326,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedNetVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -337,7 +337,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedNetVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -358,7 +358,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedNetVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -369,7 +369,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedNetVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -380,7 +380,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedNetLeftVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -391,7 +391,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedNetLeftVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -403,7 +403,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.volume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -414,7 +414,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.reconciliationActualMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -425,7 +425,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedGostVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -436,7 +436,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedGostVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -448,7 +448,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.volume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -459,7 +459,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.reconciliationActualMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -470,7 +470,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedBarrelVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.barrelConverter"/>
+                                        <f:converter converterId="super.BarrelConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -481,7 +481,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedBarrelVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.barrelConverter"/>
+                                        <f:converter converterId="super.BarrelConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -494,7 +494,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.headMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -505,7 +505,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.tailMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -516,7 +516,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.reconciliationActualMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -529,7 +529,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.headMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -540,7 +540,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.tailMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -551,7 +551,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.reconciliationActualMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -562,7 +562,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.soldInfo.soldGross}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -573,7 +573,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.soldInfo.soldNet}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -584,7 +584,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.soldInfo.soldGost}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -598,7 +598,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.reconciliationRouteTelegramMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -610,7 +610,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.acceptedNetLeftVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -621,7 +621,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{totalInfo.shippedNetLeftVolume}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -635,7 +635,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{selectedInfo.reconciliationRouteTelegramMass}"
                                                   styleClass="value">
-                                        <f:converter converterId="super.amountConverter"/>
+                                        <f:converter converterId="super.AmountConverter"/>
                                     </h:outputText>
                                 </div>
                             </div>
@@ -1602,7 +1602,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1719,7 +1719,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.quantityIn}">
                             <h:outputText value="#{item.quantityIn}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1730,7 +1730,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.quantityOut}">
                             <h:outputText value="#{item.quantityOut}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1771,7 +1771,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.acceptedNetVolume}">
                             <h:outputText value="#{item.acceptedNetVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1782,7 +1782,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.acceptedNetLeftVolume}">
                             <h:outputText value="#{item.acceptedNetLeftVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1794,7 +1794,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedGostVolume}">
                             <h:outputText value="#{item.acceptedGostVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1806,7 +1806,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedGrossVolume}">
                             <h:outputText value="#{item.acceptedGrossVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1818,7 +1818,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedBarrelVolume}">
                             <h:outputText value="#{item.acceptedBarrelVolume}">
-                                <f:converter converterId="super.barrelConverter"/>
+                                <f:converter converterId="super.BarrelConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1829,7 +1829,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippedNetVolume}">
                             <h:outputText value="#{item.shippedNetVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1840,7 +1840,7 @@
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippedNetLeftVolume}">
                             <h:outputText value="#{item.shippedNetLeftVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1852,7 +1852,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedGostLeftVolume}">
                             <h:outputText value="#{item.shippedGostLeftVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1864,7 +1864,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedGostVolume}">
                             <h:outputText value="#{item.shippedGostVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1876,7 +1876,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedGrossVolume}">
                             <h:outputText value="#{item.shippedGrossVolume}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1888,7 +1888,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedBarrelVolume}">
                             <h:outputText value="#{item.shippedBarrelVolume}">
-                                <f:converter converterId="super.barrelConverter"/>
+                                <f:converter converterId="super.BarrelConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1948,7 +1948,7 @@
                                   rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.reconciliationRouteTelegramMass}">
                             <h:outputText value="#{item.reconciliationRouteTelegramMass}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -1961,7 +1961,7 @@
                                               or planBatchesManager.cargoTypesFilterContainOilProductOnly}"
                                   sortBy="#{item.reconciliationActualMass}">
                             <h:outputText value="#{item.reconciliationActualMass}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
 

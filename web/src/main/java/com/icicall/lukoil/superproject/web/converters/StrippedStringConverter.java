@@ -5,7 +5,7 @@ import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
 import javax.faces.convert.FacesConverter;
 
-@FacesConverter("super.strippedStringConverter")
+@FacesConverter("super.StrippedStringConverter")
 public class StrippedStringConverter implements Converter<String> {
 
     @Override

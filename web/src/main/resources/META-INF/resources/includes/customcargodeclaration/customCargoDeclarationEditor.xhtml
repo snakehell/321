@@ -119,14 +119,14 @@
                     <p:column headerText="#{applicationBundle['grossWeight']}"
                               styleClass="amount">
                         <h:outputText value="#{position.grossWeight}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['netWeight']}"
                               styleClass="amount">
                         <h:outputText value="#{position.netWeight}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 

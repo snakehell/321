@@ -77,7 +77,7 @@
                      label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" converterId="super.amountConverter"/>
+            <f:converter for="input" converterId="super.AmountConverter"/>
         </i:inputText>
     </div>
 
@@ -154,7 +154,7 @@
                     <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                               styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 

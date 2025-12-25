@@ -53,7 +53,7 @@
                              value="#{subsoilTractVolume.value}"
                              required="true">
                     <f:validateDoubleRange for="input" minimum="0"/>
-                    <f:converter for="input" converterId="super.amountConverter"/>
+                    <f:converter for="input" converterId="super.AmountConverter"/>
                     <p:ajax event="change"
                             process="@this"
                             update="areaMass"

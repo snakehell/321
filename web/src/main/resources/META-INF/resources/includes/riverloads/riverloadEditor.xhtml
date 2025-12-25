@@ -85,7 +85,7 @@
                                  value="#{riverloadEditor.plannedNetLoadingMass}"
                                  disabled="true"
                                  styleClass="col s12 m3">
-                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <f:converter for="input" converterId="super.AmountConverter"/>
                     </i:inputText>
 
                     <i:inputText label="#{applicationBundle['note']}"
@@ -152,7 +152,7 @@
                                          disabled="#{relatedShipment.deleted}"
                                          required="true">
                                 <f:validateDoubleRange for="input" minimum="0"/>
-                                <f:converter for="input" converterId="super.amountConverter"/>
+                                <f:converter for="input" converterId="super.AmountConverter"/>
                                 <p:ajax event="change"
                                         process="@this"
                                         update="riverloadEditorForm:riverloadEditor:relatedShipmentsTable
@@ -177,7 +177,7 @@
                                         <h:outputText id="totalNetShippedVolume"
                                                       styleClass="value"
                                                       value="#{riverloadEditor.plannedNetLoadingMass}">
-                                            <f:converter converterId="super.amountConverter"/>
+                                            <f:converter converterId="super.AmountConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>

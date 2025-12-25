@@ -91,7 +91,7 @@
                           sortBy="#{acceptanceAct.volume}"
                           styleClass="amount">
                     <h:outputText value="#{acceptanceAct.volume}">
-                        <f:converter converterId="super.amountConverter"/>
+                        <f:converter converterId="super.AmountConverter"/>
                     </h:outputText>
                 </p:column>
 
@@ -105,7 +105,7 @@
                     <p:column styleClass="total amount">
                         <f:facet name="footer">
                             <h:outputText value="#{planBatchEditor.totalAcceptanceActs}">
-                                <f:converter converterId="super.amountConverter"/>
+                                <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </f:facet>
                     </p:column>
@@ -210,7 +210,7 @@
                         <i:inputText value="#{position.volume}"
                                      rendered="#{not planBatchEditor.commissionOilWithTransportationBySea}"
                                      disabled="true">
-                            <f:converter for="input" converterId="super.amountConverter"/>
+                            <f:converter for="input" converterId="super.AmountConverter"/>
                             <p:ajax event="change"
                                     process="@this"
                                     update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
@@ -231,7 +231,7 @@
                         <p:column styleClass="total amount">
                             <f:facet name="footer">
                                 <h:outputText value="#{planBatchEditor.totalTankerloadPositionActs}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </f:facet>
                         </p:column>
@@ -288,7 +288,7 @@
                               sortBy="#{shipmentAct.volume}"
                               styleClass="amount">
                         <h:outputText value="#{shipmentAct.volume}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 
@@ -302,7 +302,7 @@
                         <p:column styleClass="total amount">
                             <f:facet name="footer">
                                 <h:outputText value="#{planBatchEditor.totalShipmentActs}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </f:facet>
                         </p:column>
@@ -378,7 +378,7 @@
                               sortBy="#{act.volume}"
                               styleClass="amount">
                         <h:outputText value="#{act.volume}">
-                            <f:converter converterId="super.amountConverter"/>
+                            <f:converter converterId="super.AmountConverter"/>
                         </h:outputText>
                     </p:column>
 
@@ -392,7 +392,7 @@
                         <p:column styleClass="total amount">
                             <f:facet name="footer">
                                 <h:outputText value="#{planBatchEditor.totalAcceptanceToCommissionActs}">
-                                    <f:converter converterId="super.amountConverter"/>
+                                    <f:converter converterId="super.AmountConverter"/>
                                 </h:outputText>
                             </f:facet>
                         </p:column>

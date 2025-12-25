@@ -1,37 +1,31 @@
 package com.icicall.lukoil.superproject.web.converters.bigdecimals;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
 import javax.faces.convert.FacesConverter;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import static com.icicall.lukoil.superproject.common.utils.Constants.THOUSAND;
-import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
-@FacesConverter("super.tonsToKilogramsConverter")
-public class TonsToKilogramsConverter extends javax.faces.convert.BigDecimalConverter {
+@FacesConverter("super.TonsToKilogramsConverter")
+public final class TonsToKilogramsConverter extends AbstractBigDecimalConverter {
 
     @Override
-    public Object getAsObject(FacesContext context, UIComponent component, String value) {
-        if (value == null || value.isEmpty()) {
-            return null;
-        }
-
-        String formattedValue = value.replace(",", ".")
-                .replaceAll("\\p{Z}", "");
-
-        BigDecimal decimal = (BigDecimal) super.getAsObject(context, component, formattedValue);
-
-        return Optional.ofNullable(decimal)
-                .map(d -> d.setScale(3, RoundingMode.HALF_UP).multiply(THOUSAND))
-                .orElse(null);
+    protected int getScale() {
+        return 3;
     }
 
     @Override
-    public String getAsString(FacesContext context, UIComponent component, Object value) {
-        return formatDecimalValue("#,##0.000", ((BigDecimal) value)
-                .divide(THOUSAND, 3, RoundingMode.HALF_UP));
+    protected String getPattern() {
+        return "#,##0.000";
+    }
+
+    @Override
+    protected UnaryOperator<BigDecimal> objectBigDecimalMapper() {
+        return val -> val.multiply(THOUSAND);
+    }
+
+    @Override
+    protected UnaryOperator<BigDecimal> stringBigDecimalMapper() {
+        return val -> val.divide(THOUSAND, getScale(), getRoundingMode());
     }
 }

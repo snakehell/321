@@ -360,19 +360,19 @@
                         <p:headerRow groupBy="#{item.producerRouteNode.producerRouteNodeGroupKey}">
                             <p:column styleClass="group-row amount">
                                 <h:outputText value="#{plannedOrdersByOilManager.getFormalizedBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount">
                                 <h:outputText value="#{plannedOrdersByOilManager.getAvailableResourcesBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getMobileOilTotalStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getMobileOilBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
@@ -382,25 +382,25 @@
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getStartOfThePeriodRemainsTotalStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getStartOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getDeliveryTotalStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getDeliveryBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getEndOfThePeriodRemainsTotalStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getEndOfThePeriodRemainsBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getDistributedTotalStyleClass(item.producerRouteNode.producer)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getDistributedBy(item.producerRouteNode.producer)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
@@ -409,7 +409,7 @@
                                 <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
                                                   value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET, columnModel.property)}">
-                                        <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        <f:converter converterId="super.TonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
@@ -417,7 +417,7 @@
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}"
                                       rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.INTERNAL_MARKET)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
@@ -426,7 +426,7 @@
                                 <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
                                                   value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU, columnModel.property)}">
-                                        <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        <f:converter converterId="super.TonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
@@ -434,7 +434,7 @@
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}"
                                       rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EAEU)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
@@ -443,7 +443,7 @@
                                 <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
                                                   value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT, columnModel.property)}">
-                                        <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        <f:converter converterId="super.TonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
@@ -451,7 +451,7 @@
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}"
                                       rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.EXPORT)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
 
@@ -460,7 +460,7 @@
                                 <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
                                     <h:outputText styleClass="group-row amount"
                                                   value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS, columnModel.property)}">
-                                        <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                        <f:converter converterId="super.TonsToKilogramsConverter"/>
                                     </h:outputText>
                                 </p:column>
                             </c:forEach>
@@ -468,20 +468,20 @@
                             <p:column styleClass="group-row amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}"
                                       rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}">
                                 <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(item.producerRouteNode.producer, SalesPlaceDirection.OTHERS)}">
-                                    <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                    <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 </h:outputText>
                             </p:column>
                         </p:headerRow>
 
                         <p:column styleClass="amount">
                              <h:outputText value="#{item.planBatchVolume}">
-                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                 <f:converter converterId="super.TonsToKilogramsConverter"/>
                              </h:outputText>
                         </p:column>
 
                         <p:column styleClass="amount">
                              <h:outputText value="#{item.availableResources}">
-                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                 <f:converter converterId="super.TonsToKilogramsConverter"/>
                              </h:outputText>
                         </p:column>
 
@@ -495,13 +495,13 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{item.mobileOil.amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="long-text">
@@ -517,13 +517,13 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{item.startOfThePeriodRemains.amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="amount delivery-amount #{plannedOrderHighlighter.getStyleClass(item.correction, item.delivery)}">
@@ -535,24 +535,24 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{item.delivery.amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:column>
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.endOfThePeriodRemainsChangedSupplier)}">
                              <h:outputText value="#{item.endOfThePeriodRemains}">
-                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                 <f:converter converterId="super.TonsToKilogramsConverter"/>
                              </h:outputText>
                         </p:column>
 
                         <p:column styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.distributedChangedSupplier)}">
                              <h:outputText value="#{item.distributed}">
-                                 <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                 <f:converter converterId="super.TonsToKilogramsConverter"/>
                              </h:outputText>
                         </p:column>
 
@@ -569,19 +569,19 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.INTERNAL_MARKET).amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.INTERNAL_MARKET))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.INTERNAL_MARKET)}">
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -598,19 +598,19 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EAEU).amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EAEU))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EAEU)}">
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -627,19 +627,19 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.EXPORT).amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.EXPORT))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.EXPORT)}">
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -656,19 +656,19 @@
                                         process="@this"
                                         update="@this plannedOrdersByOilForm:plannedOrdersByOilWrapper:plannedOrdersTable"
                                         partialSubmit="true"/>
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                 <f:validateDoubleRange minimum="0"/>
                             </p:inputText>
 
                             <h:outputText value="#{plannedOrdersByOilManager.findItem(item, column.property, SalesPlaceDirection.OTHERS).amount}"
                                           rendered="#{not plannedOrdersByOilManager.editMode}"
-                                          converter="super.tonsToKilogramsConverter"/>
+                                          converter="super.TonsToKilogramsConverter"/>
                         </p:columns>
 
                         <p:column rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                   styleClass="amount #{plannedOrderHighlighter.getCorrectionStyleClass(item.correction, item.getDirectionSumChangedSupplier(SalesPlaceDirection.OTHERS))}">
                             <h:outputText value="#{item.getSalesPlaceDirectionSum(SalesPlaceDirection.OTHERS)}">
-                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -678,7 +678,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.formalized}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -686,7 +686,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.availableResources}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -694,7 +694,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.mobileOilStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.mobileOil}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -708,7 +708,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.startOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.startOfThePeriodRemains}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -716,7 +716,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.deliveryStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.delivery}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -724,7 +724,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.endOfThePeriodRemainsStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.endOfThePeriodRemains}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -732,7 +732,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.distributedStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.distributed}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -743,7 +743,7 @@
                                                styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnStyleClass(direction, column.property)}">
                                         <f:facet name="footer">
                                             <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(direction, column.property)}">
-                                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                             </h:outputText>
                                         </f:facet>
                                     </p:columns>
@@ -752,7 +752,7 @@
                                               rendered="#{not empty plannedOrdersByOilManager.columns.get(direction)}">
                                         <f:facet name="footer">
                                             <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSum(direction)}">
-                                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                             </h:outputText>
                                         </f:facet>
                                     </p:column>
@@ -763,7 +763,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.formalizedTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -771,7 +771,7 @@
                                 <p:column styleClass="amount">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.availableResourcesTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -779,7 +779,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.mobileOilTotalStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.mobileOilTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -793,7 +793,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.startOfThePeriodRemainsTotalStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.startOfThePeriodRemainsTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -801,7 +801,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.deliveryTotalStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.deliveryTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -809,7 +809,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.endOfThePeriodRemainsTotalStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.endOfThePeriodRemainsTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -817,7 +817,7 @@
                                 <p:column styleClass="amount #{plannedOrdersByOilManager.distributedTotalStyleClass}">
                                     <f:facet name="footer">
                                         <h:outputText value="#{plannedOrdersByOilManager.distributedTotal}">
-                                            <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                            <f:converter converterId="super.TonsToKilogramsConverter"/>
                                         </h:outputText>
                                     </f:facet>
                                 </p:column>
@@ -828,7 +828,7 @@
                                                styleClass="amount #{plannedOrdersByOilManager.getSalesPlaceColumnTotalStyleClass(direction, column.property)}">
                                         <f:facet name="footer">
                                             <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSumTotal(direction, column.property)}">
-                                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                             </h:outputText>
                                         </f:facet>
                                     </p:columns>
@@ -837,7 +837,7 @@
                                               rendered="#{not empty plannedOrdersByOilManager.columns.get(direction)}">
                                         <f:facet name="footer">
                                             <h:outputText value="#{plannedOrdersByOilManager.getSalesPlaceColumnSumTotal(direction)}">
-                                                <f:converter converterId="super.tonsToKilogramsConverter"/>
+                                                <f:converter converterId="super.TonsToKilogramsConverter"/>
                                             </h:outputText>
                                         </f:facet>
                                     </p:column>

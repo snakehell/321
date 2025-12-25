@@ -136,7 +136,7 @@
                                  required="true"
                                  styleClass="col s12 m2">
                         <f:validateDoubleRange for="input" minimum="0"/>
-                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <f:converter for="input" converterId="super.AmountConverter"/>
                         <p:ajax event="change"
                                 partialSubmit="true"
                                 listener="#{transshipmentActPositionEditor.onVolumeTonChange()}"
@@ -158,7 +158,7 @@
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  styleClass="col s12 m2">
                         <f:validateDoubleRange for="input" minimum="0"/>
-                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <f:converter for="input" converterId="super.AmountConverter"/>
                         <p:ajax event="change"
                                 partialSubmit="true"
                                 process="@this"
@@ -174,7 +174,7 @@
                                  required="#{transshipmentActPositionEditor.needToRequiredVolumeTonGost}"
                                  styleClass="col s12 m2">
                         <f:validateDoubleRange for="input" minimum="0"/>
-                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <f:converter for="input" converterId="super.AmountConverter"/>
                         <p:ajax event="change"
                                 partialSubmit="true"
                                 process="@this"
@@ -187,7 +187,7 @@
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  styleClass="col s12 m2">
                         <f:validateDoubleRange for="input" minimum="0"/>
-                        <f:converter for="input" converterId="#{position.primaryPosition ? 'super.amountConverter' : 'super.barrelConverter'}"/>
+                        <f:converter for="input" converterId="#{position.primaryPosition ? 'super.AmountConverter' : 'super.BarrelConverter'}"/>
                         <p:ajax event="change"
                                 process="@this"
                                 update="volumeBarrel"

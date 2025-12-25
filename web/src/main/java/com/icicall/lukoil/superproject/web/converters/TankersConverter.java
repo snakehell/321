@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
-@FacesConverter("super.tankersConverter")
+@FacesConverter("super.TankersConverter")
 public class TankersConverter implements Converter<Collection<TankerDto>> {
     @Override
     public Collection<TankerDto> getAsObject(FacesContext context, UIComponent component, String value) {
