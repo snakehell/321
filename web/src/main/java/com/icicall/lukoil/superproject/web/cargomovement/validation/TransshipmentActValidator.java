@@ -778,7 +778,8 @@ public class TransshipmentActValidator {
      */
     private boolean isValidQualitativeOilCharacteristics(List<VolumeWeightRecalculationParamDto> qualityIndicators) {
         val oilIndicatorsCount = qualityIndicators.stream()
-                .filter(param -> param.getQualityIndicator().getCargoType() == CargoType.OIL)
+                .filter(param -> param.getQualityIndicator().getCargoType() == CargoType.OIL
+                        && param.getQualityIndicator() != BARREL_ROUNDING_MODE)
                 .count();
 
         return oilIndicatorsCount == 0
