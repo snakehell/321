@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesForExportFindQuery;
-import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -24,6 +23,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildDefaultStatusValuesJoinCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -63,12 +63,9 @@ public class PlanBatchesForExportFindQueryImpl implements PlanBatchesForExportFi
                         PLAN_BATCHES.READINESS_STATUS,
                         transferStatus.as(STATUS))
                 .from(PLAN_BATCHES)
+                .join(defaultStatusValues)
+                    .on(buildDefaultStatusValuesJoinCondition(defaultStatusValues, PLAN_BATCHES))
                 .outerApply(currentRequestStatus)
-                .join(defaultStatusValues).on(
-                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
-                                .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
-                                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
-                                        .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .where(condition);
 
         return query.fetch(record -> {

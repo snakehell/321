@@ -4,8 +4,6 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesSoldIn
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -47,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PURCHASE_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.SALES_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildDefaultStatusValuesJoinCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
@@ -191,6 +190,8 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                     .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(defaultStatusValues)
+                    .on(buildDefaultStatusValuesJoinCondition(defaultStatusValues, PLAN_BATCHES))
                 .leftJoin(PURCHASE_CONTRACTS)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS)
@@ -201,11 +202,6 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                     .on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .leftJoin(ENLARGED_DIRECTIONS)
                     .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
-                .join(defaultStatusValues).on(
-                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
-                                .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
-                                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
-                                        .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
                 .outerApply(lastUnloadedOrders)
                 .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)

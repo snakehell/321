@@ -8,8 +8,6 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
-import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -84,6 +82,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCargoName;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCompareStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildDefaultStatusValuesJoinCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildVolumeQuery;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
@@ -290,6 +289,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(defaultStatusValues)
+                    .on(buildDefaultStatusValuesJoinCondition(defaultStatusValues, PLAN_BATCHES))
                 .leftJoin(TRANSPORTATION_CONTRACTS)
                     .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
                 .join(availableMtrClasses)
@@ -330,11 +331,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(lastUnloadedOrdersTable)
                 .outerApply(acceptedVolume)
                 .outerApply(shippedVolume)
-                .join(defaultStatusValues).on(
-                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
-                                .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
-                            .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
-                                    .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .outerApply(CONSIGNEE)
                 .outerApply(SUB_CONSIGNEE)
                 .leftJoin(PLAN_BATCH_CODES)
