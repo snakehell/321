@@ -86,7 +86,7 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         var query = jooq.create()
                 .select()
                 .from(CUSTOM_CARGO_DECLARATIONS)
-                .leftJoin(CUSTOM_DECLARATION_TYPES)
+                .join(CUSTOM_DECLARATION_TYPES)
                     .on(CUSTOM_CARGO_DECLARATIONS.TYPE_ID.eq(CUSTOM_DECLARATION_TYPES.ID))
                 .join(recipients)
                     .on(recipients.ID.eq(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID))

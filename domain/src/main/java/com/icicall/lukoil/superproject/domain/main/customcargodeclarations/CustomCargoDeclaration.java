@@ -20,6 +20,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -46,7 +47,8 @@ public class CustomCargoDeclaration {
     /**
      * Номер таможенной декларации.
      */
-    @Column(name = "number")
+    @Column(name = "number", nullable = false)
+    @NotBlank
     String number;
 
     /**
@@ -60,13 +62,15 @@ public class CustomCargoDeclaration {
     /**
      * Регистрационный номер контракта.
      */
-    @Column(name = "contract_reg_number")
+    @Column(name = "contract_reg_number", nullable = false)
+    @NotBlank
     String contractRegNumber;
 
     /**
      * Код страны/Регион назначения.
      */
-    @Column(name = "country_code")
+    @Column(name = "country_code", nullable = false)
+    @NotBlank
     String countryCode;
 
     /**
@@ -110,27 +114,31 @@ public class CustomCargoDeclaration {
     /**
      * Внешний номер декларации.
      */
-    @Column(name = "external_number")
+    @Column(name = "external_number", nullable = false)
+    @NotBlank
     String externalNumber;
 
     /**
      * Тип таможенной декларации.
      */
     @ManyToOne
-    @JoinColumn(name = "type_id")
+    @JoinColumn(name = "type_id", nullable = false)
+    @NotNull
     CustomDeclarationType type;
 
     /**
      * Отправитель.
      */
     @ManyToOne
-    @JoinColumn(name = "consignor_id")
+    @JoinColumn(name = "consignor_id", nullable = false)
+    @NotNull
     Counterparty consignor;
 
     /**
      * Дата рег. ГТД.
      */
-    @Column(name = "registration_date")
+    @Column(name = "registration_date", nullable = false)
+    @NotNull
     LocalDate registrationDate;
 
     /**
