@@ -300,7 +300,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .as(PREV_DATE);
 
         return select(actsChain.field(POSITION_ID),
-                inline((UUID) null).cast(UUID.class).as(SHORTAGE_ID),
+                castNull(UUID.class).as(SHORTAGE_ID),
                 actsChain.field(SHIPMENT_ID),
                 actsChain.field(INVENTORY_POSITION_ID),
                 getChainGroupNumber().as(CHAIN_GROUP_NUMBER),
@@ -355,8 +355,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 actsChain.field(ACT_SALES_ORDER_POSITION_ID),
                 actsChain.field(TRANSSHIPMENT_ACTS.TANKER_ID).as(SC_TANKER_ID),
                 actsChain.field(DELETED).as(DELETED),
-                inline((UUID) null).as(INVENTORY_ID),
-                inline((UUID) null).as(SHORTAGE_INVENTORY_POSITION_ID))
+                castNull(UUID.class).as(INVENTORY_ID),
+                castNull(UUID.class).as(SHORTAGE_INVENTORY_POSITION_ID))
                 .from(actsChain)
                 .join(positions)
                     .on(actsChain.field(POSITION_ID).eq(positions.field(POSITION_ID)))
@@ -497,7 +497,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 initialRows.field(SC_TANKER_ID),
                 initialRows.field(DELETED),
                 initialRows.field(INVENTORY_ID).as(INVENTORY_ID),
-                castNull(UUID.class))
+                inline((UUID) null))
                 .from(initialRows)
                 .where(buildCondition(searchCriteria, defaultShoulderNumberField)
                         .and(buildChainLinkTypesCondition(searchCriteria.getChainLinks(),
