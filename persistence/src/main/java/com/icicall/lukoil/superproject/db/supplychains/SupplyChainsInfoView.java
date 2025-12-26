@@ -78,6 +78,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_TELEGRAM
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static org.jooq.impl.DSL.cast;
+import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.falseCondition;
@@ -1095,8 +1096,8 @@ class SupplyChainsInfoView {
                                 .otherwise(inline(DEFAULT_SHOULDER_NUMBER).plus(1)).as(SHOULDER_NUMBER),
                         // Шаг - глубина рекурсии (по умолчанию 0)
                         inline(DEFAULT_STEP).as(STEP),
-                        inline((String) null).cast(String.class).as(PREVIOUS_DOCUMENT_NUMBER),
-                        inline((LocalDate) null).cast(LocalDate.class).as(PREVIOUS_DOCUMENT_DATE))
+                        castNull(String.class).as(PREVIOUS_DOCUMENT_NUMBER),
+                        castNull(LocalDate.class).as(PREVIOUS_DOCUMENT_DATE))
                         .from(TRANSSHIPMENT_ACT_POSITIONS)
                         .join(TRANSSHIPMENT_ACTS)
                             .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
