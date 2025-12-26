@@ -169,7 +169,8 @@ public class PlanBatch {
     /**
      * Период отгрузки.
      */
-    @Column(name = "shipping_period", columnDefinition = "date")
+    @Column(name = "shipping_period", columnDefinition = "date", nullable = false)
+    @NotNull
     YearMonth shippingPeriod;
 
     /**
@@ -283,7 +284,8 @@ public class PlanBatch {
      * Условие отгрузки (справочник КССС «Условия отгрузки»).
      */
     @ManyToOne
-    @JoinColumn(name = "shipment_condition_id")
+    @JoinColumn(name = "shipment_condition_id", nullable = false)
+    @NotNull
     ShipmentCondition shipmentCondition;
 
     /**
@@ -434,8 +436,9 @@ public class PlanBatch {
     /**
      * Статус готовности документа.
      */
-    @Column(name = "readiness_status")
+    @Column(name = "readiness_status", nullable = false)
     @Enumerated(EnumType.STRING)
+    @NotNull
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
 
     /**
