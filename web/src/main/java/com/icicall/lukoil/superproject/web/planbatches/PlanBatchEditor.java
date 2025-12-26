@@ -1218,7 +1218,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
             planBatch.setShipmentCondition(shipmentCondition);
         } else {
-            planBatch.setShipmentCondition(null);
+            ToastAssistant.showError(messagesBundle.getString("invalidShipmentConditionInBusinessOperation"));
+            throw new IllegalStateException("Business operation's shipment condition with code "
+                    + shipmentCondition.getCode() + " should be visible");
         }
     }
 
