@@ -13,3 +13,6 @@ target/
 /.env
 /docker-compose.*yml
 /compose.*yml
+
+# Files managed by SDKMAN
+.sdkmanrc
