@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -25,11 +25,11 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.tables.TariffSections.TARIFF_SECTIONS;
 import static org.jooq.impl.DSL.noCondition;
 
-@Component
+@Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TariffSectionImpl implements TariffSections {
+public class TariffSectionsImpl implements TariffSections {
 
     EntityManager em;
     Jooq jooq;
