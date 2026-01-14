@@ -37,25 +37,27 @@ class ShipmentsHandler {
     }
 
     BigDecimal getFreeShipmentAmount(@NonNull ShipmentDto shipment, @NonNull Operation operation) {
-        return findProcessingTransshipment(shipment)
+        return findProcessingTransshipment(shipment, operation)
                 .getFreeVolume(operation);
     }
 
-    void setupAvailableShipmentAmount(@NonNull ShipmentDto shipment, BigDecimal amount) {
-        findProcessingTransshipment(shipment)
+    void setupAvailableShipmentAmount(@NonNull ShipmentDto shipment, @NonNull Operation operation, BigDecimal amount) {
+        findProcessingTransshipment(shipment, operation)
                 .setAmount(amount);
     }
 
-    void writeOffShipmentAmount(ShipmentDto shipment,
+    void writeOffShipmentAmount(@NonNull ShipmentDto shipment,
+                                @NonNull Operation operation,
                                 TransshipmentActDto act,
                                 TransshipmentActPositionDto position,
                                 BigDecimal amount) {
-        ProcessingTransshipment processingTransshipment = findProcessingTransshipment(shipment);
+        ProcessingTransshipment processingTransshipment = findProcessingTransshipment(shipment, operation);
         processingTransshipment.writeOffShipmentAmount(act, position, amount);
     }
 
-    private ProcessingTransshipment findProcessingTransshipment(ShipmentDto shipment) {
-        return shipmentAllocations.computeIfAbsent(shipment.getId(), k -> new ProcessingTransshipment(shipment));
+    private ProcessingTransshipment findProcessingTransshipment(ShipmentDto shipment, Operation operation) {
+        return shipmentAllocations.computeIfAbsent(shipment.getId(),
+                k -> new ProcessingTransshipment(shipment, operation));
     }
 
     boolean isProcessed(@NonNull ShipmentDto shipment, @NonNull Operation operation, @NonNull UUID excludeActId) {
@@ -69,9 +71,14 @@ class ShipmentsHandler {
         BigDecimal amount;
         final Collection<ProcessingTransshipmentAct> acts = new ArrayList<>();
 
-        ProcessingTransshipment(ShipmentDto shipment) {
+        ProcessingTransshipment(ShipmentDto shipment, Operation operation) {
             this.shipment = shipment;
-            this.amount = shipment.getWeight();
+
+            if (operation == Operation.RECEIPT) {
+                amount = shipment.getWeight();
+            } else {
+                amount = null;
+            }
         }
 
         BigDecimal getFreeVolume(Operation operation) {
