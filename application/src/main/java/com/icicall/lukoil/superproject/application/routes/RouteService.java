@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
+import com.icicall.lukoil.superproject.common.web.routes.RouteReportDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
@@ -25,7 +26,6 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,12 +37,10 @@ public class RouteService {
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Route> requestedEntitiesFindQuery;
     IntegrationResponseProcessableCheckQuery<Route> integrationResponseProcessableCheckQuery;
+    RoutesReportQuery routesReportQuery;
 
-    public List<RouteDto> getAll(RouteSearchCriteria searchCriteria) {
-        return routes.getAll(searchCriteria)
-                .stream()
-                .map(mapper::mapToDto)
-                .collect(Collectors.toList());
+    public List<RouteReportDto> getReport(RouteSearchCriteria searchCriteria) {
+        return routesReportQuery.perform(searchCriteria);
     }
 
     public RouteDto get(@NonNull UUID id) {
@@ -75,10 +73,8 @@ public class RouteService {
     }
 
     @Transactional
-    public void export(@NonNull List<RouteDto> routes) {
-        routes.stream()
-                .map(RouteDto::getId)
-                .forEach(this::export);
+    public void export(@NonNull List<UUID> routeIds) {
+        routeIds.forEach(this::export);
     }
 
     @Transactional

@@ -1,32 +1,38 @@
 package com.icicall.lukoil.superproject.db.tariffs;
 
 import com.icicall.lukoil.superproject.application.tariffs.Tariffs;
+import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tariffs.Tariff;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.EntityManager;
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.UUID;
 
-@Component
+import static com.icicall.lukoil.superproject.db.Tables.TARIFFS;
+
+@Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TariffImpl implements Tariffs {
-    EntityManager em;
+    Jooq jooq;
 
     @Override
-    public Tariff get(@NonNull UUID id) {
-        return em.find(Tariff.class, id);
-    }
+    public Collection<Tariff> findTariffsOnDate(@NonNull Collection<UUID> tariffSectionIds, @NonNull LocalDate onDate) {
+        var query = jooq.create()
+                .select()
+                .distinctOn(TARIFFS.TARIFF_SECTION_ID, TARIFFS.SERVICE_TYPE_ID)
+                .from(TARIFFS)
+                .where(TARIFFS.TARIFF_SECTION_ID.in(tariffSectionIds)
+                        .and(TARIFFS.START_DATE.le(onDate)))
+                .orderBy(TARIFFS.TARIFF_SECTION_ID, TARIFFS.SERVICE_TYPE_ID, TARIFFS.START_DATE.desc());
 
-    @Override
-    @Transactional
-    public Tariff add(Tariff tariff) {
-        return em.merge(tariff);
+        return jooq.fetch(query, Tariff.class);
     }
 }

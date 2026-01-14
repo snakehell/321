@@ -8,14 +8,12 @@ import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
-import com.icicall.lukoil.superproject.web.utils.TariffHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -38,8 +36,15 @@ public class TariffSectionChooserManager {
         return service.getForChooser(searchCriteria);
     }
 
+    /**
+     * Метод строит описание тарифов на дату для указанного участка.
+     * Предварительно требуется подтянуть тарифы на дату при поиске,
+     * указав параметр {@link TariffSectionSearchCriteria#tariffsFilterDate}.
+     * @param tariffSection тарифный участок
+     * @return              описание тарифов участка
+     */
     public String getDescriptionForTariffs(TariffSectionDto tariffSection) {
-        return TariffHelper.getTariffsFilteredByDate(tariffSection.getTariffs(), LocalDate.now())
+        return tariffSection.getTariffs()
                 .stream()
                 .sorted(Comparator.comparing(TariffDto::getStartDate, Comparator.reverseOrder()))
                 .map(this::getTariffDescription)
@@ -47,20 +52,11 @@ public class TariffSectionChooserManager {
     }
 
     private String getTariffDescription(TariffDto tariff) {
-        StringBuilder descriptionBuilder = new StringBuilder();
-
-        descriptionBuilder.append(tariff.getServiceType().getLocalizedName(localeController.getLocale()));
-        descriptionBuilder.append(" ");
-        descriptionBuilder.append(applicationBundle.getString("fromLowerCase"));
-        descriptionBuilder.append(" ");
-        descriptionBuilder.append(DateUtils.getDateFormatter().format(tariff.getStartDate()));
-        descriptionBuilder.append(": ");
-        descriptionBuilder.append(FormatUtils.formatDecimalValue(PRICE_PATTERN, tariff.getPrice()));
-        descriptionBuilder.append(" ");
-        descriptionBuilder.append(tariff.getCurrency().getName());
-        descriptionBuilder.append(" ");
-        descriptionBuilder.append(Functions.getEnumDescriptionFromBundle(tariffsBundle, tariff.getUnit()));
-
-        return descriptionBuilder.toString();
+        return tariff.getServiceType().getLocalizedName(localeController.getLocale())
+                + " " + applicationBundle.getString("fromLowerCase")
+                + " " + DateUtils.getDateFormatter().format(tariff.getStartDate())
+                + ": " + FormatUtils.formatDecimalValue(PRICE_PATTERN, tariff.getPrice())
+                + " " + tariff.getCurrency().getName()
+                + " " + Functions.getEnumDescriptionFromBundle(tariffsBundle, tariff.getUnit());
     }
 }

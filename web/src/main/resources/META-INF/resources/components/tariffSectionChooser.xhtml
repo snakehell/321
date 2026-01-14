@@ -5,9 +5,8 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions">
-    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tariffSections.TariffSectionChooser">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tariffsections.TariffSectionChooser">
         <cc:attribute name="value" required="true"/>
-        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
         <cc:attribute name="label" type="java.lang.String" required="false"/>
         <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
@@ -17,6 +16,9 @@
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="cargoType" required="true" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="excludedTariffSections" type="java.util.List"/>
+        <cc:attribute name="showTariffs" type="boolean" default="true"/>
+        <cc:attribute name="tariffsFilterDate" type="java.time.LocalDate"/>
     </cc:interface>
 
     <cc:implementation>

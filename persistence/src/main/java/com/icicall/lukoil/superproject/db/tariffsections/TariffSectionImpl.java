@@ -45,8 +45,6 @@ public class TariffSectionImpl implements TariffSections {
         return jooq.fetch(query, TariffSection.class);
     }
 
-
-
     private Condition buildConditionForChooser(TariffSectionSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
