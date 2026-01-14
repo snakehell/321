@@ -21,6 +21,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -49,41 +50,47 @@ public class Tariff {
      * Тарифный участок.
      */
     @ManyToOne
-    @JoinColumn(name = "tariff_section_id")
+    @JoinColumn(name = "tariff_section_id", nullable = false)
+    @NotNull
     TariffSection tariffSection;
 
     /**
      * Дата начала действия тарифа.
      */
-    @Column(name = "start_date")
+    @Column(name = "start_date", nullable = false)
+    @NotNull
     LocalDate startDate;
 
     /**
      * Услуга (справочник "ТМЦ и Услуги").
      */
     @ManyToOne
-    @JoinColumn(name = "service_type_id")
+    @JoinColumn(name = "service_type_id", nullable = false)
+    @NotNull
     MaterialTechnicalResource serviceType;
 
     /**
      * Цена.
      */
-    @Column(name = "price", precision = 19, scale = 4)
+    @Column(name = "price", precision = 19, scale = 4, nullable = false)
+    @NotNull
     BigDecimal price;
 
     /**
      * Размерность.
      */
-    @Column(name = "unit")
+    @Column(name = "unit", nullable = false)
     @Enumerated(EnumType.STRING)
+    @NotNull
     Unit unit;
 
     /**
      * Валюта.
      */
     @ManyToOne
-    @JoinColumn(name = "currency_id")
+    @JoinColumn(name = "currency_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    @NotNull
     Currency currency;
 
     /**

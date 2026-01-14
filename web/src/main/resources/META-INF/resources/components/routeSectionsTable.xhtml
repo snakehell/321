@@ -33,7 +33,7 @@
                                 <p:ajax event="change"
                                         partialSubmit="true"
                                         process="@this"
-                                        update="@this"/>
+                                        update="calcDate"/>
                             </i:datepicker>
                             &#160;
                             <h:outputText value="#{applicationBundle['forTheNumberOfLowerCase']}"/>
@@ -63,7 +63,7 @@
                                                           cargoType="#{cc.attrs.route.cargoType}"
                                                           onChange="onTariffSectionChosen()"
                                                           rendered="#{not cc.attrs.readOnly}"
-                                                          existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
+                                                          excludedTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
                                                           label="#{applicationBundle['addTariffSection']}"/>
                         <p:remoteCommand name="onTariffSectionChosen"
                                          process="@this tariffSectionInlineChooser"

@@ -5,7 +5,7 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
-    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tariffSections.inlinechooser.TariffSectionInlineChooser">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tariffsections.TariffSectionChooser">
         <cc:attribute name="value" required="true"/>
         <cc:attribute name="linkStyleClass" type="java.lang.String"/>
         <cc:attribute name="icon" type="java.lang.String" required="false"/>
@@ -18,7 +18,7 @@
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="cargoType" required="true" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
-        <cc:attribute name="existingTariffSections" type="java.util.List"/>
+        <cc:attribute name="excludedTariffSections" type="java.util.List"/>
     </cc:interface>
 
     <cc:implementation>
@@ -28,7 +28,7 @@
                              label="#{cc.attrs.label}"
                              linkStyleClass="#{cc.attrs.linkStyleClass}"
                              icon="#{cc.attrs.icon}"
-                             searchAction="#{tariffSectionInlineChooserManager.search(cc.getSearchCriteria())}"
+                             searchAction="#{tariffSectionChooserManager.search(cc.getSearchCriteria())}"
                              popupTitle="#{cc.attrs.popupTitle}"
                              renderOnSearch="searchPanel"
                              clearSearchResultBeforePopupOpen="true"

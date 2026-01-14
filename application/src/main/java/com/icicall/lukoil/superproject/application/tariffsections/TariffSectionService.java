@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.tariffsections;
 
+import com.icicall.lukoil.superproject.application.tariffs.TariffMapper;
+import com.icicall.lukoil.superproject.application.tariffs.Tariffs;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportSearchCriteria;
@@ -12,10 +14,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -27,13 +33,32 @@ public class TariffSectionService {
 
     TariffsReportQuery tariffsReportQuery;
     TariffSections tariffSections;
+    Tariffs tariffs;
     TariffSectionMapper mapper;
+    TariffSectionForChooserMapper forChooserMapper;
+    TariffMapper tariffMapper;
 
     public List<TariffSectionDto> getForChooser(@NonNull TariffSectionSearchCriteria searchCriteria) {
-        return tariffSections.getForChooser(searchCriteria)
+        List<TariffSectionDto> found = tariffSections.getForChooser(searchCriteria)
                 .stream()
-                .map(mapper::mapToDto)
+                .map(forChooserMapper::mapToDto)
                 .collect(toList());
+
+        if (!CollectionUtils.isEmpty(found) && searchCriteria.getTariffsFilterDate() != null) {
+            Map<UUID, TariffSectionDto> tariffSectionsMap = found.stream()
+                    .collect(Collectors.toMap(TariffSectionDto::getId, Function.identity()));
+
+            tariffs.findTariffsOnDate(tariffSectionsMap.keySet(), searchCriteria.getTariffsFilterDate())
+                    .forEach(t -> {
+                        TariffSectionDto tariffSection = tariffSectionsMap.get(t.getTariffSection().getId());
+                        if (tariffSection != null) {
+                            tariffSection.getTariffs()
+                                    .add(tariffMapper.mapToDto(t));
+                        }
+                    });
+        }
+
+        return found;
     }
 
     public List<TariffReportDto> getReports(@NonNull TariffReportSearchCriteria searchCriteria) {

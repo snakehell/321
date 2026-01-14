@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes.routesections;
 
+import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
@@ -24,7 +25,6 @@ import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 public class RouteSectionsTableManager {
     final RouteSectionOrderProcessor routeSectionOrderProcessor;
     final ResourceBundle messagesBundle;
+    final TariffSectionService tariffSectionService;
 
     @Getter
     RouteDto route;
@@ -73,10 +74,8 @@ public class RouteSectionsTableManager {
         }
 
         this.route = route;
-        this.routeSections = route.getRouteSections()
-                .stream()
-                .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
-                .collect(Collectors.toCollection(ArrayList::new));
+        this.routeSections = route.getRouteSections();
+        this.routeSections.sort(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()));
 
         this.tariffStartDate = LocalDate.now();
         this.volume = BigDecimal.ONE;
@@ -117,15 +116,17 @@ public class RouteSectionsTableManager {
             return;
         }
 
+        TariffSectionDto tariffSection = tariffSectionService.get(chosenTariffSection.getId());
+
         Optional<RouteSectionDto> isExistProvider = routeSections
                 .stream()
                 .filter(rs -> rs.getTariffSection().getServiceProvider()
-                        .equals(chosenTariffSection.getServiceProvider()))
+                        .equals(tariffSection.getServiceProvider()))
                 .max(Comparator.comparing(RouteSectionDto::getOrdinal));
 
         RouteSectionDto builtFromChosenTariffSection = RouteSectionDto.builder()
                 .id(UUID.randomUUID())
-                .tariffSection(chosenTariffSection)
+                .tariffSection(tariffSection)
                 .build();
 
         if (isExistProvider.isPresent()) {

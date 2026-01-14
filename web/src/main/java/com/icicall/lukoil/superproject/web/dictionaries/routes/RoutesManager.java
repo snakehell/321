@@ -4,6 +4,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
+import com.icicall.lukoil.superproject.common.web.routes.RouteReportDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -22,7 +23,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
@@ -38,20 +38,20 @@ public class RoutesManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<RouteDto> items;
+    List<RouteReportDto> items;
 
     @PostConstruct
     public void update() {
-        items = routeService.getAll(filters.toSearchCriteria());
+        items = routeService.getReport(filters.toSearchCriteria());
 
-        items.sort(Comparator.comparing(RouteDto::getName, Comparator.naturalOrder()));
+        items.sort(Comparator.comparing(RouteReportDto::getName, Comparator.naturalOrder()));
     }
 
     public RouteDto get(@NonNull UUID id) {
         return routeService.get(id);
     }
 
-    public void remove(RouteDto dto) {
+    public void remove(RouteReportDto dto) {
         items.remove(dto);
         routeService.remove(dto.getId());
     }
@@ -63,15 +63,17 @@ public class RoutesManager implements Serializable {
     }
 
     public void export() {
-        List<RouteDto> selectedRoutes = items.stream()
-                .filter(RouteDto::isSelected)
-                .collect(Collectors.toList());
-        if (selectedRoutes.isEmpty()) {
+        List<UUID> selectedRouteIds = items.stream()
+                .filter(RouteReportDto::isSelected)
+                .map(RouteReportDto::getId)
+                .toList();
+
+        if (selectedRouteIds.isEmpty()) {
             ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
             return;
         }
 
-        routeService.export(selectedRoutes);
+        routeService.export(selectedRouteIds);
         update();
     }
 
