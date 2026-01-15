@@ -164,7 +164,7 @@ public class ShippingDocumentMergeStrategy implements DtoMergeStrategy<OrderDto,
         YearMonth shippingPeriod = Optional.ofNullable(dto.getTransportationPeriod())
                 .map(ConversionUtils::convertUploadedToDate)
                 .map(YearMonth::from)
-                .orElseGet(() -> entity.getPlanBatch().getShippingPeriod());
+                .orElse(null);
         entity.setShippingPeriod(shippingPeriod);
 
         Optional.ofNullable(dto.getVolume())

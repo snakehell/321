@@ -34,6 +34,8 @@ public class ConvertShippingDocumentToRouteTelegramDtoStrategy implements
             Collection<ShippingDocument> shippingDocuments, ExportResult.Builder exportResult) {
         return shippingDocuments.stream()
                 .map(t -> {
+                    val planBatch = t.getPlanBatch();
+
                     RouteTelegramDto dto = new RouteTelegramDto();
 
                     dto.setId(t.getId().toString());
@@ -41,14 +43,14 @@ public class ConvertShippingDocumentToRouteTelegramDtoStrategy implements
                     dto.setDate(t.getRouteTelegramDate());
                     dto.setPaymentAssignmentNumber(t.getPaymentAssignmentNumber());
                     dto.setPaymentAssignmentDate(t.getPaymentAssignmentDate());
-                    dto.setPlanBatchNumber(t.getPlanBatch().getId().toString());
-                    dto.setMaterialCode(t.getPlanBatch().getMaterial().getCode());
+                    dto.setPlanBatchNumber(planBatch.getId().toString());
+                    dto.setMaterialCode(planBatch.getMaterial().getCode());
                     dto.setQuantityIn(fieldHandler.defineQuantityIn(t).get());
                     dto.setQuantityOut(fieldHandler.defineQuantityOut(t).get());
                     dto.setUomCode(KsssCodeConstants.Uom.TON);
                     dto.setDeparturePointCode(fieldHandler.getDeparturePoint(t).getCode());
                     dto.setDestinationPointCode(fieldHandler.getDestinationPoint(t).getCode());
-                    dto.setShippingPeriod(t.getShippingPeriod().atEndOfMonth());
+                    dto.setShippingPeriod(planBatch.getShippingPeriod().atEndOfMonth());
                     dto.setDeleted(EntityUtils.resolveDeletedSign(t.isDeleted()));
                     dto.setInnerNominationNumber(t.getRouteTelegramExternalCode());
 

@@ -121,19 +121,20 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
                                                         Collection<PaymentDocument> paymentDocuments,
                                                         Currency currency,
                                                         ExportResult.Builder exportResult) {
+        val planBatch = shippingDocument.getPlanBatch();
+
         PaymentAssignmentDto paymentAssignment = new PaymentAssignmentDto();
 
         paymentAssignment.setId(findPaymentAssignmentCode(shippingDocument, currency));
         paymentAssignment.setNumber(shippingDocument.getPaymentAssignmentNumber());
         paymentAssignment.setDate(shippingDocument.getPaymentAssignmentDate());
-        paymentAssignment.setPlanBatchCode(shippingDocument.getPlanBatch().getId().toString());
-        paymentAssignment.setMaterialCode(shippingDocument.getPlanBatch().getMaterial().getCode());
+        paymentAssignment.setPlanBatchCode(planBatch.getId().toString());
+        paymentAssignment.setMaterialCode(planBatch.getMaterial().getCode());
         paymentAssignment.setQuantityIn(fieldHandler.defineQuantityIn(shippingDocument).get());
         paymentAssignment.setQuantityOut(fieldHandler.defineQuantityOut(shippingDocument).get());
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
-        paymentAssignment.setShippingPeriod(shippingDocument.getShippingPeriod().atEndOfMonth());
-        paymentAssignment.setPurchaseContractRegistryNumber(
-                shippingDocument.getPlanBatch().getTransportationContract().getCode());
+        paymentAssignment.setShippingPeriod(planBatch.getShippingPeriod().atEndOfMonth());
+        paymentAssignment.setPurchaseContractRegistryNumber(planBatch.getTransportationContract().getCode());
         paymentAssignment.setTransportationOrderExternalCode(shippingDocument.getOrderNumber());
         paymentAssignment.setDeparturePointCode(fieldHandler.getDeparturePoint(shippingDocument).getCode());
         paymentAssignment.setDestinationPointCode(fieldHandler.getDestinationPoint(shippingDocument).getCode());
