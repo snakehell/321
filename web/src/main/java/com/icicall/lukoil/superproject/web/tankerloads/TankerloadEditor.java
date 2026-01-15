@@ -814,6 +814,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
+    public CargoType getTankerTypeCargoTypeFilter() {
+        return tankerload.getCargoType() == CargoType.OIL
+                ? CargoType.OIL
+                : null;
+    }
+
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class ActualLoadingInfo extends SummaryInfo<RelatedShipment> {
