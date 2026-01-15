@@ -25,6 +25,15 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
+        <i:inputText label="#{applicationBundle['oilQuantityTon']}"
+                     value="#{selectedOrder.quantity}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText value="#{applicationBundle[selectedOrder.headLossCalculated ? 'lossesCalculationFromHeadWhileTransportationOil' : 'lossesCalculationFromTailWhileTransportationOil']}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
         <i:inputText label="#{applicationBundle['departurePointBySystem']}"
                      value="#{selectedOrder.departurePoint.name}"
                      disabled="true"
