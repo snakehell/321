@@ -15,9 +15,4 @@ public class TankerNameConverterStripped extends StrippedStringConverter {
                 ? null
                 : afterStrip.toUpperCase();
     }
-
-    @Override
-    public String getAsString(FacesContext context, UIComponent component, String value) {
-        return value;
-    }
 }

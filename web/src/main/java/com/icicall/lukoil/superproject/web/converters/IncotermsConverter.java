@@ -9,22 +9,22 @@ import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
 import javax.faces.convert.FacesConverter;
-import java.util.List;
+import java.util.Collection;
 import java.util.stream.Collectors;
 
 import static org.springframework.util.StringUtils.hasText;
 
 @FacesConverter("super.IncotermsItemsConverter")
-public class IncotermsConverter implements Converter {
+public class IncotermsConverter implements Converter<Collection<IncotermsItemDto>> {
     @Override
-    public Object getAsObject(FacesContext context, UIComponent component, String value) {
+    public Collection<IncotermsItemDto> getAsObject(FacesContext context, UIComponent component, String value) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public String getAsString(FacesContext context, UIComponent component, Object value) {
-        List<IncotermsItemDto> incotermsItems = (List<IncotermsItemDto>) value;
+    public String getAsString(FacesContext context,
+                              UIComponent component,
+                              Collection<IncotermsItemDto> incotermsItems) {
 
         return incotermsItems.stream()
                 .map(this::buildIncotermsItemDescription)

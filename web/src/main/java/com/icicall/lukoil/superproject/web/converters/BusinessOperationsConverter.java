@@ -6,20 +6,20 @@ import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
 import javax.faces.convert.FacesConverter;
-import java.util.List;
+import java.util.Collection;
 import java.util.stream.Collectors;
 
-@FacesConverter("BusinessOperationsConverter")
-public class BusinessOperationsConverter implements Converter {
+@FacesConverter("super.BusinessOperationsConverter")
+public class BusinessOperationsConverter implements Converter<Collection<BusinessOperationDto>> {
     @Override
-    public BusinessOperationDto getAsObject(FacesContext context, UIComponent component, String value) {
+    public Collection<BusinessOperationDto> getAsObject(FacesContext context, UIComponent component, String value) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public String getAsString(FacesContext context, UIComponent component, Object value) {
-        List<BusinessOperationDto> businessOperations = (List<BusinessOperationDto>) value;
+    public String getAsString(FacesContext context,
+                              UIComponent component,
+                              Collection<BusinessOperationDto> businessOperations) {
 
         return businessOperations.stream()
                 .map(BusinessOperationDto::getCode)

@@ -9,7 +9,7 @@ import javax.faces.convert.FacesConverter;
 import java.time.YearMonth;
 import java.util.Locale;
 
-@FacesConverter("LocalizedYearMonthConverter")
+@FacesConverter("super.LocalizedYearMonthConverter")
 public class LocalizedYearMonthConverter implements Converter<YearMonth> {
     @Override
     public String getAsString(FacesContext context, UIComponent component, YearMonth value) {

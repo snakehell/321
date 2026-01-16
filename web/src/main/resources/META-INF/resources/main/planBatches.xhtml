@@ -106,7 +106,7 @@
                                     <h:outputText value="#{applicationBundle['producer']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.producers}"
-                                                  converter="CounterpartiesConverter"
+                                                  converter="super.CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -126,7 +126,7 @@
                                     <h:outputText value="#{applicationBundle['salesPlace']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.salesPlaces}"
-                                                  converter="SalesPlacesConverter"
+                                                  converter="super.SalesPlacesConverter"
                                                   styleClass="value"/>
                                 </div>
 
@@ -173,7 +173,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.resourceOwners}"
                                                   styleClass="value">
-                                        <f:converter converterId="CounterpartiesConverter"/>
+                                        <f:converter converterId="super.CounterpartiesConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -237,7 +237,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{planBatchesManager.filters.businessOperations}"
                                                   styleClass="value">
-                                        <f:converter converterId="BusinessOperationsConverter"/>
+                                        <f:converter converterId="super.BusinessOperationsConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -1570,7 +1570,7 @@
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippingPeriod}">
                             <h:outputText value="#{item.shippingPeriod}">
-                                <f:converter converterId="LocalizedYearMonthConverter"/>
+                                <f:converter converterId="super.LocalizedYearMonthConverter"/>
                             </h:outputText>
                         </p:column>
 

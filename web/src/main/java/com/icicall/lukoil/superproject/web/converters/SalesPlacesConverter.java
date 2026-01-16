@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA;
 
-@FacesConverter("SalesPlacesConverter")
+@FacesConverter("super.SalesPlacesConverter")
 public class SalesPlacesConverter implements Converter<Collection<SalesPlaceDto>> {
 
     @Override
