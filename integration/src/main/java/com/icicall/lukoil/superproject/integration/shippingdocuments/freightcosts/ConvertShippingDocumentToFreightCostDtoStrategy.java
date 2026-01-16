@@ -76,12 +76,14 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
                 .map(this::buildPosition)
                 .collect(Collectors.toList());
 
+        val planBatch = shippingDocument.getPlanBatch();
+
         FreightCostDto freightCost = new FreightCostDto();
 
-        freightCost.setPlanBatchCode(shippingDocument.getPlanBatch().getId().toString());
+        freightCost.setPlanBatchCode(planBatch.getId().toString());
         freightCost.setPaymentAssignmentNumber(shippingDocument.getPaymentAssignmentNumber());
         freightCost.setPaymentAssignmentDate(shippingDocument.getPaymentAssignmentDate());
-        freightCost.setMaterialCode(shippingDocument.getPlanBatch().getMaterial().getCode());
+        freightCost.setMaterialCode(planBatch.getMaterial().getCode());
         freightCost.setQuantityOut(findQuantityOut(foundFreightCosts, deletedFreightCosts));
         freightCost.setQuantityIn(findQuantityIn(foundFreightCosts, deletedFreightCosts));
         freightCost.setUomCode(KsssCodeConstants.Uom.TON);

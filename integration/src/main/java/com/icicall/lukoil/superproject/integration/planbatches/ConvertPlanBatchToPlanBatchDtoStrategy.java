@@ -129,7 +129,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         partners.add(new PartnerDto(PartnerRole.CONSIGNOR.getCode(), t.getConsignor().getCode()));
                     }
 
-                    //TODO: required collection workaround
+                    // required collection workaround
                     if (partners.isEmpty()) {
                         partners.add(new PartnerDto("", ""));
                     }
@@ -140,7 +140,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                             ? true
                             : null);
 
-                    //TODO: check fields - compounded sign (?) and route
+                    //TODO: check route field
 
                     return dto;
                 })

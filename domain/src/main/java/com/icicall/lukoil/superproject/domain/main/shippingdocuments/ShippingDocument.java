@@ -145,7 +145,7 @@ public class ShippingDocument {
     LocalDate planPaymentDate;
 
     /**
-     * Период отгрузки.
+     * Период отгрузки (по данным ТН).
      */
     @Column(name = "shipping_period", columnDefinition = "date")
     YearMonth shippingPeriod;
