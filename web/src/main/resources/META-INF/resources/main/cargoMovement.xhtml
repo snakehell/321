@@ -108,7 +108,7 @@
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.transshipmentActTypes}"
                                                   styleClass="value">
-                                        <f:converter converterId="TransshipmentActTypesConverter"/>
+                                        <f:converter converterId="super.TransshipmentActTypesConverter"/>
                                     </h:outputText>
                                 </div>
 
@@ -136,7 +136,7 @@
                                     <h:outputText value="#{applicationBundle['producer']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{workplaceState.manufacturers}"
-                                                  converter="CounterpartiesConverter"
+                                                  converter="super.CounterpartiesConverter"
                                                   styleClass="value"/>
                                 </div>
 

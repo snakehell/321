@@ -7,22 +7,20 @@ import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
 import javax.faces.convert.FacesConverter;
-import java.util.List;
+import java.util.Collection;
 import java.util.stream.Collectors;
 
-@FacesConverter("CounterpartiesConverter")
-public class CounterpartiesConverter implements Converter {
+@FacesConverter("super.CounterpartiesConverter")
+public class CounterpartiesConverter implements Converter<Collection<CounterpartyDto>> {
 
     @Override
-    public CounterpartyDto getAsObject(FacesContext context, UIComponent component, String value) {
+    public Collection<CounterpartyDto> getAsObject(FacesContext context, UIComponent component, String value) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public String getAsString(FacesContext context, UIComponent component, Object value) {
+    public String getAsString(FacesContext context, UIComponent component, Collection<CounterpartyDto> counterparties) {
         val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
-        List<CounterpartyDto> counterparties = (List<CounterpartyDto>) value;
 
         return counterparties.stream()
                 .map(counterparty -> counterparty.getLocalizedName(locale))

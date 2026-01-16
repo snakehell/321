@@ -74,14 +74,14 @@
                         <p:column headerText="#{applicationBundle['producer']}"
                                   styleClass="short-text">
                             <h:outputText value="#{item.permittedProducers}">
-                                <f:converter converterId="CounterpartiesConverter"/>
+                                <f:converter converterId="super.CounterpartiesConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['salesPlace']}"
                                   styleClass="short-text">
                             <h:outputText value="#{item.permittedSalesPlaces}">
-                                <f:converter converterId="SalesPlacesConverter"/>
+                                <f:converter converterId="super.SalesPlacesConverter"/>
                             </h:outputText>
                         </p:column>
                     </p:dataTable>
