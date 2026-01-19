@@ -21,7 +21,7 @@
 
     <h:form id="plannedOrderSettingsByOilCard">
         <i:card id="plannedOrderSettingsByOilEditor"
-                title="#{applicationBundle['plannedOrderSettings']}"
+                title="#{plannedOrdersBundle['plannedOrderSettings']}"
                 buttonTitle="#{applicationBundle['apply']}"
                 buttonAction="#{plannedOrderSettingsManagerByOil.applyChanges()}"
                 validator="#{plannedOrderSettingsManagerByOil.validate()}"
@@ -48,7 +48,7 @@
                                      required="true"
                                      styleClass="col s12 m3"/>
 
-                        <i:datepicker label="#{applicationBundle['plannedOrderDate']}"
+                        <i:datepicker label="#{plannedOrdersBundle['plannedOrderDate']}"
                                       value="#{plannedOrder.letterDate}"
                                       required="true"
                                       styleClass="col s12 m3">
@@ -62,18 +62,18 @@
                                     partialSubmit="true"/>
                         </i:datepicker>
 
-                        <i:yearMonthChooser label="#{applicationBundle['planningPeriod']}"
+                        <i:yearMonthChooser label="#{plannedOrdersBundle['planningPeriod']}"
                                             disabled="true"
                                             value="#{plannedOrder.period}"
                                             styleClass="col s12 m2"/>
 
                         <i:inputText value="#{plannedOrder.changeNumber}"
-                                     label="#{applicationBundle['plannedOrderVersion']}"
+                                     label="#{plannedOrdersBundle['plannedOrderVersion']}"
                                      disabled="true"
                                      styleClass="col s12 m1"/>
 
                         <i:inputText value="#{plannedOrder.header}"
-                                     label="#{applicationBundle['plannedOrderHeader']}"
+                                     label="#{plannedOrdersBundle['plannedOrderHeader']}"
                                      required="true"
                                      styleClass="col s12 m6"/>
 
@@ -140,11 +140,11 @@
 
                         <i:inputText id="changedOutgoingNumber"
                                      value="#{plannedOrder.changedOutgoingNumber}"
-                                     label="#{applicationBundle['outgoingNumber']} #{applicationBundle['changed']}"
+                                     label="#{applicationBundle['outgoingNumber']} #{plannedOrdersBundle['changed']}"
                                      styleClass="col s12 m3"/>
 
                         <i:datepicker id="changedDate"
-                                      label="#{applicationBundle['plannedOrderDate']} #{applicationBundle['changed']}"
+                                      label="#{plannedOrdersBundle['plannedOrderDate']} #{plannedOrdersBundle['changed']}"
                                       value="#{plannedOrder.changedDate}"
                                       styleClass="col s12 m3"/>
 
@@ -165,7 +165,7 @@
                                    title="#{setting.product.name}">
                                 <div jsf:id="plannedOrderProductSettings" class="row">
                                     <div class="editor-block-title">
-                                        <h:outputText value="#{applicationBundle['producer']} / #{applicationBundle['routeNodeShort']}:"/>
+                                        <h:outputText value="#{applicationBundle['producer']} / #{plannedOrdersBundle['routeNode']}:"/>
                                     </div>
                                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto"-->
                                     <p:dataTable id="producersTable"
@@ -204,7 +204,7 @@
                                             <p:column styleClass="group-row long-text" colspan="2">
                                                 <h:outputText value="#{item.producerRouteNodeGroupKey.producer.getDisplayName(false, plannedOrder.letterDate)}
                                                              #{item.producerRouteNodeGroupKey.producer.thirdParty
-                                                                    ? applicationBundle['thirdParty']
+                                                                    ? plannedOrdersBundle['thirdParty']
                                                                     : ''}"/>
                                             </p:column>
                                         </p:headerRow>
@@ -240,7 +240,7 @@
                                                   styleClass="long-text">
                                             <h:outputText value="#{item.departurePoint.name}"/>
                                         </p:column>
-                                        <p:column headerText="#{applicationBundle['remainsEqualZero']}"
+                                        <p:column headerText="#{plannedOrdersBundle['remainsEqualZero']}"
                                                   styleClass="action">
                                             <i:selectBooleanCheckbox value="#{item.endOfThePeriodRemainsEqualZero}"/>
                                         </p:column>
@@ -248,7 +248,7 @@
                                 </div>
 
                                 <div class="row">
-                                    <p:commandLink value="#{applicationBundle['updateSalesPlaces']}"
+                                    <p:commandLink value="#{plannedOrdersBundle['updateSalesPlaces']}"
                                                    action="#{plannedOrderSettingsManagerByOil.onProducersRouteNodeSelected(setting)}"
                                                    process="@this"
                                                    partialSubmit="true"
@@ -296,7 +296,7 @@
                                         </p:column>
 
                                         <p:column id="supplies"
-                                                  headerText="#{applicationBundle['supplies']}"
+                                                  headerText="#{plannedOrdersBundle['supplies']}"
                                                   styleClass="long-text">
                                             <i:selectOneMenu value="#{item.direction}"
                                                              required="#{item.selected}"

@@ -101,8 +101,8 @@ public class ApplicationResourceBundleConfig {
     @Bean
     @ViewScoped
     public ResourceBundle forecastsProcessingBundle(LocaleController localeController) {
-        final String applicationName = "com.icicall.lukoil.superproject.web.ForecastsProcessing";
-        return ResourceBundle.getBundle(applicationName, localeController.getLocale());
+        final String forecastsProcessingBundleName = "com.icicall.lukoil.superproject.web.ForecastsProcessing";
+        return ResourceBundle.getBundle(forecastsProcessingBundleName, localeController.getLocale());
     }
 
     @Bean
@@ -117,5 +117,12 @@ public class ApplicationResourceBundleConfig {
     public ResourceBundle cargoMovementBundle(LocaleController localeController) {
         final String cargoMovementBundleName = "com.icicall.lukoil.superproject.web.CargoMovement";
         return ResourceBundle.getBundle(cargoMovementBundleName, localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle plannedOrdersBundle(LocaleController localeController) {
+        final String plannedOrdersBundleName = "com.icicall.lukoil.superproject.web.PlannedOrders";
+        return ResourceBundle.getBundle(plannedOrdersBundleName, localeController.getLocale());
     }
 }

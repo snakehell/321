@@ -14,10 +14,12 @@ import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.MessageFormat;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +53,10 @@ public class PlannedOrderUtils {
                                                            @NonNull RouteNodeDto departurePoint,
                                                            @NonNull MaterialTechnicalResourceNodeDto product,
                                                            List<CargoFlowDto> cargoFlows) {
+        if (CollectionUtils.isEmpty(cargoFlows)) {
+            return Collections.emptySet();
+        }
+
         return cargoFlows.stream()
                 .filter(c -> c.hasProductMatching(p -> Objects.equals(p, product)))
                 .filter(c -> producer.equals(c.getProducer()) && departurePoint.equals(c.getDeparturePoint()))

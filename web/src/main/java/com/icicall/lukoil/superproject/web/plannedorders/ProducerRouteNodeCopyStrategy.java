@@ -6,8 +6,6 @@ import com.icicall.lukoil.superproject.web.CopyStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import static com.icicall.lukoil.superproject.common.utils.MapperUtils.MethodReferences.GENERATE_ID;
-
 @Mapper
 public abstract class ProducerRouteNodeCopyStrategy implements CopyStrategy<ProducerRouteNodeDto> {
 

@@ -37,7 +37,7 @@
                                 <div jsf:id="planningPeriodId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planningPeriodId')}"
                                      jsf:rendered="#{not empty forecastsProcessingManager.filters.planningPeriod}">
-                                    <h:outputText value="#{applicationBundle['planningPeriod']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['planningPeriod']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{forecastsProcessingManager.filters.planningPeriod.getLocalizedName(localeController.locale)}"
                                                   styleClass="value">
@@ -56,7 +56,7 @@
                                 <div jsf:id="orderVersionId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('orderVersionId')}"
                                      jsf:rendered="#{not empty forecastsProcessingManager.filters.version}">
-                                    <h:outputText value="#{applicationBundle['plannedOrderVersion']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['plannedOrderVersion']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{forecastsProcessingManager.filters.version}"
                                                   styleClass="value"/>
@@ -104,7 +104,7 @@
 
                             <i:selectOneMenu id="plannedOrderVersion"
                                              value="#{filters.version}"
-                                             label="#{applicationBundle['plannedOrderVersion']}"
+                                             label="#{plannedOrdersBundle['plannedOrderVersion']}"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{filters.versions}"
