@@ -88,11 +88,13 @@ public class PlannedOrdersByOilProductManager extends PlannedOrdersManager {
                                             PlannedOrderExcelExporter excelExporter,
                                             AccessLevels accessLevels,
                                             Filters filters,
-                                            CargoFlowService cargoFlowService) {
+                                            CargoFlowService cargoFlowService,
+                                            ResourceBundle plannedOrdersBundle) {
         super(counterpartyService,
                 cargoFlowService,
                 messagesBundle,
                 applicationBundle,
+                plannedOrdersBundle,
                 plannedOrderCopyStrategy,
                 plannedOrderService,
                 externalEncodingDictionaryService,

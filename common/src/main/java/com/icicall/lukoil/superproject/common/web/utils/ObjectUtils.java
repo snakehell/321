@@ -9,7 +9,9 @@ import lombok.val;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -70,5 +72,14 @@ public class ObjectUtils {
         return objects.stream()
                 .map(o -> extractField(o, Identifiable::getId))
                 .collect(Collectors.toList());
+    }
+
+    public static <S, I> Optional<I> findMatchingItem(S source,
+                                                      Function<S, List<I>> itemsExtractor,
+                                                      Predicate<I> matcher) {
+        return itemsExtractor.apply(source)
+                .stream()
+                .filter(matcher)
+                .findFirst();
     }
 }

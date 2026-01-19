@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.FullMapping;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
-import com.icicall.lukoil.superproject.common.web.plannedorders.ProducerRouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.SettingDto;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.ProducerRouteNode;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.Setting;
@@ -18,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.findMatchingItem;
 
 @Mapper(uses = {
         MaterialTechnicalResourceNodeMapper.class,
@@ -35,20 +35,15 @@ public abstract class SettingMapper extends AbstractEntityMapper<Setting, Settin
     protected Setting resolveProducerRouteNode(@MappingTarget Setting setting) {
         setting.getGroupedSalesPlaces()
                 .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
-                        .flatMap(producerRouteNode -> findProducerRouteNode(setting, producerRouteNode))
+                        .flatMap(producerRouteNode -> findMatchingItem(setting,
+                                Setting::getProducerRouteNodes,
+                                p -> Objects.equals(extractField(p, ProducerRouteNode::getProducer),
+                                            extractField(producerRouteNode, ProducerRouteNode::getProducer))
+                                        && Objects.equals(extractField(p, ProducerRouteNode::getDeparturePoint),
+                                            extractField(producerRouteNode, ProducerRouteNode::getDeparturePoint))))
                         .ifPresent(salesPlace::setProducerRouteNode));
 
         return setting;
-    }
-
-    private Optional<ProducerRouteNode> findProducerRouteNode(Setting setting, ProducerRouteNode producerRouteNode) {
-        return setting.getProducerRouteNodes()
-                .stream()
-                .filter(p -> Objects.equals(extractField(p, ProducerRouteNode::getProducer),
-                                        extractField(producerRouteNode, ProducerRouteNode::getProducer))
-                        && Objects.equals(extractField(p, ProducerRouteNode::getDeparturePoint),
-                                        extractField(producerRouteNode, ProducerRouteNode::getDeparturePoint)))
-                .findFirst();
     }
 
     @AfterMapping
@@ -56,17 +51,11 @@ public abstract class SettingMapper extends AbstractEntityMapper<Setting, Settin
         SettingDto settingDto = settingDtoBuilder.build();
         settingDto.getGroupedSalesPlaces()
                 .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
-                        .flatMap(producerRouteNodeDto -> findProducerRouteNodeDto(settingDto, producerRouteNodeDto))
+                        .flatMap(producerRouteNodeDto -> findMatchingItem(settingDto,
+                                SettingDto::getProducerRouteNodes,
+                                p -> p.equals(producerRouteNodeDto)))
                         .ifPresent(salesPlace::setProducerRouteNode));
 
         return settingDto;
-    }
-
-    private Optional<ProducerRouteNodeDto> findProducerRouteNodeDto(SettingDto setting,
-                                                                    ProducerRouteNodeDto producerRouteNode) {
-        return setting.getProducerRouteNodes()
-                .stream()
-                .filter(p -> p.equals(producerRouteNode))
-                .findFirst();
     }
 }

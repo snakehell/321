@@ -52,9 +52,13 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
                 salesPlaceName);
     }
 
+    /**
+     * Метод, который проверяет, есть ли в доступных для выбора и планирования продуктах грузопотока
+     * подходящий по условию(predicate) продукт.
+     */
     public boolean hasProductMatching(Predicate<MaterialTechnicalResourceNodeDto> predicate) {
         return products.stream()
-                .filter(MaterialTechnicalResourceNodeDto::isSelectableAndAvailableForPlanning)
+                .filter(MaterialTechnicalResourceNodeDto::isEligibleForPlanning)
                 .anyMatch(predicate);
     }
 }

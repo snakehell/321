@@ -118,12 +118,14 @@ public class PlannedOrdersByOilManager extends PlannedOrdersManager {
             PlanBatchesPlanningDataQuery planBatchesPlanningDataQuery,
             Filters filters,
             PlannedOrderHighlighter highlighter,
-            CargoFlowService cargoFlowService) {
+            CargoFlowService cargoFlowService,
+            ResourceBundle plannedOrdersBundle) {
 
         super(counterpartyService,
                 cargoFlowService,
                 messagesBundle,
                 applicationBundle,
+                plannedOrdersBundle,
                 plannedOrderCopyStrategy,
                 plannedOrderService,
                 externalEncodingDictionaryService,

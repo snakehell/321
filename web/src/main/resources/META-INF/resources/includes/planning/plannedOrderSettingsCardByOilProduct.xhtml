@@ -20,7 +20,7 @@
 
     <h:form id="plannedOrderSettingsByOilProductCard">
         <i:card id="plannedOrderSettingsByOilProductEditor"
-                title="#{applicationBundle['plannedOrderSettings']}"
+                title="#{plannedOrdersBundle['plannedOrderSettings']}"
                 buttonTitle="#{applicationBundle['apply']}"
                 buttonAction="#{plannedOrderSettingsManagerByOilProduct.applyChanges()}"
                 validator="#{plannedOrderSettingsManagerByOilProduct.validate()}"
@@ -47,7 +47,7 @@
                                      required="true"
                                      styleClass="col s12 m3"/>
 
-                        <i:datepicker label="#{applicationBundle['plannedOrderDate']}"
+                        <i:datepicker label="#{plannedOrdersBundle['plannedOrderDate']}"
                                       value="#{plannedOrder.letterDate}"
                                       required="true"
                                       styleClass="col s12 m3">
@@ -60,24 +60,24 @@
                                     partialSubmit="true"/>
                         </i:datepicker>
 
-                        <i:yearMonthChooser label="#{applicationBundle['planningPeriod']}"
+                        <i:yearMonthChooser label="#{plannedOrdersBundle['planningPeriod']}"
                                             disabled="true"
                                             value="#{plannedOrder.period}"
                                             styleClass="col s12 m2"/>
 
                         <i:inputText value="#{plannedOrder.changeNumber}"
-                                     label="#{applicationBundle['plannedOrderVersion']}"
+                                     label="#{plannedOrdersBundle['plannedOrderVersion']}"
                                      disabled="true"
                                      styleClass="col s12 m1"/>
 
                         <i:inputText value="#{plannedOrder.header}"
-                                     label="#{applicationBundle['plannedOrderHeader']}"
+                                     label="#{plannedOrdersBundle['plannedOrderHeader']}"
                                      required="true"
                                      styleClass="col s12 m6"/>
 
                         <i:inputText id="appendixNumber"
                                      value="#{plannedOrder.appendixNumber}"
-                                     label="#{applicationBundle['appendixNumber']}"
+                                     label="#{plannedOrdersBundle['appendixNumber']}"
                                      styleClass="col s12 m3">
                             <p:ajax event="change"
                                     process="@this"
@@ -143,11 +143,11 @@
 
                         <i:inputText id="changedOutgoingNumber"
                                      value="#{plannedOrder.changedOutgoingNumber}"
-                                     label="#{applicationBundle['outgoingNumber']} #{applicationBundle['changed']}"
+                                     label="#{applicationBundle['outgoingNumber']} #{plannedOrdersBundle['changed']}"
                                      styleClass="col s12 m3"/>
 
                         <i:datepicker id="changedDate"
-                                      label="#{applicationBundle['plannedOrderDate']} #{applicationBundle['changed']}"
+                                      label="#{plannedOrdersBundle['plannedOrderDate']} #{plannedOrdersBundle['changed']}"
                                       value="#{plannedOrder.changedDate}"
                                       styleClass="col s12 m3"/>
 
@@ -171,7 +171,7 @@
                                     <div class="row">
                                         <i:inputText id="settingSortNumber"
                                                      value="#{setting.sortNumber}"
-                                                     label="#{applicationBundle['productSortNumber']}"
+                                                     label="#{plannedOrdersBundle['productSortNumber']}"
                                                      required="#{plannedOrderSettingsManagerByOilProduct.isProductSortNumberRequired(setting)}"
                                                      styleClass="col s12 m6">
                                             <p:ajax event="change"
@@ -183,7 +183,7 @@
                                     </div>
 
                                     <div class="editor-block-title">
-                                        <h:outputText value="#{applicationBundle['producer']} / #{applicationBundle['routeNodeShort']} / #{applicationBundle['salesPlace']}:"/>
+                                        <h:outputText value="#{applicationBundle['producer']} / #{plannedOrdersBundle['routeNode']} / #{applicationBundle['salesPlace']}:"/>
                                     </div>
 
                                     <div jsf:id="producersRouteNodesTable" class="row">
@@ -307,7 +307,7 @@
                                                                            itemLabel="#{comment.sortNumber} - #{comment.comment}"/>
                                                             <p:ajax event="change"
                                                                     process="@this"
-                                                                    update="@([id$=commentSelection])"
+                                                                    update="plannedOrderSettingsByOilProductCard:plannedOrderSettingsByOilProductEditor:commentsTable"
                                                                     partialSubmit="true"/>
                                                         </i:selectOneMenu>
                                                     </p:column>

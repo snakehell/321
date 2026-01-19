@@ -19,6 +19,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.findMatchingItem;
+
 @Mapper(uses = {ProducerRouteNodeCopyStrategy.class, SettingSalesPlaceCopyStrategy.class})
 public abstract class SettingCopyStrategy implements CopyStrategy<SettingDto> {
 
@@ -67,18 +69,12 @@ public abstract class SettingCopyStrategy implements CopyStrategy<SettingDto> {
     private SettingDto resolveProducerRouteNode(SettingDto setting) {
         setting.getGroupedSalesPlaces()
                 .forEach(salesPlace -> Optional.ofNullable(salesPlace.getProducerRouteNode())
-                        .flatMap(producerRouteNodeDto -> findProducerRouteNode(setting, producerRouteNodeDto))
+                        .flatMap(producerRouteNodeDto -> findMatchingItem(setting,
+                                SettingDto::getProducerRouteNodes,
+                                p -> p.equals(producerRouteNodeDto)))
                         .ifPresent(salesPlace::setProducerRouteNode));
 
         return setting;
-    }
-
-    private Optional<ProducerRouteNodeDto> findProducerRouteNode(SettingDto setting,
-                                                                 ProducerRouteNodeDto producerRouteNode) {
-        return setting.getProducerRouteNodes()
-                .stream()
-                .filter(p -> p.equals(producerRouteNode))
-                .findFirst();
     }
 
     private List<ProducerRouteNodeDto> copyValidProducerRouteNodes(SettingDto setting, List<CargoFlowDto> cargoFlows) {

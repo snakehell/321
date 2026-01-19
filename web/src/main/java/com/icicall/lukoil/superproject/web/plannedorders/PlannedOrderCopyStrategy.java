@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.findMatchingItem;
 
 @Mapper(uses = {SettingCopyStrategy.class, PlannedOrderItemCopyStrategy.class, PlannedOrderCommentCopyStrategy.class})
 public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOrderDto> {
@@ -43,7 +44,6 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "changedDate", ignore = true)
     @Mapping(target = "changedOutgoingNumber", ignore = true)
     @Mapping(target = "changeNumber", expression = "java(source.getChangeNumber() + 1)")
-    @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source);
 
     @Mapping(target = "id", ignore = true)
@@ -59,7 +59,6 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @Mapping(target = "changedDate", ignore = true)
     @Mapping(target = "changedOutgoingNumber", ignore = true)
     @Mapping(target = "settings", source = "source", qualifiedByName = "extractValidSettings")
-    @Mapping(target = "comments", qualifiedBy = CopyAsNew.class)
     public abstract PlannedOrderDto copy(PlannedOrderDto source, YearMonth period);
 
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, qualifiedBy = CopyAsNew.class)
@@ -68,10 +67,8 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     abstract List<PlannedOrderItemDto> copyPlannedOrderItems(List<PlannedOrderItemDto> plannedOrderItems);
 
-    @CopyAsNew
-    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, qualifiedBy = CopyAsNew.class)
+    @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
     abstract List<PlannedOrderCommentDto> copyComments(List<PlannedOrderCommentDto> comments);
-
 
     @Named("extractValidSettings")
     List<SettingDto> extractValidSettings(PlannedOrderDto source) {
@@ -98,20 +95,15 @@ public abstract class PlannedOrderCopyStrategy implements CopyStrategy<PlannedOr
                     .stream()
                     .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
                     .forEach(salesPlace -> Optional.ofNullable(salesPlace.getComment())
-                            .flatMap(comment -> findComment(plannedOrder, comment))
+                            .flatMap(comment -> findMatchingItem(plannedOrder,
+                                    PlannedOrderDto::getComments,
+                                    c -> Objects.equals(extractField(c, PlannedOrderCommentDto::getComment),
+                                                extractField(comment, PlannedOrderCommentDto::getComment))
+                                            && Objects.equals(extractField(c, PlannedOrderCommentDto::getSortNumber),
+                                                extractField(comment, PlannedOrderCommentDto::getSortNumber))))
                             .ifPresent(salesPlace::setComment));
         }
 
         return plannedOrder;
-    }
-
-    private Optional<PlannedOrderCommentDto> findComment(PlannedOrderDto plannedOrder, PlannedOrderCommentDto comment) {
-        return plannedOrder.getComments()
-                .stream()
-                .filter(c -> Objects.equals(extractField(c, PlannedOrderCommentDto::getComment),
-                                            extractField(comment, PlannedOrderCommentDto::getComment))
-                            && Objects.equals(extractField(c, PlannedOrderCommentDto::getSortNumber),
-                                            extractField(comment, PlannedOrderCommentDto::getSortNumber)))
-                .findFirst();
     }
 }

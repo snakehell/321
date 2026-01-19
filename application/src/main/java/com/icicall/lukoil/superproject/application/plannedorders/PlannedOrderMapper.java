@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.application.responsiblepersons.authoritie
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrder;
-import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrderComment;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.PlannedOrderItem;
 import com.icicall.lukoil.superproject.domain.main.plannedorders.Setting;
 import org.mapstruct.AfterMapping;
@@ -21,6 +20,8 @@ import org.mapstruct.MappingTarget;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.findMatchingItem;
 
 @Mapper(uses = {
         PlannedOrderItemMapper.class,
@@ -58,17 +59,12 @@ public abstract class PlannedOrderMapper extends AbstractEntityMapper<PlannedOrd
                     .stream()
                     .flatMap(setting -> setting.getGroupedSalesPlaces().stream())
                     .forEach(salesPlace -> Optional.ofNullable(salesPlace.getComment())
-                            .flatMap(comment -> findComment(plannedOrder, comment))
+                            .flatMap(comment -> findMatchingItem(plannedOrder,
+                                    PlannedOrder::getComments,
+                                    c -> c.equals(comment)))
                             .ifPresent(salesPlace::setComment));
         }
 
         return plannedOrder;
-    }
-
-    private Optional<PlannedOrderComment> findComment(PlannedOrder plannedOrder, PlannedOrderComment comment) {
-        return plannedOrder.getComments()
-                .stream()
-                .filter(p -> p.equals(comment))
-                .findFirst();
     }
 }

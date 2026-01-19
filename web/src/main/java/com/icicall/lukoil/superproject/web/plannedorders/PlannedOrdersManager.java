@@ -71,6 +71,8 @@ public abstract class PlannedOrdersManager implements Serializable {
 
     final ResourceBundle applicationBundle;
 
+    final ResourceBundle plannedOrdersBundle;
+
     final PlannedOrderCopyStrategy plannedOrderCopyStrategy;
 
     final PlannedOrderService plannedOrderService;
@@ -301,7 +303,7 @@ public abstract class PlannedOrdersManager implements Serializable {
         }
 
         if (chosenPlannedOrder.getLetterDate() == null) {
-            emptyFieldNames.add(applicationBundle.getString("plannedOrderDate"));
+            emptyFieldNames.add(plannedOrdersBundle.getString("plannedOrderDate"));
         }
 
         if (chosenPlannedOrder.getAuthorityDocument() == null) {
@@ -339,7 +341,7 @@ public abstract class PlannedOrdersManager implements Serializable {
                 .stream()
                 .filter(i -> i.getAmount() == null && isRequiredAmountType(i))
                 .map(this::resolveItemTypeBundleKey)
-                .forEach(key -> emptyFieldNames.add(applicationBundle.getString(key)));
+                .forEach(key -> emptyFieldNames.add(plannedOrdersBundle.getString(key)));
 
         if (!emptyFieldNames.isEmpty()) {
             return format(getEmptyAmountValidationMessage(), String.join(", ", emptyFieldNames));

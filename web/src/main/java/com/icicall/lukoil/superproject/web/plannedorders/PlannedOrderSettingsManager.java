@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderCommentDto;
 import com.icicall.lukoil.superproject.common.web.plannedorders.PlannedOrderDto;
@@ -68,6 +67,7 @@ public abstract class PlannedOrderSettingsManager {
     final AuthorityDocumentsService authorityDocumentsService;
     protected final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
+    final ResourceBundle plannedOrdersBundle;
     final ContractService contractService;
     final CargoFlowService cargoFlowService;
     protected final SettingCopyStrategy settingCopyStrategy;
@@ -166,7 +166,7 @@ public abstract class PlannedOrderSettingsManager {
         }
 
         if (plannedOrder.getChangedDate() == null) {
-            emptyFieldNames.add(getPreviousLetterFormattedFieldName(applicationBundle.getString("plannedOrderDate")));
+            emptyFieldNames.add(getPreviousLetterFormattedFieldName(plannedOrdersBundle.getString("plannedOrderDate")));
         }
 
         return emptyFieldNames.size() == 1
@@ -175,49 +175,22 @@ public abstract class PlannedOrderSettingsManager {
     }
 
     private String getPreviousLetterFormattedFieldName(String fieldName) {
-        return String.format("%s %s", fieldName, applicationBundle.getString("changed"));
+        return String.format("%s %s", fieldName, plannedOrdersBundle.getString("changed"));
     }
 
     public void applyChanges() {
         settings.forEach(setting -> {
-            List<SettingSalesPlaceDto> sp = new ArrayList<>();
-            List<ProducerRouteNodeDto> pr = new ArrayList<>();
-
-            if (plannedOrder.getCargoType() == CargoType.OIL) {
-                sp = setting.getGroupedSalesPlaces()
-                        .stream()
-                        .filter(SettingSalesPlaceDto::isSelected)
-                        .collect(Collectors.toList());
-
-                pr = setting.getProducerRouteNodes()
-                        .stream()
-                        .filter(ProducerRouteNodeDto::isSelected)
-                        .collect(Collectors.toList());
-            }
-
-            if (plannedOrder.getCargoType() == CargoType.OIL_PRODUCT) {
-                setting.getProducerRouteNodes()
-                        .stream()
-                        .flatMap(p -> p.getGroupedSalesPlaces().stream())
-                        .filter(SettingSalesPlaceDto::isSelected)
-                        .forEach(sp::add);
-
-                setting.getProducerRouteNodes()
-                        .stream()
-                        .filter(p ->
-                                p.getGroupedSalesPlaces()
-                                        .stream()
-                                        .anyMatch(SettingSalesPlaceDto::isSelected))
-                        .forEach(pr::add);
-            }
-
-            setting.setGroupedSalesPlaces(sp);
-            setting.setProducerRouteNodes(pr);
+            setting.setGroupedSalesPlaces(getSelectedGroupedSalesPlaces(setting));
+            setting.setProducerRouteNodes(getSelectedProducerRouteNodes(setting));
         });
 
         plannedOrder.setInitiated(true);
         plannedOrder.setSettings(List.copyOf(settings));
     }
+
+    protected abstract List<SettingSalesPlaceDto> getSelectedGroupedSalesPlaces(SettingDto setting);
+
+    protected abstract List<ProducerRouteNodeDto> getSelectedProducerRouteNodes(SettingDto setting);
 
     public abstract void sortNumberChosen(SettingDto setting, ProducerRouteNodeGroupKey groupKey);
 
@@ -377,23 +350,10 @@ public abstract class PlannedOrderSettingsManager {
     }
 
     private void updateTransportationContract() {
-        Division division;
-        switch (plannedOrder.getCargoType()) {
-            case OIL:
-                division = Division.OIL;
-                break;
-
-            case OIL_PRODUCT:
-                division = Division.OIL_PRODUCT;
-                break;
-            default:
-                return;
-        }
-
         List<ContractDto> transportationContracts = contractService.getAll(ContractSearchCriteria.builder()
                         .contractType(ContractType.MM)
                         .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
-                        .division(division)
+                        .division(resolveContractDivision())
                         .startDate(plannedOrder.getPeriod().atDay(1))
                         .endDate(plannedOrder.getPeriod().atEndOfMonth())
                         .skipDeleted(true)
@@ -406,6 +366,8 @@ public abstract class PlannedOrderSettingsManager {
             plannedOrder.setTransportationContract(null);
         }
     }
+
+    protected abstract Division resolveContractDivision();
 
     public void onLetterDateChange() {
         oldAuthorityDocument = null;
@@ -470,7 +432,7 @@ public abstract class PlannedOrderSettingsManager {
         Set<MaterialTechnicalResourceNodeDto> products = cargoFlows.stream()
                 .map(CargoFlowDto::getProducts)
                 .flatMap(Collection::stream)
-                .filter(MaterialTechnicalResourceNodeDto::isSelectableAndAvailableForPlanning)
+                .filter(MaterialTechnicalResourceNodeDto::isEligibleForPlanning)
                 .collect(Collectors.toSet());
 
         // добавляем новые продукты по необходимости

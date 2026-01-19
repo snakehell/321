@@ -48,7 +48,7 @@
                                 <div jsf:id="planningPeriodId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('planningPeriodId')}"
                                      jsf:rendered="#{not empty plannedOrdersByOilManager.filters.period}">
-                                    <h:outputText value="#{applicationBundle['planningPeriod']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['planningPeriod']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{plannedOrdersByOilManager.filters.period}"
                                                   styleClass="value">
@@ -59,7 +59,7 @@
                                 <div jsf:id="orderVersionId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('orderVersionId')}"
                                      jsf:rendered="#{not empty plannedOrdersByOilManager.filters.version}">
-                                    <h:outputText value="#{applicationBundle['plannedOrderVersion']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['plannedOrderVersion']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{plannedOrdersByOilManager.filters.version}"
                                                   styleClass="value"/>
@@ -70,7 +70,7 @@
                                 <div jsf:id="letterNumberId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('letterNumberId')}"
                                      jsf:rendered="#{chosenPlannedOrder.isValid()}">
-                                    <h:outputText value="#{applicationBundle['letterNumber']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['letterNumber']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{chosenPlannedOrder}">
                                         <f:converter binding="#{documentInfoConverter}"/>
@@ -80,7 +80,7 @@
                                 <div jsf:id="previousLetterData" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('previousLetterData')}"
                                      jsf:rendered="#{plannedOrdersByOilManager.previousLetterDataFilled}">
-                                    <h:outputText value="#{applicationBundle['previousLetterNumber']}: "
+                                    <h:outputText value="#{plannedOrdersBundle['previousLetterNumber']}: "
                                                   styleClass="label subtotalName"/>
                                     <h:outputText value="#{plannedOrdersByOilManager.previousLetterData}">
                                         <f:converter binding="#{documentInfoConverter}"/>
@@ -104,7 +104,7 @@
 
                         <div class="row" jsf:id="filtersBlock">
                             <i:yearMonthChooser id="plannedOrderPeriod"
-                                                label="#{applicationBundle['planningPeriod']}"
+                                                label="#{plannedOrdersBundle['planningPeriod']}"
                                                 disabled="#{plannedOrdersByOilManager.editMode}"
                                                 value="#{filters.period}"
                                                 onChange="onPeriodChange()"
@@ -121,7 +121,7 @@
 
                             <i:selectOneMenu id="plannedOrderVersion"
                                              value="#{filters.version}"
-                                             label="#{applicationBundle['plannedOrderVersion']}"
+                                             label="#{plannedOrdersBundle['plannedOrderVersion']}"
                                              disabled="#{plannedOrdersByOilManager.editMode}"
                                              required="true"
                                              converter="#{selectItemsIdentifiableConverter}"
@@ -150,7 +150,7 @@
                                            title="#{applicationBundle['exitWithoutSaving']}"
                                            oncomplete="updatePlannedOrders();">
                                 <p:confirm header="#{applicationBundle['finishEditing']}"
-                                           message="#{applicationBundle['confirmExitWithoutSaving']}"/>
+                                           message="#{messagesBundle['confirmExitWithoutSaving']}"/>
                                 <i class="fa fa-times-circle"/>
                             </p:commandLink>
                         </i:toolbarItem>
@@ -165,7 +165,7 @@
                                           afterAction="#{plannedOrdersByOilManager.initiateMainTableAfterSetup()}"
                                           renderAfterAction="plannedOrdersByOilForm"
                                           icon="fa fa-plus-circle"
-                                          title="#{applicationBundle['createPlannedOrder']}"
+                                          title="#{plannedOrdersBundle['createPlannedOrder']}"
                                           styleClass="btn-flat">
                             </i:cardHandle>
                         </i:toolbarItem>
@@ -179,7 +179,7 @@
                                           renderAfterAction="plannedOrdersByOilForm"
                                           oncomplete="onPlannedOrderSettingsByOilEditorOpen();"
                                           icon="fa fa-cogs"
-                                          title="#{applicationBundle['setupPlannedOrder']}"
+                                          title="#{plannedOrdersBundle['setupPlannedOrder']}"
                                           styleClass="btn-flat"/>
                         </i:toolbarItem>
 
@@ -192,7 +192,7 @@
                                            styleClass="btn-flat waves-effect"
                                            title="#{portalBundle['save']}">
                                 <p:confirm header="#{applicationBundle['saving']}"
-                                           message="#{applicationBundle['confirmSavingChanges']}"/>
+                                           message="#{messagesBundle['confirmSavingChanges']}"/>
                                 <i class="fa fa-floppy-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
@@ -264,54 +264,54 @@
                                  lazy="true">
                         <p:columnGroup type="header">
                             <p:row>
-                                <p:column headerText="#{applicationBundle['formalized']}"
+                                <p:column headerText="#{plannedOrdersBundle['formalized']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['availableResources']}"
+                                <p:column headerText="#{plannedOrdersBundle['availableResource']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['mobileOilUsage']}"
+                                <p:column headerText="#{plannedOrdersBundle['mobileOilUsage']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['producer']} / #{applicationBundle['routeNodeShort']}"
+                                <p:column headerText="#{applicationBundle['producer']} / #{plannedOrdersBundle['routeNode']}"
                                           rowspan="2"
                                           styleClass="long-text"/>
 
-                                <p:column headerText="#{applicationBundle['startOfPeriodRemainsOil']}"
+                                <p:column headerText="#{plannedOrdersBundle['startOfPeriodRemainsOil']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['delivery']}"
+                                <p:column headerText="#{plannedOrdersBundle['delivery']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['endOfPeriodRemains']}"
+                                <p:column headerText="#{plannedOrdersBundle['endOfPeriodRemains']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['distributed']}"
+                                <p:column headerText="#{plannedOrdersBundle['distributed']}"
                                           rowspan="2"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['internalMarket']}"
+                                <p:column headerText="#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.INTERNAL_MARKET)}"
                                           colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET)}"
                                           rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.INTERNAL_MARKET) ne 0}"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['eaeu']}"
+                                <p:column headerText="#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.EAEU)}"
                                           colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EAEU)}"
                                           rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EAEU) ne 0}"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['export']}"
+                                <p:column headerText="#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.EXPORT)}"
                                           colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EXPORT)}"
                                           rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.EXPORT) ne 0}"
                                           styleClass="amount"/>
 
-                                <p:column headerText="#{applicationBundle['others']}"
+                                <p:column headerText="#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.OTHERS)}"
                                           colspan="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.OTHERS)}"
                                           rendered="#{plannedOrdersByOilManager.getColumnAmount(SalesPlaceDirection.OTHERS) ne 0}"
                                           styleClass="amount"/>
@@ -323,7 +323,7 @@
                                            var="column"
                                            headerText="#{column.header}"/>
 
-                                <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['internalMarket']})"
+                                <p:column headerText="#{plannedOrdersBundle['total']} (#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.INTERNAL_MARKET)})"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.INTERNAL_MARKET)}"
                                           styleClass="amount"/>
 
@@ -333,7 +333,7 @@
                                            styleClass="amount"
                                            headerText="#{column.header}"/>
 
-                                <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['eaeu']})"
+                                <p:column headerText="#{plannedOrdersBundle['total']} (#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.EAEU)})"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EAEU)}"
                                           styleClass="amount"/>
 
@@ -342,7 +342,7 @@
                                            var="column"
                                            headerText="#{column.header}"/>
 
-                                <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['export']})"
+                                <p:column headerText="#{plannedOrdersBundle['total']} (#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.EXPORT)})"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.EXPORT)}"
                                           styleClass="amount"/>
 
@@ -351,7 +351,7 @@
                                            var="column"
                                            headerText="#{column.header}"/>
 
-                                <p:column headerText="#{applicationBundle['totalCapitalCase']} (#{applicationBundle['others']})"
+                                <p:column headerText="#{plannedOrdersBundle['total']} (#{if:getEnumDescriptionFromBundle(enumsBundle, SalesPlaceDirection.OTHERS)})"
                                           rendered="#{not empty plannedOrdersByOilManager.columns.get(SalesPlaceDirection.OTHERS)}"
                                           styleClass="amount"/>
                             </p:row>

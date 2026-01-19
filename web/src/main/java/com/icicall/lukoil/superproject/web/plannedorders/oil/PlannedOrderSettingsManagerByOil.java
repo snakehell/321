@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.plannedorders.oil;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
+import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -59,10 +60,12 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                                             List<ResponsiblePersonDto> availableSignatories,
                                             @Qualifier("plannedOrderExecutors")
                                             List<ResponsiblePersonDto> availableExecutors,
-                                            ResourceBundle applicationBundle) {
+                                            ResourceBundle applicationBundle,
+                                            ResourceBundle plannedOrdersBundle) {
         super(authorityDocumentsService,
                 messagesBundle,
                 applicationBundle,
+                plannedOrdersBundle,
                 contractService,
                 cargoFlowService,
                 settingCopyStrategy,
@@ -240,6 +243,27 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
                 .anyMatch(predicate);
     }
 
+    @Override
+    protected List<SettingSalesPlaceDto> getSelectedGroupedSalesPlaces(SettingDto setting) {
+        return setting.getGroupedSalesPlaces()
+                .stream()
+                .filter(SettingSalesPlaceDto::isSelected)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    protected List<ProducerRouteNodeDto> getSelectedProducerRouteNodes(SettingDto setting) {
+        return setting.getProducerRouteNodes()
+                .stream()
+                .filter(ProducerRouteNodeDto::isSelected)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    protected Division resolveContractDivision() {
+        return Division.OIL;
+    }
+
     private ProducerRouteNodeGroupKey getGroupKey(SettingDto setting,
                                                   CounterpartyDto producer) {
         Integer sortNumber = getSortNumberFromGroup(setting, producer);
@@ -248,14 +272,17 @@ public class PlannedOrderSettingsManagerByOil extends PlannedOrderSettingsManage
             return new ProducerRouteNodeGroupKey(producer, null, sortNumber, false, plannedOrder.getLetterDate());
         }
 
-        return setting.getProducerRouteNodes()
+        ProducerRouteNodeGroupKey groupKey = setting.getProducerRouteNodes()
                 .stream()
                 .filter(p -> Objects.equals(producer, p.getProducer()))
                 .map(ProducerRouteNodeDto::getProducerRouteNodeGroupKey)
-                .peek(g -> g.setSelectedGroup(false))
                 .findFirst()
                 .orElseGet(() ->
                         new ProducerRouteNodeGroupKey(producer, null, sortNumber, false, plannedOrder.getLetterDate()));
+
+        groupKey.setSelectedGroup(false);
+
+        return groupKey;
     }
 
     private Integer getSortNumberFromGroup(SettingDto setting, CounterpartyDto producer) {
