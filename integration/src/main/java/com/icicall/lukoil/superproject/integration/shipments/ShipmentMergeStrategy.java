@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
@@ -20,7 +21,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -61,9 +61,9 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                     format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getProductCode()));
         }
 
-        entity.setSalesMarket(StringUtils.hasText(dto.getSalesMarket())
-                    ? SalesMarket.valueOf(dto.getSalesMarket())
-                    : null);
+        entity.setSalesMarket(StringUtils.isBlank(dto.getSalesMarket())
+                    ? null
+                    : SalesMarket.valueOf(dto.getSalesMarket()));
 
         entity.setWeight(dto.getNetWeight() != null
                     ? dto.getNetWeight().setScale(3, RoundingMode.HALF_UP)
@@ -71,6 +71,8 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
 
         entity.setNetWeight(dto.getNetWeight());
         entity.setWeightWithImpurities(dto.getWeight());
+        entity.setWeightUomCode(StringUtils.strip(dto.getWeightUom()));
+        entity.setNetWeightUomCode(StringUtils.strip(dto.getNetWeightUomCode()));
         entity.setQuantity(dto.getQuantity());
         entity.setWaybillNumber(dto.getWaybillNumber());
         entity.setVehicleNumber(dto.getVehicleNumber());
@@ -155,7 +157,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                 && Objects.equals(ShipmentCondition.RIVER, entity.getShipmentCondition().getCode())) {
             //Если танкер не найден по параметрам, то останется то, что было указано ранее
             tanker = Optional.ofNullable(entity.getVehicleNumber())
-                    .filter(StringUtils::hasText)
+                    .filter(s -> !StringUtils.isBlank(s))
                     .map(vehicleNumber -> TankerSearchCriteria.builder()
                             .name(vehicleNumber.trim())
                             .subSubType(Constants.TANKER_COASTAL_SUB_SUB_TYPE)
@@ -177,7 +179,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                                          String fieldName,
                                          Status.Builder<Shipment> status) {
 
-        if (!StringUtils.hasText(field)) {
+        if (StringUtils.isBlank(field)) {
             setValue.accept(null);
             return;
         }
