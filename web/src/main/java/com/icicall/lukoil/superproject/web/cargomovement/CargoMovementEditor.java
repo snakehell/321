@@ -810,7 +810,6 @@ public class CargoMovementEditor
     private Optional<BarrelRoundingMode> findBarrelRoundingModeByOilDensityConversionTable() {
         return Optional.ofNullable(conversionTableNumber)
                 .flatMap(oilDensityMassConversionTables::findByCode)
-                .filter(conversionTable -> conversionTable.getRoundingMode() != null)
                 .map(OilDensityMassConversionTableDto::getRoundingMode);
     }
 
@@ -901,7 +900,7 @@ public class CargoMovementEditor
     }
 
     public void onConversionTableNumberChange() {
-        if (conversionTableNumber == null) {
+        if (!StringUtils.hasText(conversionTableNumber)) {
             toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
             barrelRoundingMode = BarrelRoundingMode.DOWN;
             clearVolumeBarrels();
@@ -925,7 +924,7 @@ public class CargoMovementEditor
             return;
         }
 
-        if (conversionTableNumber == null) {
+        if (!StringUtils.hasText(conversionTableNumber)) {
             toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
             clearVolumeBarrels();
             return;
@@ -945,7 +944,7 @@ public class CargoMovementEditor
             return;
         }
 
-        if (conversionTableNumber == null) {
+        if (!StringUtils.hasText(conversionTableNumber)) {
             toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
             clearVolumeBarrels();
             return;

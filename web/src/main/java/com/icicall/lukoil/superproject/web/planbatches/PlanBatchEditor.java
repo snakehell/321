@@ -66,11 +66,13 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
+import com.icicall.lukoil.superproject.common.web.enums.BarrelRoundingMode;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTableDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -122,6 +124,7 @@ import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.EditableData;
+import com.icicall.lukoil.superproject.web.utils.OilDensityMassConversionTables;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -248,6 +251,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final LocaleController localeController;
     final PlannedOrderService plannedOrderService;
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
+    final OilDensityMassConversionTables oilDensityMassConversionTables;
 
     @Getter
     @Qualifier("refineryConfirmationSignatories")
@@ -2833,9 +2837,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             actBuilder = buildTransshipmentActFromAgentPlanBatch(actType, actBuilder);
         }
 
-        String conversionTableNumber = extractField(planBatch.getSalesContract(),
-                ContractDto::getQuantityConversionTable);
-
         chosenTransshipmentAct = actBuilder
                 .actType(actType)
                 .cargoType(planBatch.getCargoType())
@@ -2845,12 +2846,29 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
 
         if (actType.getActionType() != ActionType.COMMISSION_ACCEPTANCE) {
-            VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
-                    .qualityIndicator(QualityIndicator.CONVERSION_TABLE_NUMBER)
-                    .stringValue(conversionTableNumber)
-                    .build();
+            String conversionTableNumber = extractField(planBatch.getSalesContract(),
+                    ContractDto::getQuantityConversionTable);
 
-            chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
+            if (!StringUtils.isBlank(conversionTableNumber)) {
+                VolumeWeightRecalculationParamDto conversionTableNumberParam =
+                        VolumeWeightRecalculationParamDto.builder()
+                                .qualityIndicator(QualityIndicator.CONVERSION_TABLE_NUMBER)
+                                .stringValue(conversionTableNumber)
+                                .build();
+
+                chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(conversionTableNumberParam);
+
+                BarrelRoundingMode roundingMode = oilDensityMassConversionTables.findByCode(conversionTableNumber)
+                        .map(OilDensityMassConversionTableDto::getRoundingMode)
+                        .orElse(BarrelRoundingMode.DOWN);
+
+                VolumeWeightRecalculationParamDto barrelRoundingModeParam = VolumeWeightRecalculationParamDto.builder()
+                        .qualityIndicator(QualityIndicator.BARREL_ROUNDING_MODE)
+                        .stringValue(roundingMode.name())
+                        .build();
+
+                chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(barrelRoundingModeParam);
+            }
         }
 
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
