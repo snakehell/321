@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus.UNSPECIFIED;
+
 @Mapper
 public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto> {
 
@@ -65,6 +67,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
                     p.setBalance(false);
                     p.setBillOfLadingPlanNumber(null);
                     p.setCopyOrNew(true);
+                    p.setTankerloadPositionShipmentStatus(UNSPECIFIED);
                 })
                 .collect(Collectors.toList());
 
