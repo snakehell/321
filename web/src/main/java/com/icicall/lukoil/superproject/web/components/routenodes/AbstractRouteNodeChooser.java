@@ -98,11 +98,7 @@ public abstract class AbstractRouteNodeChooser extends UINamingContainer {
     public void clearCargoType() {
         ShipmentConditionDto shipmentCondition = getShipmentCondition();
 
-        if (shipmentCondition == null) {
-            return;
-        }
-
-        if (!shipmentCondition.isPipe()) {
+        if (shipmentCondition == null || !shipmentCondition.isPipe()) {
             setCargoType(null);
         }
     }
