@@ -132,6 +132,18 @@ public class Shipment implements TransportEventDatesInfoContent {
     BigDecimal weightWithImpurities;
 
     /**
+     * Единица измерения весовых полей.
+     */
+    @Column(name = "weight_uom_code")
+    String weightUomCode;
+
+    /**
+     * Единица измерения чистого веса netWeight (сконвертированная), КССС.
+     */
+    @Column(name = "net_weight_uom_code")
+    String netWeightUomCode;
+
+    /**
      * При отгрузке фасованной продукции количество в штуках.
      */
     @Column(name = "quantity")

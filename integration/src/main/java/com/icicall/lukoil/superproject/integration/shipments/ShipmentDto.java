@@ -77,6 +77,16 @@ public class ShipmentDto {
     BigDecimal netWeight;
 
     /**
+     * Единицы измерения весовых полей.
+     */
+    String weightUom;
+
+    /**
+     * Единица измерения чистого веса netWeight (сконвертированная).
+     */
+    String netWeightUomCode;
+
+    /**
      * При отгрузке фасованной продукции количество в штуках.
      */
     BigDecimal quantity;
