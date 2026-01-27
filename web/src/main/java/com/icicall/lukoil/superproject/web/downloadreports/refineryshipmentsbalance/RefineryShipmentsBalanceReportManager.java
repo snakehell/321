@@ -68,7 +68,10 @@ public class RefineryShipmentsBalanceReportManager {
     }
 
     private boolean isValid() {
-        String periodValidationMessage = PeriodValidator.isAfter(filters.getSinceDate(), filters.getTillDate());
+        String periodValidationMessage = PeriodValidator.isSinceAfterTill(filters.getSinceDate(), filters.getTillDate())
+                ? "invalidSinceDateAfterTill"
+                : null;
+
         if (!StringUtils.isBlank(periodValidationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;

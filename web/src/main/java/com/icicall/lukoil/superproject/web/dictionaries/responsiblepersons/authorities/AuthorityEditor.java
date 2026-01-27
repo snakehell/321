@@ -113,7 +113,9 @@ public class AuthorityEditor {
     }
 
     public void onTillDateChange(AuthorityDocumentDto document) {
-        String validationMessage = PeriodValidator.isBefore(document.getTillDate(), document.getSinceDate());
+        String validationMessage = PeriodValidator.isSinceAfterTill(document.getSinceDate(), document.getTillDate())
+                ? "invalidTillDateBeforeSince"
+                : null;
 
         if (!StringUtils.isBlank(validationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validationMessage));
@@ -122,7 +124,9 @@ public class AuthorityEditor {
     }
 
     public void onSinceDateChange(AuthorityDocumentDto document) {
-        String validationMessage = PeriodValidator.isAfter(document.getSinceDate(), document.getTillDate());
+        String validationMessage = PeriodValidator.isSinceAfterTill(document.getSinceDate(), document.getTillDate())
+                ? "invalidSinceDateAfterTill"
+                : null;
 
         if (!StringUtils.isBlank(validationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validationMessage));

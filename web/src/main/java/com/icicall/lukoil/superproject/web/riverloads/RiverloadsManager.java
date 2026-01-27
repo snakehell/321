@@ -65,6 +65,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.STANDARD_PERIOD_LIMIT;
+import static java.text.MessageFormat.format;
 
 @Component
 @ViewScoped
@@ -113,9 +115,9 @@ public class RiverloadsManager implements Serializable {
     }
 
     public void update() {
-        String periodValidationMessage = filters.isPeriodMoreThanYear();
+        String periodValidationMessage = filters.getPeriodValidationMessage();
         if (!StringUtils.isBlank(periodValidationMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
+            ToastAssistant.showError(periodValidationMessage);
             return;
         }
 
@@ -300,6 +302,7 @@ public class RiverloadsManager implements Serializable {
         final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
 
         final String username;
+        final ResourceBundle messagesBundle;
         ShippingPeriodType periodType;
         YearMonth month;
         YearMonth since;
@@ -315,10 +318,12 @@ public class RiverloadsManager implements Serializable {
                        User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                       TankersFilterConverter tankersFilterConverter) {
+                       TankersFilterConverter tankersFilterConverter,
+                       ResourceBundle messagesBundle) {
 
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
+            this.messagesBundle = messagesBundle;
 
             periodTypeFilter = WorkplaceFilter.ofEnum("periodTypeFilter", ShippingPeriodType.class);
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
@@ -406,8 +411,11 @@ public class RiverloadsManager implements Serializable {
                     .build();
         }
 
-        private String isPeriodMoreThanYear() {
-            return PeriodValidator.isPeriodWithinYear(since, till, periodType, "shippingPeriodCannotBeMoreThanYear");
+        private String getPeriodValidationMessage() {
+            return periodType == ShippingPeriodType.PERIOD
+                        && PeriodValidator.isExceedsMaxMonths(since, till, STANDARD_PERIOD_LIMIT)
+                    ? format(messagesBundle.getString("periodExceedsMaxMonths"), STANDARD_PERIOD_LIMIT)
+                    : null;
         }
     }
 }

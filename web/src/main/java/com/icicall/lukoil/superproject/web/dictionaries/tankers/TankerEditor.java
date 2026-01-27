@@ -156,8 +156,10 @@ public class TankerEditor implements EditorController<TankerDto> {
     }
 
     public void onSinceDateChange(TankerNameDto updatedTankerName) {
-        String validationMessage = PeriodValidator.isAfter(
-                updatedTankerName.getSinceDate(), updatedTankerName.getTillDate());
+        String validationMessage =
+                PeriodValidator.isSinceAfterTill(updatedTankerName.getSinceDate(), updatedTankerName.getTillDate())
+                        ? "invalidSinceDateAfterTill"
+                        : null;
 
         if (!isBlank(validationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validationMessage));
@@ -186,8 +188,10 @@ public class TankerEditor implements EditorController<TankerDto> {
     }
 
     public void onTillDateChange(TankerNameDto updatedTankerName) {
-        String validationMessage = PeriodValidator.isBefore(
-                updatedTankerName.getTillDate(), updatedTankerName.getSinceDate());
+        String validationMessage =
+                PeriodValidator.isSinceAfterTill(updatedTankerName.getSinceDate(), updatedTankerName.getTillDate())
+                        ? "invalidTillDateBeforeSince"
+                        : null;
 
         if (!isBlank(validationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(validationMessage));
