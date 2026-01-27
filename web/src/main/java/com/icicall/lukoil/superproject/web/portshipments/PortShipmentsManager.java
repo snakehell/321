@@ -66,6 +66,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.EXTENDED_PERIOD_LIMIT;
+import static java.text.MessageFormat.format;
 import static java.util.function.BinaryOperator.maxBy;
 import static java.util.function.BinaryOperator.minBy;
 
@@ -115,9 +117,9 @@ public class PortShipmentsManager implements Serializable {
     }
 
     public void update() {
-        val periodDurationValidationMessage = filters.isPeriodMoreThanYear();
+        val periodDurationValidationMessage = filters.getPeriodValidationMessage();
         if (!StringUtils.isBlank(periodDurationValidationMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
+            ToastAssistant.showError(periodDurationValidationMessage);
             return;
         }
 
@@ -272,6 +274,7 @@ public class PortShipmentsManager implements Serializable {
         final WorkplaceFilter<String> positionFilter;
 
         final String username;
+        final ResourceBundle messagesBundle;
         ShippingPeriodType periodType;
         YearMonth month;
         YearMonth since;
@@ -306,10 +309,12 @@ public class PortShipmentsManager implements Serializable {
                        TankerTypeFilterConverter tankerTypeFilterConverter,
                        TankerSubTypeFilterConverter tankerSubTypeFilterConverter,
                        TankerSubSubTypeFilterConverter tankerSubSubTypeFilterConverter,
-                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
+                       CounterpartiesFilterConverter counterpartiesFilterConverter,
+                       ResourceBundle messagesBundle) {
 
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
+            this.messagesBundle = messagesBundle;
 
             periodTypeFilter = WorkplaceFilter.ofEnum("periodTypeFilter", ShippingPeriodType.class);
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
@@ -482,8 +487,11 @@ public class PortShipmentsManager implements Serializable {
             return null;
         }
 
-        private String isPeriodMoreThanYear() {
-            return PeriodValidator.isPeriodWithinYear(since, till, periodType, "shippingPeriodCannotBeMoreThanYear");
+        private String getPeriodValidationMessage() {
+            return periodType == ShippingPeriodType.PERIOD
+                        && PeriodValidator.isExceedsMaxMonths(since, till, EXTENDED_PERIOD_LIMIT)
+                    ? format(messagesBundle.getString("periodExceedsMaxMonths"), EXTENDED_PERIOD_LIMIT)
+                    : null;
         }
     }
 }

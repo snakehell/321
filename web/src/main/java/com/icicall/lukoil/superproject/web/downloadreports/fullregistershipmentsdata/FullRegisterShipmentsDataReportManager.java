@@ -38,6 +38,8 @@ import java.util.ResourceBundle;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.STANDARD_PERIOD_LIMIT;
+import static java.text.MessageFormat.format;
 
 @Component
 @ViewScoped
@@ -73,16 +75,24 @@ public class FullRegisterShipmentsDataReportManager {
     }
 
     private boolean isValid() {
-        String periodValidationMessage = PeriodValidator.isAfter(filters.getSincePeriod(), filters.getTillPeriod());
+        String periodValidationMessage =
+                PeriodValidator.isSinceAfterTill(filters.getSincePeriod(), filters.getTillPeriod())
+                        ? "sincePeriodAfterTillPeriod"
+                        : null;
+
         if (!StringUtils.isBlank(periodValidationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
-        String periodDurationValidationMessage = PeriodValidator.isPeriodWithinYear(
-                filters.getSincePeriod(), filters.getTillPeriod());
+        String periodDurationValidationMessage = PeriodValidator.isExceedsMaxMonths(filters.getSincePeriod(),
+                    filters.getTillPeriod(),
+                    STANDARD_PERIOD_LIMIT)
+                ? format(messagesBundle.getString("periodExceedsMaxMonths"), STANDARD_PERIOD_LIMIT)
+                : null;
+
         if (!StringUtils.isBlank(periodDurationValidationMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
+            ToastAssistant.showError(periodDurationValidationMessage);
             return false;
         }
 

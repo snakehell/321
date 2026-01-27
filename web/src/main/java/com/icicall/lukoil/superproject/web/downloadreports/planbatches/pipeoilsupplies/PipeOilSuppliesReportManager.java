@@ -34,6 +34,8 @@ import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.STANDARD_PERIOD_LIMIT;
+import static java.text.MessageFormat.format;
 
 @Component
 @ViewScoped
@@ -68,16 +70,24 @@ public class PipeOilSuppliesReportManager {
     }
 
     private boolean isValid() {
-        String periodValidationMessage = PeriodValidator.isAfter(filters.getMonthSince(), filters.getMonthTill());
+        String periodValidationMessage =
+                PeriodValidator.isSinceAfterTill(filters.getMonthSince(), filters.getMonthTill())
+                        ? "sincePeriodAfterTillPeriod"
+                        : null;
+
         if (!StringUtils.isBlank(periodValidationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;
         }
 
-        String periodDurationValidationMessage = PeriodValidator.isPeriodWithinYear(
-                filters.getMonthSince(), filters.getMonthTill());
+        String periodDurationValidationMessage = PeriodValidator.isExceedsMaxMonths(filters.getMonthSince(),
+                    filters.getMonthTill(),
+                    STANDARD_PERIOD_LIMIT)
+                ? format(messagesBundle.getString("periodExceedsMaxMonths"), STANDARD_PERIOD_LIMIT)
+                : null;
+
         if (!StringUtils.isBlank(periodDurationValidationMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(periodDurationValidationMessage));
+            ToastAssistant.showError(periodDurationValidationMessage);
             return false;
         }
 

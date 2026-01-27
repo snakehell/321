@@ -68,7 +68,11 @@ public class LinkedPlanBatchesReportManager {
     }
 
     private boolean isValid() {
-        String periodValidationMessage = PeriodValidator.isAfter(filters.getMonthSince(), filters.getMonthTill());
+        String periodValidationMessage =
+                PeriodValidator.isSinceAfterTill(filters.getMonthSince(), filters.getMonthTill())
+                        ? "sincePeriodAfterTillPeriod"
+                        : null;
+
         if (!StringUtils.isBlank(periodValidationMessage)) {
             ToastAssistant.showError(messagesBundle.getString(periodValidationMessage));
             return false;

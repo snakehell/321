@@ -95,6 +95,7 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractIds;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.EXTENDED_PERIOD_LIMIT;
 import static com.icicall.lukoil.superproject.web.utils.Constants.LINE_BREAK;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
@@ -158,7 +159,7 @@ public class PlanBatchesManager implements Serializable {
                 .role(Role.RESOURCE_OWNER)
                 .build());
 
-        if (filters.isCargoTypeFilled() && StringUtils.isBlank(filters.isPeriodMoreThanYear())) {
+        if (filters.isCargoTypeFilled() && StringUtils.isBlank(filters.getPeriodValidationMessage())) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillSoldInfo();
             fillLabelsForTransportationOrders();
@@ -181,7 +182,7 @@ public class PlanBatchesManager implements Serializable {
         String validateMessage = filters.validateFilters();
 
         if (!StringUtils.isBlank(validateMessage)) {
-            ToastAssistant.showError(messagesBundle.getString(validateMessage));
+            ToastAssistant.showError(validateMessage);
             return;
         }
 
@@ -728,6 +729,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<Collection<TankerDto>> tankersFilter;
 
         final User currentUser;
+        final ResourceBundle messagesBundle;
         String template;
         List<PlanBatchType> planBatchTypes;
         CargoTypeClassification cargoTypeClassification;
@@ -777,11 +779,13 @@ public class PlanBatchesManager implements Serializable {
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodesFilterConverter routeNodesFilterConverter,
                        SubsoilTractFilterConverter subsoilTractFilterConverter,
-                       TankersFilterConverter tankersFilterConverter) {
+                       TankersFilterConverter tankersFilterConverter,
+                       ResourceBundle messagesBundle) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
             this.availableCargoTypes = availableCargoTypes;
+            this.messagesBundle = messagesBundle;
 
             templateFilter = WorkplaceFilter.ofString("templateFilter");
             planBatchTypesFilter = WorkplaceFilter.ofEnumCollection("planBatchTypesFilter", PlanBatchType.class);
@@ -1025,9 +1029,13 @@ public class PlanBatchesManager implements Serializable {
             return !CollectionUtils.isEmpty(cargoTypes);
         }
 
-        String isPeriodMoreThanYear() {
-            return PeriodValidator.isPeriodWithinYear(
-                    shippingMonthSince, shippingMonthTill, shippingPeriodType, "shippingPeriodCannotBeMoreThanYear");
+        String getPeriodValidationMessage() {
+            return shippingPeriodType == ShippingPeriodType.PERIOD
+                        && PeriodValidator.isExceedsMaxMonths(shippingMonthSince,
+                            shippingMonthTill,
+                            EXTENDED_PERIOD_LIMIT)
+                    ? format(messagesBundle.getString("periodExceedsMaxMonths"), EXTENDED_PERIOD_LIMIT)
+                    : null;
         }
 
         private CargoTypeClassification getCargoTypeClassificationValue(List<CargoTypeClassification> availableValues) {
@@ -1066,10 +1074,10 @@ public class PlanBatchesManager implements Serializable {
 
         String validateFilters() {
             if (!isCargoTypeFilled()) {
-                return "needChooseCargoType";
+                return messagesBundle.getString("needChooseCargoType");
             }
 
-            String periodValidationMessage = isPeriodMoreThanYear();
+            String periodValidationMessage = getPeriodValidationMessage();
             if (!StringUtils.isBlank(periodValidationMessage)) {
                 return periodValidationMessage;
             }

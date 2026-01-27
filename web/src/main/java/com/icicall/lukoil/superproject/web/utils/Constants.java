@@ -17,4 +17,6 @@ public class Constants {
     public static final String COLON = ": ";
     public static final String ELLIPSIS = "...";
     public static final String ASTERISK = "*";
+    public static final long STANDARD_PERIOD_LIMIT = 12;
+    public static final long EXTENDED_PERIOD_LIMIT = 13;
 }
