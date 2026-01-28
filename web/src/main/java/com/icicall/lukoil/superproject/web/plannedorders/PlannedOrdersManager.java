@@ -458,15 +458,30 @@ public abstract class PlannedOrdersManager implements Serializable {
             setFiltersValues();
         }
 
-        public boolean isCorrection() {
-            return version != 0;
-        }
-
+        @Override
         public void setFiltersValues() {
             period = workplaceSettings.getFilterValue(periodFilter)
                     .orElseGet(YearMonth::now);
 
             fillVersions();
+        }
+
+        @Override
+        public void save() {
+            workplaceSettings.setFilterValue(periodFilter, period);
+            workplaceSettings.save();
+        }
+
+        @Override
+        public void clear() {
+            period = YearMonth.now();
+            fillVersions();
+
+            Ajax.oncomplete("onFiltersClear();");
+        }
+
+        public boolean isCorrection() {
+            return version != 0;
         }
 
         protected void handleVersions() {
@@ -504,19 +519,6 @@ public abstract class PlannedOrdersManager implements Serializable {
             return versions.stream()
                     .max(Integer::compareTo)
                     .orElseThrow(() -> new NoSuchElementException("No versions available"));
-        }
-
-        public void save() {
-            workplaceSettings.setFilterValue(periodFilter, period);
-            workplaceSettings.save();
-        }
-
-        @Override
-        public void clear() {
-            period = YearMonth.now();
-            fillVersions();
-
-            Ajax.oncomplete("onFiltersClear();");
         }
 
         public PlannedOrdersSearchCriteria toSearchCriteria(boolean readOnly) {

@@ -193,10 +193,7 @@ public class ForecastsProcessingManager {
             setFiltersValues();
         }
 
-        public boolean isCorrection() {
-            return version != 0;
-        }
-
+        @Override
         public void setFiltersValues() {
             planningPeriod = workplaceSettings.getFilterValue(planningPeriodFilter)
                     .orElseGet(this::buildDefaultPlanningPeriod);
@@ -204,6 +201,26 @@ public class ForecastsProcessingManager {
                     .orElse(OIL);
 
             fillVersions();
+        }
+
+        @Override
+        public void save() {
+            workplaceSettings.setFilterValue(planningPeriodFilter, planningPeriod);
+            workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
+            workplaceSettings.save();
+        }
+
+        @Override
+        public void clear() {
+            planningPeriod = buildDefaultPlanningPeriod();
+            cargoType = OIL;
+            fillVersions();
+
+            Ajax.oncomplete("onFiltersClear();");
+        }
+
+        public boolean isCorrection() {
+            return version != 0;
         }
 
         private void handleVersions() {
@@ -241,21 +258,6 @@ public class ForecastsProcessingManager {
             return versions.stream()
                     .max(Integer::compareTo)
                     .orElseThrow(() -> new NoSuchElementException("No versions available"));
-        }
-
-        public void save() {
-            workplaceSettings.setFilterValue(planningPeriodFilter, planningPeriod);
-            workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
-            workplaceSettings.save();
-        }
-
-        @Override
-        public void clear() {
-            planningPeriod = buildDefaultPlanningPeriod();
-            cargoType = OIL;
-            fillVersions();
-
-            Ajax.oncomplete("onFiltersClear();");
         }
 
         private PlanningPeriod buildDefaultPlanningPeriod() {

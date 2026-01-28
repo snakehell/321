@@ -607,6 +607,7 @@ public class CargoMovementManager implements Serializable {
             setFiltersValues();
         }
 
+        @Override
         public void setFiltersValues() {
             reportDataType = workplaceSettings.getFilterValue(reportDataTypeFilter)
                     .orElse(ReportDataType.SHIPMENT);
@@ -683,6 +684,7 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
         }
 
+        @Override
         public void save() {
             workplaceSettings.setFilterValue(reportDataTypeFilter, reportDataType);
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);

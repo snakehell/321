@@ -825,6 +825,7 @@ public class PlanBatchesManager implements Serializable {
             setFiltersValues();
         }
 
+        @Override
         public void setFiltersValues() {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
@@ -890,6 +891,7 @@ public class PlanBatchesManager implements Serializable {
                     .orElseGet(ArrayList::new));
         }
 
+        @Override
         public void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
             workplaceSettings.setFilterValue(planBatchTypesFilter, planBatchTypes);

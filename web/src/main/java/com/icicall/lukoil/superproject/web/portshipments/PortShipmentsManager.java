@@ -343,6 +343,7 @@ public class PortShipmentsManager implements Serializable {
             setFiltersValues();
         }
 
+        @Override
         public void setFiltersValues() {
             periodType = workplaceSettings.getFilterValue(periodTypeFilter)
                     .orElse(ShippingPeriodType.MONTH);
@@ -390,6 +391,7 @@ public class PortShipmentsManager implements Serializable {
                     .orElse(null);
         }
 
+        @Override
         public void save() {
             workplaceSettings.setFilterValue(periodTypeFilter, periodType);
             workplaceSettings.setFilterValue(monthFilter, month);
