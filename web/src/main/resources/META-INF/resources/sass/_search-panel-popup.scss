@@ -1,0 +1,21 @@
+.search-panel-popup {
+  padding: 0;
+  font-weight: normal;
+  text-align: left;
+  min-width: 50%;
+  width: max-content;
+  max-width: 95%;
+
+  .search-panel {
+    display: flex;
+
+    > .filters {
+      flex-grow: 1;
+    }
+
+    > .search-button {
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+  }
+}

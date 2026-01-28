@@ -3,30 +3,30 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:p="http://primefaces.org/ui"
-                xmlns:jsf="http://xmlns.jcp.org/jsf">
+                xmlns:p="http://primefaces.org/ui">
+
     <i:popup id="linkActsPopup"
              title="#{applicationBundle['linkTransneftActs']}"
-             styleClass="card if-multi-selection-popup">
+             styleClass="card search-panel-popup">
 
         <h:form id="linkActsPopupForm">
             <div class="card-content">
-                <div jsf:id="searchPanel">
-                    <div class="search-panel">
-                        <div class="row filters">
-                            <i:yearMonthChooser id="shippingPeriod"
-                                                label="#{applicationBundle['shippingMonth']}"
-                                                value="#{linkActsPopup.shippingPeriod}"
-                                                styleClass="col s12 m6"/>
+                <div class="search-panel">
+                    <div class="row filters">
+                        <i:yearMonthChooser id="shippingPeriod"
+                                            label="#{applicationBundle['shippingMonth']}"
+                                            value="#{linkActsPopup.shippingPeriod}"
+                                            styleClass="col s12 m6"/>
 
-                            <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
-                                         value="#{linkActsPopup.routeTelegram}"
-                                         clickOnEnter="updateButton"
-                                         styleClass="col s12 m6"/>
-                        </div>
+                        <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
+                                     value="#{linkActsPopup.routeTelegram}"
+                                     clickOnEnter="updateButton"
+                                     styleClass="col s12 m6"/>
+                    </div>
 
+                    <div class="search-button">
                         <p:commandLink id="updateButton"
-                                       styleClass="btn-flat waves-effect search-button"
+                                       styleClass="btn-flat waves-effect"
                                        title="#{portalBundle['refresh']}"
                                        update="distributionTable
                                                linkButton"
@@ -35,101 +35,101 @@
                             <i class="fa fa-refresh"/>
                         </p:commandLink>
                     </div>
+                </div>
 
-                    <p:dataTable id="distributionTable"
-                                 value="#{linkActsPopup.items}"
-                                 var="item"
-                                 tableStyleClass="if-data-table highlight"
-                                 emptyMessage= "#{dataTableBundle['noData']}">
+                <p:dataTable id="distributionTable"
+                             value="#{linkActsPopup.items}"
+                             var="item"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage= "#{dataTableBundle['noData']}">
 
-                        <p:column styleClass="action">
-                            <f:facet name="header">
-                                <i:selectBooleanCheckbox value="#{linkActsPopup.selectedAll}">
-                                    <p:ajax event="change"
-                                            process="@this"
-                                            listener="#{linkActsPopup.onSelectedAllChange()}"
-                                            update="linkActsPopup:linkActsPopupForm:distributionTable
-                                                    linkActsPopup:linkActsPopupForm:linkButton"
-                                            partialSubmit="true"/>
-                                </i:selectBooleanCheckbox>
-                            </f:facet>
-                            <i:selectBooleanCheckbox value="#{item.selected}" disabled="#{item.disabled}">
+                    <p:column styleClass="action">
+                        <f:facet name="header">
+                            <i:selectBooleanCheckbox value="#{linkActsPopup.selectedAll}">
                                 <p:ajax event="change"
                                         process="@this"
-                                        listener="#{linkActsPopup.onSelectChange()}"
+                                        listener="#{linkActsPopup.onSelectedAllChange()}"
                                         update="linkActsPopup:linkActsPopupForm:distributionTable
                                                 linkActsPopup:linkActsPopupForm:linkButton"
                                         partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
-                        </p:column>
+                        </f:facet>
+                        <i:selectBooleanCheckbox value="#{item.selected}" disabled="#{item.disabled}">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    listener="#{linkActsPopup.onSelectChange()}"
+                                    update="linkActsPopup:linkActsPopupForm:distributionTable
+                                            linkActsPopup:linkActsPopupForm:linkButton"
+                                    partialSubmit="true"/>
+                        </i:selectBooleanCheckbox>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
-                                  styleClass="short-text">
-                            <h:outputText value="#{item.routeTelegramNumber}"/>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{item.routeTelegramNumber}"/>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['oilRefinery']}"
-                                  styleClass="short-text">
-                            <h:outputText value="#{item.producer.getLocalizedName(localeController.locale)}"/>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['oilRefinery']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{item.producer.getLocalizedName(localeController.locale)}"/>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['distributedOnHead']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.distributedHeadValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['distributedOnHead']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.distributedHeadValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['distributedOnTail']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.distributedTailValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['distributedOnTail']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.distributedTailValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['unavailableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.unavailableHeadValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['unavailableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.unavailableHeadValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['headMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.headMass}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['headMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.headMass}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['availableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.availableHeadValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['availableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.availableHeadValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['availableForDistributionOnTail']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.availableTailValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['availableForDistributionOnTail']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.availableTailValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['tailMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.tailMass}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
+                    <p:column headerText="#{applicationBundle['tailMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.tailMass}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
 
-                        <p:column headerText="#{applicationBundle['availableForApprovalOnTail']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="amount">
-                            <h:outputText value="#{item.availableForApprovalTailValue}">
-                                <f:converter converterId="super.AmountConverter"/>
-                            </h:outputText>
-                        </p:column>
-                    </p:dataTable>
-                </div>
+                    <p:column headerText="#{applicationBundle['availableForApprovalOnTail']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
+                        <h:outputText value="#{item.availableForApprovalTailValue}">
+                            <f:converter converterId="super.AmountConverter"/>
+                        </h:outputText>
+                    </p:column>
+                </p:dataTable>
 
                 <div class="action content-element-top-margin">
                     <p:commandLink id="linkButton"

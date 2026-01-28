@@ -100,11 +100,3 @@ table.plan-batches {
     margin-right: 100px;
   }
 }
-
-.multiple-placement-popup.open {
-  z-index: 1000 !important;
-
-  ~ .modal-overlay {
-    z-index: 999 !important;
-  }
-}
