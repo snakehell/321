@@ -3,18 +3,18 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:p="http://primefaces.org/ui">
 
     <i:popup id="transportationOrderMultiplePlacementPopup"
              title="#{applicationBundle[transportationOrderMultiplePlacementPopup.titleBundle]}"
-             styleClass="card multiple-placement-popup">
+             styleClass="card search-panel-popup">
+
         <h:form id="transportationOrderMultiplePlacementPopupForm">
             <div class="card-content">
-                <div jsf:id="searchPanel">
-                    <div class="multiple-placement-popup row">
+                <div class="search-panel">
+                    <div class="row filters">
                         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                                            var="CargoType"/>
                         <o:importConstants type="com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType"
@@ -38,16 +38,16 @@
                         <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                             value="#{transportationOrderMultiplePlacementPopup.shippingPeriod}"
                                             styleClass="col s12 m3"/>
+                    </div>
 
-                        <div class="inline-search-button">
-                            <p:commandLink styleClass="btn-flat"
-                                           title="#{portalBundle['refresh']}"
-                                           update="planBatchReportCandidatesTable plannedOrderData"
-                                           partialSubmit="true"
-                                           action="#{transportationOrderMultiplePlacementPopup.update()}">
-                                <i class="fa fa-refresh"/>
-                            </p:commandLink>
-                        </div>
+                    <div class="search-button">
+                        <p:commandLink styleClass="btn-flat"
+                                       title="#{portalBundle['refresh']}"
+                                       update="planBatchReportCandidatesTable plannedOrderData"
+                                       partialSubmit="true"
+                                       action="#{transportationOrderMultiplePlacementPopup.update()}">
+                            <i class="fa fa-refresh"/>
+                        </p:commandLink>
                     </div>
                 </div>
 
@@ -144,7 +144,7 @@
                         </p:dataTable>
                     </div>
 
-                    <div class="multiple-placement-popup row">
+                    <div class="row">
                         <i:selectOneMenu id="transportationOrderSignatory"
                                          value="#{transportationOrderMultiplePlacementPopup.selectedSignatory}"
                                          label="#{applicationBundle['transportationOrderSignatory']}"
