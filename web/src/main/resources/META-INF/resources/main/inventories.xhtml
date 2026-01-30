@@ -28,6 +28,8 @@
                 <i:dataComponentWrapper id="inventoriesWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{inventoriesManager.update}"
+                                        showClearFiltersButton="true"
+                                        filters="#{inventoriesManager.filters}"
                                         styleClass="card">
 
                     <f:facet name="info">

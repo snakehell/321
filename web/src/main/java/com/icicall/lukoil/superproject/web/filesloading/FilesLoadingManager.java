@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.filesloading;
 
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
@@ -9,7 +10,6 @@ import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
@@ -181,7 +181,7 @@ public class FilesLoadingManager {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<String> templateFilter;
@@ -217,17 +217,18 @@ public class FilesLoadingManager {
             setFiltersValues();
         }
 
-        private void setFiltersValues() {
+        @Override
+        public void setFiltersValues() {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
             uploadFrom = workplaceSettings.getFilterValue(uploadFromFilter)
-                    .orElseGet(DateUtils::getStartOfCurrentMonth);
+                    .orElseGet(LocalDate::now);
             uploadTo = workplaceSettings.getFilterValue(uploadToFilter)
                     .orElseGet(LocalDate::now);
             processedFrom = workplaceSettings.getFilterValue(processedFromFilter)
-                    .orElseGet(DateUtils::getStartOfCurrentMonth);
+                    .orElse(null);
             processedTo = workplaceSettings.getFilterValue(processedToFilter)
-                    .orElseGet(LocalDate::now);
+                    .orElse(null);
             dataType = workplaceSettings.getFilterValue(dataTypeFilter)
                     .orElse(null);
             eventStatuses = new ArrayList<>(workplaceSettings.getFilterValue(eventStatusesFilter)
@@ -236,7 +237,8 @@ public class FilesLoadingManager {
                     .orElse(null);
         }
 
-        void save() {
+        @Override
+        public void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
             workplaceSettings.setFilterValue(uploadFromFilter, uploadFrom);
             workplaceSettings.setFilterValue(uploadToFilter, uploadTo);
@@ -246,6 +248,18 @@ public class FilesLoadingManager {
             workplaceSettings.setFilterValue(eventStatusesFilter, eventStatuses);
             workplaceSettings.setFilterValue(dataTemplateFilter, dataTemplate);
             workplaceSettings.save();
+        }
+
+        @Override
+        public void clear() {
+            template = null;
+            uploadFrom = LocalDate.now();
+            uploadTo = LocalDate.now();
+            processedFrom = null;
+            processedTo = null;
+            dataType = null;
+            eventStatuses = new ArrayList<>();
+            dataTemplate = null;
         }
 
         public SearchCriteria toSearchCriteria() {

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -12,7 +13,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.TransshipmentActUploadEventDto;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.UploadConfigurationFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
@@ -111,7 +111,7 @@ public class TransshipmentActsProcessingManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<String> templateFilter;
@@ -157,11 +157,12 @@ public class TransshipmentActsProcessingManager implements Serializable {
             setFiltersValues();
         }
 
-        private void setFiltersValues() {
+        @Override
+        public void setFiltersValues() {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
             processedFrom = workplaceSettings.getFilterValue(processedFromFilter)
-                    .orElseGet(DateUtils::getStartOfCurrentMonth);
+                    .orElseGet(LocalDate::now);
             processedTo = workplaceSettings.getFilterValue(processedToFilter)
                     .orElseGet(LocalDate::now);
             uploadFrom = workplaceSettings.getFilterValue(uploadFromFilter)
@@ -176,7 +177,8 @@ public class TransshipmentActsProcessingManager implements Serializable {
                     .orElse(null);
         }
 
-        void save() {
+        @Override
+        public void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
             workplaceSettings.setFilterValue(processedFromFilter, processedFrom);
             workplaceSettings.setFilterValue(processedToFilter, processedTo);
@@ -186,6 +188,18 @@ public class TransshipmentActsProcessingManager implements Serializable {
             workplaceSettings.setFilterValue(eventStatusesFilter, eventStatuses);
             workplaceSettings.setFilterValue(dataTemplateFilter, dataTemplate);
             workplaceSettings.save();
+        }
+
+        @Override
+        public void clear() {
+            template = null;
+            processedFrom = LocalDate.now();
+            processedTo = LocalDate.now();
+            uploadFrom = null;
+            uploadTo = null;
+            uploadConfiguration = null;
+            eventStatuses = new ArrayList<>();
+            dataTemplate =  null;
         }
 
         public SearchCriteria toSearchCriteria() {
