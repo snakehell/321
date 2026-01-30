@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
+import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
@@ -153,7 +154,7 @@ public class InventoriesManager implements Serializable {
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Filters implements Serializable {
+    public static class Filters implements IFilters, Serializable {
         final WorkplaceSettingsHolder workplaceSettings;
 
         final WorkplaceFilter<LocalDate> sinceDateFilter;
@@ -193,7 +194,8 @@ public class InventoriesManager implements Serializable {
             setFiltersValues();
         }
 
-        private void setFiltersValues() {
+        @Override
+        public void setFiltersValues() {
             sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
                     .orElseGet(DateUtils::getStartOfCurrentMonth);
             tillDate = workplaceSettings.getFilterValue(tillDateFilter)
@@ -212,7 +214,8 @@ public class InventoriesManager implements Serializable {
                     .orElse(false);
         }
 
-        void save() {
+        @Override
+        public void save() {
             workplaceSettings.setFilterValue(sinceDateFilter, sinceDate);
             workplaceSettings.setFilterValue(tillDateFilter, tillDate);
             workplaceSettings.setFilterValue(numberTemplateFilter, numberTemplate);
@@ -222,6 +225,18 @@ public class InventoriesManager implements Serializable {
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.save();
+        }
+
+        @Override
+        public void clear() {
+            sinceDate = DateUtils.getStartOfCurrentMonth();
+            tillDate = DateUtils.getEndOfCurrentMonth();
+            numberTemplate = null;
+            transshipmentPoint = null;
+            mtrNode = null;
+            salesContract = null;
+            transferStatuses = new ArrayList<>();
+            showDeleted = false;
         }
 
         public InventorySearchCriteria toSearchCriteria() {

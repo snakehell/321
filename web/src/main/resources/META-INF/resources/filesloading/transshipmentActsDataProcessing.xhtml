@@ -15,6 +15,8 @@
             <h:form id="transshipmentActsProcessingForm">
                 <i:dataComponentWrapper id="transshipmentActsProcessingWrapper"
                                         searchAction="#{transshipmentActsProcessingManager.update}"
+                                        showClearFiltersButton="true"
+                                        filters="#{transshipmentActsProcessingManager.filters}"
                                         styleClass="card">
                     <f:facet name="info">
                         <div class="row info-row">

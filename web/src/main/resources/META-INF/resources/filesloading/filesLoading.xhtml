@@ -20,6 +20,8 @@
             <h:form id="filesLoadingForm">
                 <i:dataComponentWrapper id="filesLoadingWrapper"
                                         searchAction="#{filesLoadingManager.update}"
+                                        showClearFiltersButton="true"
+                                        filters="#{filesLoadingManager.filters}"
                                         styleClass="card">
 
                     <f:facet name="info">
