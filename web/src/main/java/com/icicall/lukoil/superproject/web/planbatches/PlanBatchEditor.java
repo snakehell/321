@@ -963,7 +963,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             updateContractData(contractService.getContractData(searchCriteria),
                     purchaseContractData,
-                    messagesBundle.getString("moreThanOnePurchaseContractFound"),
+                    () -> messagesBundle.getString("purchaseContractHasBeenChanged"),
+                    () -> messagesBundle.getString("moreThanOnePurchaseContractFound"),
                     c -> true,
                     c -> {
                         purchaseContractData = c;
@@ -1013,7 +1014,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             updateContractData(contractService.getContractData(searchCriteria),
                     salesContractData,
-                    messagesBundle.getString("moreThanOneSalesContractFound"),
+                    () -> messagesBundle.getString("salesContractHasBeenChanged"),
+                    () -> messagesBundle.getString("moreThanOneSalesContractFound"),
                     salesContractPredicate,
                     c -> {
                         salesContractData = c;
@@ -1037,7 +1039,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void updateContractData(List<ContractDataDto> contracts,
                                     ContractDataDto currentContract,
-                                    String tooManyMessage,
+                                    Supplier<String> contractChangedMessageSupplier,
+                                    Supplier<String> tooManyMessageSupplier,
                                     Predicate<ContractDataDto> matcher,
                                     Consumer<ContractDataDto> onSuccessUpdater,
                                     Runnable noMatchesAction) {
@@ -1048,7 +1051,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             if (contracts.size() == 1) {
                 foundContract = Optional.of(contracts.get(0));
             } else {
-                ToastAssistant.showInfo(tooManyMessage);
+                ToastAssistant.showInfo(tooManyMessageSupplier.get());
 
                 if (currentContract != null) {
                     foundContract = contracts.stream()
@@ -1065,6 +1068,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 if (currentContract == null
                         || !(currentContract.getContractPositionId().equals(contract.getContractPositionId())
                                 && matcher.test(contract))) {
+
+                    if (currentContract != null
+                            && !currentContract.getMasterContractNumber().equals(contract.getMasterContractNumber())) {
+
+                        ToastAssistant.showInfo(contractChangedMessageSupplier.get());
+                    }
 
                     onSuccessUpdater.accept(contract);
                 }
