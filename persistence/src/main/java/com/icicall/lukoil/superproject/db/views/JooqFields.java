@@ -61,4 +61,5 @@ public class JooqFields {
     public static final Field<Boolean> HAS_EXTERNAL_LINKED_DOCUMENTS
             = field("has_external_linked_documents", Boolean.class);
     public static final Field<String> STATUS = field("status", String.class);
+    public static final Field<BigDecimal> DEVIATION_OR_REMAINDER = field("deviation_or_remainder", BigDecimal.class);
 }

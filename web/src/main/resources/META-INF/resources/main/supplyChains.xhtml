@@ -825,7 +825,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
                                   style="#{columnWidthController.getWidthStyle('remains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.remains}">
+                            <h:outputText value="#{item.deviationOrRemainder}">
                                 <f:converter converterId="super.AmountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -835,7 +835,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('percentRemains')}"
                                   style="#{columnWidthController.getWidthStyle('percentRemains')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.percentRemains}">
+                            <h:outputText value="#{item.deviationOrRemainderPercent}">
                                 <f:converter converterId="super.PercentConverter"/>
                             </h:outputText>
                         </p:column>

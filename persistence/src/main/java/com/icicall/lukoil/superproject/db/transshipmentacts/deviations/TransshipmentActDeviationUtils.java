@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts.deviations;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -24,6 +25,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROW_NUM;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -108,7 +110,9 @@ public class TransshipmentActDeviationUtils {
         // Ранжирование происходит на основании даты и номера предыдущего плеча для каждой позиции.
         val positionsQueue = buildActPositionsQueue(actId, shipmentId, inventoryPositionId);
         // На основании отсортированного списка позиций, распределяем в порядке очереди отгруженный объем.
-        val fifoCalculation = buildFifoCalculation(positionsQueue, totalShipped, lossCoefficient);
+        val fifoCalculation = buildFifoCalculation(positionsQueue,
+                coalesce(totalShipped, BigDecimal.ZERO),
+                lossCoefficient);
 
         return withRecursive(positionsQueue, fifoCalculation)
                 .select(fifoCalculation.field(POSITION_REMAINS))
@@ -116,10 +120,11 @@ public class TransshipmentActDeviationUtils {
                 .where(fifoCalculation.field(POSITION_ID).eq(positionId));
     }
 
-    public static Field<BigDecimal> buildRemainsField(Field<BigDecimal> shipped,
-                                                      Field<BigDecimal> positionRemains) {
+    public static Field<BigDecimal> buildDeviationOrRemainderField(Field<String> actionType,
+                                                                   Field<BigDecimal> shipped,
+                                                                   Field<BigDecimal> positionRemains) {
 
-        return when(shipped.isNull(), inline((BigDecimal) null))
+        return when(actionType.ne(ActionType.RECEIPT.name()).and(shipped.isNull()), inline((BigDecimal) null))
                 .otherwise(positionRemains);
     }
 

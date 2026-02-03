@@ -63,7 +63,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildDeviationOrRemainderField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
@@ -71,6 +71,7 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DEVIATION_OR_REMAINDER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
@@ -174,7 +175,10 @@ class SupplyChainsInfoView {
                 shipped.field(VALUE),
                 TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID,
                 TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID);
-        val remainsField = buildRemainsField(shipped.field(VALUE), remainsInfo.field(POSITION_REMAINS));
+
+        val deviationOrRemainder = buildDeviationOrRemainderField(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
+                shipped.field(VALUE),
+                remainsInfo.field(POSITION_REMAINS));
 
         final String basePositions = "base_positions";
         return name(basePositions)
@@ -213,14 +217,17 @@ class SupplyChainsInfoView {
                                 defaultStatusValues.field(STATUS),
                                 currentRequestStatus.field(STATUS),
                                 additionalDocumentsTransferStatusField,
-                                remainsField)));
+                                deviationOrRemainder,
+                                shipped.field(VALUE))));
     }
 
     private static Condition buildBasedPositionsCondition(@NonNull SupplyChainsSearchCriteria searchCriteria,
                                                           Field<String> defaultStatus,
                                                           Field<String> currentRequestStatus,
                                                           Field<String> additionalDocumentsTransferStatus,
-                                                          Field<BigDecimal> remainsField) {
+                                                          Field<BigDecimal> deviationOrRemainder,
+                                                          Field<BigDecimal> shipped) {
+
         Condition shipmentsWithFilledRouteNodesCondition = SHIPMENTS.ID.isNull()
                 .or(SHIPMENTS.DESTINATION_STATION_ID.isNotNull()
                         .and(SHIPMENTS.DEPARTURE_STATION_ID.isNotNull()));
@@ -272,7 +279,7 @@ class SupplyChainsInfoView {
 
         if (searchCriteria.getWithDeviations() != null) {
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
-                    .or(buildDeviationsCondition(searchCriteria.getWithDeviations(), remainsField)));
+                    .or(buildDeviationsCondition(searchCriteria.getWithDeviations(), deviationOrRemainder)));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
@@ -342,14 +349,16 @@ class SupplyChainsInfoView {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())) {
             condition = condition.and((TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(ActionType.RECEIPT.name())
-                    .or(buildTransshipmentStatusesCondition(searchCriteria.getTransshipmentStatuses(), remainsField))));
+                    .or(buildTransshipmentStatusesCondition(searchCriteria.getTransshipmentStatuses(),
+                            deviationOrRemainder,
+                            shipped))));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
                 && searchCriteria.getShipmentStatuses().size() == 1) {
 
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
-                    .or(buildShipmentStatusesCondition(searchCriteria.getShipmentStatuses(), remainsField)));
+                    .or(buildShipmentStatusesCondition(searchCriteria.getShipmentStatuses(), deviationOrRemainder)));
         }
 
         var transferStatusesCriteria = searchCriteria.getTransferStatuses();
@@ -527,8 +536,11 @@ class SupplyChainsInfoView {
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
 
         val receiptInfo = buildReceiptInfo();
-        val remainsField = getRemains(receiptInfo.field(VALUE),
-                coalesce(SHIPMENTS.WEIGHT, INVENTORY_POSITIONS.QUANTITY));
+        val deviationOrRemainder =
+                when(SHIPMENTS.ID.isNotNull().and(receiptInfo.field(VALUE).isNull()), inline((BigDecimal) null))
+                .otherwise(coalesce(SHIPMENTS.WEIGHT, INVENTORY_POSITIONS.QUANTITY)
+                        .minus(coalesce(receiptInfo.field(VALUE), BigDecimal.ZERO)));
+
         val query = with(receiptInfo).select(
                 baseShipmentsAndInventories.field(SHIPMENT_ID),
                 baseShipmentsAndInventories.field(INVENTORY_POSITION_ID),
@@ -548,7 +560,7 @@ class SupplyChainsInfoView {
                 coalesce(SHIPMENTS.WAYBILL_NUMBER, getInventoryNumber()).as(DOCUMENT_NUMBER),
                 getChainGroupDocDate().as(DOCUMENT_DATE),
                 coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(DOC_VEHICLE_NUMBER),
-                remainsField.as(POSITION_REMAINS),
+                deviationOrRemainder.as(DEVIATION_OR_REMAINDER),
                 SHIPMENT_CONDITIONS.ID,
                 SHIPMENT_CONDITIONS.NAME,
                 SHIPMENT_CONDITIONS.CODE,
@@ -603,14 +615,16 @@ class SupplyChainsInfoView {
                             coalesce(OPERATION_POINT.ID, INV_OPERATION_POINT.ID),
                             SHIPMENTS.DESTINATION_STATION_ID,
                             SHIPMENTS.SALES_MARKET,
-                            remainsField,
+                            deviationOrRemainder,
+                            receiptInfo.field(VALUE),
                             SHIPMENTS.ID,
                             INVENTORY_POSITIONS.ID,
                             INVENTORIES.ID,
                             INVENTORY_POSITIONS.SHORTAGE_INDICATOR,
                             coalesce(SHIPMENTS.DELETED, INVENTORY_POSITIONS.DELETED)));
 
-        val shipmentsRemainsField = getRemains(receiptInfo.field(VALUE), SHIPMENTS.WEIGHT);
+        val deviation = when(receiptInfo.field(VALUE).isNotNull(), SHIPMENTS.WEIGHT.minus(receiptInfo.field(VALUE)))
+                .otherwise(inline((BigDecimal) null));
         val additionalShipments = with(receiptInfo).select(
                 SHIPMENTS.ID.as(SHIPMENT_ID),
                 inline((UUID) null),
@@ -630,7 +644,7 @@ class SupplyChainsInfoView {
                 SHIPMENTS.WAYBILL_NUMBER.as(DOCUMENT_NUMBER),
                 SHIPMENTS.SHIPMENT_DATE.as(DOCUMENT_DATE),
                 coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(DOC_VEHICLE_NUMBER),
-                shipmentsRemainsField.as(POSITION_REMAINS),
+                deviation.as(DEVIATION_OR_REMAINDER),
                 SHIPMENT_CONDITIONS.ID,
                 SHIPMENT_CONDITIONS.NAME,
                 SHIPMENT_CONDITIONS.CODE,
@@ -672,14 +686,15 @@ class SupplyChainsInfoView {
                                 SHIPMENTS.DEPARTURE_STATION_ID,
                                 SHIPMENTS.DESTINATION_STATION_ID,
                                 SHIPMENTS.SALES_MARKET,
-                                shipmentsRemainsField,
+                                deviation,
+                                receiptInfo.field(VALUE),
                                 SHIPMENTS.ID,
                                 inline((UUID) null),
                                 inline((UUID) null),
                                 inline((Boolean) null),
                                 SHIPMENTS.DELETED)));
 
-        val invRemainsField = getRemains(receiptInfo.field(VALUE), INVENTORY_POSITIONS.QUANTITY);
+        val remains = INVENTORY_POSITIONS.QUANTITY.minus(coalesce(receiptInfo.field(VALUE), BigDecimal.ZERO));
         val additionalInventories = with(receiptInfo).select(
                 inline((UUID) null),
                 INVENTORY_POSITIONS.ID.as(INVENTORY_POSITION_ID),
@@ -699,7 +714,7 @@ class SupplyChainsInfoView {
                 getInventoryNumber().as(DOCUMENT_NUMBER),
                 INVENTORIES.DATE.as(DOCUMENT_DATE),
                 inline((String) null),
-                invRemainsField.as(POSITION_REMAINS),
+                remains.as(DEVIATION_OR_REMAINDER),
                 inline((UUID) null),
                 inline((String) null),
                 inline((String) null),
@@ -740,7 +755,8 @@ class SupplyChainsInfoView {
                                 INV_OPERATION_POINT.ID,
                                 inline((UUID) null),
                                 inline((String) null),
-                                invRemainsField,
+                                remains,
+                                receiptInfo.field(VALUE),
                                 inline((UUID) null),
                                 INVENTORY_POSITIONS.ID,
                                 INVENTORIES.ID,
@@ -788,7 +804,8 @@ class SupplyChainsInfoView {
                                                                    Field<UUID> operationPoint,
                                                                    Field<UUID> destinationPoint,
                                                                    Field<String> salesMarket,
-                                                                   Field<BigDecimal> remainsField,
+                                                                   Field<BigDecimal> deviationOrRemainder,
+                                                                   Field<BigDecimal> shipped,
                                                                    Field<UUID> shipmentId,
                                                                    Field<UUID> invPositionId,
                                                                    Field<UUID> invId,
@@ -836,7 +853,7 @@ class SupplyChainsInfoView {
 
         if (searchCriteria.getWithDeviations() != null) {
             condition = condition.and(shipmentId.isNull()
-                    .or(buildDeviationsCondition(searchCriteria.getWithDeviations(), remainsField)));
+                    .or(buildDeviationsCondition(searchCriteria.getWithDeviations(), deviationOrRemainder)));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
@@ -866,14 +883,16 @@ class SupplyChainsInfoView {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())) {
             condition = condition.and(shipmentId.isNotNull()
-                    .or(buildTransshipmentStatusesCondition(searchCriteria.getTransshipmentStatuses(), remainsField)));
+                    .or(buildTransshipmentStatusesCondition(searchCriteria.getTransshipmentStatuses(),
+                            deviationOrRemainder,
+                            shipped)));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
                 && searchCriteria.getShipmentStatuses().size() == 1) {
 
             condition = condition.and(shipmentId.isNull()
-                    .or(buildShipmentStatusesCondition(searchCriteria.getShipmentStatuses(), remainsField)));
+                    .or(buildShipmentStatusesCondition(searchCriteria.getShipmentStatuses(), deviationOrRemainder)));
         }
 
         if (searchCriteria.getSalesMarket() != null) {
@@ -981,10 +1000,10 @@ class SupplyChainsInfoView {
      * Используется только для актов отгрузки и отгрузок с НПЗ.
      */
     private static Condition buildDeviationsCondition(@NonNull Boolean withDeviations,
-                                                      Field<BigDecimal> remainsField) {
+                                                      Field<BigDecimal> deviation) {
         return withDeviations
-                ? remainsField.ne(BigDecimal.ZERO)
-                : remainsField.eq(BigDecimal.ZERO);
+                ? deviation.ne(BigDecimal.ZERO)
+                : deviation.eq(BigDecimal.ZERO);
     }
 
     /**
@@ -992,19 +1011,20 @@ class SupplyChainsInfoView {
      * Используется только для излишков и актов приема.
      */
     private static Condition buildTransshipmentStatusesCondition(List<TransshipmentStatus> transshipmentStatuses,
-                                                                 Field<BigDecimal> remainsField) {
+                                                                 Field<BigDecimal> remains,
+                                                                 Field<BigDecimal> shipped) {
         Condition condition = noCondition();
 
         if (transshipmentStatuses.contains(TransshipmentStatus.COMPLETELY)) {
-            condition = condition.or(remainsField.le(BigDecimal.ZERO));
+            condition = condition.or(shipped.isNotNull().and(remains.le(BigDecimal.ZERO)));
         }
 
         if (transshipmentStatuses.contains(TransshipmentStatus.PARTLY)) {
-            condition = condition.or(remainsField.gt(BigDecimal.ZERO));
+            condition = condition.or(shipped.isNotNull().and(remains.gt(BigDecimal.ZERO)));
         }
 
         if (transshipmentStatuses.contains(TransshipmentStatus.NOT_TRANSSHIPPED)) {
-            condition = condition.or(remainsField.isNull());
+            condition = condition.or(shipped.isNull());
         }
 
         return condition;
@@ -1015,11 +1035,11 @@ class SupplyChainsInfoView {
      * Используется только для актов отгрузки и отгрузок с НПЗ.
      */
     private static Condition buildShipmentStatusesCondition(List<ShipmentStatus> shipmentStatuses,
-                                                            Field<BigDecimal> remainsField) {
+                                                            Field<BigDecimal> deviation) {
         if (shipmentStatuses.contains(ShipmentStatus.ACCEPTED)) {
-            return remainsField.isNotNull();
+            return deviation.isNotNull();
         } else if (shipmentStatuses.contains(ShipmentStatus.ON_THE_WAY)) {
-            return remainsField.isNull();
+            return deviation.isNull();
         }
 
         return noCondition();
@@ -1408,14 +1428,5 @@ class SupplyChainsInfoView {
 
     static Field<String> getRefineryName() {
         return coalesce(SH_REFINERY.NAME, INV_REFINERY.NAME);
-    }
-
-    private static Field<BigDecimal> getRemains(Field<BigDecimal> shippedValue,
-                                                Field<BigDecimal> value) {
-
-        // В случае, если есть отгруженный объем, записываем в остаток: Объем - Отгруженный объем
-        // иначе null.
-        return when(shippedValue.isNotNull(), value.minus(shippedValue))
-                .otherwise(inline((BigDecimal) null));
     }
 }

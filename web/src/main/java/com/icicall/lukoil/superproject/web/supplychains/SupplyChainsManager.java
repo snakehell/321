@@ -311,7 +311,7 @@ public class SupplyChainsManager implements Serializable {
         @Override
         protected void addItem(SupplyChainReportDto item) {
             mass = sum(item, mass, SupplyChainReportDto::getVolume);
-            remains = sum(item, remains, SupplyChainReportDto::getRemains);
+            remains = sum(item, remains, SupplyChainReportDto::getDeviationOrRemainder);
         }
     }
 
