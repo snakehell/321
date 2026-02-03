@@ -566,7 +566,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
                     entity.getNumber(),
                     format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
                             userName));
-            uploadAct.markedInspectorPermissionViolation();
+            uploadAct.markInspectorPermissionViolation();
             uploadAct.failed(convertedData.getDtoId());
             remainAmount.setContinueSelection(false);
         }
@@ -701,7 +701,7 @@ public class TransshipmentActPositionsFifoMerging extends AbstractTransshipmentA
             status.addError(UploadResult.Category.ENTITY_MISMATCH_STATE,
                     format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
                             userName));
-            uploadAct.markedInspectorPermissionViolation();
+            uploadAct.markInspectorPermissionViolation();
             uploadAct.failed(convertedData.getDtoId());
             remainAmount.setContinueSelection(false);
         }
