@@ -152,7 +152,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                 merge(uploadAct, destinationPointValidator, shipmentsHandler, remainsFailedActs, createdActs, userName);
 
         modifyingActs.forEach(act -> {
-            if (!uploadAct.isMarkedInspectorPermissionViolation()) {
+            if (uploadAct.isMatchInspectorPermissions()) {
                 boolean actMatchForPermissions = checkActMatchForPermissions(act, userCompanyId);
 
                 if (!actMatchForPermissions) {
@@ -162,7 +162,7 @@ public class TransshipmentActPositionsMerging extends AbstractTransshipmentActDa
                     act.getSavedAct()
                             .getImportStatusBuilder()
                             .addError(Category.ENTITY_MISMATCH_STATE, message);
-                    uploadAct.markedInspectorPermissionViolation();
+                    uploadAct.markInspectorPermissionViolation();
                 }
             }
         });

@@ -191,11 +191,11 @@ public class UploadAct {
         transshipmentActDataMapping.put(id, actId);
     }
 
-    void markedInspectorPermissionViolation() {
+    void markInspectorPermissionViolation() {
         savingTransshipmentActs.setActsMatchInspectorPermissions(false);
     }
 
-    boolean isMarkedInspectorPermissionViolation() {
+    boolean isMatchInspectorPermissions() {
         return savingTransshipmentActs.isActsMatchInspectorPermissions();
     }
 
