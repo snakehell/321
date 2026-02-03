@@ -125,7 +125,6 @@ import static com.icicall.lukoil.superproject.db.subsoiltracts.SubsoilTractsView
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.buildNameHolder;
@@ -263,7 +262,6 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 shipped.field(VALUE),
                 SHIPMENTS.ID,
                 INVENTORY_POSITIONS.ID);
-        val remainsField = buildRemainsField(shipped.field(VALUE), remainsInfo.field(POSITION_REMAINS));
 
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
@@ -360,7 +358,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         INVENTORIES.NUMBER,
                         INVENTORIES.DATE,
                         INVENTORY_POSITIONS.NUMBER,
-                        remainsField.as(POSITION_REMAINS))
+                        remainsInfo.field(POSITION_REMAINS),
+                        shipped.field(VALUE))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -476,10 +475,14 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                             .positionNumber(r.get(INVENTORY_POSITIONS.NUMBER))
                             .build();
 
+            BigDecimal drainDeviation = null;
+            BigDecimal drainDeviationPercent = null;
             BigDecimal remains = r.get(POSITION_REMAINS);
-            BigDecimal percentRemains = remains != null
-                    ? calculateDrainDeviationPercent(remains, volume)
-                    : null;
+
+            if (r.get(shipped.field(VALUE)) != null) {
+                drainDeviation = remains;
+                drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            }
 
             val shipmentPoints = Optional.ofNullable(r.get(ROUTE_NODES.NAME))
                     .map(name -> RouteNodeDto.builder()
@@ -574,8 +577,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .routeChangeIndicator(r.get(ROUTE_CHANGE_INDICATOR))
                     .primaryPosition(r.get(TRANSSHIPMENT_ACT_POSITIONS.PRIMARY_POSITION))
                     .surplus(surplus)
-                    .drainDeviation(remains)
-                    .drainDeviationPercent(percentRemains)
+                    .remains(remains)
+                    .drainDeviation(drainDeviation)
+                    .drainDeviationPercent(drainDeviationPercent)
                     .build();
         });
     }

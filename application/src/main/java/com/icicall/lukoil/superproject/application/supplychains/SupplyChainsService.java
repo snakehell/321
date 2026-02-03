@@ -75,7 +75,7 @@ public class SupplyChainsService {
         return items.stream()
                 .collect(Collectors.toMap(
                         function,
-                        p -> Optional.ofNullable(p.getRemains()).orElse(p.getVolume()))
+                        p -> Optional.ofNullable(p.getDeviationOrRemainder()).orElse(p.getVolume()))
                 );
     }
 

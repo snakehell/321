@@ -132,12 +132,13 @@ import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoVi
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getRefineryName;
 import static com.icicall.lukoil.superproject.db.supplychains.SupplyChainsInfoView.getShoulderNumberField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildDeviationOrRemainderField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DEVIATION_OR_REMAINDER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DOCUMENT_NUMBER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
@@ -289,7 +290,10 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 shipped.field(VALUE),
                 actsChain.field(SHIPMENT_ID),
                 actsChain.field(INVENTORY_POSITION_ID));
-        val remainsField = buildRemainsField(shipped.field(VALUE), remainsInfo.field(POSITION_REMAINS));
+
+        val deviationOrRemainder = buildDeviationOrRemainderField(actsChain.field(ACTION_TYPE),
+                shipped.field(VALUE),
+                remainsInfo.field(POSITION_REMAINS));
 
         val loadingOrdersInfo = buildLoadingOrdersInfo();
         val stampDatesInfo = buildStampDatesInfo();
@@ -338,7 +342,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 coalesce(tankerName.field(TANKER_NAME_ENGLISH),
                         actsChain.field(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER))
                         .as(DOC_VEHICLE_NUMBER),
-                remainsField.as(POSITION_REMAINS),
+                deviationOrRemainder.as(DEVIATION_OR_REMAINDER),
                 actsChain.field(DOCUMENT_DATE),
                 SHIPMENT_CONDITIONS.ID,
                 SHIPMENT_CONDITIONS.NAME,
@@ -409,7 +413,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                         CHAIN_GROUP_DOC_DATE,
                         DOC_VEHICLE_NUMBER,
                         shipped.field(VALUE),
-                        POSITION_REMAINS,
+                        DEVIATION_OR_REMAINDER,
                         MTR_ID,
                         MTR_NAME,
                         CONTRACT,
@@ -479,7 +483,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 initialRows.field(CUSTOM_CARGO_DECLARATION),
                 initialRows.field(DOCUMENT_NUMBER),
                 initialRows.field(DOC_VEHICLE_NUMBER),
-                initialRows.field(POSITION_REMAINS),
+                initialRows.field(DEVIATION_OR_REMAINDER),
                 initialRows.field(DOCUMENT_DATE),
                 initialRows.field(SHIPMENT_CONDITIONS.ID),
                 initialRows.field(SHIPMENT_CONDITIONS.NAME),
@@ -636,9 +640,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
         ShipmentConditionDto shipmentCondition = buildShipmentCondition(record, transportationTypeConverter);
 
         BigDecimal volume = record.get(VALUE);
-        BigDecimal remains = record.get(POSITION_REMAINS);
-        BigDecimal percentRemains = remains != null
-                ? calculateDrainDeviationPercent(remains, volume)
+        BigDecimal deviationOrRemainder = record.get(DEVIATION_OR_REMAINDER);
+        BigDecimal deviationOrRemainderPercent = deviationOrRemainder != null
+                ? calculateDrainDeviationPercent(deviationOrRemainder, volume)
                 : null;
 
         RouteNodeDto operationPoint = record.get(OPERATION_POINT_ID) != null
@@ -683,8 +687,8 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 .documentNumber(record.get(DOCUMENT_NUMBER))
                 .vehicleNumber(record.get(DOC_VEHICLE_NUMBER))
                 .volume(volume)
-                .remains(record.get(POSITION_REMAINS))
-                .percentRemains(percentRemains)
+                .deviationOrRemainder(deviationOrRemainder)
+                .deviationOrRemainderPercent(deviationOrRemainderPercent)
                 .operationPoint(operationPoint)
                 .destinationPoint(destinationPoint)
                 .customsCargoDeclaration(record.get(CUSTOM_CARGO_DECLARATION))

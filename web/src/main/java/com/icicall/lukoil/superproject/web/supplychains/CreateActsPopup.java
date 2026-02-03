@@ -474,7 +474,7 @@ public class CreateActsPopup {
     }
 
     private Predicate<SupplyChainReportDto> getShippedPredicate() {
-        return i -> i.getRemains() != null && i.getRemains().signum() <= 0;
+        return i -> i.getDeviationOrRemainder() != null && i.getDeviationOrRemainder().signum() <= 0;
     }
 
     private String getFormattedShippedDocuments(List<SupplyChainReportDto> shippedDocuments) {

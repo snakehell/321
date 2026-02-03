@@ -36,8 +36,8 @@ public class SupplyChainReportDto {
     LocalDate documentDate;
     String vehicleNumber;
     BigDecimal volume;
-    BigDecimal remains;
-    BigDecimal percentRemains;
+    BigDecimal deviationOrRemainder;
+    BigDecimal deviationOrRemainderPercent;
     RouteNodeDto operationPoint;
     RouteNodeDto destinationPoint;
     String customsCargoDeclaration;

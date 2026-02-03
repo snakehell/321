@@ -42,12 +42,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.POSITION_REMAINS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsField;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildDeviationOrRemainderField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildRemainsInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.deviations.TransshipmentActDeviationUtils.buildShippedVolume;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DEVIATION_OR_REMAINDER;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ROUTE_NODE_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
@@ -86,7 +87,10 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
-        val remainsField = buildRemainsField(shipped.field(VALUE), remainsInfo.field(POSITION_REMAINS));
+
+        val deviationOrRemainder = buildDeviationOrRemainderField(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
+                shipped.field(VALUE),
+                remainsInfo.field(POSITION_REMAINS));
 
         val query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -102,7 +106,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                         INVENTORY_POSITIONS.NUMBER,
                         TRANSSHIPMENT_ACTS.NUMBER,
                         convertedPositionAmount.as(VALUE),
-                        remainsField.as(POSITION_REMAINS))
+                        deviationOrRemainder.as(DEVIATION_OR_REMAINDER))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(UOMS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
@@ -132,18 +136,18 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .outerApply(remainsInfo)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
-                        remainsField));
+                        deviationOrRemainder));
 
         return query.fetch(this::convert);
     }
 
     private static Condition buildCondition(@NonNull TransshipmentActPositionSearchCriteria searchCriteria,
                                             @NonNull Table<? extends Record> availableMtrClasses,
-                                            Field<BigDecimal> remainsField) {
+                                            @NonNull Field<BigDecimal> deviationOrRemainder) {
 
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                .and(remainsField.gt(BigDecimal.ZERO)
-                        .or(remainsField.isNull()));
+                .and(deviationOrRemainder.gt(BigDecimal.ZERO)
+                        .or(deviationOrRemainder.isNull()));
 
         if (searchCriteria.isRestricted()) {
             condition = condition.and(buildProducerSalesPlaceRestriction(
@@ -304,7 +308,7 @@ public class TransshipmentActPositionsDataQueryImpl implements TransshipmentActP
                 .inventoryPositionData(inventoryPositionData)
                 .documentNumber(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                 .value(r.get(VALUE))
-                .deviationOrRemainder(r.get(POSITION_REMAINS))
+                .deviationOrRemainder(r.get(DEVIATION_OR_REMAINDER))
                 .build();
     }
 }
