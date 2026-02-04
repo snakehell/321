@@ -715,10 +715,9 @@
                          emptyMessage="#{dataTableBundle['noData']}">
 
                 <p:column styleClass="action"
-                          rendered="#{accessLevels.canWrite() or accessLevels.canDelete()}">
+                          rendered="#{accessLevels.canWrite() and not planBatch.deleted}">
                     <f:facet name="header">
                         <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
-                                       rendered="#{accessLevels.canWrite()}"
                                        process="tankerloadPositionsTable
                                                 planBatchEditorForm:planBatchEditor:planBatchTabs:mtrSelectOneMenu"
                                        update="tankerloadPositionsTable"
@@ -730,7 +729,7 @@
                     </f:facet>
 
                     <p:commandLink action="#{planBatchEditor.removeTankerloadPosition(tankerloadData)}"
-                                   rendered="#{accessLevels.canDelete() and tankerloadData.canBeDeleted}"
+                                   rendered="#{tankerloadData.canBeDeleted}"
                                    process="@this"
                                    update="tankerloadPositionsTable"
                                    partialSubmit="true"
@@ -782,7 +781,7 @@
                 <p:columnGroup type="footer">
                     <p:row>
                         <p:column styleClass="total"
-                                  colspan="#{accessLevels.canWrite() or accessLevels.canDelete() ? 2 : 1}">
+                                  colspan="#{accessLevels.canWrite() and not planBatch.deleted ? 2 : 1}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>

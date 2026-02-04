@@ -32,7 +32,7 @@
                          emptyMessage="#{dataTableBundle['noData']}">
 
                 <p:column styleClass="action"
-                          rendered="#{planBatchEditor.completeStatusDisabled}">
+                          rendered="#{planBatchEditor.completeStatusDisabled and not planBatch.deleted}">
                     <f:facet name="header">
                         <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                         object="#{planBatchEditor.createAcceptanceAct()}"
@@ -96,7 +96,7 @@
                 </p:column>
 
                 <p:columnGroup type="footer">
-                    <p:column styleClass="total" colspan="#{planBatchEditor.completeStatusDisabled ? 4 : 3}">
+                    <p:column styleClass="total" colspan="#{planBatchEditor.completeStatusDisabled and not planBatch.deleted ? 4 : 3}">
                         <f:facet name="footer">
                             <h:outputText value="#{applicationBundle['total']}:"/>
                         </f:facet>
@@ -128,7 +128,7 @@
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled}">
+                              rendered="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled and not planBatch.deleted}">
                         <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                         object="#{planBatchEditor.getActByTankerloadPosition(position)}"
                                         rendered="#{not (position.tankerloadPosition.deleted and empty position.transshipmentAct)}"
@@ -222,7 +222,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled ? 9 : 8}">
+                        <p:column styleClass="total" colspan="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled and not planBatch.deleted ? 9 : 8}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
@@ -246,7 +246,7 @@
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled}">
+                              rendered="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled and not planBatch.deleted}">
                         <f:facet name="header">
                             <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                             object="#{planBatchEditor.createShipmentAct()}"
@@ -293,7 +293,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled ? 4 : 3}">
+                        <p:column styleClass="total" colspan="#{accessLevels.canWrite() and planBatchEditor.completeStatusDisabled and not planBatch.deleted ? 4 : 3}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
@@ -325,7 +325,7 @@
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
-                              rendered="#{planBatchEditor.completeStatusDisabled}">
+                              rendered="#{planBatchEditor.completeStatusDisabled and not planBatch.deleted}">
                         <f:facet name="header">
                             <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
                                             object="#{planBatchEditor.createAcceptanceToCommissionAct()}"
@@ -383,7 +383,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="#{planBatchEditor.completeStatusDisabled ? 3 : 2}">
+                        <p:column styleClass="total" colspan="#{planBatchEditor.completeStatusDisabled and not planBatch.deleted ? 3 : 2}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>

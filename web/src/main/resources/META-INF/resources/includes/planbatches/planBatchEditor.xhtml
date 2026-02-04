@@ -20,7 +20,7 @@
             <i:editor id="planBatchEditor"
                       title="#{applicationBundle['planBatch']}"
                       controller="#{planBatchEditor}"
-                      editable="#{accessLevels.canWrite()}"
+                      editable="#{accessLevels.canWrite() and not planBatchEditor.planBatch.deleted}"
                       validator="#{planBatchEditor.validate()}"
                       styleClass="wide-container plan-batch-editor">
 

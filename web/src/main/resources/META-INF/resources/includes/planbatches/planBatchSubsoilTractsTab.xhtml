@@ -14,7 +14,7 @@
                      emptyMessage="#{dataTableBundle['noData']}">
 
             <p:column styleClass="action"
-                      rendered="#{accessLevels.canWrite()}">
+                      rendered="#{accessLevels.canWrite() and not planBatchEditor.planBatch.deleted}">
                 <f:facet name="header">
                     <super:subsoilTractInlineChooser id="subsoilTractInlineChooser"
                                                      popupTitle="#{applicationBundle['licenseArea']}"
