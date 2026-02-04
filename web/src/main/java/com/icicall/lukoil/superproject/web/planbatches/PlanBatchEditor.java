@@ -423,6 +423,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillBusinessOperationDependentFields();
         fillSalesContractData();
         fillPurchaseContractData();
+
+        if (planBatch.isCopy()) {
+            updateSalesContractData();
+            updatePurchaseContractData();
+        }
+
         fillTransportationOrders();
         fillScheduleOwner();
         fillSelectedTransportationOrder();
@@ -1238,11 +1244,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSalesContractData() {
-        if (planBatch.isCopy()) {
-            updateSalesContractData();
-            return;
-        }
-
         ContractDto salesContract = planBatch.getSalesContract();
         if (salesContract == null) {
             salesContractData = null;
@@ -1266,11 +1267,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillPurchaseContractData() {
-        if (planBatch.isCopy()) {
-            updatePurchaseContractData();
-            return;
-        }
-
         ContractDto purchaseContract = planBatch.getPurchaseContract();
         if (purchaseContract == null) {
             purchaseContractData = null;
@@ -3368,6 +3364,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isSeaTransportation() {
+        if (planBatch == null) {
+            return false;
+        }
+
         BusinessOperationDto businessOperation = planBatch.getBusinessOperation();
         return businessOperation.isTransportable() && businessOperation.getShipmentCondition().isSea();
     }
