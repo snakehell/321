@@ -1238,6 +1238,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSalesContractData() {
+        if (planBatch.isCopy()) {
+            updateSalesContractData();
+            return;
+        }
+
         ContractDto salesContract = planBatch.getSalesContract();
         if (salesContract == null) {
             salesContractData = null;
@@ -1261,6 +1266,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillPurchaseContractData() {
+        if (planBatch.isCopy()) {
+            updatePurchaseContractData();
+            return;
+        }
+
         ContractDto purchaseContract = planBatch.getPurchaseContract();
         if (purchaseContract == null) {
             purchaseContractData = null;
@@ -1735,8 +1745,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             var searchCriteria = CargoFlowSearchCriteria.builder()
                     .cargoType(planBatch.getCargoType())
                     .market(planBatch.getMarket())
-                    .producer(producer)
-                    .salesPlace(planBatch.getSalesPlace())
+                    .producerId(extractField(producer, CounterpartyDto::getId))
+                    .salesPlaceId(extractField(planBatch.getSalesPlace(), SalesPlaceDto::getId))
                     .businessOperation(planBatch.getBusinessOperation())
                     .active(true)
                     .username(currentUser.getUsername())
@@ -1953,7 +1963,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateRelatedFieldsWithSalesPlace();
         }
 
-        updateTankerloads();
+        if (!isSeaTransportation()) {
+            updateTankerloads();
+        }
+
         if (planBatch.isCommissionOilPlanBatch()) {
             fillSearchBySupplyDirection();
             updateSalesContractData();
@@ -1994,7 +2007,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setCompoundType(null);
             previousCargoFlow = null;
 
-            updateTankerloads();
+            if (!isSeaTransportation()) {
+                updateTankerloads();
+            }
+
             return;
         }
 
@@ -2104,7 +2120,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
         updateSalesPlaces();
         updateCargoFlow();
-        updateTankerloads();
+
+        if (!isSeaTransportation()) {
+            updateTankerloads();
+        }
 
         if (planBatch.isCommissionOilPlanBatch()) {
             fillSearchBySupplyDirection();
@@ -2252,9 +2271,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setOilType(null);
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
-            planBatch.setSalesPlace(null);
             planBatch.setDestinationCountry(extractField(planBatch.getCustomer(), CounterpartyDto::getCountry));
-            updateSalesPlaces();
+
+            if (!isSalesPlaceDisabled()) {
+                planBatch.setSalesPlace(null);
+                updateSalesPlaces();
+            }
+
             fillSearchBySupplyDirection();
             updateSalesContractData();
         }
@@ -3079,7 +3102,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         RouteNodeDto transshipmentPoint = null;
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
-        if (planBatch.getBusinessOperation().isTransportable() && shipmentCondition.isSea()) {
+        if (isSeaTransportation()) {
             transshipmentPoint = planBatch.getDeparturePort();
         }
 
@@ -3302,7 +3325,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public boolean isSalesPlaceDisabled() {
         return planBatch != null
                 && ((planBatch.isCommissionOilPlanBatch() && planBatchHasLinkedActPositionWithPostStatus)
-                    || planBatch.getProducer() == null);
+                    || planBatch.getProducer() == null
+                    || planBatch.getMarket() == null
+                    || isShippingDocumentReceived());
     }
 
     public boolean isSalesPlaceUnavailable(SalesPlaceDto salesPlace) {
@@ -3340,6 +3365,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isOutsideTransportation() {
         return isTransportationInfoAvailable() && !planBatch.getBusinessOperation().isTransportable();
+    }
+
+    public boolean isSeaTransportation() {
+        BusinessOperationDto businessOperation = planBatch.getBusinessOperation();
+        return businessOperation.isTransportable() && businessOperation.getShipmentCondition().isSea();
     }
 
     public String getPaymentOrderStatus() {
@@ -3770,9 +3800,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         private boolean isValidDeparturePort() {
-            BusinessOperationDto businessOperation = planBatch.getBusinessOperation();
-
-            if (businessOperation.isTransportable() && businessOperation.getShipmentCondition().isSea()) {
+            if (isSeaTransportation()) {
                 return planBatch.getDeparturePort() != null;
             }
 

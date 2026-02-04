@@ -11,7 +11,6 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import javax.faces.context.FacesContext;
 import javax.validation.constraints.NotBlank;
-
 import java.util.Locale;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
@@ -21,13 +20,26 @@ public class CargoFlowChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.cargoflows.CargoFlowChooser";
 
     public CargoFlowSearchCriteria getSearchCriteria(@NotBlank String username) {
+        CounterpartyDto producer = getProducer();
+        SalesPlaceDto salesPlace = getSalesPlace();
+
         return CargoFlowSearchCriteria.builder()
                 .cargoType(getCargoType())
                 .market(getMarket())
-                .producerNameTemplate(strip(getProducerNameTemplate()))
+                .producerId(producer == null
+                        ? null
+                        : producer.getId())
+                .producerNameTemplate(producer == null
+                        ? strip(getProducerNameTemplate())
+                        : null)
                 .departurePointNameTemplate(strip(getDeparturePointNameTemplate()))
                 .destinationPointNameTemplate(strip(getDestinationPointNameTemplate()))
-                .salesPlaceNameTemplate(strip(getSalesPlaceNameTemplate()))
+                .salesPlaceId(salesPlace == null
+                        ? null
+                        : salesPlace.getId())
+                .salesPlaceNameTemplate(salesPlace == null
+                        ? strip(getSalesPlaceNameTemplate())
+                        : null)
                 .businessOperation(getBusinessOperation())
                 .active(true)
                 .username(username)

@@ -39,7 +39,9 @@ import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirecti
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -92,9 +94,6 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                     .on(SUPPLY_CONDITIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_CONDITION_ID))
                 .leftJoin(SUPPLY_DIRECTIONS)
                     .on(SUPPLY_DIRECTIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
-                .leftJoin(SALES_PLACES_SUPPLY_DIRECTIONS)
-                    .on(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID
-                            .eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
                 .outerApply(additionalAgreementInfo)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
@@ -206,8 +205,12 @@ public class ContractDataQueryImpl implements ContractDataQuery {
         }
 
         if (searchCriteria.isSearchBySupplyDirection()) {
-            condition = condition.and(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID
-                    .eq(searchCriteria.getSalesPlaceId()));
+            condition = condition.and(exists(selectOne()
+                    .from(SALES_PLACES_SUPPLY_DIRECTIONS)
+                    .where(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID
+                            .eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID)
+                                .and(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID
+                                        .eq(searchCriteria.getSalesPlaceId())))));
         }
 
         if (ContractVersion.LATEST_AGREEMENT == searchCriteria.getContractVersion()) {

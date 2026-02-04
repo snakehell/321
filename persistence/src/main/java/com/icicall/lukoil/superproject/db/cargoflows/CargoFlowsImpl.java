@@ -107,8 +107,8 @@ public class CargoFlowsImpl implements CargoFlows {
                     CARGO_FLOWS.SALES_PLACES_ID));
         }
 
-        if (searchCriteria.getProducer() != null) {
-            condition = condition.and(CARGO_FLOWS.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));
+        if (searchCriteria.getProducerId() != null) {
+            condition = condition.and(CARGO_FLOWS.PRODUCER_ID.eq(searchCriteria.getProducerId()));
         }
 
         if (searchCriteria.getDeparturePoint() != null) {
@@ -120,8 +120,8 @@ public class CargoFlowsImpl implements CargoFlows {
                     CARGO_FLOWS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
         }
 
-        if (searchCriteria.getSalesPlace() != null) {
-            condition = condition.and(CARGO_FLOWS.SALES_PLACES_ID.eq(searchCriteria.getSalesPlace().getId()));
+        if (searchCriteria.getSalesPlaceId() != null) {
+            condition = condition.and(CARGO_FLOWS.SALES_PLACES_ID.eq(searchCriteria.getSalesPlaceId()));
         }
 
         if (searchCriteria.getCargoType() != null) {

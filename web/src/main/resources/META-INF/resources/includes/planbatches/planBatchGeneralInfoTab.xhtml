@@ -393,7 +393,7 @@
             <super:routeNodeChooser id="departurePortChooser"
                                     value="#{planBatch.departurePort}"
                                     label="#{applicationBundle['departurePort']}"
-                                    rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
+                                    rendered="#{planBatchEditor.seaTransportation}"
                                     shipmentCondition="#{businessOperation.shipmentCondition}"
                                     onChange="onDeparturePortChange();"
                                     required="true"
