@@ -116,6 +116,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     List<TankerloadPositionDto> copiedTankerloadPositions = new ArrayList<>();
 
     boolean deleted;
+    boolean copy;
 
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;

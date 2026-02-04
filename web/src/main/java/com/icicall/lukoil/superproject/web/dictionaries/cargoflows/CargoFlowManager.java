@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -85,10 +87,10 @@ public class CargoFlowManager implements Serializable {
 
         public CargoFlowSearchCriteria toSearchCriteria() {
             return CargoFlowSearchCriteria.builder()
-                    .producer(producer)
+                    .producerId(extractField(producer, CounterpartyDto::getId))
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
-                    .salesPlace(salesPlace)
+                    .salesPlaceId(extractField(salesPlace, SalesPlaceDto::getId))
                     .cargoType(cargoType)
                     .username(username)
                     .businessOperations(businessOperations)
