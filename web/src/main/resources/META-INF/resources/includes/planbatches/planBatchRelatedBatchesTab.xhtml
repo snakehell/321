@@ -16,7 +16,7 @@
            value="#{planBatchEditor.planBatch}"/>
 
     <div class="editor-block">
-        <div jsf:rendered="#{planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH}" class="row">
+        <div jsf:rendered="#{accessLevels.canWrite() and planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH and not planBatch.deleted}" class="row">
             <p:commandLink id="linkAgentPlanBatchesButton"
                            value="#{applicationBundle['linkAgentPlanBatches']}"
                            action="#{planBatchEditor.linkAgentPlanBathes()}"
@@ -32,7 +32,8 @@
                      tableStyleClass="if-data-table highlight"
                      emptyMessage="#{dataTableBundle['noData']}">
 
-            <p:column styleClass="action">
+            <p:column styleClass="action"
+                      rendered="#{accessLevels.canWrite() and not planBatch.deleted}">
                 <f:facet name="header">
                     <super:planBatchInlineChooser id="planBatchInlineChooser"
                                                   popupTitle="#{applicationBundle['planBatch']}"
@@ -42,8 +43,7 @@
                                                                     ? [PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION]
                                                                     : [PlanBatchType.AGENT_OIL]}"
                                                   parentless="true"
-                                                  rendered="#{accessLevels.canWrite()
-                                                                and planBatch.planBatchType != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                                  rendered="#{planBatch.planBatchType != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                                                   linkStyleClass="btn-flat"
                                                   icon="fa fa-plus-circle"
                                                   onChange="onRelatedPlanBatchChosen()"
@@ -57,7 +57,7 @@
                 </f:facet>
 
                 <p:commandLink action="#{planBatchEditor.removeRelatedPlanBatch(relatedPlanBatch)}"
-                               rendered="#{accessLevels.canWrite() and relatedPlanBatch.removable}"
+                               rendered="#{relatedPlanBatch.removable}"
                                process="@this"
                                update="relatedPlanBatchesTable"
                                partialSubmit="true"
@@ -115,7 +115,8 @@
             </p:column>
 
             <p:columnGroup type="footer">
-                <p:column styleClass="total" colspan="7">
+                <p:column styleClass="total"
+                          colspan="#{accessLevels.canWrite() and not planBatch.deleted ? 7 : 6}">
                     <f:facet name="footer">
                         <h:outputText value="#{applicationBundle['total']}:"/>
                     </f:facet>

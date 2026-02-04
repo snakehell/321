@@ -476,7 +476,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     // В момент выполнения этого метода activeTabIndex уже имеет обновленное значение.
     public void onTabChange() {
-        if (accessLevels.canWrite()) {
+        if (accessLevels.canWrite() && !planBatch.isDeleted()) {
             validateRequiredFields();
         }
 

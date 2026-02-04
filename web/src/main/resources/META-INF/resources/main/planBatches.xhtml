@@ -1286,8 +1286,8 @@
                                     parentComponent="planBatchesContainer"
                                     afterSave="#{planBatchesManager.update()}"
                                     renderAfterSave="planBatchesForm"
-                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
-                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    icon="fa #{accessLevels.canWrite() and not item.deleted ? 'fa-pencil' : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() and not item.deleted ? 'edit' : 'view']}"
                                     styleClass="btn-flat"/>
                         </p:column>
 
