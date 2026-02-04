@@ -34,7 +34,9 @@ public class CargoFlowChooserManager {
         if ((!StringUtils.hasText(producerName) || producerName.length() < 3)
                 && (!StringUtils.hasText(departurePointName) || departurePointName.length() < 3)
                 && (!StringUtils.hasText(destinationPoint) || destinationPoint.length() < 3)
-                && (!StringUtils.hasText(salesPlaceName) || salesPlaceName.length() < 3)) {
+                && (!StringUtils.hasText(salesPlaceName) || salesPlaceName.length() < 3)
+                && searchCriteria.getSalesPlaceId() == null
+                && searchCriteria.getProducerId() == null) {
 
             String message = messagesBundle.getString("needAtLeastThreeSymbolForSearch");
             ToastAssistant.showError(message);
