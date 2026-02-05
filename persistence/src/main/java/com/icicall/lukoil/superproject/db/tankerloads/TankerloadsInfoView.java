@@ -7,10 +7,10 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.Tankerloads;
+import com.icicall.lukoil.superproject.db.utils.IdentifiedName;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.experimental.FieldNameConstants;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
@@ -208,15 +208,14 @@ public class TankerloadsInfoView {
         return select(
                 arrayAggDistinct(
                         jsonbObject(
-                                key(CargoNamesHolder.Fields.name)
+                                key(IdentifiedName.Fields.name)
                                         .value(when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
                                                 OIL_TYPES.NAME)
                                                 .otherwise(MATERIAL_TECHNICAL_RESOURCES.NAME)),
-                                key(CargoNamesHolder.Fields.englishName)
+                                key(IdentifiedName.Fields.englishName)
                                         .value(when(tankerloads.CARGO_TYPE.eq(CargoType.OIL.name()),
                                                 OIL_TYPES.ENGLISH_NAME)
-                                                .otherwise(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME))
-                        )
+                                                .otherwise(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME)))
                 ).as(CARGO_NAMES))
                 .from(TANKERLOAD_POSITIONS)
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -230,7 +229,7 @@ public class TankerloadsInfoView {
     }
 
     static List<NameHolder> buildCargoNames(Record record) {
-        CargoNamesHolder[] items = record.get(CARGO_NAMES, CargoNamesHolder[].class);
+        IdentifiedName[] items = record.get(CARGO_NAMES, IdentifiedName[].class);
 
         if (items == null || items.length == 0) {
             return List.of();
@@ -247,7 +246,4 @@ public class TankerloadsInfoView {
                 .map(n -> new NameHolder(n, record.get(counterparties.ENGLISH_NAME)))
                 .orElse(null);
     }
-
-    @FieldNameConstants
-    private record CargoNamesHolder(String name, String englishName) {}
 }

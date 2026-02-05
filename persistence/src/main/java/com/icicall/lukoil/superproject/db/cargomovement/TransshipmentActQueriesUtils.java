@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.db.utils.IdentifiedName;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import lombok.AccessLevel;
@@ -837,15 +838,13 @@ public class TransshipmentActQueriesUtils {
                         jsonbObject(
                                 key(IdentifiedName.Fields.id).value(COUNTERPARTIES.ID),
                                 key(IdentifiedName.Fields.name).value(COUNTERPARTIES.NAME),
-                                key(IdentifiedName.Fields.englishName).value(COUNTERPARTIES.ENGLISH_NAME)
-                        )
+                                key(IdentifiedName.Fields.englishName).value(COUNTERPARTIES.ENGLISH_NAME))
                 ).as(PRODUCERS),
                 arrayAggDistinct(
                         jsonbObject(
                                 key(IdentifiedName.Fields.id).value(ROUTE_NODES.ID),
                                 key(IdentifiedName.Fields.name).value(ROUTE_NODES.NAME),
-                                key(IdentifiedName.Fields.englishName).value(ROUTE_NODES.ENGLISH_NAME)
-                        )
+                                key(IdentifiedName.Fields.englishName).value(ROUTE_NODES.ENGLISH_NAME))
                 ).as(DEPARTURE_POINTS),
                 groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
                 min(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
@@ -1044,7 +1043,4 @@ public class TransshipmentActQueriesUtils {
             return DateUtils.parse(routeTelegramDate);
         }
     }
-
-    @FieldNameConstants
-    private record IdentifiedName(UUID id, String name, String englishName) {}
 }
