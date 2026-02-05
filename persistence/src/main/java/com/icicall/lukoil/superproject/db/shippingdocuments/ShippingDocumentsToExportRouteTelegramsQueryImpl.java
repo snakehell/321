@@ -70,10 +70,10 @@ public class ShippingDocumentsToExportRouteTelegramsQueryImpl implements Shippin
                 .and(exists(buildRouteTelegramDocumentCondition()));
 
         if (since != null) {
-            condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD.ge(since));
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.ge(since));
         }
         if (till != null) {
-            condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD.le(till));
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.le(till));
         }
 
         final var query = jooq.create()
