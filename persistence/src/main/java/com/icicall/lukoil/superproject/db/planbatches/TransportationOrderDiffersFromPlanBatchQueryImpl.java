@@ -6,20 +6,20 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
-import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
-import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.buildEqualCondition;
-import static org.jooq.impl.DSL.not;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.buildComparisonQuery;
+import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.noCondition;
 
+//TODO: Remove this component
+@Deprecated
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -30,24 +30,19 @@ public class TransportationOrderDiffersFromPlanBatchQueryImpl implements Transpo
 
     @Override
     public boolean perform(@NonNull Integer planBatchId, @NonNull UUID transportationOrderId) {
-        var query = jooq.create()
-                .select(PLAN_BATCHES.ID)
-                .from(PLAN_BATCHES)
-                .join(TRANSPORTATION_ORDERS)
-                    .on(TRANSPORTATION_ORDERS.ID.eq(transportationOrderId))
-                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
-                .leftJoin(CUSTOM_CARGO_DECLARATIONS)
-                    .on(CUSTOM_CARGO_DECLARATIONS.ID.eq(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID))
-                .leftJoin(TANKERLOAD_POSITIONS)
-                    .on(TANKERLOAD_POSITIONS.INITIAL.isTrue()
-                        .and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)))
-                .leftJoin(TANKERLOADS)
-                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
-                .where(PLAN_BATCHES.ID.eq(planBatchId)
-                        .and(not(buildEqualCondition(PLAN_BATCHES,
-                                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
-                                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE))))
-                .limit(1);
-        return jooq.create().fetchExists(query);
+        val queryParameter = PlanBatchModifyDeterminerQueryParameter.builder()
+                .planBatchId(inline(planBatchId))
+                .transportationOrderId(inline(transportationOrderId))
+                .transportationOrderJoinCondition(TRANSPORTATION_ORDERS.ID.eq(transportationOrderId))
+                .routeTelegramNumber(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
+                .routeTelegramDate(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE)
+                .transportationOrderWhereCondition(noCondition())
+                .shippingDocumentsJoinBuilder((planBatches, query) ->
+                        query.leftJoin(SHIPPING_DOCUMENTS)
+                                .on(SHIPPING_DOCUMENTS.ID.eq(planBatches.SHIPPING_DOCUMENT_ID)))
+                .build();
+
+        return jooq.create()
+                .fetchExists(buildComparisonQuery(queryParameter));
     }
 }
