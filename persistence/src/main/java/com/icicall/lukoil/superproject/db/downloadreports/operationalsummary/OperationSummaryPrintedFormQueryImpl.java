@@ -16,6 +16,7 @@ import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.CommonTableExpression;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
@@ -58,6 +59,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
@@ -79,6 +81,7 @@ import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.select;
@@ -106,6 +109,7 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     private static final Field<String> TANKER_NAME = field("tanker_name", String.class);
     private static final Field<String> PLAN_BATCH_TYPE = field("pb_plan_batch_type", String.class);
     private static final Field<BigDecimal> PB_QUANTITY = field("pb_quantity", BigDecimal.class);
+    private static final Field<LocalDate> ACT_MAX_DATE = field("act_max_date", LocalDate.class);
 
     Jooq jooq;
 
@@ -113,11 +117,11 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
     public OperationSummaryPrintedForm perform(@NonNull OperationSummarySearchCriteria searchCriteria) {
         val loadingStatusConverter = new LoadingStatusConverter();
         val basePlanBatches = buildBasePlanBatches(searchCriteria);
-        val commercialDocuments = buildActsQuery(basePlanBatches);
-        val planBatches = buildPlanBatchesQuery(basePlanBatches, commercialDocuments);
+        val commercialDocuments = buildActsQuery(basePlanBatches, searchCriteria);
+        val planBatches = buildPlanBatchesQuery(basePlanBatches, searchCriteria);
 
         val query = jooq.create()
-                .with(basePlanBatches, commercialDocuments)
+                .with(basePlanBatches)
                 .select()
                 .from(commercialDocuments)
                 .unionAll(planBatches)
@@ -157,6 +161,17 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
             @NonNull OperationSummarySearchCriteria searchCriteria) {
         val availableCargoTypes = buildUniqueUserCargoTypeRestrictions(searchCriteria.getUsername());
 
+        val actMaxDate = select(max(TRANSSHIPMENT_ACTS.DATE).as(ACT_MAX_DATE))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)
+                        .and(getBaseActCondition()));
+
         final String basePlanBatches = "base_plan_batches";
         return name(basePlanBatches)
                 .as(select(PLAN_BATCHES.ID.as(PLAN_BATCH_ID),
@@ -170,7 +185,8 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                         SHIPPING_DOCUMENTS.ID.as(SHIPPING_DOCUMENT_ID),
                         SHIPMENT_CONDITIONS.CODE.as(PB_SHIPMENT_CONDITION_CODE),
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.as(PLAN_BATCH_TYPE),
-                        PLAN_BATCHES.QUANTITY_NET.as(PB_QUANTITY))
+                        PLAN_BATCHES.QUANTITY_NET.as(PB_QUANTITY),
+                        actMaxDate.field(ACT_MAX_DATE).as(ACT_MAX_DATE))
                         .from(PLAN_BATCHES)
                         .join(availableCargoTypes)
                             .on(availableCargoTypes.field(CARGO_TYPE).eq(OIL.name()))
@@ -188,7 +204,9 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                             .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                         .leftJoin(SHIPPING_DOCUMENTS)
                             .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
-                        .where(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getMonth().atDay(1))
+                        .outerApply(actMaxDate)
+                        .where((PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getMonth().atDay(1))
+                                .or(ACT_MAX_DATE.isNotNull()))
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()))
                                 .andNot(PLAN_BATCHES.DELETED)
                                 .and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.in(COMMISSION_OIL_WITH_TRANSPORTATION.name(),
@@ -198,8 +216,9 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                                         PLAN_BATCHES.SALES_PLACE_ID))));
     }
 
-    private CommonTableExpression<? extends Record> buildActsQuery(
-            CommonTableExpression<? extends Record> basePlanBatches) {
+    private Select<? extends Record> buildActsQuery(
+            CommonTableExpression<? extends Record> basePlanBatches,
+            OperationSummarySearchCriteria searchCriteria) {
 
         val tankerName = getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val convertedNetAmount =
@@ -207,64 +226,69 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
         val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes(TRANSSHIPMENT_ACT_POSITIONS.ID);
 
-        final String commercialDocuments = "commercial_documents";
-        return name(commercialDocuments)
-                .as(select(basePlanBatches.field(PLAN_BATCH_ID).as(PLAN_BATCH_ID),
-                        basePlanBatches.field(SALES_PLACE_ID).as(SALES_PLACE_ID),
-                        basePlanBatches.field(SALES_PLACE_NAME).as(SALES_PLACE_NAME),
-                        basePlanBatches.field(COUNTERPARTY_ID).as(COUNTERPARTY_ID),
-                        basePlanBatches.field(COUNTERPARTY_NAME).as(COUNTERPARTY_NAME),
-                        TRANSSHIPMENT_ACTS.DATE.as(DOCUMENT_DATE),
-                        tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
-                        basePlanBatches.field(CONTRACTS_FULL_NUMBER).as(CONTRACTS_FULL_NUMBER),
-                        basePlanBatches.field(CCD_EXTERNAL_NUMBER).as(CCD_EXTERNAL_NUMBER),
-                        basePlanBatches.field(ROUTE_TELEGRAM_NUMBER).as(ROUTE_TELEGRAM_NUMBER),
-                        sum(additionalVolumes.field(MASS_GROSS)).as(MASS_GROSS),
-                        sum(convertedNetAmount).as(NET_MASS_IN_TONS),
-                        SHIPMENT_CONDITIONS.CODE.as(SHIPMENT_CONDITION_CODE),
-                        coalesce(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS, LOADED.name()).as(STATUS),
-                        sum(additionalVolumes.field(BARREL_VOLUME)).as(BARREL_VOLUME),
-                        sum(additionalVolumes.field(MASS_GOST)).as(MASS_GOST))
-                        .from(basePlanBatches)
-                        .join(TRANSSHIPMENT_ACT_POSITIONS)
-                            .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(basePlanBatches.field(PLAN_BATCH_ID)))
-                        .join(TRANSSHIPMENT_ACTS)
-                            .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
-                        .join(TRANSSHIPMENT_ACT_TYPES)
-                            .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                        .join(UOMS)
-                            .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                        .join(SHIPMENT_CONDITIONS)
-                            .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                        .leftJoin(TANKERLOAD_POSITIONS)
-                            .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
-                        .outerApply(tankerName)
-                        .outerApply(additionalVolumes)
-                        .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                                .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true))
-                                .and(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(OIL.name())
-                                        .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID)))
-                                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(COMMISSION_ACCEPTANCE.name()))
-                                        .andNot(TRANSSHIPMENT_ACT_TYPES.OUTSIDE)))
-                        .groupBy(PLAN_BATCH_ID,
-                                SALES_PLACE_ID,
-                                SALES_PLACE_NAME,
-                                COUNTERPARTY_ID,
-                                COUNTERPARTY_NAME,
-                                TANKER_NAME,
-                                TRANSSHIPMENT_ACTS.ID,
-                                DOCUMENT_DATE,
-                                CONTRACTS_FULL_NUMBER,
-                                CCD_EXTERNAL_NUMBER,
-                                ROUTE_TELEGRAM_NUMBER,
-                                SHIPMENT_CONDITION_CODE,
-                                STATUS));
+        return select(basePlanBatches.field(PLAN_BATCH_ID).as(PLAN_BATCH_ID),
+                basePlanBatches.field(SALES_PLACE_ID).as(SALES_PLACE_ID),
+                basePlanBatches.field(SALES_PLACE_NAME).as(SALES_PLACE_NAME),
+                basePlanBatches.field(COUNTERPARTY_ID).as(COUNTERPARTY_ID),
+                basePlanBatches.field(COUNTERPARTY_NAME).as(COUNTERPARTY_NAME),
+                TRANSSHIPMENT_ACTS.DATE.as(DOCUMENT_DATE),
+                tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
+                basePlanBatches.field(CONTRACTS_FULL_NUMBER).as(CONTRACTS_FULL_NUMBER),
+                basePlanBatches.field(CCD_EXTERNAL_NUMBER).as(CCD_EXTERNAL_NUMBER),
+                basePlanBatches.field(ROUTE_TELEGRAM_NUMBER).as(ROUTE_TELEGRAM_NUMBER),
+                sum(additionalVolumes.field(MASS_GROSS)).as(MASS_GROSS),
+                sum(convertedNetAmount).as(NET_MASS_IN_TONS),
+                SHIPMENT_CONDITIONS.CODE.as(SHIPMENT_CONDITION_CODE),
+                coalesce(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS, LOADED.name()).as(STATUS),
+                sum(additionalVolumes.field(BARREL_VOLUME)).as(BARREL_VOLUME),
+                sum(additionalVolumes.field(MASS_GOST)).as(MASS_GOST))
+                .from(basePlanBatches)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(basePlanBatches.field(PLAN_BATCH_ID)))
+                .join(TRANSSHIPMENT_ACTS)
+                .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .join(UOMS)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                .join(SHIPMENT_CONDITIONS)
+                .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .outerApply(tankerName)
+                .outerApply(additionalVolumes)
+                .where(getBaseActCondition()
+                        .and(TRANSSHIPMENT_ACTS.DATE.between(
+                                searchCriteria.getMonth().atDay(1),
+                                searchCriteria.getMonth().atEndOfMonth())))
+                .groupBy(PLAN_BATCH_ID,
+                        SALES_PLACE_ID,
+                        SALES_PLACE_NAME,
+                        COUNTERPARTY_ID,
+                        COUNTERPARTY_NAME,
+                        TANKER_NAME,
+                        TRANSSHIPMENT_ACTS.ID,
+                        DOCUMENT_DATE,
+                        CONTRACTS_FULL_NUMBER,
+                        CCD_EXTERNAL_NUMBER,
+                        ROUTE_TELEGRAM_NUMBER,
+                        SHIPMENT_CONDITION_CODE,
+                        STATUS);
+    }
+
+    private Condition getBaseActCondition() {
+        return TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                .and(TANKERLOAD_POSITIONS.DELETED.isDistinctFrom(true))
+                .and(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(OIL.name())
+                        .and(notExists(buildActInPreviousActNumber(TRANSSHIPMENT_ACTS.ID)))
+                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.ne(COMMISSION_ACCEPTANCE.name()))
+                        .andNot(TRANSSHIPMENT_ACT_TYPES.OUTSIDE));
     }
 
     private Select<? extends Record> buildPlanBatchesQuery(CommonTableExpression<? extends Record> basePlanBatches,
-                                                           CommonTableExpression<? extends Record> commercialDocs) {
+                                                           OperationSummarySearchCriteria searchCriteria) {
         val pipeTransportationValues = buildPipeTransportationValues(basePlanBatches.field(SHIPPING_DOCUMENT_ID));
-        val grossVolume = resolvePlanBatchesGrossVolume(pipeTransportationValues, basePlanBatches, commercialDocs);
+        val grossVolume = resolvePlanBatchesGrossVolume(pipeTransportationValues, basePlanBatches);
         val status = resolvePlanBatchesStatus(basePlanBatches);
 
         return select(basePlanBatches.field(PLAN_BATCH_ID).as(PLAN_BATCH_ID),
@@ -285,16 +309,43 @@ public class OperationSummaryPrintedFormQueryImpl implements OperationSummaryPri
                 inline(null, MASS_GOST).as(MASS_GOST))
                 .from(basePlanBatches)
                 .outerApply(pipeTransportationValues)
-                .where(grossVolume.ne(BigDecimal.ZERO));
+                .where(grossVolume.ne(BigDecimal.ZERO)
+                        .and(getPlanBatchIncludeCondition(basePlanBatches, searchCriteria)));
+    }
+
+    /**
+     * Метод, определяющий попадание ПП в результирующую выборку относительно связанных актов.
+     * <br>
+     * Условием является отсутствие связанного акта у ПП (ПП в этом случае попадает в промежуток выгрузки отчета)
+     * или акт с максимальной датой, связанный с этой ПП, попадает в промежуток выгрузки отчета.
+     */
+    private Condition getPlanBatchIncludeCondition(CommonTableExpression<? extends Record> basePlanBatches,
+                                                   OperationSummarySearchCriteria searchCriteria) {
+        return basePlanBatches.field(ACT_MAX_DATE).isNull()
+                .or(basePlanBatches.field(ACT_MAX_DATE).between(
+                        searchCriteria.getMonth().atDay(1),
+                        searchCriteria.getMonth().atEndOfMonth()
+                ));
     }
 
     private Field<BigDecimal> resolvePlanBatchesGrossVolume(Select<?> pipeTransportationValues,
-                                                            CommonTableExpression<? extends Record> basePlanBatches,
-                                                            CommonTableExpression<? extends Record> commercialDocs) {
-        val actsGostAmount = select(sum(MASS_GOST))
-                .from(commercialDocs)
-                .where(commercialDocs.field(PLAN_BATCH_ID).eq(basePlanBatches.field(PLAN_BATCH_ID)))
-                .groupBy(PLAN_BATCH_ID);
+                                                            CommonTableExpression<? extends Record> basePlanBatches) {
+        val actsGostAmount = select((sum(
+                when(UOMS.CODE.eq(TON), TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(MASS_GOST))
+                .from(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
+                .join(UOMS)
+                    .on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID))
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(basePlanBatches.field(PLAN_BATCH_ID))
+                        .and(getBaseActCondition()));
+
         val massGost = coalesce(actsGostAmount, BigDecimal.ZERO);
         val tailValue = coalesce(pipeTransportationValues.field(TAIL_VALUE), BigDecimal.ZERO);
         val planBatchType = basePlanBatches.field(PLAN_BATCH_TYPE);
