@@ -14,6 +14,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.applyUserBasedCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.checkRestrictionExists;
+import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.selectOne;
@@ -22,6 +23,13 @@ import static org.jooq.impl.DSL.selectOne;
 public class ProducerSalesPlaceRestrictionConditionBuilder {
 
     public static Condition buildProducerSalesPlaceRestriction(String username,
+                                                               @NonNull Field<UUID> producerId,
+                                                               @NonNull Field<UUID> salesPlaceID) {
+        return applyUserBasedCondition(username,
+                () -> buildProducerSalesPlaceRestriction(cast(username, String.class), producerId, salesPlaceID));
+    }
+
+    public static Condition buildProducerSalesPlaceRestriction(@NonNull Field<String> username,
                                                                @NonNull Field<UUID> producerId,
                                                                @NonNull Field<UUID> salesPlaceID) {
 
@@ -36,12 +44,10 @@ public class ProducerSalesPlaceRestrictionConditionBuilder {
         Condition hasProducerRestrictions = exists(checkRestrictionExists(username, UserRestrictionType.PRODUCER));
         Condition hasSalesPlaceRestrictions = exists(checkRestrictionExists(username, UserRestrictionType.SALES_PLACE));
 
-        Condition restriction = buildProducerSalesPlaceRestriction(isMatchedByProducer,
+        return buildProducerSalesPlaceRestriction(isMatchedByProducer,
                 isMatchedBySalesPlace,
                 hasProducerRestrictions,
                 hasSalesPlaceRestrictions);
-
-        return applyUserBasedCondition(username, restriction);
     }
 
     private static Condition buildProducerSalesPlaceRestriction(@NonNull Condition isMatchedByProducer,

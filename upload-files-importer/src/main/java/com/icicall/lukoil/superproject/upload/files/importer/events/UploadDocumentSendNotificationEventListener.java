@@ -14,6 +14,9 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentNotification
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentEvent;
 import com.icicall.lukoil.superproject.parser.FileType;
@@ -42,6 +45,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
 @Slf4j
@@ -240,8 +244,13 @@ public class UploadDocumentSendNotificationEventListener {
                 .map(header -> new ShippingDocumentData.DocumentText(header.getId(), header.getFileName()))
                 .collect(Collectors.toList());
 
+        val planBatch = shippingDocument.getPlanBatch();
+
         return ShippingDocumentData.builder()
-                .planBatchProducer(shippingDocument.getPlanBatch().getProducer().getCode())
+                .planBatchProducer(extractField(planBatch.getProducer(), Counterparty::getCode))
+                .producerId(extractField(planBatch.getProducer(), Counterparty::getId))
+                .salesPlaceId(extractField(planBatch.getSalesPlace(), SalesPlace::getId))
+                .cargoType(CargoType.valueOf(planBatch.getCargoType().name()))
                 .notifyType(notifyType)
                 .number(shippingDocument.getPaymentAssignmentNumber())
                 .date(DateUtils.getDateFormatter().format(shippingDocument.getPaymentAssignmentDate()))

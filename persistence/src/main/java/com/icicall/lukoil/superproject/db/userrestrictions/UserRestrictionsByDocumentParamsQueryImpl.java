@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.userrestrictions.UserRestrict
 import com.icicall.lukoil.superproject.application.userrestrictions.UserRestrictionsDocumentParams;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.views.ProducerSalesPlaceRestrictionConditionBuilder;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -21,6 +23,7 @@ import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.PRODUCER;
+import static com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType.SALES_PLACE;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
@@ -35,7 +38,7 @@ public class UserRestrictionsByDocumentParamsQueryImpl implements UserRestrictio
     Jooq jooq;
 
     @Override
-    public List<String> perform(Set<UserRestrictionsDocumentParams> params, List<String> usernames) {
+    public List<String> perform(Set<UserRestrictionsDocumentParams> params, Collection<String> usernames) {
         val query = jooq.create()
                 .select(USER_RESTRICTIONS.USERNAME)
                 .from(USER_RESTRICTIONS)
@@ -60,8 +63,27 @@ public class UserRestrictionsByDocumentParamsQueryImpl implements UserRestrictio
     }
 
     private Condition buildParamsCondition(UserRestrictionsDocumentParams param) {
-        return buildUserRestrictionsCondition(PRODUCER, param.getProducerId())
-                .and(buildUserCargoTypeRestrictions(param.getCargoType()));
+        Condition cargoTypeRestriction = buildUserCargoTypeRestrictions(param.getCargoType());
+
+        if (param.getProducerId() != null && param.getSalesPlaceId() != null) {
+            return ProducerSalesPlaceRestrictionConditionBuilder.buildProducerSalesPlaceRestriction(
+                            USER_RESTRICTIONS.USERNAME,
+                            cast(param.getProducerId(), UUID.class),
+                            cast(param.getSalesPlaceId(), UUID.class))
+                    .and(cargoTypeRestriction);
+        }
+
+        if (param.getProducerId() != null) {
+            return buildUserRestrictionsCondition(PRODUCER, param.getProducerId())
+                    .and(cargoTypeRestriction);
+        }
+
+        if (param.getSalesPlaceId() != null) {
+            return buildUserRestrictionsCondition(SALES_PLACE, param.getSalesPlaceId())
+                    .and(cargoTypeRestriction);
+        }
+
+        return cargoTypeRestriction;
     }
 
     private Condition buildUserRestrictionsCondition(UserRestrictionType type, UUID id) {

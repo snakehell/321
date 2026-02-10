@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.mailings.shippingdocuments;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
@@ -14,10 +15,27 @@ import java.util.UUID;
 @Builder
 public class ShippingDocumentData {
     /**
-     * Производитель, указанный в плановой партии.
+     * Производитель, указанный в плановой партии (код КССС).
      */
+    @Deprecated
     @NonNull
     String planBatchProducer;
+
+    /**
+     * ID производителя, указанного в плановой партии.
+     */
+    UUID producerId;
+
+    /**
+     * ID района сбыта, указанного в плановой партии.
+     */
+    UUID salesPlaceId;
+
+    /**
+     * Тип груза, указанный в плановой партии.
+     */
+    @NonNull
+    CargoType cargoType;
 
     /**
      * Тип уведомления.
