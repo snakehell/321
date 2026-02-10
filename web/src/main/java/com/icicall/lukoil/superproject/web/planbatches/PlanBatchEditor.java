@@ -423,6 +423,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillBusinessOperationDependentFields();
         fillSalesContractData();
         fillPurchaseContractData();
+        fillSearchBySupplyDirection();
 
         if (planBatch.isCopy()) {
             updateSalesContractData();
@@ -443,7 +444,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillAcceptanceToCommissionActs();
         fillRelatedPlanBatches();
         fillExecutiveData();
-        fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
         fillAuthoritiesCurrentData();
