@@ -92,8 +92,7 @@ public class RiverloadsReportQueryImpl implements RiverloadsReportQuery {
                 .leftJoin(TANKERLOAD_COMMENTS)
                     .on(TANKERLOAD_COMMENTS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .outerApply(tankerName)
-                .where(buildCondition(searchCriteria))
-                .orderBy(ROUTE_NODES.NAME, TANKERLOADS.BERTH, TANKERLOADS.SHIPPING_DATE, TANKERLOADS.APPROACH_DATE);
+                .where(buildCondition(searchCriteria));
 
         Field<?>[] keys = {
                 TANKERLOADS.ID,

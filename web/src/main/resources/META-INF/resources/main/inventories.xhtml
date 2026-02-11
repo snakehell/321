@@ -28,7 +28,11 @@
                 <i:dataComponentWrapper id="inventoriesWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{inventoriesManager.update}"
+                                        unsortAction="#{inventoriesManager.sortItems}"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         showClearFiltersButton="true"
+                                        showClearSortingButton="true"
                                         filters="#{inventoriesManager.filters}"
                                         styleClass="card">
 
@@ -182,6 +186,7 @@
                                  value="#{inventoriesManager.items}"
                                  var="item"
                                  paginator="true"
+                                 allowUnsorting="true"
                                  pageLinks="5"
                                  rows="100"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
@@ -190,6 +195,8 @@
                                  tableStyleClass="if-data-table highlight"
                                  rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
 
                         <p:column id="select"
                                   styleClass="action"

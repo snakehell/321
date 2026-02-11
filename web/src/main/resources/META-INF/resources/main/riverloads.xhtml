@@ -34,6 +34,10 @@
                                         filters="#{riverloadsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        unsortAction="#{riverloadsManager.sortItems}"
+                                        showClearSortingButton="true"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         styleClass="card">
 
                     <c:set var="totalInfo"
@@ -304,6 +308,7 @@
                     <p:remoteCommand name="updateRiverloadsTable"
                                      process="@this"
                                      update="riverloadsTable"
+                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <h:outputText id="editTitleText" style="display:none" value="#{applicationBundle['editInTable']}" />
@@ -321,6 +326,7 @@
                                  rowStyleClass="#{reportItem.deleted ? 'deleted' : ''}"
                                  draggableColumns="true"
                                  resizableColumns="true"
+                                 allowUnsorting="true"
                                  editable="#{accessLevels.canWrite() and not reportItem.deleted}"
                                  editMode="row"
                                  liveResize="true"
@@ -335,16 +341,16 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="riverloadsForm:riverloadsWrapper:riverloadsTable
-                                        riverloadsForm:riverloadsWrapper:riverloadsColumnToggler"/>
+                                        riverloadsForm:riverloadsWrapper:riverloadsColumnToggler"
+                                oncomplete="initDropdowns()"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort"
-                                oncomplete="initDropdowns()"/>
+                                oncomplete="saveTableSort()"/>
                         <p:ajax event="rowEdit"
                                 process="@this"
                                 listener="#{riverloadsManager.saveRow}"
                                 oncomplete="if (!args.validationFailed) {
                                                 checkEditingAndShowButtons(),
-                                                initDropdowns(),
                                                 updateRiverloads()
                                             } else {
                                                 hideAllButtons();
@@ -356,7 +362,8 @@
                         <p:ajax event="rowEditCancel"
                                 process="@this"
                                 listener="#{riverloadsManager.prepareToCancelEditingRow}"
-                                oncomplete="checkEditingAndShowButtons(), initDropdowns(), updateRiverloads()"/>
+                                oncomplete="checkEditingAndShowButtons(), updateRiverloads()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
 
                         <p:headerRow field="portAndBerth"
                                      styleClass="ui-helper-hidden">
@@ -414,12 +421,11 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
                                   styleClass="action column-width-bounded"
                                   toggleable="false">
-                            <super:dropdown id="dropdownMenu"
-                                            icon="fa fa-ellipsis-v"
-                                            title="#{portalBundle['menu']}"
-                                            styleClass="rendered-buttons"
-                                            constrainWidth="false"
-                                            handleStyleClass="btn-flat">
+                            <i:tableDropdown id="dropdownMenu"
+                                             icon="fa fa-ellipsis-v"
+                                             title="#{portalBundle['menu']}"
+                                             styleClass="rendered-buttons"
+                                             handleStyleClass="btn-flat">
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="riverloadEditorForm:riverloadEditor"
@@ -440,7 +446,7 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </li>
-                            </super:dropdown>
+                            </i:tableDropdown>
                         </p:column>
 
                         <p:column id="port"
@@ -692,20 +698,6 @@
                     </p:dataTable>
 
                     <script>
-                        function initDropdowns() {
-                            const options = {
-                                container: document.body,
-                                coverTrigger: false,
-                                hover: false,
-                                constrainWidth: false,
-                                autoFocus: false,
-                            };
-
-                            $('.menu-dropdown-trigger').each(function () {
-                                M.Dropdown.init($(this), options);
-                            })
-                        }
-
                         function applyRowEditorTitles() {
                             const editTitle = document.querySelector('[id$="editTitleText"]')?.textContent;
                             const saveTitle = document.querySelector('[id$="saveTitleText"]')?.textContent;
@@ -724,9 +716,6 @@
 
                         $(document).ready(applyRowEditorTitles);
                         $(document).on('pfAjaxComplete', applyRowEditorTitles);
-                        $(document).ready(function () {
-                            initDropdowns();
-                        });
 
                         function hideAllButtons() {
                             document.querySelectorAll('.riverloads-table .rendered-buttons').forEach(btn => {

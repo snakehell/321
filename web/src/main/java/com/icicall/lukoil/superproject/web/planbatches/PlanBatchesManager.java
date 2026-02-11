@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
@@ -55,7 +56,6 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFi
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -196,10 +196,10 @@ public class PlanBatchesManager implements Serializable {
         filters.save();
     }
 
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<PlanBatchReportDto>> sorter = this::sortItems;
 
-        dataTableContextSorter.sort(DataTablePath.PLAN_BATCHES, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.PLAN_BATCHES.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     private void sortItems(List<PlanBatchReportDto> list) {

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.inventories;
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -17,7 +18,6 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.RouteNodeFilterConverter;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -88,12 +88,13 @@ public class InventoriesManager implements Serializable {
         filters.save();
     }
 
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<InventoryReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(InventoryReportDto::getDate, nullsLast(reverseOrder()))
-                        .thenComparing(InventoryReportDto::getTransshipmentPointName, nullsLast(naturalOrder())));
+                        .thenComparing(InventoryReportDto::getTransshipmentPointName, nullsLast(naturalOrder()))
+                        .thenComparing(InventoryReportDto::getId));
 
-        dataTableContextSorter.sort(DataTablePath.INVENTORIES, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.INVENTORIES.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     public EditableData<InventoryDto, InventoryPositionDto> create() {

@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.portshipments.PortShipmentsService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -31,6 +32,7 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFi
 import com.icicall.lukoil.superproject.web.converters.filterconverters.UnloadPointsFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.tankerloads.LoadingDatesFilters;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
@@ -68,6 +70,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.EXTENDED_PERIOD_LIMIT;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.comparing;
 import static java.util.function.BinaryOperator.maxBy;
 import static java.util.function.BinaryOperator.minBy;
 
@@ -82,6 +85,7 @@ public class PortShipmentsManager implements Serializable {
     final PortShipmentsConverter<PortShipmentsPrintedForm> portShipmentsPrintedFormConverter;
     final ResourceBundle messagesBundle;
     final LocaleController localeController;
+    final DataTableContextSorter dataTableContextSorter;
     @Getter
     final Filters filters;
     @Getter
@@ -91,6 +95,7 @@ public class PortShipmentsManager implements Serializable {
     List<PortShipmentReportItem> items;
 
     List<PortShipmentsPrintedForm> printedForm;
+    boolean viewIsCreated;
 
     public PortShipmentsManager(PortShipmentsService service,
                                 PortShipmentsExcelExporter excelExporter,
@@ -99,7 +104,8 @@ public class PortShipmentsManager implements Serializable {
                                 ResourceBundle messagesBundle,
                                 LocaleController localeController,
                                 ShipmentConditions shipmentConditions,
-                                Filters filters) {
+                                Filters filters,
+                                DataTableContextSorter dataTableContextSorter) {
 
         this.service = service;
         this.excelExporter = excelExporter;
@@ -108,12 +114,14 @@ public class PortShipmentsManager implements Serializable {
         this.messagesBundle = messagesBundle;
         this.localeController = localeController;
         this.filters = filters;
+        this.dataTableContextSorter = dataTableContextSorter;
         shipmentCondition = shipmentConditions.getByCode(SEA);
     }
 
     @PostConstruct
     public void init() {
         update();
+        viewIsCreated = true;
     }
 
     public void update() {
@@ -125,8 +133,17 @@ public class PortShipmentsManager implements Serializable {
 
         items = portShipmentsReportConverter.convert(service.getAll(
                 filters.toSearchCriteria(shipmentCondition.getId())));
+        sortItems();
 
         filters.save();
+    }
+
+    public void sortItems() {
+        final Consumer<List<PortShipmentReportItem>> sorter = items ->
+                items.sort(comparing(PortShipmentReportItem::getPort)
+                        .thenComparing(PortShipmentReportItem::getNumber));
+
+        dataTableContextSorter.sort(DataTablePath.PORT_SHIPMENTS.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     public void prepareReport() {

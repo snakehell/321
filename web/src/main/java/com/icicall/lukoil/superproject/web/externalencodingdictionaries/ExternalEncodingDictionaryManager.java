@@ -2,12 +2,12 @@ package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -58,13 +58,17 @@ public class ExternalEncodingDictionaryManager {
         filters.save();
     }
 
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<ExternalEncodingDictionaryDto>> sorter = items ->
                 items.sort(Comparator.comparing(ExternalEncodingDictionaryDto::getDocumentType,
                                 nullsLast(naturalOrder()))
-                        .thenComparing(ExternalEncodingDictionaryDto::getDescription, nullsLast(naturalOrder())));
+                        .thenComparing(ExternalEncodingDictionaryDto::getDescription, nullsLast(naturalOrder()))
+                        .thenComparing(ExternalEncodingDictionaryDto::getId));
 
-        dataTableContextSorter.sort(DataTablePath.EXTERNAL_ENCODING_DICTIONARY, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.EXTERNAL_ENCODING_DICTIONARY.getDataTableId(),
+                sorter,
+                items,
+                viewIsCreated);
     }
 
     public ExternalEncodingDictionaryDto create() {

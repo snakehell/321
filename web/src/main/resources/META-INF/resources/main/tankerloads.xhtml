@@ -37,6 +37,10 @@
                                         filters="#{tankerloadsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        unsortAction="#{tankerloadsManager.sortItems}"
+                                        showClearSortingButton="true"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         styleClass="card">
 
                     <c:set var="totalInfo"
@@ -617,6 +621,7 @@
                     <p:remoteCommand name="updateTankerloadsTable"
                                      process="@this"
                                      update="tankerloadsTable"
+                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <i:stickyTableHeader for="tankerloadsTable"/>
@@ -631,6 +636,7 @@
                                  draggableColumns="true"
                                  resizableColumns="true"
                                  liveResize="true"
+                                 allowUnsorting="true"
                                  resizeMode="expand"
                                  widgetVar="tankerloadsTableWidget"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
@@ -641,10 +647,11 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="tankerloadsForm:tankerloadsWrapper:tankerloadsTable
-                                        tankerloadsForm:tankerloadsWrapper:tankerloadsColumnToggler"/>
+                                        tankerloadsForm:tankerloadsWrapper:tankerloadsColumnToggler"
+                                oncomplete="initDropdowns();"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
-                        <p:ajax event="sort"
-                                oncomplete="initDropdowns()"/>
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
 
                         <p:column id="action"
                                   draggable="false"
@@ -692,11 +699,10 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
 
-                            <super:dropdown id="dropdownMenu"
-                                        icon="fa fa-ellipsis-v"
-                                        title="#{portalBundle['menu']}"
-                                        constrainWidth="false"
-                                        handleStyleClass="btn-flat">
+                            <i:tableDropdown id="dropdownMenu"
+                                             icon="fa fa-ellipsis-v"
+                                             title="#{portalBundle['menu']}"
+                                             handleStyleClass="btn-flat">
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="tankerloadEditorForm:tankerloadEditor"
@@ -717,7 +723,7 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </li>
-                            </super:dropdown>
+                            </i:tableDropdown>
                         </p:column>
 
                         <p:column id="port"
@@ -979,26 +985,6 @@
                             <h:outputText value="#{reportItem.surveyor.getLocalizedName(localeController.locale)}"/>
                         </p:column>
                     </p:dataTable>
-
-                    <script>
-                        function initDropdowns() {
-                            const options = {
-                                container: document.body,
-                                coverTrigger: false,
-                                hover: false,
-                                constrainWidth: false,
-                                autoFocus: false,
-                            };
-
-                            $('.menu-dropdown-trigger').each(function () {
-                                M.Dropdown.init($(this), options);
-                            })
-                        }
-
-                        $(document).ready(function () {
-                            initDropdowns();
-                        });
-                    </script>
                 </i:dataComponentWrapper>
             </h:form>
         </div>

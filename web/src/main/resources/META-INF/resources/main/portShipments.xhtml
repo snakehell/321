@@ -33,6 +33,10 @@
                                         filters="#{portShipmentsManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        unsortAction="#{portShipmentsManager.sortItems}"
+                                        showClearSortingButton="true"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         styleClass="card">
 
                     <f:facet name="info">
@@ -439,6 +443,7 @@
                     <p:remoteCommand name="updatePortShipmentsTable"
                                      process="@this"
                                      update="portShipmentsTable"
+                                     oncomplete="initDropdowns()"
                                      partialSubmit="true"/>
 
                     <f:facet name="toolbarItems">
@@ -468,6 +473,7 @@
                                  resizableColumns="true"
                                  resizeMode="expand"
                                  liveResize="true"
+                                 allowUnsorting="true"
                                  widgetVar="portShipmentsTableWidget"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
@@ -476,6 +482,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
 
                         <p:headerRow field="port"
                                      styleClass="ui-helper-hidden">

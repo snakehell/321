@@ -20,7 +20,11 @@
             <h:form id="filesLoadingForm">
                 <i:dataComponentWrapper id="filesLoadingWrapper"
                                         searchAction="#{filesLoadingManager.update}"
+                                        unsortAction="#{filesLoadingManager.sortItems}"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         showClearFiltersButton="true"
+                                        showClearSortingButton="true"
                                         filters="#{filesLoadingManager.filters}"
                                         styleClass="card">
 
@@ -160,6 +164,7 @@
                                  value="#{filesLoadingManager.items}"
                                  var="item"
                                  paginator="true"
+                                 allowUnsorting="true"
                                  pageLinks="5"
                                  rows="100"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
@@ -167,6 +172,9 @@
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight files-loading-table"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
+
                         <p:column styleClass="action">
                             <f:facet name="header">
                                 <i:popupHandle popup=":documentUploaderPopup"
@@ -178,10 +186,9 @@
                                 </i:popupHandle>
                             </f:facet>
 
-                            <i:dropdown icon="fa fa-ellipsis-v"
-                                        title="#{portalBundle['menu']}"
-                                        constrainWidth="false"
-                                        handleStyleClass="btn-flat">
+                            <i:tableDropdown icon="fa fa-ellipsis-v"
+                                             title="#{portalBundle['menu']}"
+                                             handleStyleClass="btn-flat">
                                 <li jsf:rendered="#{not empty item.dataType}">
                                     <i:popupHandle popup=":uploadDocumentContentPopupForm:uploadDocumentContentPopup"
                                                    listener="#{uploadDocumentContentPopup.prepare(item)}"
@@ -201,7 +208,7 @@
                                         <i class="fa fa-info-circle"/>
                                     </i:popupHandle>
                                 </li>
-                            </i:dropdown>
+                            </i:tableDropdown>
                         </p:column>
 
                         <p:column headerText="#{portalBundle['name']}"

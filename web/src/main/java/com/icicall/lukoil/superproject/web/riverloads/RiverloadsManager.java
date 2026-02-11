@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -31,6 +32,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.riverloads.Riverloads
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validators.PeriodValidator;
@@ -57,6 +59,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -67,6 +70,9 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.STANDARD_PERIOD_LIMIT;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Component
 @ViewScoped
@@ -77,6 +83,7 @@ public class RiverloadsManager implements Serializable {
     final RiverloadCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
     final LocaleController localeController;
+    final DataTableContextSorter dataTableContextSorter;
     @Getter
     final Filters filters;
     @Getter
@@ -89,6 +96,7 @@ public class RiverloadsManager implements Serializable {
     @Getter
     List<RiverloadReportDto> items = new ArrayList<>();
     List<RiverloadPrintedForm> printedForms;
+    boolean viewIsCreated = false;
 
     public RiverloadsManager(TankerloadService tankerloadService,
                              TankerService tankerService,
@@ -97,7 +105,8 @@ public class RiverloadsManager implements Serializable {
                              LocaleController localeController,
                              Filters filters,
                              ShipmentConditions shipmentConditions,
-                             RiverloadsExcelExporter excelExporter) {
+                             RiverloadsExcelExporter excelExporter,
+                             DataTableContextSorter dataTableContextSorter) {
 
         this.tankerloadService = tankerloadService;
         this.tankerService = tankerService;
@@ -107,11 +116,13 @@ public class RiverloadsManager implements Serializable {
         this.filters = filters;
         this.shipmentCondition = shipmentConditions.getByCode(RIVER);
         this.excelExporter = excelExporter;
+        this.dataTableContextSorter = dataTableContextSorter;
     }
 
     @PostConstruct
     private void init() {
         update();
+        viewIsCreated = true;
     }
 
     public void update() {
@@ -123,9 +134,21 @@ public class RiverloadsManager implements Serializable {
 
         items.clear();
         items.addAll(tankerloadService.getReport(filters.toSearchCriteria(shipmentCondition.getId())));
+        sortItems();
         fillPositionNumbers();
         totalInfo.recalculate(items);
         filters.save();
+    }
+
+    public void sortItems() {
+        final Consumer<List<RiverloadReportDto>> sorter = items ->
+                items.sort(comparing((RiverloadReportDto r) -> r.getPortAndBerth().getName())
+                        .thenComparing(r -> r.getPortAndBerth().getBerth(), nullsLast(naturalOrder()))
+                        .thenComparing(RiverloadReportDto::getShippingDate, nullsLast(naturalOrder()))
+                        .thenComparing(RiverloadReportDto::getApproachDate, nullsLast(naturalOrder()))
+                        .thenComparing(RiverloadReportDto::getId));
+
+        dataTableContextSorter.sort(DataTablePath.RIVERLOADS.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     private void fillPositionNumbers() {

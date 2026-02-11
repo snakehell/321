@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransportEventDatesIntegrationService;
@@ -40,7 +41,6 @@ import com.icicall.lukoil.superproject.web.converters.filterconverters.TankersFi
 import com.icicall.lukoil.superproject.web.converters.filterconverters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
 import com.icicall.lukoil.superproject.web.utils.Constants;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.EditableData;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -152,15 +152,16 @@ public class CargoMovementManager implements Serializable {
         sortItems();
     }
 
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<CargoMovementReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
                         .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
                         .thenComparing(dto -> extractField(dto.getActType(), TransshipmentActTypeDto::getName),
                                 nullsLast(naturalOrder()))
-                        .thenComparing(CargoMovementReportDto::getNumber, nullsLast(reverseOrder())));
+                        .thenComparing(CargoMovementReportDto::getNumber, nullsLast(reverseOrder()))
+                        .thenComparing(CargoMovementReportDto::getId, nullsLast(naturalOrder())));
 
-        dataTableContextSorter.sort(DataTablePath.CARGO_MOVEMENT, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.CARGO_MOVEMENT.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     public void onAllSelected() {
