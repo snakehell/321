@@ -152,6 +152,7 @@ import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -455,6 +456,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
             @NonNull CommonTableExpression<? extends Record> initialRows) {
 
         val defaultShoulderNumberField = inline(DEFAULT_SHOULDER_NUMBER).cast(String.class);
+        val deleted = initialRows.field(DELETED);
 
         return select(inline((UUID) null),
                 inline((UUID) null),
@@ -483,7 +485,9 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 initialRows.field(CUSTOM_CARGO_DECLARATION),
                 initialRows.field(DOCUMENT_NUMBER),
                 initialRows.field(DOC_VEHICLE_NUMBER),
-                initialRows.field(DEVIATION_OR_REMAINDER),
+                when(deleted, castNull(BigDecimal.class))
+                        .otherwise(initialRows.field(DEVIATION_OR_REMAINDER))
+                        .as(DEVIATION_OR_REMAINDER),
                 initialRows.field(DOCUMENT_DATE),
                 initialRows.field(SHIPMENT_CONDITIONS.ID),
                 initialRows.field(SHIPMENT_CONDITIONS.NAME),
@@ -499,7 +503,7 @@ public class SupplyChainsReportQueryImpl implements SupplyChainsReportQuery {
                 inline((UUID) null),
                 inline((UUID) null),
                 initialRows.field(SC_TANKER_ID),
-                initialRows.field(DELETED),
+                deleted,
                 initialRows.field(INVENTORY_ID).as(INVENTORY_ID),
                 inline((UUID) null))
                 .from(initialRows)
