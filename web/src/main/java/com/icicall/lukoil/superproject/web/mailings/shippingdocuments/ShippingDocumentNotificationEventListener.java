@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.mailings.shippingdocuments;
 import com.icicall.ideal.portal.spring.core.mailingnotifications.events.MailingNotificationEvent;
 import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.MailingNotificationProcessor;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
+import com.icicall.lukoil.superproject.application.userrestrictions.UserRestrictionsDocumentParams;
 import com.icicall.lukoil.superproject.common.mailings.shippingdocuments.ShippingDocumentData;
 import com.icicall.lukoil.superproject.web.config.RabbitConfig;
 import lombok.AccessLevel;
@@ -19,6 +20,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -59,11 +61,20 @@ public class ShippingDocumentNotificationEventListener {
                 Map<String, Object> parameters = new HashMap<>();
 
                 parameters.put("producerCode", shippingDocumentData.getPlanBatchProducer());
+                parameters.put("documentParams", Set.of(buildDocumentParams(shippingDocumentData)));
                 parameters.put("shippingDocumentNumber", shippingDocumentData.getNumber());
                 parameters.put("shippingDocumentDate", shippingDocumentData.getDate());
                 parameters.put("description", shippingDocumentData.getDescription());
 
                 return parameters;
+            }
+
+            private UserRestrictionsDocumentParams buildDocumentParams(ShippingDocumentData shippingDocumentData) {
+                return UserRestrictionsDocumentParams.builder()
+                        .cargoType(shippingDocumentData.getCargoType())
+                        .producerId(shippingDocumentData.getProducerId())
+                        .salesPlaceId(shippingDocumentData.getSalesPlaceId())
+                        .build();
             }
 
             @Override

@@ -181,8 +181,7 @@ public class MailingConfig {
                 templatingEngine,
                 mailingNotificationProperties,
                 mailingConfigPropertyHolder,
-                mailingNotificationPublisher
-        );
+                mailingNotificationPublisher);
     }
 
     @Bean
@@ -192,14 +191,16 @@ public class MailingConfig {
             MailingNotificationProperties mailingNotificationProperties,
             MailingConfigPropertyHolder mailingConfigPropertyHolder,
             MailingNotificationPublisher mailingNotificationPublisher,
-            UserRepresentationService userRepresentationService) {
+            UserRepresentationService userRepresentationService,
+            UserRestrictionService userRestrictionService) {
         return new ProducerMailingNotificationProcessor(
                 mailingService,
                 templatingEngine,
                 mailingNotificationProperties,
                 mailingConfigPropertyHolder,
                 mailingNotificationPublisher,
-                userRepresentationService);
+                userRepresentationService,
+                userRestrictionService);
     }
 
     @Bean

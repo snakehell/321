@@ -9,6 +9,7 @@ import java.util.UUID;
 @Value
 @Builder
 public class UserRestrictionsDocumentParams {
-    UUID producerId;
     CargoType cargoType;
+    UUID producerId;
+    UUID salesPlaceId;
 }

@@ -58,7 +58,8 @@ public class UserRestrictionService {
         return userRestrictions.getUsersWithRestrictions();
     }
 
-    public List<String> checkAvailableUsernames(Set<UserRestrictionsDocumentParams> params, List<String> usernames) {
+    public List<String> checkAvailableUsernames(Set<UserRestrictionsDocumentParams> params,
+                                                Collection<String> usernames) {
         return userRestrictionsByDocumentParamsQuery.perform(params, usernames);
     }
 }

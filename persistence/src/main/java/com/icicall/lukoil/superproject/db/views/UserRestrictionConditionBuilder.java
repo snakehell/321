@@ -10,6 +10,8 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
 
+import java.util.function.Supplier;
+
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.exists;
@@ -44,12 +46,16 @@ public class UserRestrictionConditionBuilder {
                 .or(hasNoRestrictions);
     }
 
-    public static Condition applyUserBasedCondition(String username,
-                                                    @NonNull Condition condition) {
+    public static Condition applyUserBasedCondition(String username, @NonNull Condition condition) {
+
+        return applyUserBasedCondition(username, () -> condition);
+    }
+
+    public static Condition applyUserBasedCondition(String username, @NonNull Supplier<Condition> conditionSupplier) {
 
         return StringUtils.isBlank(username)
                 ? falseCondition()
-                : condition;
+                : conditionSupplier.get();
     }
 
     public static Select<? extends Record> checkRestrictionExists(
@@ -67,16 +73,15 @@ public class UserRestrictionConditionBuilder {
         return checkRestrictionExists(cast(username, String.class), userRestrictionType);
     }
 
-    private static Select<? extends Record> checkRestrictionExists(
-            @NonNull Field<String> username,
-            @NonNull UserRestrictionType userRestrictionType) {
+    public static Select<? extends Record> checkRestrictionExists(@NonNull Field<String> username,
+                                                                  @NonNull UserRestrictionType userRestrictionType) {
 
         return checkRestrictionExists(username, userRestrictionType, noCondition());
     }
 
-    private static Select<? extends Record> checkRestrictionExists(@NonNull Field<String> username,
-                                                                   @NonNull UserRestrictionType userRestrictionType,
-                                                                   @NonNull Condition targetCondition) {
+    public static Select<? extends Record> checkRestrictionExists(@NonNull Field<String> username,
+                                                                  @NonNull UserRestrictionType userRestrictionType,
+                                                                  @NonNull Condition targetCondition) {
 
         return selectOne()
                 .from(USER_RESTRICTION_ELEMENTS)
