@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.lukoil.superproject.application.uploads.UploadConfigurationService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.application.uploads.transshipmentacts.TransshipmentActUploadService;
@@ -14,7 +15,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.uploads.transshipmentacts.TransshipmentActUploadEventDto;
 import com.icicall.lukoil.superproject.web.converters.filterconverters.UploadConfigurationFilterConverter;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -92,12 +92,13 @@ public class TransshipmentActsProcessingManager implements Serializable {
     /**
      * Если потребуются перемещаемые колонки в таблице, то необходимо будет отслеживать фазу цикла (viewIsCreated).
      */
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<TransshipmentActUploadEventDto>> sorter = items ->
                 items.sort(comparing(TransshipmentActUploadEventDto::getProcessedTimestamp, nullsLast(reverseOrder()))
-                        .thenComparing(TransshipmentActUploadEventDto::getUploadTimestamp, nullsFirst(reverseOrder())));
+                        .thenComparing(TransshipmentActUploadEventDto::getUploadTimestamp, nullsFirst(reverseOrder()))
+                        .thenComparing(TransshipmentActUploadEventDto::getId));
 
-        dataTableContextSorter.sort(DataTablePath.TRANSSHIPMENT_ACTS_PROCESSING, sorter, items, true);
+        dataTableContextSorter.sort(DataTablePath.TRANSSHIPMENT_ACTS_PROCESSING.getDataTableId(), sorter, items, true);
     }
 
     public void downloadDocument(TransshipmentActUploadEventDto dto) throws IOException {

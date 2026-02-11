@@ -18,7 +18,9 @@ public enum DataTablePath {
     PLAN_BATCHES("planBatchesForm:planBatchesWrapper:planBatchesTable"),
     TANKERLOADS("tankerloadsForm:tankerloadsWrapper:tankerloadsTable"),
     TRANSSHIPMENT_ACTS_PROCESSING(
-            "transshipmentActsProcessingForm:transshipmentActsProcessingWrapper:uploadEventsTable");
+            "transshipmentActsProcessingForm:transshipmentActsProcessingWrapper:uploadEventsTable"),
+    RIVERLOADS("riverloadsForm:riverloadsWrapper:riverloadsTable"),
+    PORT_SHIPMENTS("portShipmentsForm:portShipmentsWrapper:portShipmentsTable");
 
     String dataTableId;
 }

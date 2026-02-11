@@ -15,7 +15,11 @@
             <h:form id="transshipmentActsProcessingForm">
                 <i:dataComponentWrapper id="transshipmentActsProcessingWrapper"
                                         searchAction="#{transshipmentActsProcessingManager.update}"
+                                        unsortAction="#{transshipmentActsProcessingManager.sortItems}"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         showClearFiltersButton="true"
+                                        showClearSortingButton="true"
                                         filters="#{transshipmentActsProcessingManager.filters}"
                                         styleClass="card">
                     <f:facet name="info">
@@ -131,6 +135,7 @@
                                  value="#{transshipmentActsProcessingManager.items}"
                                  var="item"
                                  paginator="true"
+                                 allowUnsorting="true"
                                  pageLinks="5"
                                  rows="100"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
@@ -138,6 +143,9 @@
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight files-loading-table"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
+
                         <p:column styleClass="action">
                             <f:facet name="header">
                                 <i:cardHandle card="stageSharedUploaderCardForm:stageSharedUploaderCard"

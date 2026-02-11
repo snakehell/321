@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.filesloading;
 import com.icicall.ideal.idealfaces.components.settingstemplates.IFilters;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
@@ -11,7 +12,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadStatus;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -111,12 +111,13 @@ public class FilesLoadingManager {
     /**
      * Если потребуются перемещаемые колонки в таблице, то необходимо будет отслеживать фазу цикла (viewIsCreated).
      */
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<UploadDocumentEventDto>> sorter = items ->
                 items.sort(comparing(UploadDocumentEventDto::getUploadTimestamp, nullsLast(reverseOrder()))
-                        .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(reverseOrder())));
+                        .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(reverseOrder()))
+                        .thenComparing(UploadDocumentEventDto::getId));
 
-        dataTableContextSorter.sort(DataTablePath.FILES_LOADING, sorter, items, true);
+        dataTableContextSorter.sort(DataTablePath.FILES_LOADING.getDataTableId(), sorter, items, true);
     }
 
     public void downloadDocument(UploadDocumentEventDto dto) throws IOException {

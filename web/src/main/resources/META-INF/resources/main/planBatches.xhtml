@@ -52,6 +52,10 @@
                                         filters="#{planBatchesManager.filters}"
                                         settingsTemplateManager="#{workplaceSettingsTemplatesManager}"
                                         workplaceSettingsTemplateConverter="#{workplaceSettingsTemplateConverter}"
+                                        unsortAction="#{planBatchesManager.sortItems}"
+                                        showClearSortingButton="true"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         styleClass="card">
 
                     <f:facet name="info">
@@ -1193,6 +1197,7 @@
                     <p:remoteCommand name="updateplanBatchesTable"
                                      process="@this"
                                      update="planBatchesTable"
+                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <p:remoteCommand name="updateHeader"
@@ -1218,6 +1223,7 @@
                                  draggableColumns="true"
                                  resizableColumns="true"
                                  liveResize="true"
+                                 allowUnsorting="true"
                                  resizeMode="expand"
                                  widgetVar="planBatchesTableWidget"
                                  rowStyleClass="#{item.deleted ? 'deleted' : ''}"
@@ -1229,8 +1235,11 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="planBatchesForm:planBatchesWrapper:planBatchesTable
-                                        planBatchesForm:planBatchesWrapper:planBatchesColumnToggler"/>
+                                        planBatchesForm:planBatchesWrapper:planBatchesColumnToggler"
+                                oncomplete="initDropdowns();"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
 
                         <p:column id="select"
                                   draggable="false"
@@ -1297,11 +1306,10 @@
                                   draggable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
                                   toggleable="false">
-                            <i:dropdown id="dropdownMenu"
-                                        icon="fa fa-ellipsis-v"
-                                        title="#{portalBundle['menu']}"
-                                        constrainWidth="false"
-                                        handleStyleClass="btn-flat">
+                            <i:tableDropdown id="dropdownMenu"
+                                             icon="fa fa-ellipsis-v"
+                                             title="#{portalBundle['menu']}"
+                                             handleStyleClass="btn-flat">
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="planBatchEditorForm:planBatchEditor"
@@ -1400,7 +1408,7 @@
                                                   label="#{applicationBundle['transferToAnotherPlanBatch']}"
                                                   icon="fa fa fa-exchange"/>
                                 </li>
-                            </i:dropdown>
+                            </i:tableDropdown>
                         </p:column>
 
                         <p:column id="planBatchTransferStatus"

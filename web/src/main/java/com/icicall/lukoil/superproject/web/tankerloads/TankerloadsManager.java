@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.ideal.portal.spring.web.datatable.DataTableContextSorter;
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -42,7 +43,6 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.tankerloads.TankerloadsExcelExporter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.summary.SummaryInfo;
-import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -78,6 +78,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.EXTENDED_PERIOD_LIMIT;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.comparing;
 
 @Component
 @ViewScoped
@@ -162,13 +163,13 @@ public class TankerloadsManager implements Serializable {
         filters.save();
     }
 
-    private void sortItems() {
+    public void sortItems() {
         final Consumer<List<TankerloadReportDto>> sorter = items ->
-                items.sort((TankerloadReportDto t1, TankerloadReportDto t2) ->
-                        orderPositionSorter.sortOrderPositions(t1.getLoadingOrderPosition(),
-                                t2.getLoadingOrderPosition()));
+                items.sort(comparing(TankerloadReportDto::getLoadingOrderPosition,
+                            orderPositionSorter::sortOrderPositions)
+                        .thenComparing(TankerloadReportDto::getId));
 
-        dataTableContextSorter.sort(DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.TANKERLOADS.getDataTableId(), sorter, items, viewIsCreated);
     }
 
     private Stream<TankerloadReportDto> getDistinctStream() {

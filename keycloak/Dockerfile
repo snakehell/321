@@ -1,4 +1,4 @@
-FROM registry.icicall.com/ideal/ideal-keycloak-theme:0.2.3 AS ideal-keycloak-theme
+FROM registry.icicall.com/ideal/ideal-keycloak-theme:0.2.4 AS ideal-keycloak-theme
 
 FROM registry.access.redhat.com/ubi9:9.4-1181.1724035907 AS ubi-micro-build
 RUN mkdir -p /mnt/rootfs

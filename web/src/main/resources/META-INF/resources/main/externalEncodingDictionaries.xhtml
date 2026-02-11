@@ -16,6 +16,10 @@
                 <i:dataComponentWrapper id="externalEncodingDictionariesWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{externalEncodingDictionaryManager.update}"
+                                        unsortAction="#{externalEncodingDictionaryManager.sortItems}"
+                                        showClearSortingButton="true"
+                                        columnSortController="#{columnSortController}"
+                                        saveSorting="true"
                                         styleClass="card">
 
                     <f:facet name="info">
@@ -100,6 +104,7 @@
                                  value="#{externalEncodingDictionaryManager.items}"
                                  var="item"
                                  paginator="true"
+                                 allowUnsorting="true"
                                  pageLinks="5"
                                  rows="100"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
@@ -107,6 +112,9 @@
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="sort" oncomplete="saveTableSort()"/>
+                        <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
+
                         <p:column styleClass="action">
                             <f:facet name="header">
                                 <i:editorHandle
