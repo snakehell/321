@@ -305,13 +305,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .orElse(BigDecimal.ZERO);
                     BigDecimal shipped = r.get(childDocuments.field(VOLUME_VALUE));
 
+                    boolean deleted = r.get(DELETED);
                     BigDecimal drainDeviation = null;
                     BigDecimal drainDeviationPercent = null;
-                    BigDecimal remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+                    BigDecimal remains = null;
 
-                    if (shipped != null) {
-                        drainDeviation = remains;
-                        drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                    if (!deleted) {
+                        remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+
+                        if (shipped != null) {
+                            drainDeviation = remains;
+                            drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                        }
                     }
 
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
@@ -373,7 +378,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .routeTelegramNumbers(routeTelegram)
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
-                            .deleted(r.get(DELETED))
+                            .deleted(deleted)
                             .childDocumentsReport(childDocumentsReport)
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))

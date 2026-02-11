@@ -886,7 +886,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         positionsInfo.field(ROUTE_TELEGRAMS),
                         getContractNumberField(CONTRACTS).as(CONTRACT_REGISTRY_NUMBER),
                         coalesce(positionsInfo.field(SALES_CONTRACTS), positionsInfo.field(SHIPMENTS_CONTRACT))
-                                .as(SALES_CONTRACTS))
+                                .as(SALES_CONTRACTS),
+                        deletionInfo.field(DELETED))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -950,13 +951,18 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
             MassComparisonStatus massComparisonStatus = resolveMassComparisonStatus(volume, documentValue);
             BigDecimal shipped = r.get(childDocuments.field(VOLUME_VALUE));
 
+            boolean deleted = r.get(DELETED);
             BigDecimal drainDeviation = null;
             BigDecimal drainDeviationPercent = null;
-            BigDecimal remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+            BigDecimal remains = null;
 
-            if (shipped != null) {
-                drainDeviation = remains;
-                drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+            if (!deleted) {
+                remains = volume.subtract(Objects.requireNonNullElse(shipped, BigDecimal.ZERO));
+
+                if (shipped != null) {
+                    drainDeviation = remains;
+                    drainDeviationPercent = calculateDrainDeviationPercent(drainDeviation, volume);
+                }
             }
 
             return CargoMovementPrintedFormPosition.builder()
