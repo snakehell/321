@@ -566,7 +566,9 @@ public class TransshipmentActQueriesUtils {
     private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria,
                                                   Field<Boolean> deleted) {
 
-        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                        .or(deleted.eq(true)));
 
         if (searchCriteria.isRestricted()) {
             condition = condition.and(buildProducerSalesPlaceRestriction(searchCriteria.getUsername(),
@@ -588,18 +590,15 @@ public class TransshipmentActQueriesUtils {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
             if (routeTelegramsFilter.size() == 1) {
                 val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
-                condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                                .or(deleted.eq(true))));
+                condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER
+                        .likeIgnoreCase(routeTelegramTemplate));
             } else {
                 val routeTelegrams = routeTelegramsFilter.stream()
                         .map(s -> s.trim().toLowerCase())
                         .distinct()
                         .collect(Collectors.toList());
 
-                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                                .or(deleted.eq(true))));
+                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
             }
         }
 
@@ -656,9 +655,7 @@ public class TransshipmentActQueriesUtils {
 
         if (StringUtils.hasText(searchCriteria.getNominationPosition())) {
             condition = condition.and(TANKERLOADS.LOADING_ORDER_POSITION
-                            .equalIgnoreCase(searchCriteria.getNominationPosition()))
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                            .or(deleted.eq(true)));
+                    .equalIgnoreCase(searchCriteria.getNominationPosition()));
         }
 
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
@@ -679,9 +676,7 @@ public class TransshipmentActQueriesUtils {
 
         if (searchCriteria.getContractNumberTemplate() != null) {
             val contractPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
-            condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(contractPattern)
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                            .or(deleted.eq(true))));
+            condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(contractPattern));
         }
 
         val salesContracts = CONTRACTS.as("sales_contracts");
@@ -689,9 +684,7 @@ public class TransshipmentActQueriesUtils {
             val salesContractPattern = QueryUtils.getPatternToLikeCondition(
                     searchCriteria.getSalesContractNumberTemplate());
 
-            condition = condition.and(getContractNumberField(salesContracts).likeIgnoreCase(salesContractPattern)
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                            .or(deleted.eq(true))));
+            condition = condition.and(getContractNumberField(salesContracts).likeIgnoreCase(salesContractPattern));
         }
 
         val purchaseContracts = CONTRACTS.as("purchase_contracts");
@@ -699,9 +692,8 @@ public class TransshipmentActQueriesUtils {
             val purchaseContractPattern = QueryUtils.getPatternToLikeCondition(
                     searchCriteria.getPurchaseContractNumberTemplate());
 
-            condition = condition.and(getContractNumberField(purchaseContracts).likeIgnoreCase(purchaseContractPattern)
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
-                            .or(deleted.eq(true))));
+            condition = condition.and(getContractNumberField(purchaseContracts)
+                    .likeIgnoreCase(purchaseContractPattern));
         }
 
         return exists(selectOne()
