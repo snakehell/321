@@ -1016,25 +1016,25 @@ public class TransshipmentActValidator {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 301010,
-                // Тип документа = Акт приема-сдачи в трубу/Акт приема первого плеча
+                // Тип документа = Акт приема-сдачи в трубопровод/Акт приема первого плеча
                 if (INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (actType.isPipeDispatch() || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302010,
-                // Тип документа = Акт приема-сдачи в трубу/Акт приема первого плеча
+                // Тип документа = Акт приема-сдачи в трубопровод/Акт приема первого плеча
                 if (EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (actType.isPipeDispatch() || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302020,
-                // Тип документа = Акт приема-сдачи в трубу/Коносамент
+                // Тип документа = Акт приема-сдачи в трубопровод/Коносамент
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (actType.isPipeDispatch() || actType.isBillOfLading(false))) {
                     return true;
                 }
                 // Проверка на соответствие того, что ХО = 302030,
-                // Тип документа = Акт приема-сдачи в трубу
+                // Тип документа = Акт приема-сдачи в трубопровод
                 // /Акт приема с заполенным предыдщим плечом и условием отгрузки = SEA
                 if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
                         && (actType.isPipeDispatch()
