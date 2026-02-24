@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.RevisionType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -23,4 +24,5 @@ public class AudDto {
     Object objectId;
     int revision;
     RevisionType revType;
+    List<String> values;
 }

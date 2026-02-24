@@ -621,7 +621,6 @@
                     <p:remoteCommand name="updateTankerloadsTable"
                                      process="@this"
                                      update="tankerloadsTable"
-                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <i:stickyTableHeader for="tankerloadsTable"/>
@@ -647,8 +646,7 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="tankerloadsForm:tankerloadsWrapper:tankerloadsTable
-                                        tankerloadsForm:tankerloadsWrapper:tankerloadsColumnToggler"
-                                oncomplete="initDropdowns();"/>
+                                        tankerloadsForm:tankerloadsWrapper:tankerloadsColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort" oncomplete="saveTableSort()"/>
                         <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
