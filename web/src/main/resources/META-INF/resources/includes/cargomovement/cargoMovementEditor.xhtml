@@ -18,6 +18,9 @@
         <i:editor id="cargoMovementEditor"
                   title="#{transshipmentAct.actType.name}"
                   controller="#{cargoMovementEditor}"
+                  getConfirmationMessagesMethod="#{cargoMovementEditor.getConfirmationMessages()}"
+                  confirmationQuestion="#{messagesBundle['saveRecordConfirmation']}"
+                  enableConfirmations="true"
                   validator="#{cargoMovementEditor.validate()}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="wide-container cargo-movement-editor">

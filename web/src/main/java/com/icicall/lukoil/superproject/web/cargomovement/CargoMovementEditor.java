@@ -74,6 +74,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -283,6 +284,14 @@ public class CargoMovementEditor
                             TransshipmentActPositionDto::getCustomsCargoDeclaration,
                             Collectors.reducing(BigDecimal.ZERO, pos -> pos.getAmount().getValue(), BigDecimal::add)));
         }
+    }
+
+    public List<String> getConfirmationMessages() {
+        if (isNecessaryToFillPlanBatches())  {
+            return List.of(messagesBundle.getString("positionsWithEmptyPlanBatchExist"));
+        }
+
+        return Collections.emptyList();
     }
 
     public void validate() {
@@ -1535,12 +1544,6 @@ public class CargoMovementEditor
                 && transshipmentAct != null
                 && transshipmentActService.isActDeleted(transshipmentAct)
                 && !hasEverBeenIntegrated;
-    }
-
-    public void onApprovalStatusChange() {
-        if (isNecessaryToFillPlanBatches())  {
-            toastResolver.show(buildInfoMessage("needToCheckThatPlanBatchIsFilled"));
-        }
     }
 
     private boolean isNecessaryToFillPlanBatches() {

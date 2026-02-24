@@ -156,7 +156,6 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
                 <p:ajax event="change"
                         process="@this"
-                        listener="#{cargoMovementEditor.onApprovalStatusChange()}"
                         update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionVolumeTonGost
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:destinationPoint"
