@@ -46,15 +46,21 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     BigDecimal shippedBarrels;
 
     UUID loadingInstructionId;
-    NameHolder loadingInstructionCustomer;
+    List<NameHolder> customers;
     String loadingInstructionNumber;
     LocalDate loadingInstructionCreationDate;
     LocalDate charterPartyDate;
-    String contracts;
+    List<String> contractNumbers;
     String destination;
     BigDecimal loadingInstructionVolume;
     String tankerFlag;
     List<NameHolder> cargoNames;
+
+    public NameHolder getLoadingInstructionCustomer() {
+        return !customers.isEmpty()
+                ? customers.get(0)
+                : null;
+    }
 
     public boolean canBeDeleted() {
         return !deleted && !hasLinkedPositions;

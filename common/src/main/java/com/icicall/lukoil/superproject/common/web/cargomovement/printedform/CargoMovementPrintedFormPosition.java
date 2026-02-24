@@ -316,6 +316,11 @@ public class CargoMovementPrintedFormPosition {
     List<CounterpartyDto> producers;
 
     /**
+     * Покупатели.
+     */
+    List<CounterpartyDto> buyers;
+
+    /**
      * Поле отображает остаток для приема на узле <br/>
      * Расчет по формуле: Масса, т - сумма Масс позиций следующего плеча.
      */

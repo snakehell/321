@@ -703,6 +703,7 @@ public class PlanBatchesManager implements Serializable {
         final WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         final WorkplaceFilter<OilTypeDto> oilTypeFilter;
         final WorkplaceFilter<Collection<CounterpartyDto>> producersFilter;
+        final WorkplaceFilter<Collection<CounterpartyDto>> buyersFilter;
         final WorkplaceFilter<Collection<SalesPlaceDto>> salesPlacesFilter;
         final WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
         final WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
@@ -737,6 +738,7 @@ public class PlanBatchesManager implements Serializable {
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
         Collection<CounterpartyDto> producers;
+        Collection<CounterpartyDto> buyers;
         Collection<SalesPlaceDto> salesPlaces;
         String enlargedDirectionNameTemplate;
         ShippingPeriodType shippingPeriodType;
@@ -771,7 +773,6 @@ public class PlanBatchesManager implements Serializable {
                        AvailableCargoTypes availableCargoTypes,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
-                       CounterpartiesFilterConverter producersFilterConverter,
                        SalesPlacesFilterConverter salesPlacesFilterConverter,
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionFilterConverter shipmentConditionConverter,
@@ -794,7 +795,8 @@ public class PlanBatchesManager implements Serializable {
             cargoTypesFilter = WorkplaceFilter.ofEnumCollection("cargoTypesFilter", CargoType.class);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
-            producersFilter = new WorkplaceFilter<>("producersFilter", producersFilterConverter);
+            producersFilter = new WorkplaceFilter<>("producersFilter", counterpartiesFilterConverter);
+            buyersFilter = new WorkplaceFilter<>("buyersFilter", counterpartiesFilterConverter);
             salesPlacesFilter = new WorkplaceFilter<>("salesPlacesFilter", salesPlacesFilterConverter);
             enlargedDirectionNameTemplateFilter = WorkplaceFilter.ofString("enlargedDirectionNameTemplateFilter");
             shippingPeriodTypeFilter = WorkplaceFilter.ofEnum("shippingPeriodTypeFilter", ShippingPeriodType.class);
@@ -838,6 +840,8 @@ public class PlanBatchesManager implements Serializable {
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
                     .orElse(null);
             producers = new ArrayList<>(workplaceSettings.getFilterValue(producersFilter)
+                    .orElseGet(ArrayList::new));
+            buyers = new ArrayList<>(workplaceSettings.getFilterValue(buyersFilter)
                     .orElseGet(ArrayList::new));
             salesPlaces = new ArrayList<>(workplaceSettings.getFilterValue(salesPlacesFilter)
                     .orElseGet(ArrayList::new));
@@ -900,6 +904,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producersFilter, producers);
+            workplaceSettings.setFilterValue(buyersFilter, buyers);
             workplaceSettings.setFilterValue(salesPlacesFilter, salesPlaces);
             workplaceSettings.setFilterValue(enlargedDirectionNameTemplateFilter, enlargedDirectionNameTemplate);
             workplaceSettings.setFilterValue(shippingPeriodTypeFilter, shippingPeriodType);
@@ -937,6 +942,7 @@ public class PlanBatchesManager implements Serializable {
             mtrNode = null;
             oilType = null;
             producers = new ArrayList<>();
+            buyers = new ArrayList<>();
             salesPlaces = new ArrayList<>();
             enlargedDirectionNameTemplate = null;
             shippingPeriodType = ShippingPeriodType.MONTH;
@@ -1006,6 +1012,7 @@ public class PlanBatchesManager implements Serializable {
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .producerIds(extractIds(producers))
+                    .buyerIds(extractIds(buyers))
                     .salesPlacesIds(extractIds(salesPlaces))
                     .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))
                     .purchaseContract(purchaseContract)

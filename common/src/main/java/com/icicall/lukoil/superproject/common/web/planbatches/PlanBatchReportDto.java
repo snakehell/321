@@ -44,6 +44,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     TransferStatus freightCostsTransferStatus;
     PlanBatchType planBatchType;
     String producerName;
+    String customerName;
     String resourceOwner;
     String supplyDirectionName;
     String destinationPointName;

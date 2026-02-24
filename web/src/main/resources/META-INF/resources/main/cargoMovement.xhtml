@@ -1655,6 +1655,15 @@
                             <h:outputText value="#{item.salesContractNumbers}"/>
                         </p:column>
 
+                        <p:column id="buyer"
+                                  headerText="#{applicationBundle['buyer']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('buyer')}"
+                                  style="#{columnWidthController.getWidthStyle('buyer')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{localizedNamesFormatter.format(item.buyers, ', ')}">
+                            <h:outputText value="#{localizedNamesFormatter.format(item.buyers, ', ')}"/>
+                        </p:column>
+
                         <p:column id="purchaseContract"
                                   headerText="#{applicationBundle['agreement']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('purchaseContract')}"

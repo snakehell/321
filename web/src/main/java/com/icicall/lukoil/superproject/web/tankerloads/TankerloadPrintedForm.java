@@ -107,7 +107,7 @@ public class TankerloadPrintedForm {
     /**
      * Покупатели.
      */
-    String loadingInstructionCustomerNames;
+    String customers;
 
     /**
      * Погрузочные инструкции.

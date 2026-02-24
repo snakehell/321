@@ -92,6 +92,8 @@ public class PlanBatchesGeneralInfoView {
             getCounterpartyData(PLAN_BATCHES.RESOURCE_OWNER_ID, PLAN_BATCHES.CREATION_DATE).as("resource_owner");
     protected static final GetCounterpartyData PRODUCER =
             getCounterpartyData(PLAN_BATCHES.PRODUCER_ID, PLAN_BATCHES.CREATION_DATE).as("producer");
+    protected static final GetCounterpartyData CUSTOMER =
+            getCounterpartyData(PLAN_BATCHES.CUSTOMER_ID, PLAN_BATCHES.CREATION_DATE).as("customer");
     protected static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
     protected static final Field<Integer> ACCEPTANCE_TO_COMMISSION_COUNT
@@ -142,6 +144,10 @@ public class PlanBatchesGeneralInfoView {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getProducerIds())) {
             condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getBuyerIds())) {
+            condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.in(searchCriteria.getBuyerIds()));
         }
 
         if (searchCriteria.getSupplyDirection() != null) {

@@ -40,7 +40,7 @@ import static com.icicall.ideal.portal.spring.core.excelexporter.ExcelExporterCo
 public class PlanBatchCustomizableExcelExporterManager extends ExcelExporterManager {
 
     @Getter
-    static final int excelColumnsCount = 57;
+    static final int excelColumnsCount = 58;
 
     @Getter
     @Setter

@@ -49,6 +49,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationV
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.ACCEPTANCE_TO_COMMISSION_COUNT;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.CONSIGNEE;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.CUSTOMER;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DEPARTURE_POINT;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.NET_VOLUME;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PRODUCER;
@@ -169,6 +170,7 @@ public class PlanBatchCustomizablePrintedFormQueryImpl implements PlanBatchCusto
                         CONSIGNEE.NAME,
                         SUB_CONSIGNEE.NAME,
                         RESOURCE_OWNER.NAME,
+                        CUSTOMER.NAME,
                         PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS,
                         acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT),
                         acceptedVolume.field(NET_VOLUME),
@@ -229,6 +231,7 @@ public class PlanBatchCustomizablePrintedFormQueryImpl implements PlanBatchCusto
                 .outerApply(SUB_CONSIGNEE)
                 .outerApply(RESOURCE_OWNER)
                 .outerApply(PRODUCER)
+                .outerApply(CUSTOMER)
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
@@ -281,6 +284,7 @@ public class PlanBatchCustomizablePrintedFormQueryImpl implements PlanBatchCusto
                     .cargoType(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                     .cargoName(r.get(OIL_TYPES.NAME))
                     .producerName(r.get(PRODUCER.NAME))
+                    .customerName(r.get(CUSTOMER.NAME))
                     .purchaseContractFullNumber(r.get(PURCHASE_CONTRACTS.FULL_NUMBER))
                     .salesContractFullNumber(r.get(SALES_CONTRACTS.FULL_NUMBER))
                     .transportationContractFullName(r.get(TRANSPORTATION_CONTRACTS.FULL_NUMBER))

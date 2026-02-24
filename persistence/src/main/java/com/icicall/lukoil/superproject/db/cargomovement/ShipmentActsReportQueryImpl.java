@@ -33,6 +33,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -43,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUti
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildBuyers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
@@ -70,6 +73,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
     public List<CargoMovementReportDto> perform(CargoMovementSearchCriteria searchCriteria) {
         val departurePoint = ROUTE_NODES.as("departure_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
+        val shipmentOrderContracts = CONTRACTS.as("shipment_order_contracts");
+        val buyerId = coalesce(shipmentOrderContracts.CUSTOMER_ID, SHIPMENTS.PAYER_ID);
+        val buyers = getCounterpartyData(buyerId, SHIPMENTS.SHIPMENT_DATE);
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
@@ -121,7 +127,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         SHIPMENTS.ARRIVAL_DATE,
                         coalesce(transportEventDatesTransferStatus.field(STATUS),
                                 inline(TransferStatus.UNAVAILABLE.name())).as(TRANSPORT_EVENT_DATES_TRANSFER_STATUS),
-                        SHIPMENTS.CODE)
+                        SHIPMENTS.CODE,
+                        buyers.NAME,
+                        buyers.ENGLISH_NAME)
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
@@ -135,9 +143,12 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     .on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
                 .join(COUNTERPARTIES)
                     .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
+                .leftJoin(shipmentOrderContracts)
+                    .on(SHIPMENTS.ORDER_NUMBER_LUKOIL.eq(shipmentOrderContracts.CODE))
                 .outerApply(receiptInfo)
                 .outerApply(tankerName)
                 .outerApply(transportEventDatesTransferStatus)
+                .outerApply(buyers)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -187,6 +198,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .transportEventDatesStatus(
                                     r.get(TRANSPORT_EVENT_DATES_TRANSFER_STATUS, transferStatusConverter))
                             .externalCode(r.get(SHIPMENTS.CODE))
+                            .buyers(buildBuyers(r, buyers))
                             .build();
                 });
     }

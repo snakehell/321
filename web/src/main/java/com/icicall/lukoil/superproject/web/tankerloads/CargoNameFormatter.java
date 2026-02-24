@@ -13,6 +13,7 @@ import javax.faces.view.ViewScoped;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA_LINE_BREAK;
 import static com.icicall.lukoil.superproject.web.utils.Constants.COMMA_LINE_SEPARATOR;
 
 @Component
@@ -24,7 +25,7 @@ public class CargoNameFormatter {
     LocaleController localeController;
 
     public String formatWeb(@NonNull Collection<NameHolder> items) {
-        return format(items, ", </br>");
+        return format(items, COMMA_LINE_BREAK);
     }
 
     public String format(@NonNull Collection<NameHolder> items) {

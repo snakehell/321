@@ -15,6 +15,8 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                        var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"
+                       var="ContractVersion"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus"
                        var="ReadinessStatus"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
@@ -359,7 +361,8 @@
                                                     or (!relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL)}"
                                            value="#{relatedShipment.tankerloadPosition.salesContract}"
                                            onChange="onSalesContractChange()"
-                                           contractType="#{ContractType.SD}"/>
+                                           contractType="#{ContractType.SD}"
+                                           initContractVersion="#{ContractVersion.MASTER}"/>
 
                     <p:remoteCommand name="onSalesContractChange"
                                      process="@this salesContract"
