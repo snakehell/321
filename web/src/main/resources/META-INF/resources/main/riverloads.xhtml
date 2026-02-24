@@ -308,7 +308,6 @@
                     <p:remoteCommand name="updateRiverloadsTable"
                                      process="@this"
                                      update="riverloadsTable"
-                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <h:outputText id="editTitleText" style="display:none" value="#{applicationBundle['editInTable']}" />
@@ -341,8 +340,7 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="riverloadsForm:riverloadsWrapper:riverloadsTable
-                                        riverloadsForm:riverloadsWrapper:riverloadsColumnToggler"
-                                oncomplete="initDropdowns()"/>
+                                        riverloadsForm:riverloadsWrapper:riverloadsColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()" />
                         <p:ajax event="sort"
                                 oncomplete="saveTableSort()"/>

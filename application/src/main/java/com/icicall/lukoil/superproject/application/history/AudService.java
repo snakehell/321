@@ -15,6 +15,7 @@ import org.springframework.util.ObjectUtils;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
+import java.lang.reflect.Field;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -24,12 +25,15 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.application.history.HistoryUtils.getIdFields;
 
 @Service
 @Transactional(readOnly = true)
@@ -58,45 +62,26 @@ public class AudService {
     }
 
     public List<AudDto> getHistories(AudSearchCriteria searchCriteria) {
-        if (searchCriteria.getFullClassNames().isEmpty()) {
+        if (searchCriteria.getObjectsWithIds().isEmpty()) {
             return Collections.emptyList();
         }
 
-        return searchCriteria.getFullClassNames().stream()
-                .map(className -> getAuds(className, searchCriteria))
+        AuditReader reader = AuditReaderFactory.get(entityManager);
+
+        return searchCriteria.getObjectsWithIds().stream()
+                .map(className -> getAuds(className, searchCriteria, reader))
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
     }
 
-    private List<AudDto> getAuds(String className, AudSearchCriteria searchCriteria) {
-        AuditReader reader = AuditReaderFactory.get(entityManager);
-        Class<?> clazz = buildClass(className);
+    private List<AudDto> getAuds(ObjectPropertyDto object, AudSearchCriteria searchCriteria, AuditReader reader) {
+        Class<?> clazz = buildClass(object.getClassName());
         AuditQuery auditQuery = reader.createQuery().forRevisionsOfEntity(clazz, false, true);
 
         List<String> ids = searchCriteria.getIds();
         if (!ids.isEmpty()) {
-            AudClassDto.IdType idType = getIdFieldType(clazz);
-            switch (idType) {
-                case INTEGER:
-                    auditQuery.add(AuditEntity.id().in(ids.stream()
-                            .map(Integer::valueOf)
-                            .collect(Collectors.toList())));
-                    break;
-                case LONG:
-                    auditQuery.add(AuditEntity.id().in(ids.stream()
-                            .map(Long::valueOf)
-                            .collect(Collectors.toList())));
-                    break;
-                case UUID:
-                    auditQuery.add(AuditEntity.id().in(ids.stream()
-                            .map(UUID::fromString)
-                            .collect(Collectors.toList())));
-                    break;
-                case STRING:
-                    auditQuery.add(AuditEntity.id().in(ids));
-                    break;
-                default:
-            }
+            Object id = convertStringToTypedObject(object.getId(), clazz);
+            auditQuery.add(AuditEntity.id().eq(id));
         }
 
         if (!ObjectUtils.isEmpty(searchCriteria.getUsername())) {
@@ -122,12 +107,14 @@ public class AudService {
                 .addProjection(AuditEntity.revisionNumber())
                 .addProjection(AuditEntity.revisionProperty("timestamp"))
                 .addProjection(AuditEntity.revisionProperty("username"))
-                .addProjection(AuditEntity.revisionType());
+                .addProjection(AuditEntity.revisionType())
+                .addProjection(AuditEntity.selectEntity(false));
 
         @SuppressWarnings("unchecked")
         List<Object[]> rawHistories = auditQuery.getResultList();
 
         return rawHistories.stream()
+                .filter(rawHistory -> isContainValue(rawHistory, searchCriteria.getValue()))
                 .map(rawHistory -> buildAudDto(rawHistory, AudClassDto.of(clazz)))
                 .collect(Collectors.toList());
     }
@@ -199,6 +186,44 @@ public class AudService {
                 .collect(Collectors.toList());
     }
 
+    private boolean isContainValue(Object[] rawHistory, String filterValue) {
+
+        if (!ObjectUtils.isEmpty(filterValue)) {
+            @SuppressWarnings("unchecked")
+            HashMap<String, String> objectValues = (HashMap<String, String>) rawHistory[5];
+            return objectValues.entrySet()
+                    .stream()
+                    .filter(this::isValidValues)
+                    .anyMatch(entry -> String.valueOf(entry.getValue()).toLowerCase()
+                            .contains(filterValue.toLowerCase()));
+        }
+
+        return true;
+    }
+
+    private Object convertStringToTypedObject(String id, Class<?> clazz) {
+        AudClassDto.IdType idType = getIdFields(clazz).stream()
+                .findAny()
+                .map(Field::getType)
+                .map(AudClassDto.IdType::getByType)
+                .orElseThrow();
+
+        return switch (idType) {
+            case UUID -> UUID.fromString(id);
+            case INTEGER -> Integer.valueOf(id);
+            case LONG -> Long.valueOf(id);
+            case STRING -> id;
+            default -> throw new RuntimeException("Unsupported Id type");
+        };
+    }
+
+    private boolean isValidValues(Map.Entry<String, String> entry) {
+        return !entry.getKey().equals("REVTYPE")
+                && !entry.getKey().equals("$type$")
+                && !entry.getKey().contains("_id")
+                && !entry.getKey().contains("originalId");
+    }
+
     private Class<?> buildClass(String fullClassName) {
         try {
             return Class.forName(fullClassName);
@@ -214,6 +239,14 @@ public class AudService {
         LocalDateTime timestamp = longToTime(timestampLong);
         String username = (String) rawHistory[3];
         RevisionType revisionType = (RevisionType) rawHistory[4];
+        @SuppressWarnings("unchecked")
+        HashMap<String, String> objectValues = (HashMap<String, String>) rawHistory[5];
+
+        List<String> values = objectValues.entrySet()
+                .stream()
+                .filter(this::isValidValues)
+                .map(e -> String.valueOf(e.getValue()))
+                .collect(Collectors.toList());
 
         return AudDto.builder()
                 .date(timestamp)
@@ -222,6 +255,7 @@ public class AudService {
                 .revType(revisionType)
                 .objectId(objectId)
                 .auditedClass(audClassDto)
+                .values(values)
                 .build();
     }
 

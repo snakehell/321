@@ -1191,13 +1191,12 @@
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
                                 partialSubmit="true"
-                                oncomplete="updateplanBatchesTable();"/>
+                                oncomplete="updatePlanBatchesTable();"/>
                     </p:columnToggler>
 
-                    <p:remoteCommand name="updateplanBatchesTable"
+                    <p:remoteCommand name="updatePlanBatchesTable"
                                      process="@this"
                                      update="planBatchesTable"
-                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <p:remoteCommand name="updateHeader"
@@ -1235,8 +1234,7 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="planBatchesForm:planBatchesWrapper:planBatchesTable
-                                        planBatchesForm:planBatchesWrapper:planBatchesColumnToggler"
-                                oncomplete="initDropdowns();"/>
+                                        planBatchesForm:planBatchesWrapper:planBatchesColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
                         <p:ajax event="sort" oncomplete="saveTableSort()"/>
                         <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>

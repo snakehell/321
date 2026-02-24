@@ -5,11 +5,13 @@ import com.icicall.ideal.portal.spring.web.history.HistoryDto;
 import com.icicall.ideal.portal.spring.web.history.HistorySearchCriteria;
 import com.icicall.ideal.portal.spring.web.history.ObjectFieldDiffDto;
 import com.icicall.ideal.portal.spring.web.history.ObjectFieldValueDto;
+import com.icicall.ideal.portal.spring.web.history.ObjectProperty;
 import com.icicall.lukoil.superproject.application.history.AudClassDto;
 import com.icicall.lukoil.superproject.application.history.AudDto;
 import com.icicall.lukoil.superproject.application.history.AudSearchCriteria;
 import com.icicall.lukoil.superproject.application.history.FieldDiffDto;
 import com.icicall.lukoil.superproject.application.history.FieldValueDto;
+import com.icicall.lukoil.superproject.application.history.ObjectPropertyDto;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -32,6 +34,13 @@ public class HistoryConverter {
                 .build();
     }
 
+    public static ObjectPropertyDto convert(ObjectProperty objectProperty) {
+        return ObjectPropertyDto.builder()
+                .id(objectProperty.getId())
+                .className(objectProperty.getClassName())
+                .build();
+    }
+
     public static AudSearchCriteria convert(HistorySearchCriteria searchCriteria) {
         return AudSearchCriteria.builder()
                 .dateFrom(searchCriteria.getDateTimeFrom().toLocalDate())
@@ -39,7 +48,11 @@ public class HistoryConverter {
                 .username(searchCriteria.getUsername())
                 .ids(searchCriteria.getIds())
                 .revisionType(searchCriteria.getRevisionType())
-                .fullClassNames(searchCriteria.getFullClassNames())
+                .objectsWithIds(searchCriteria.getObjectsWithIds()
+                                              .stream()
+                                              .map(HistoryConverter::convert)
+                                              .toList())
+                .value(searchCriteria.getValue())
                 .build();
     }
 

@@ -18,5 +18,6 @@ public class AudSearchCriteria {
     String username;
     List<String> ids;
     RevisionType revisionType;
-    List<String> fullClassNames;
+    String value;
+    List<ObjectPropertyDto> objectsWithIds;
 }

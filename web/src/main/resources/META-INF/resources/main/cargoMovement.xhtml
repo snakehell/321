@@ -1133,7 +1133,6 @@
                     <p:remoteCommand name="updateCargoMovementTable"
                                      process="@this"
                                      update="cargoMovementTable"
-                                     oncomplete="initDropdowns();"
                                      partialSubmit="true"/>
 
                     <p:remoteCommand name="updateHeader"
@@ -1164,8 +1163,7 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
-                                        cargoMovementForm:cargoMovementWrapper:cargoMovementColumnToggler"
-                                oncomplete="initDropdowns();"/>
+                                        cargoMovementForm:cargoMovementWrapper:cargoMovementColumnToggler"/>
                         <p:ajax event="colResize" oncomplete="captureColumnsWidth()"/>
                         <p:ajax event="sort" oncomplete="saveTableSort()"/>
                         <f:event type="preRenderComponent" listener="#{columnSortController.init}"/>
