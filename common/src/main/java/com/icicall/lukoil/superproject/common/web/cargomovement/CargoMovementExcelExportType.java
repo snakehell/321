@@ -10,10 +10,10 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum CargoMovementExcelExportType {
-    DOCUMENTS(68,
+    DOCUMENTS(69,
             "/META-INF/resources/exceltemplates/cargoMovementCustomizableTemplateForDocuments.xlsx",
             "cargoMovementCustomizableDataRegisterDocumentsReport"),
-    POSITIONS(71,
+    POSITIONS(72,
             "/META-INF/resources/exceltemplates/cargoMovementCustomizableTemplateForPositions.xlsx",
             "cargoMovementCustomizableDataRegisterPositionsReport");
 

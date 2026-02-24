@@ -249,7 +249,6 @@
                                                 listener="#{tankerloadsManager.onCargoTypeChange()}"
                                                 process="@this"
                                                 update="tankerloadsForm:tankerloadsWrapper:mtrChooserFilter
-                                                        tankerloadsForm:tankerloadsWrapper:customersFilter
                                                         tankerloadsForm:tankerloadsWrapper:cargoFilter"/>
                                     </i:selectOneMenu>
                                 </div>
@@ -340,7 +339,7 @@
                             </p:panel>
 
                             <p:panel id="customersFilter"
-                                     styleClass="#{tankerloadsManager.cargoTypeOil ? 'dashboard-panel' : 'hide'}">
+                                     styleClass="dashboard-panel">
                                 <div class="filter-div">
                                     <super:counterpartyMultiChooser id="customerMultiChooser"
                                                                     value="#{filters.customers}"
@@ -885,7 +884,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsBuyer')}"
                                   style="#{columnWidthController.getWidthStyle('loadingInstructionsBuyer')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{reportItem.loadingInstructionCustomer.getLocalizedName(localeController.locale)}"/>
+                            <h:outputText value="#{localizedNamesFormatter.format(reportItem.customers, ', ')}"/>
                         </p:column>
 
                         <p:column id="loadingInstructionsNumber"
@@ -893,7 +892,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsNumber')}"
                                   style="#{columnWidthController.getWidthStyle('loadingInstructionsNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}">
-                            <h:commandLink rendered="#{accessLevels.canWrite()}"
+                            <h:commandLink rendered="#{accessLevels.canWrite() and reportItem.loadingInstructionId ne null}"
                                            value="#{reportItem.loadingInstructionNumber}"
                                            action="#{tankerloadsManager.downloadLoadingInstructionExcel(reportItem.loadingInstructionId)}"
                                            title="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], reportItem.loadingInstructionCustomer.getLocalizedName(localeController.locale))}">
@@ -921,7 +920,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('contract')}"
                                   style="#{columnWidthController.getWidthStyle('contract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{reportItem.contracts}"
+                            <h:outputText value="#{multipleStringFormatter.format(reportItem.contractNumbers)}"
                                           escape="false"/>
                         </p:column>
 

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsReportQuery;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
@@ -27,6 +28,7 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
@@ -35,7 +37,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.COMMA;
-import static com.icicall.lukoil.superproject.db.SeparatePattern.REPORT_NEXT_LINE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
@@ -59,6 +60,9 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingIn
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAMES;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoNames;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildContractCustomers;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildContractNumbers;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildPositionBasedContracts;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildSurveyor;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
@@ -67,11 +71,13 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static org.jooq.impl.DSL.arrayAgg;
+import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.cardinality;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.select;
@@ -99,8 +105,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val cargoNames = buildCargoFromTankerloadPositions(TANKERLOADS);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, getTankerloadDateForTankerName(TANKERLOADS));
         val unloadPoints = buildUnloadPointsInfo();
-        val contractNumbersField = field("contract_numbers", String.class);
-        val contracts = buildContractsInfo(contractNumbersField);
+        val contractDataField = field("contract_data", JSONB.class);
+        val contracts = buildContractsInfo(contractDataField,
+                LOADING_INSTRUCTIONS.ID,
+                TANKERLOADS.ID,
+                TANKERLOADS.CARGO_TYPE);
         val transshipmentActsDataField = field("transshipment_acts_data", JSONB[].class);
         val transshipmentActsData = buildActsData(transshipmentActsDataField, searchCriteria);
 
@@ -127,7 +136,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         volume.field(LOADING_INSTRUCTION_VOLUME),
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE,
-                        contractNumbersField,
+                        contractDataField,
                         cargoNames.field(CARGO_NAMES),
                         field(exists(checkPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
                         tankerName.field(TANKER_NAME_ENGLISH),
@@ -170,6 +179,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             ? LoadingStatus.AWAITING
                             : LoadingStatus.LOADED;
 
+                    List<NameHolder> customers = Optional.ofNullable(r.get(COUNTERPARTIES.NAME))
+                            .map(name -> new NameHolder(name, r.get(COUNTERPARTIES.ENGLISH_NAME)))
+                            .map(List::of)
+                            .orElseGet(() -> buildContractCustomers(r, contractDataField));
+
                     return TankerloadReportDto.builder()
                             .id(r.get(TANKERLOADS.ID))
                             .cargoType(r.get(TANKERLOADS.CARGO_TYPE, cargoTypeConverter))
@@ -192,10 +206,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .destination(r.get(DESTINATION))
                             .loadingInstructionCreationDate(r.get(LOADING_INSTRUCTIONS.CREATION_DATE))
                             .charterPartyDate(r.get(LOADING_INSTRUCTIONS.CHARTER_PARTY_DATE))
-                            .contracts(r.get(contractNumbersField))
-                            .loadingInstructionCustomer(new NameHolder(
-                                    r.get(COUNTERPARTIES.NAME),
-                                    r.get(COUNTERPARTIES.ENGLISH_NAME)))
+                            .contractNumbers(buildContractNumbers(r, contractDataField))
+                            .customers(customers)
                             .loadingInstructionVolume(r.get(volume.field(LOADING_INSTRUCTION_VOLUME)))
                             .loadingInstructionNumber(r.get(LOADING_INSTRUCTIONS.NUMBER))
                             .tankerFlag(r.get(TANKERLOADS.TANKER_FLAG))
@@ -220,16 +232,26 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID));
     }
 
-    private Select<? extends Record> buildContractsInfo(Field<String> contractNumbersField) {
-        return select(groupConcatDistinct(getContractNumberField(CONTRACTS))
-                .separator(REPORT_NEXT_LINE.getPattern()).as(contractNumbersField))
-                .from(CONTRACTS)
-                .join(PLAN_BATCHES)
-                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
-                .join(TANKERLOAD_POSITIONS)
-                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID)
-                        .andNot(TANKERLOAD_POSITIONS.DELETED));
+    private Select<? extends Record> buildContractsInfo(Field<JSONB> contractDataField,
+                                                        Field<UUID> loadingInstructionId,
+                                                        Field<UUID> tankerloadId,
+                                                        Field<String> cargoType) {
+
+        return select(when(cargoType.eq(CargoType.OIL.name()),
+                select(jsonObject(
+                        key(TankerloadsInfoView.ContractData.Fields.contractNumbers)
+                                .value(arrayAggDistinct(getContractNumberField(CONTRACTS))),
+                        key(TankerloadsInfoView.ContractData.Fields.customers)
+                                .value(inline(null, JSONB[].class))))
+                        .from(CONTRACTS)
+                        .join(PLAN_BATCHES)
+                            .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                        .join(TANKERLOAD_POSITIONS)
+                            .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                        .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId)
+                                .andNot(TANKERLOAD_POSITIONS.DELETED))
+                ).otherwise(buildPositionBasedContracts(tankerloadId))
+                .as(contractDataField));
     }
 
     private Select<? extends Record> checkPositionsExists(@NotNull Field<UUID> tankerloadId) {

@@ -54,6 +54,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
@@ -84,6 +85,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.STAMP_DATES;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.ACT_INTEGRATION_STATUS;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.BUYERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.CUSTOMS_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.DEPARTURE_POINTS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.LINKED_PLAN_BATCHES;
@@ -102,6 +104,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOAD_SHIPPING_DATE_TILL;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildActTankerloads;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildBuyers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildIntegrationRequestStatuses;
@@ -113,6 +116,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildShipmentPoints;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildTankerloadData;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.getBuyers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.resolveMassComparisonStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.ADDITIONAL_DOCUMENTS_TRANSFER_STATUS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
@@ -212,6 +216,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
 
         val salesContracts = CONTRACTS.as("sales_contracts");
         val purchaseContracts = CONTRACTS.as("purchase_contracts");
+        val inventoryPositionSalesContracts = CONTRACTS.as("inventory_position_sales_contracts");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
@@ -267,6 +272,13 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
         val transferStatusConverter = new TransferStatusConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val recalculationParams = buildVolumeWeightRecalcParams();
+        val shipmentOrderContracts = CONTRACTS.as("shipment_order_contracts");
+        val buyerId = coalesce(CONTRACTS.CUSTOMER_ID,
+                shipmentOrderContracts.CUSTOMER_ID,
+                SHIPMENTS.PAYER_ID,
+                inventoryPositionSalesContracts.CUSTOMER_ID,
+                PLAN_BATCHES.CUSTOMER_ID);
+        val buyers = getCounterpartyData(buyerId, TRANSSHIPMENT_ACTS.DATE).as("buyers");
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -359,7 +371,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         INVENTORIES.DATE,
                         INVENTORY_POSITIONS.NUMBER,
                         remainsInfo.field(POSITION_REMAINS),
-                        shipped.field(VALUE))
+                        shipped.field(VALUE),
+                        buyers.NAME,
+                        buyers.ENGLISH_NAME)
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -432,6 +446,10 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 .leftJoin(COUNTERPARTIES)
                     .on(coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
                             .eq(COUNTERPARTIES.ID))
+                .leftJoin(inventoryPositionSalesContracts)
+                    .on(INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(inventoryPositionSalesContracts.ID))
+                .leftJoin(shipmentOrderContracts)
+                    .on(SHIPMENTS.ORDER_NUMBER_LUKOIL.eq(shipmentOrderContracts.CODE))
                 .crossApply(deletionInfo)
                 .outerApply(additionalVolumes)
                 .outerApply(tankerName)
@@ -443,6 +461,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 .outerApply(previousShoulderDeviation)
                 .outerApply(shipped)
                 .outerApply(remainsInfo)
+                .outerApply(buyers)
                 .where(TransshipmentActQueriesUtils.buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -580,6 +599,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .remains(remains)
                     .drainDeviation(drainDeviation)
                     .drainDeviationPercent(drainDeviationPercent)
+                    .buyers(buildBuyers(r, buyers))
                     .build();
         });
     }
@@ -597,6 +617,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 inline(null, LocalDateTime.class),
                 SHIPMENT_INTEGRATION_REQUEST_STATUSES,
                 DataFlow.TRANSPORT_EVENT_DATES);
+        val shipmentOrderContracts = CONTRACTS.as("shipment_order_contracts");
+        val buyerId = coalesce(shipmentOrderContracts.CUSTOMER_ID, PAYERS.ID);
+        val buyers = getCounterpartyData(buyerId, SHIPMENTS.SHIPMENT_DATE).as("buyers");
 
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
@@ -665,7 +688,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         SHIPMENTS.QUANTITY,
                         SHIPMENTS.CERTIFICATE_OF_QUALITY,
                         SHIPMENTS.SHIPPING_DATE,
-                        receiptInfo.field(RECEIPT_VALUE))
+                        receiptInfo.field(RECEIPT_VALUE),
+                        buyers.NAME,
+                        buyers.ENGLISH_NAME)
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
@@ -697,9 +722,12 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .on(SHIPMENTS.FORWARDING_TERMINATION_POINT_ID.eq(FORWARDING_TERMINATION_POINTS.ID))
                 .leftJoin(BORDER_CROSSING_STATIONS)
                     .on(BORDER_CROSSING_STATIONS.ID.eq(SHIPMENTS.BORDER_CROSSING_STATION_ID))
+                .leftJoin(shipmentOrderContracts)
+                    .on(SHIPMENTS.ORDER_NUMBER_LUKOIL.eq(shipmentOrderContracts.CODE))
                 .outerApply(receiptInfo)
                 .outerApply(tankerName)
                 .outerApply(transportEventDatesTransferStatus)
+                .outerApply(buyers)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -790,6 +818,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .quantity(r.get(SHIPMENTS.QUANTITY))
                     .certificateOfQuality(r.get(SHIPMENTS.CERTIFICATE_OF_QUALITY))
                     .shippingDate(DateUtils.convertToDate(r.get(SHIPMENTS.SHIPPING_DATE)))
+                    .buyers(buildBuyers(r, buyers))
                     .build();
         });
     }
@@ -832,6 +861,9 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
         val cargoTypeConverter = new CargoTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
+        val salesOrderBuyerData = getCounterpartyData(CONTRACTS.CUSTOMER_ID, TRANSSHIPMENT_ACTS.DATE)
+                .as("sales_order_buyer_data");
+        val buyers = getBuyers(CONTRACTS.CUSTOMER_ID, salesOrderBuyerData, positionsInfo.field(BUYERS));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -887,7 +919,8 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                         getContractNumberField(CONTRACTS).as(CONTRACT_REGISTRY_NUMBER),
                         coalesce(positionsInfo.field(SALES_CONTRACTS), positionsInfo.field(SHIPMENTS_CONTRACT))
                                 .as(SALES_CONTRACTS),
-                        deletionInfo.field(DELETED))
+                        deletionInfo.field(DELETED),
+                        buyers)
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -931,6 +964,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                 .outerApply(additionalVolumes)
                 .outerApply(actTankerloads)
                 .outerApply(previousShoulderDeviation)
+                .outerApply(salesOrderBuyerData)
                 .where(TransshipmentActQueriesUtils.buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -1024,6 +1058,7 @@ public class CargoMovementCustomizablePrintedFormQueryImpl implements CargoMovem
                     .ccdNumber(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                     .planBatches(buildPlanBatchInfo(r))
                     .routeTelegrams(buildShippingDocumentInfo(r))
+                    .buyers(buildBuyers(r))
                     .build();
         });
     }

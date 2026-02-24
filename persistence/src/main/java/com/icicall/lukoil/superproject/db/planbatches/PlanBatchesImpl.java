@@ -153,6 +153,10 @@ public class PlanBatchesImpl implements PlanBatches {
             condition = condition.and(PLAN_BATCHES.PRODUCER_ID.in(searchCriteria.getProducerIds()));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getBuyerIds())) {
+            condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.in(searchCriteria.getBuyerIds()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getProducerNameTemplate())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getProducerNameTemplate());
 

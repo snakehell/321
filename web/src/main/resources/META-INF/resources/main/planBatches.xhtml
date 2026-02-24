@@ -114,6 +114,16 @@
                                                   styleClass="value"/>
                                 </div>
 
+                                <div jsf:id="buyerSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('buyerSubtotalId')}"
+                                     jsf:rendered="#{not empty planBatchesManager.filters.buyers}">
+                                    <h:outputText value="#{applicationBundle['buyer']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{planBatchesManager.filters.buyers}"
+                                                  converter="super.CounterpartiesConverter"
+                                                  styleClass="value"/>
+                                </div>
+
                                 <div jsf:id="departurePointsSubtotalId" class="col s12 m4
                                         subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointsSubtotalId')}"
                                      jsf:rendered="#{not empty planBatchesManager.filters.departurePoints}">
@@ -1083,6 +1093,17 @@
 
                                 <ui:include src="/filters/movableFilterHandle.xhtml"/>
                             </p:panel>
+
+                            <p:panel id="buyerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:counterpartyMultiChooser label="#{applicationBundle['buyer']}"
+                                                                    value="#{filters.buyers}"
+                                                                    styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
                         </p:dashboard>
 
                         <p:remoteCommand name="updatePlanBatches"
@@ -1626,6 +1647,15 @@
                                   style="#{columnWidthController.getWidthStyle('salesContract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesContract)}"/>
+                        </p:column>
+
+                        <p:column id="buyer"
+                                  headerText="#{applicationBundle['buyer']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('buyer')}"
+                                  style="#{columnWidthController.getWidthStyle('buyer')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.customerName}">
+                            <h:outputText value="#{item.customerName}"/>
                         </p:column>
 
                         <p:column id="shipmentCondition"

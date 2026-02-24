@@ -68,6 +68,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationV
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.ACCEPTANCE_TO_COMMISSION_COUNT;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.CONSIGNEE;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.CUSTOMER;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DEPARTURE_POINT;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DESTINATION_POINT;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.NET_VOLUME;
@@ -205,6 +206,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         BUSINESS_OPERATIONS.TRANSPORTABLE,
                         PRODUCER.NAME,
+                        CUSTOMER.NAME,
                         RESOURCE_OWNER.NAME,
                         SUPPLY_DIRECTIONS.NAME,
                         DESTINATION_POINT.NAME,
@@ -327,6 +329,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(PRODUCER)
+                .outerApply(CUSTOMER)
                 .outerApply(RESOURCE_OWNER)
                 .outerApply(lastUnloadedOrdersTable)
                 .outerApply(acceptedVolume)
@@ -440,6 +443,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         row.get(freightCostsRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(PRODUCER.NAME))
+                .customerName(row.get(CUSTOMER.NAME))
                 .resourceOwner(row.get(RESOURCE_OWNER.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
                 .departurePointName(row.get(DEPARTURE_POINT.NAME))

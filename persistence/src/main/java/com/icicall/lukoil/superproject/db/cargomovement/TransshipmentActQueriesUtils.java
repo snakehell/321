@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadData;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.db.routines.GetCounterpartyData;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.IdentifiedName;
@@ -42,7 +43,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,6 +55,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.Constants.HUNDRED;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.SeparatePattern.REPORT_NEXT_LINE_SEMICOLON;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -77,6 +81,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUti
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildRequestStatusesCondition;
 import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
+import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getIdentifiedName;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -98,6 +103,7 @@ import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRe
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SUCCESS;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.UNKNOWN;
+import static org.jooq.impl.DSL.array;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.boolAnd;
@@ -142,6 +148,7 @@ public class TransshipmentActQueriesUtils {
     static final Field<String> PURCHASE_CONTRACTS = field("purchase_contracts", String.class);
     static final Field<JSONB[]> LINKED_PLAN_BATCHES = field("linked_plan_batches", JSONB[].class);
     static final Field<JSONB[]> ROUTE_TELEGRAMS = field("route_telegrams", JSONB[].class);
+    static final Field<JSONB[]> BUYERS = field("buyers", JSONB[].class);
 
     static final Field<UUID> TANKERLOAD_ID = field("TANKERLOAD_ID", UUID.class);
     static final Field<LocalDate> TANKERLOAD_SHIPPING_DATE_SINCE =
@@ -820,23 +827,30 @@ public class TransshipmentActQueriesUtils {
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         val salesContracts = CONTRACTS.as("sales_contracts");
         val purchaseContracts = CONTRACTS.as("purchase_contracts");
+        val inventoryPositionSalesContracts = CONTRACTS.as("inventory_position_sales_contracts");
+        val shipmentOrderContracts = CONTRACTS.as("shipment_order_contracts");
         val positionDeparturePointId = coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
                 SHIPMENTS.DEPARTURE_STATION_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
                 INVENTORIES.TRANSSHIPMENT_POINT_ID);
 
+        val buyerId = coalesce(shipmentOrderContracts.CUSTOMER_ID,
+                SHIPMENTS.PAYER_ID,
+                inventoryPositionSalesContracts.CUSTOMER_ID,
+                PLAN_BATCHES.CUSTOMER_ID);
+
+        val buyersData = getCounterpartyData(buyerId, TRANSSHIPMENT_ACTS.DATE)
+                .as("buyers_data");
+
         return select(
                 arrayAggDistinct(
-                        jsonbObject(
-                                key(IdentifiedName.Fields.id).value(COUNTERPARTIES.ID),
-                                key(IdentifiedName.Fields.name).value(COUNTERPARTIES.NAME),
-                                key(IdentifiedName.Fields.englishName).value(COUNTERPARTIES.ENGLISH_NAME))
+                        getIdentifiedName(buyerId, buyersData.NAME, buyersData.ENGLISH_NAME)
+                ).as(BUYERS),
+                arrayAggDistinct(
+                        getIdentifiedName(COUNTERPARTIES.ID, COUNTERPARTIES.NAME, COUNTERPARTIES.ENGLISH_NAME)
                 ).as(PRODUCERS),
                 arrayAggDistinct(
-                        jsonbObject(
-                                key(IdentifiedName.Fields.id).value(ROUTE_NODES.ID),
-                                key(IdentifiedName.Fields.name).value(ROUTE_NODES.NAME),
-                                key(IdentifiedName.Fields.englishName).value(ROUTE_NODES.ENGLISH_NAME))
+                        getIdentifiedName(ROUTE_NODES.ID, ROUTE_NODES.NAME, ROUTE_NODES.ENGLISH_NAME)
                 ).as(DEPARTURE_POINTS),
                 groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
                 min(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
@@ -891,8 +905,22 @@ public class TransshipmentActQueriesUtils {
                     .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(salesContracts.ID))
                 .leftJoin(purchaseContracts)
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(purchaseContracts.ID))
+                .leftJoin(inventoryPositionSalesContracts)
+                    .on(INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(inventoryPositionSalesContracts.ID))
+                .leftJoin(shipmentOrderContracts)
+                    .on(SHIPMENTS.ORDER_NUMBER_LUKOIL.eq(shipmentOrderContracts.CODE))
+                .outerApply(buyersData)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
+    }
+
+    static Field<JSONB[]> getBuyers(Field<UUID> customerId,
+                                    GetCounterpartyData salesOrderBuyerData,
+                                    Field<JSONB[]> positionBuyers) {
+
+        return when(customerId.isNotNull(),
+                array(getIdentifiedName(customerId, salesOrderBuyerData.NAME, salesOrderBuyerData.ENGLISH_NAME)))
+                .otherwise(positionBuyers).as(BUYERS);
     }
 
     static MassComparisonStatus resolveMassComparisonStatus(BigDecimal volume,
@@ -984,9 +1012,27 @@ public class TransshipmentActQueriesUtils {
                 .toList();
     }
 
+    static List<CounterpartyDto> buildBuyers(Record record, GetCounterpartyData buyer) {
+        return Optional.ofNullable(record.get(buyer.NAME))
+                .map(name -> CounterpartyDto.builder()
+                        .name(name)
+                        .englishName(record.get(buyer.ENGLISH_NAME))
+                        .build())
+                .map(List::of)
+                .orElseGet(Collections::emptyList);
+    }
+
+    static List<CounterpartyDto> buildBuyers(Record record) {
+        return mapIdentifiedNames(record.get(BUYERS, IdentifiedName[].class));
+    }
+
     static List<CounterpartyDto> buildManufacturers(Record record) {
         IdentifiedName[] identifiedNames = record.get(PRODUCERS, IdentifiedName[].class);
 
+        return mapIdentifiedNames(identifiedNames);
+    }
+
+    private static List<CounterpartyDto> mapIdentifiedNames(IdentifiedName[] identifiedNames) {
         if (identifiedNames == null || identifiedNames.length == 0) {
             return List.of();
         }

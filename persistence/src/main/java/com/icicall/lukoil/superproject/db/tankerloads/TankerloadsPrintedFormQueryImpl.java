@@ -69,7 +69,10 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadLoadingIn
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.CARGO_NAMES;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoFromTankerloadPositions;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildCargoNames;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildContractCustomers;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildContractNumbers;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildDestinations;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildPositionBasedContracts;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadsInfoView.buildSurveyor;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerloadDateForTankerName;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
@@ -102,6 +105,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
         val planBatchesData = buildPlanBatchesData(planBatchesDataField);
         val instructionsDataField = field("instructions_data", JSONB[].class);
         val instructionsData = buildInstructionsData(instructionsDataField, searchCriteria);
+        val contractDataField = field("contract_data", JSONB.class);
+        val contracts = buildContractData(contractDataField, TANKERLOADS.ID);
 
         return jooq.create()
             .select(TANKERLOADS.ID,
@@ -125,6 +130,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     transshipmentActsDataField,
                     planBatchesDataField,
                     instructionsDataField,
+                    contractDataField,
                     cargoNames.field(CARGO_NAMES),
                     UNLOAD_POINTS.DESTINATION)
             .from(TANKERLOADS)
@@ -144,6 +150,7 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
             .outerApply(planBatchesData)
             .outerApply(instructionsData)
             .outerApply(cargoNames)
+            .outerApply(contracts)
             .where(buildCondition(searchCriteria,
                     actualLoadingData,
                     transshipmentActsDataField,
@@ -185,6 +192,8 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .instructions(buildInstructions(r, instructionsDataField))
                     .cargoNames(buildCargoNames(r))
                     .unloadPoint(r.get(UNLOAD_POINTS.DESTINATION))
+                    .positionContractNumbers(buildContractNumbers(r, contractDataField))
+                    .positionCustomers(buildContractCustomers(r, contractDataField))
                     .build();
             });
     }
@@ -273,6 +282,13 @@ public class TankerloadsPrintedFormQueryImpl implements TankerloadPrintedFormQue
                     .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
                 .outerApply(destinations)
                 .where(buildInstructionsCondition(searchCriteria, LOADING_INSTRUCTIONS.ID));
+    }
+
+    private Select<? extends Record> buildContractData(Field<JSONB> contractDataField,
+                                                       Field<UUID> tankerloadId) {
+
+        return select(buildPositionBasedContracts(tankerloadId).asField()
+                .as(contractDataField));
     }
 
     private Condition buildCondition(@NonNull SearchCriteria searchCriteria,

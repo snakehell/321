@@ -11,12 +11,15 @@ import com.icicall.lukoil.superproject.db.utils.IdentifiedName;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.experimental.FieldNameConstants;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
+import org.jooq.JSON;
 import org.jooq.JSONB;
 import org.jooq.Record;
+import org.jooq.Record1;
 import org.jooq.Select;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -24,10 +27,13 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -37,15 +43,18 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsUtils.getContractNumberField;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static org.jooq.impl.DSL.arrayAgg;
 import static org.jooq.impl.DSL.arrayAggDistinct;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.jsonbObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.not;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.trunc;
@@ -163,13 +172,19 @@ public class TankerloadsInfoView {
             condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
         }
 
-        if (!CollectionUtils.isEmpty(searchCriteria.getCustomerIds()) || searchCriteria.getOilType() != null) {
+        Collection<UUID> customerIds = searchCriteria.getCustomerIds();
+        if (!CollectionUtils.isEmpty(customerIds) || searchCriteria.getOilType() != null) {
             positionsSubquery = positionsSubquery
-                .join(PLAN_BATCHES)
-                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID));
+                .leftJoin(PLAN_BATCHES)
+                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(CONTRACTS)
+                    .on(TANKERLOAD_POSITIONS.SALES_CONTRACT_ID.eq(CONTRACTS.ID));
 
-            if (!CollectionUtils.isEmpty(searchCriteria.getCustomerIds())) {
-                condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.in(searchCriteria.getCustomerIds()));
+            if (!CollectionUtils.isEmpty(customerIds)) {
+                Condition oilCondition = TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name());
+
+                condition = condition.and(oilCondition.and(PLAN_BATCHES.CUSTOMER_ID.in(customerIds))
+                        .or(not(oilCondition).and(CONTRACTS.CUSTOMER_ID.in(customerIds))));
             }
 
             if (searchCriteria.getOilType() != null) {
@@ -228,6 +243,28 @@ public class TankerloadsInfoView {
                         .andNot(TANKERLOAD_POSITIONS.DELETED));
     }
 
+    static Select<Record1<JSON>> buildPositionBasedContracts(Field<UUID> tankerloadId) {
+        return select(jsonObject(
+                key(ContractData.Fields.contractNumbers)
+                        .value(arrayAggDistinct(getContractNumberField(CONTRACTS))),
+                key(ContractData.Fields.customers)
+                        .value(arrayAggDistinct(
+                                jsonbObject(
+                                        key(IdentifiedName.Fields.id)
+                                                .value(COUNTERPARTIES.ID),
+                                        key(IdentifiedName.Fields.name)
+                                                .value(COUNTERPARTIES.NAME),
+                                        key(IdentifiedName.Fields.englishName)
+                                                .value(COUNTERPARTIES.ENGLISH_NAME))))))
+                .from(CONTRACTS)
+                .join(COUNTERPARTIES)
+                    .on(COUNTERPARTIES.ID.eq(CONTRACTS.CUSTOMER_ID))
+                .join(TANKERLOAD_POSITIONS)
+                    .on(TANKERLOAD_POSITIONS.SALES_CONTRACT_ID.eq(CONTRACTS.ID))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloadId)
+                        .andNot(TANKERLOAD_POSITIONS.DELETED));
+    }
+
     static List<NameHolder> buildCargoNames(Record record) {
         IdentifiedName[] items = record.get(CARGO_NAMES, IdentifiedName[].class);
 
@@ -246,4 +283,25 @@ public class TankerloadsInfoView {
                 .map(n -> new NameHolder(n, record.get(counterparties.ENGLISH_NAME)))
                 .orElse(null);
     }
+
+    static List<String> buildContractNumbers(Record r,
+                                             Field<JSONB> contractDataField) {
+        return Optional.ofNullable(r.get(contractDataField, TankerloadsInfoView.ContractData.class))
+                .map(TankerloadsInfoView.ContractData::contractNumbers)
+                .orElseGet(Collections::emptyList);
+    }
+
+    static List<NameHolder> buildContractCustomers(Record r,
+                                                   Field<JSONB> contractDataField) {
+
+        return Optional.ofNullable(r.get(contractDataField, TankerloadsInfoView.ContractData.class))
+                .map(TankerloadsInfoView.ContractData::customers)
+                .map(customers -> customers.stream()
+                        .map(c -> new NameHolder(c.name(), c.englishName()))
+                        .toList())
+                .orElseGet(Collections::emptyList);
+    }
+
+    @FieldNameConstants
+    record ContractData(List<String> contractNumbers, List<IdentifiedName> customers) { }
 }

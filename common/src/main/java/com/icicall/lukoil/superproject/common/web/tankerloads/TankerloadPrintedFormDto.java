@@ -38,6 +38,8 @@ public class TankerloadPrintedFormDto {
     List<PlanBatchData> planBatches;
     List<InstructionData> instructions;
     String unloadPoint;
+    List<String> positionContractNumbers;
+    List<NameHolder> positionCustomers;
 
     @Value
     @Builder

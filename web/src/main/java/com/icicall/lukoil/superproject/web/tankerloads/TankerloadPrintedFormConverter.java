@@ -2,7 +2,10 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.portal.spring.web.layout.LocaleController;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedFormDto;
+import com.icicall.lukoil.superproject.common.web.utils.NameHolder;
+import com.icicall.lukoil.superproject.web.formatters.MultipleStringFormatter;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.TransshipmentActNamingHelper;
 import lombok.AccessLevel;
@@ -16,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -34,6 +38,7 @@ public class TankerloadPrintedFormConverter {
     EnumsNamingHelper enumsNamingHelper;
     LocaleController localeController;
     CargoNameFormatter cargoNameFormatter;
+    MultipleStringFormatter multipleStringFormatter;
 
     public List<TankerloadPrintedForm> convert(List<TankerloadPrintedFormDto> items) {
         return items.stream()
@@ -63,7 +68,7 @@ public class TankerloadPrintedFormConverter {
                 .shippedNetVolume(item.getShippedNetVolume())
                 .shippedBarrels(item.getShippedBarrels())
                 .unloadPoint(buildUnloadPoint(item))
-                .loadingInstructionCustomerNames(buildLoadingInstructionCustomerNames(item))
+                .customers(buildCustomers(item))
                 .loadingInstructionDocumentNumbers(buildLoadingInstructionDocumentNumbers(item))
                 .cargo(cargoNameFormatter.format(item.getCargoNames()))
                 .linkedPlanBatches(buildLinkedPlanBatches(item))
@@ -90,11 +95,25 @@ public class TankerloadPrintedFormConverter {
                 .orElseGet(item::getUnloadPoint);
     }
 
-    private String buildLoadingInstructionCustomerNames(TankerloadPrintedFormDto item) {
+    private String buildCustomers(TankerloadPrintedFormDto item) {
+        Function<TankerloadPrintedFormDto, List<NameHolder>> customersProvider =
+                item.getCargoType() == CargoType.OIL
+                        ? this::extractInstructionCustomers
+                        : TankerloadPrintedFormDto::getPositionCustomers;
+
+        return formatCustomerNames(customersProvider.apply(item));
+    }
+
+    private List<NameHolder> extractInstructionCustomers(TankerloadPrintedFormDto item) {
         return item.getInstructions()
                 .stream()
                 .map(TankerloadPrintedFormDto.InstructionData::getBuyer)
-                .map(buyer -> buyer.getLocalizedName(localeController.getLocale()))
+                .toList();
+    }
+
+    private String formatCustomerNames(List<NameHolder> customers) {
+        return customers.stream()
+                .map(customer -> customer.getLocalizedName(localeController.getLocale()))
                 .collect(Collectors.joining(COMMA_LINE_SEPARATOR));
     }
 
@@ -138,6 +157,12 @@ public class TankerloadPrintedFormConverter {
     }
 
     private String buildContracts(TankerloadPrintedFormDto item) {
+        return item.getCargoType() == CargoType.OIL
+                ? extractOilContracts(item)
+                : multipleStringFormatter.format(item.getPositionContractNumbers(), COMMA);
+    }
+
+    private String extractOilContracts(TankerloadPrintedFormDto item) {
         return item.getPlanBatches()
                 .stream()
                 .map(TankerloadPrintedFormDto.PlanBatchData::getContracts)

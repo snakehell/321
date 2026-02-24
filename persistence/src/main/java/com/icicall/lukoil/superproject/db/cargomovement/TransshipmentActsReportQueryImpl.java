@@ -50,6 +50,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.db.Routines.getCounterpartyData;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -71,6 +72,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoVie
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.MIN_STAMP_DATE;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.STAMP_DATES;
 import static com.icicall.lukoil.superproject.db.cargomovement.StampDatesInfoView.buildStampDatesInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.BUYERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.CUSTOMS_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.DEPARTURE_POINTS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.MARKETS;
@@ -84,6 +86,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.TANKERLOADS_DATA;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildActTankerloads;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildBuyers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildDeletionInfo;
@@ -93,6 +96,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQ
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildPreviousShoulderDeviation;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.buildShipmentPoints;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.calculateDrainDeviationPercent;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.getBuyers;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActQueriesUtils.resolveMassComparisonStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.ADDITIONAL_DOCUMENTS_TRANSFER_STATUS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsTransferStatusesView.buildAdditionalDocumentsRequestStatus;
@@ -179,6 +183,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val stampDatesInfo = buildStampDatesInfo();
         val inspectorPermissions
                 = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
+        val salesOrderBuyerData = getCounterpartyData(CONTRACTS.CUSTOMER_ID, TRANSSHIPMENT_ACTS.DATE)
+                .as("sales_order_buyer_data");
+        val buyers = getBuyers(CONTRACTS.CUSTOMER_ID, salesOrderBuyerData, positionsInfo.field(BUYERS));
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -249,7 +256,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         stampDatesInfo.field(MAX_STAMP_DATE),
                         actTankerloads.field(TANKERLOADS_DATA).as(TANKERLOADS_DATA),
                         field(exists(checkExternalLinkedDocumentsExists(TRANSSHIPMENT_ACTS.ID)))
-                                .as(HAS_EXTERNAL_LINKED_DOCUMENTS))
+                                .as(HAS_EXTERNAL_LINKED_DOCUMENTS),
+                        buyers)
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
@@ -288,6 +296,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(actTankerloads)
                 .outerApply(additionalDocumentsRequestStatus)
                 .outerApply(transportEventDatesTransferStatus)
+                .outerApply(salesOrderBuyerData)
                 .where(buildCondition(searchCriteria,
                         inspectorPermissions,
                         availableMtrClasses,
@@ -395,6 +404,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .purchaseContractNumbers(r.get(positionsInfo.field(PURCHASE_CONTRACTS)))
                             .hasExternalLinkedDocuments(r.get(HAS_EXTERNAL_LINKED_DOCUMENTS))
                             .massComparisonStatus(massComparisonStatus)
+                            .buyers(buildBuyers(r))
                             .build();
                 });
     }

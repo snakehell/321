@@ -36,6 +36,7 @@ public class PlanBatchSearchCriteria {
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
     Collection<UUID> producerIds;
+    Collection<UUID> buyerIds;
     String producerNameTemplate;
     SupplyDirectionDto supplyDirection;
     String supplyDirectionNameTemplate;
