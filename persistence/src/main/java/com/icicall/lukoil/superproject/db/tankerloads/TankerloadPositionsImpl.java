@@ -1,8 +1,10 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
@@ -278,14 +280,16 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
      * к плановой партии из редактора ПП.
      *
      * @param searchCriteria критерии поиска подходящих позиций
-     * @return Мапа, где ключ - ID номинации, значение - список ID подходящих позиций
+     * @return Мапа, где ключ - ID номинации, значение - список DTO подходящих позиций
      */
     @Override
-    public Map<UUID, List<UUID>> findSuitableTankerloadPositionIdsForAutoBinding(
+    public Map<UUID, List<TankerloadPositionDto>> findSuitableTankerloadPositionIdsForAutoBinding(
             @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
 
         val query = jooq.create()
-                .select(TANKERLOAD_POSITIONS.TANKERLOAD_ID, TANKERLOAD_POSITIONS.ID)
+                .select(TANKERLOAD_POSITIONS.TANKERLOAD_ID,
+                        TANKERLOAD_POSITIONS.ID,
+                        TANKERLOAD_POSITIONS.SALES_CONTRACT_ID)
                 .from(TANKERLOAD_POSITIONS)
                 .where(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterialId())
                         .andNot(TANKERLOAD_POSITIONS.DELETED)
@@ -300,6 +304,22 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         return query.fetch()
                 .stream()
                 .collect(Collectors.groupingBy(r -> r.get(TANKERLOAD_POSITIONS.TANKERLOAD_ID),
-                        Collectors.mapping(r -> r.get(TANKERLOAD_POSITIONS.ID), Collectors.toList())));
+                        Collectors.mapping(this::buildTankerloadPosition, Collectors.toList())));
+    }
+
+    private TankerloadPositionDto buildTankerloadPosition(Record r) {
+        UUID salesContractId = r.get(TANKERLOAD_POSITIONS.SALES_CONTRACT_ID);
+
+        ContractDto salesContract = null;
+        if (salesContractId != null) {
+            salesContract = ContractDto.builder()
+                    .id(salesContractId)
+                    .build();
+        }
+
+        return TankerloadPositionDto.builder()
+                .id(r.get(TANKERLOAD_POSITIONS.ID))
+                .salesContract(salesContract)
+                .build();
     }
 }
