@@ -357,7 +357,7 @@
                                            popupTitle="#{applicationBundle['salesContract']}"
                                            disabled="#{tankerload.cargoType eq CargoType.OIL
                                                        or relatedShipment.tankerloadPosition.deleted}"
-                                           rendered="#{(relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL_PRODUCT)
+                                           rendered="#{tankerload.cargoType eq CargoType.OIL_PRODUCT
                                                     or (!relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL)}"
                                            value="#{relatedShipment.tankerloadPosition.salesContract}"
                                            onChange="onSalesContractChange()"

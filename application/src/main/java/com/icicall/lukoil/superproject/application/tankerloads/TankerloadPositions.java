@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import lombok.NonNull;
@@ -32,8 +33,8 @@ public interface TankerloadPositions {
      * к плановой партии из редактора ПП.
      *
      * @param searchCriteria критерии поиска подходящих позиций
-     * @return Мапа, где ключ - ID номинации, значение - список ID подходящих позиций
+     * @return Мапа, где ключ - ID номинации, значение - список DTO подходящих позиций
      */
-    Map<UUID, List<UUID>> findSuitableTankerloadPositionIdsForAutoBinding(
+    Map<UUID, List<TankerloadPositionDto>> findSuitableTankerloadPositionIdsForAutoBinding(
             @NonNull TankerloadPositionsSearchCriteria searchCriteria);
 }

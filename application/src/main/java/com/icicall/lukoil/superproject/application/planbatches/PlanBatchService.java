@@ -225,14 +225,19 @@ public class PlanBatchService {
                 .tankerloadIds(tankerloadIds)
                 .build();
 
-        Map<UUID, List<UUID>> availablePositionsMap =
+        Map<UUID, List<TankerloadPositionDto>> availablePositionsMap =
                 tankerloadPositions.findSuitableTankerloadPositionIdsForAutoBinding(searchCriteria);
 
         newPositions.forEach(p -> {
-            List<UUID> availablePositionIds = availablePositionsMap.get(p.getTankerload().getId());
+            List<TankerloadPositionDto> availableTankerloadPositions =
+                    availablePositionsMap.get(p.getTankerload().getId());
 
-            if (!CollectionUtils.isEmpty(availablePositionIds)) {
-                p.setId(availablePositionIds.remove(availablePositionIds.size() - 1));
+            if (!CollectionUtils.isEmpty(availableTankerloadPositions)) {
+                TankerloadPositionDto tankerloadPosition =
+                        availableTankerloadPositions.remove(availableTankerloadPositions.size() - 1);
+
+                p.setId(tankerloadPosition.getId());
+                p.setSalesContract(tankerloadPosition.getSalesContract());
             }
         });
     }
